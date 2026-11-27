@@ -147,9 +147,9 @@ export const S5Confirm: React.FC = () => {
           <div
             style={{
               position: 'absolute',
-              left: 540 - 200,
-              top: 1260,
-              width: 400,
+              left: 540 - 170,
+              top: 1238,
+              width: 340,
               height: 60,
               borderRadius: '50%',
               background: 'radial-gradient(ellipse at center, rgba(0,30,12,0.35), rgba(0,30,12,0) 70%)',
@@ -161,14 +161,13 @@ export const S5Confirm: React.FC = () => {
           <div
             style={{
               position: 'absolute',
-              left: bagX - 180,
-              top: bagY - 260,
-              width: 360,
-              height: 520,
+              left: bagX - 145,
+              top: bagY - 275,
+              width: 290,
+              height: 535,
               transformOrigin: '50% 100%',
               transform: `scale(${bagS * (2 - squash)}, ${bagS * squash}) rotate(${lerp(-8, 0, bagFall) + away * 20}deg)`,
               opacity: bagOp,
-              filter: 'drop-shadow(0 10px 14px rgba(0,30,12,0.18))',
             }}
           >
             <Img src={staticFile('flow/sacola.png')} style={{width: '100%', height: '100%'}} />

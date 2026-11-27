@@ -257,9 +257,7 @@ export const S3Products: React.FC = () => {
         <AbsoluteFill style={{perspective: 1800, perspectiveOrigin: '50% 45%', transformStyle: 'preserve-3d'}}>
           {BEATS.map((b, bi) => b.items.map((it, ii) => <Product key={`${bi}-${ii}`} f={f} b={b} it={it} idx={ii} bi={bi} />))}
         </AbsoluteFill>
-        {BEATS.map((b, i) => (
-          <Chip key={i} f={f} b={b} />
-        ))}
+        {/* chips de categoria removidos: a palavra gigante já nomeia a categoria */}
       </AbsoluteFill>
     </AbsoluteFill>
   );
