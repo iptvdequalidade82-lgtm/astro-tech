@@ -2,7 +2,8 @@ import React from 'react';
 import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
 import {ASSETS, COLORS, FONT_DISPLAY} from '../config';
 import {EASE, lerp, pop, prog, settle} from '../lib/motion';
-import {AVATAR, SCREEN, SCREEN_BOX} from '../lib/geom';
+import {SCREEN, SCREEN_BOX} from '../lib/geom';
+import {LogoCard} from '../components/LogoCard';
 
 /**
  * CENA 01 — "Precisou? Mult Farma."
@@ -85,12 +86,9 @@ export const S1Hook: React.FC = () => {
 
   // --- logo ---
   const lp = pop(f, 123, {damping: 12, stiffness: 160});
-  const logoW = 860;
-  const travel = prog(f, 164, 196, EASE.inOut);
-  const lx = lerp(540, AVATAR.x, travel);
-  const ly = lerp(960, AVATAR.y, travel);
-  const lscale = lerp(1, AVATAR.d / 260, travel) * (0.55 + 0.45 * lp) * (1 + 0.035 * prog(f, 123, 164, EASE.soft));
-  const lopacity = Math.min(1, lp * 1.4) * (1 - prog(f, 184, 198, EASE.in));
+  const away = prog(f, 160, 186, EASE.in);
+  const lscale = (0.55 + 0.45 * lp) * (1 + 0.035 * prog(f, 123, 160, EASE.soft)) * (1 - away * 0.5);
+  const lopacity = Math.min(1, lp * 1.4) * (1 - away);
   const rayP = prog(f, 124, 156, EASE.out);
   const rays = Array.from({length: 10}, (_, i) => i);
 
@@ -256,20 +254,8 @@ export const S1Hook: React.FC = () => {
 
       {/* logo */}
       {f >= 123 && (
-        <div
-          style={{
-            position: 'absolute',
-            left: lx - lerp(logoW / 2, logoW * 0.085, travel),
-            top: ly - 110,
-            width: logoW,
-            height: 220,
-            transform: `scale(${lscale})`,
-            transformOrigin: `${lerp(logoW / 2, logoW * 0.085, travel)}px 110px`,
-            opacity: lopacity,
-            filter: 'drop-shadow(0 18px 30px rgba(0,40,15,0.35))',
-          }}
-        >
-          <Img src={staticFile(ASSETS.logo)} style={{width: '100%', height: '100%', objectFit: 'contain'}} />
+        <div style={{position: 'absolute', left: 540 - 380, top: 960 - 152, transform: `scale(${lscale}) translateY(${away * -80}px)`, opacity: lopacity}}>
+          <LogoCard width={760} shine={prog(f, 132, 160, EASE.inOut)} />
         </div>
       )}
     </AbsoluteFill>

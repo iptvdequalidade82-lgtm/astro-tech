@@ -46,7 +46,8 @@ export const FONT_UI = 'Inter, sans-serif';
  * (ou altere aqui) e renderize de novo. Nada mais precisa mudar.
  */
 export const ASSETS = {
-  logo: 'brand/logo-multfarma-TEMP.png',
+  logo: 'brand/logo-multfarma.png', // logo oficial enviado (sem símbolo)
+  logoRatio: 1800 / 1200,
   symbol: 'brand/simbolo-multfarma-TEMP.png',
 };
 
@@ -68,15 +69,18 @@ export const PRODUCT_IMAGES: Record<string, string | null> = {
 /* e preencha NARRATION_FILE. Cada fala tem início marcado; se gravar   */
 /* em takes separados, preencha `file` em cada linha.                   */
 /* ------------------------------------------------------------------ */
-export const NARRATION_FILE: string | null = null; // ex.: 'audio/narracao.mp3'
+export const NARRATION_FILE: string | null = null; // não usado: a narração entra fala a fala (abaixo)
 
-export const NARRATION: {from: number; text: string; file: string | null}[] = [
-  {from: s(0.25), text: 'Precisou de alguma coisa da farmácia?', file: null},
-  {from: s(3.4), text: 'Chama a Mult Farma no WhatsApp.', file: null},
-  {from: s(7.6), text: 'Do cuidado com o bebê à beleza e à saúde do dia a dia…', file: null},
-  {from: s(12.6), text: '…a gente leva até você.', file: null},
-  {from: s(17.4), text: 'Seu cuidado, onde você estiver.', file: null},
-  {from: s(20.6), text: 'Mult Farma. Com você em todos os momentos.', file: null},
+/** Take gerado no ElevenLabs (voz "Mateus", eleven_v4), normalizado a -14 LUFS.
+ *  Cada fala é um trecho [inSec, outSec] do arquivo, posicionado no frame `from`. */
+export const NARRATION_TAKE = 'audio/narracao.wav';
+export const NARRATION: {from: number; text: string; inSec: number; outSec: number; file: string | null}[] = [
+  {from: s(0.3), text: 'Precisou de alguma coisa da farmácia?', inSec: 0.0, outSec: 1.95, file: null},
+  {from: s(3.4), text: 'Chama a Mult Farma no WhatsApp.', inSec: 2.12, outSec: 3.88, file: null},
+  {from: s(7.6), text: 'Do cuidado com o bebê, à beleza e à higiene do dia a dia…', inSec: 4.02, outSec: 7.87, file: null},
+  {from: s(12.5), text: '…a gente leva até você.', inSec: 7.87, outSec: 9.55, file: null},
+  {from: s(18.2), text: 'Seu cuidado, onde você estiver.', inSec: 9.68, outSec: 12.02, file: null},
+  {from: s(20.75), text: 'Mult Farma. Com você em todos os momentos.', inSec: 12.12, outSec: 15.45, file: null},
 ];
 
 /* ------------------------------------------------------------------ */

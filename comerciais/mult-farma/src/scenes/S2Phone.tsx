@@ -367,6 +367,7 @@ export const ChatScreen: React.FC<{f: number; extra?: React.ReactNode}> = ({f, e
 };
 
 /* ---------- Cena ---------- */
+const HAND = {k: 2.56, left: 333 - 230 * 2.56, top: 1250 - 430 * 2.56};
 export const S2Phone: React.FC = () => {
   const f = useCurrentFrame();
 
@@ -388,6 +389,7 @@ export const S2Phone: React.FC = () => {
     {txt: 'NA PALMA', at: 58, color: COLORS.greenInk},
     {txt: 'DA SUA MÃO.', at: 68, color: COLORS.green},
   ];
+  const handIn = settle(f, 40, 90);
   const titleExit = prog(f, T.exit[0] - 6, T.exit[0] + 16, EASE.in);
   const greenCover = prog(f, T.exit[0] + 6, T.exit[1] - 4, EASE.inOut);
   const bgIn = f >= 24 ? 1 : 0;
@@ -444,7 +446,7 @@ export const S2Phone: React.FC = () => {
         y={SCREEN.cy + ty + (PHONE_H / 2) * sc + 50}
         w={PHONE_W * sc}
         spread={0.8 + r * 0.25}
-        opacity={visible ? body * (1 - exitP) : 0}
+        opacity={visible ? body * (1 - exitP) * (1 - handIn) : 0}
       />
 
       {visible && (
@@ -465,6 +467,21 @@ export const S2Phone: React.FC = () => {
               rotY={rotY}
               rotZ={rotZ}
               build={body}
+              behind={
+                <div
+                  style={{
+                    position: 'absolute',
+                    left: HAND.left,
+                    top: HAND.top + (1 - handIn) * 900,
+                    width: 419 * HAND.k,
+                    height: 1021 * HAND.k,
+                    opacity: handIn * (1 - exitP),
+                    filter: 'drop-shadow(-10px 20px 30px rgba(0,30,12,0.25))',
+                  }}
+                >
+                  <Img src={staticFile('flow/mao.png')} style={{width: '100%', height: '100%'}} />
+                </div>
+              }
               overlay={<div style={{position: 'absolute', inset: 0, background: COLORS.green, opacity: greenCover}} />}
             >
               <ChatScreen f={f} />

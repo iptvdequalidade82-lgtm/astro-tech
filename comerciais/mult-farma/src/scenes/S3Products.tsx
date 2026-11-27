@@ -61,8 +61,8 @@ const BEATS: Beat[] = [
 ];
 
 const CX = 540;
-const CY = 960;
-const FLOOR_Y = 1330;
+const CY = 905;
+const FLOOR_Y = 1262; // topo do pódio (fundo do Flow)
 
 const wordX = (fr: number, b: Beat) => {
   if (fr < b.from + 24) return tw(fr, b.from - 2, b.from + 24, 1300, 90, EASE.out);
@@ -176,7 +176,7 @@ const Chip: React.FC<{f: number; b: Beat}> = ({f, b}) => {
   const o = prog(f, b.to - 12, b.to, EASE.in);
   if (f < b.from || f > b.to + 2) return null;
   return (
-    <div style={{position: 'absolute', top: FLOOR_Y + 66, left: 0, right: 0, display: 'flex', justifyContent: 'center'}}>
+    <div style={{position: 'absolute', top: FLOOR_Y + 150, left: 0, right: 0, display: 'flex', justifyContent: 'center'}}>
       <div style={{overflow: 'hidden', borderRadius: 50, padding: 4}}>
         <div
           style={{
@@ -225,31 +225,9 @@ export const S3Products: React.FC = () => {
 
   return (
     <AbsoluteFill style={{opacity: bgIn, overflow: 'hidden'}}>
-      <AbsoluteFill
-        style={{
-          background: `radial-gradient(ellipse 85% 55% at 50% 46%, #12A452 0%, ${COLORS.green} 42%, ${COLORS.greenDeep} 100%)`,
-        }}
-      />
-      <div
-        style={{
-          position: 'absolute',
-          left: 540 - 520,
-          top: FLOOR_Y - 140,
-          width: 1040,
-          height: 280,
-          borderRadius: '50%',
-          background: 'radial-gradient(ellipse at center, rgba(255,255,255,0.20), rgba(255,255,255,0) 68%)',
-        }}
-      />
-      <div
-        style={{
-          position: 'absolute',
-          top: FLOOR_Y + 40,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          background: 'linear-gradient(180deg, rgba(0,40,18,0) 0%, rgba(0,40,18,0.3) 100%)',
-        }}
+      <Img
+        src={staticFile('flow/fundo-podio.jpg')}
+        style={{position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${1.04 - f * 0.00012})`}}
       />
       <AbsoluteFill
         style={{

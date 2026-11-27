@@ -34,9 +34,11 @@ type Props = {
   build?: number;
   children: React.ReactNode;
   overlay?: React.ReactNode;
+  /** algo preso atrás do aparelho e que gira junto (ex.: a mão) */
+  behind?: React.ReactNode;
 };
 
-export const PhoneMockup: React.FC<Props> = ({rotX, rotY, rotZ, build = 1, children, overlay}) => {
+export const PhoneMockup: React.FC<Props> = ({rotX, rotY, rotZ, build = 1, children, overlay, behind}) => {
   const light = rotY * 2.2 + rotZ;
   const edgeLight = Math.max(0, Math.min(1, 0.55 + Math.sin(((rotY + 20) * Math.PI) / 180) * 0.6));
   const frameScale = 0.9 + 0.1 * build;
@@ -50,6 +52,7 @@ export const PhoneMockup: React.FC<Props> = ({rotX, rotY, rotZ, build = 1, child
         transform: `rotateX(${rotX}deg) rotateY(${rotY}deg) rotateZ(${rotZ}deg)`,
       }}
     >
+      {behind && <div style={{position: 'absolute', inset: 0, transform: `translateZ(${-PHONE.depth - 8}px)`}}>{behind}</div>}
       {/* traseira (render) */}
       <div
         style={{

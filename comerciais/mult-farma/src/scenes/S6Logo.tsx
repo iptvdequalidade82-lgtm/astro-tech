@@ -5,6 +5,7 @@ import {useThree} from '@react-three/fiber';
 import * as THREE from 'three';
 import {ASSETS, COLORS, FONT_DISPLAY, FONT_UI, HEIGHT, WIDTH} from '../config';
 import {EASE, lerp, pop, prog, settle} from '../lib/motion';
+import {LogoCard} from '../components/LogoCard';
 
 /**
  * CENA 06 — Assinatura.
@@ -15,9 +16,9 @@ import {EASE, lerp, pop, prog, settle} from '../lib/motion';
  * → mensagem), fechando o conceito do WhatsApp.
  */
 const HIT = 27;
-const LOGO_W = 960;
-const LOGO_H = LOGO_W * (450 / 1906);
-const LOGO_Y = 810;
+const LOGO_W = 820;
+const LOGO_H = LOGO_W * 0.4;
+const LOGO_Y = 780;
 const TARGET = new THREE.Vector3(0, ((960 - LOGO_Y) / 1920) * 7.28, 0);
 
 const makeRibbon = (phase: number, dir: number, tilt: number) => {
@@ -152,11 +153,12 @@ export const S6Logo: React.FC = () => {
 
   return (
     <AbsoluteFill
-      style={{
-        background: `radial-gradient(ellipse 90% 60% at 50% 40%, #0B9A4A 0%, ${COLORS.green} 45%, ${COLORS.greenDeep} 100%)`,
-        overflow: 'hidden',
-      }}
+      style={{background: '#04170D', overflow: 'hidden'}}
     >
+      <Img
+        src={staticFile('flow/fundo-raios.jpg')}
+        style={{position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${1.06 - f * 0.0002})`}}
+      />
       {/* vinheta + feixe que respira */}
       <AbsoluteFill
         style={{
@@ -211,26 +213,12 @@ export const S6Logo: React.FC = () => {
               opacity: Math.min(1, prog(f, HIT - 1, HIT + 6) * 1.3),
             }}
           >
-            <Img src={staticFile(ASSETS.logo)} style={{width: '100%', height: '100%'}} />
-            {[shine, shine2].map((s, i) => (
-              <div
-                key={i}
-                style={{
-                  position: 'absolute',
-                  inset: 0,
-                  WebkitMaskImage: `url(${staticFile(ASSETS.logo)})`,
-                  WebkitMaskSize: '100% 100%',
-                  background: `linear-gradient(105deg, rgba(255,255,255,0) ${lerp(-30, 120, s) - 10}%, rgba(255,255,255,0.85) ${lerp(-30, 120, s)}%, rgba(255,255,255,0) ${lerp(-30, 120, s) + 10}%)`,
-                  mixBlendMode: 'screen',
-                  opacity: s > 0 && s < 1 ? 1 : 0,
-                }}
-              />
-            ))}
+            <LogoCard width={LOGO_W} shine={shine > 0 && shine < 1 ? shine : shine2 > 0 && shine2 < 1 ? shine2 : -1} />
           </div>
         </div>
 
         {/* CTA — balão de conversa */}
-        <div style={{position: 'absolute', top: 1100, left: 0, right: 0, display: 'flex', justifyContent: 'center'}}>
+        <div style={{position: 'absolute', top: 1080, left: 0, right: 0, display: 'flex', justifyContent: 'center'}}>
           <div
             style={{
               position: 'relative',
@@ -302,7 +290,7 @@ export const S6Logo: React.FC = () => {
         </div>
 
         {/* @ */}
-        <div style={{position: 'absolute', top: 1258, left: 0, right: 0, display: 'flex', justifyContent: 'center'}}>
+        <div style={{position: 'absolute', top: 1236, left: 0, right: 0, display: 'flex', justifyContent: 'center'}}>
           <div style={{overflow: 'hidden', height: 64, display: 'flex', alignItems: 'center', gap: 16}}>
             <div style={{width: 60 * handle, height: 3, background: 'rgba(255,255,255,0.6)', borderRadius: 2}} />
             <div

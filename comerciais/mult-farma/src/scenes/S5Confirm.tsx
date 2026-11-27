@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
 import {COLORS, FONT_DISPLAY} from '../config';
 import {EASE, lerp, prog, settle, tw} from '../lib/motion';
 import {PHONE_H, PHONE_W, PhoneMockup} from '../components/PhoneMockup';
@@ -217,7 +217,9 @@ export const S5Confirm: React.FC = () => {
       </AbsoluteFill>
 
       {/* mergulho no verde da assinatura */}
-      <AbsoluteFill style={{background: BG_END, opacity: toGreen}} />
+      <AbsoluteFill style={{opacity: toGreen, background: '#04170D'}}>
+        <Img src={staticFile('flow/fundo-raios.jpg')} style={{width: '100%', height: '100%', objectFit: 'cover', transform: 'scale(1.06)'}} />
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
