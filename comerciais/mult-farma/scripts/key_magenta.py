@@ -48,6 +48,6 @@ if green_screen:
     G = G - gsp * 0.95
 out = np.dstack([np.clip(R2, 0, 255), np.clip(G, 0, 255), np.clip(B2, 0, 255), alpha * 255]).astype('uint8')
 o = Image.fromarray(out, 'RGBA')
-o = o.crop(o.getbbox())
+o = o if '--nocrop' in sys.argv else o.crop(o.getbbox())
 o.save(dst)
 print(dst, o.size)

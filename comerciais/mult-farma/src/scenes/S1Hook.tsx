@@ -191,8 +191,15 @@ export const S1Hook: React.FC = () => {
               opacity: glow,
             }}
           />
-          <Half src="flow/capsula-branca.png" off={halfOff} rot={-open * 14 - fling * 30} scale={halfScale} opacity={f >= 100 ? 0 : halfOpacity} dir={-1} blur={fling * 10} />
-          <Half src="flow/capsula-vermelha.png" off={halfOff} rot={open * 14 + fling * 30} scale={halfScale} opacity={f >= 100 ? 0 : halfOpacity} dir={1} blur={fling * 10} />
+          {/* cápsula do Flow em 3 estados: fechada → fresta com luz verde → explosão de luz */}
+          {[0, 1, 2].map((k) => {
+            const o0 = k === 0 ? 1 - prog(f, 86, 96) : k === 1 ? prog(f, 86, 96) * (1 - prog(f, 104, 110)) : prog(f, 104, 110);
+            return (
+              <div key={k} style={{position: 'absolute', left: -650, top: -380, width: 1300, height: 760, opacity: f >= 104 && k === 2 ? 0 : o0}}>
+                <Img src={staticFile(`flow/capsula-${k}.png`)} style={{width: '100%', height: '100%'}} />
+              </div>
+            );
+          })}
         </div>
       </AbsoluteFill>
 
@@ -244,11 +251,12 @@ export const S1Hook: React.FC = () => {
         </AbsoluteFill>
       )}
 
-      {/* metades da cápsula passam por cima do verde enquanto voam para fora */}
-      {f >= 100 && halfOpacity > 0 && (
-        <div style={{position: 'absolute', left: capX, top: capY, transform: `rotate(${capRot}deg) scale(${capScale})`}}>
-          <Half src="flow/capsula-branca.png" off={halfOff} rot={-open * 14 - fling * 30} scale={halfScale} opacity={halfOpacity} dir={-1} blur={fling * 10} />
-          <Half src="flow/capsula-vermelha.png" off={halfOff} rot={open * 14 + fling * 30} scale={halfScale} opacity={halfOpacity} dir={1} blur={fling * 10} />
+      {/* a explosão de luz da cápsula fica por cima do verde e se dissolve nele */}
+      {f >= 104 && f < 134 && (
+        <div style={{position: 'absolute', left: capX, top: capY, transform: `rotate(${capRot}deg) scale(${capScale * (1 + prog(f, 104, 134, EASE.out) * 0.8)})`, opacity: prog(f, 104, 110) * (1 - prog(f, 114, 134))}}>
+          <div style={{position: 'absolute', left: -650, top: -380, width: 1300, height: 760}}>
+            <Img src={staticFile('flow/capsula-2.png')} style={{width: '100%', height: '100%'}} />
+          </div>
         </div>
       )}
 

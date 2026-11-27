@@ -348,7 +348,7 @@ const useMotoTexture = () => {
   const [tex, setTex] = useState<THREE.Texture | null>(null);
   const [handle] = useState(() => delayRender('moto texture'));
   useEffect(() => {
-    new THREE.TextureLoader().load(staticFile('flow/moto.png'), (t) => {
+    new THREE.TextureLoader().load(staticFile('flow/moto-topo.png'), (t) => {
       t.colorSpace = THREE.SRGBColorSpace;
       t.anisotropy = 8;
       setTex(t);
@@ -569,7 +569,7 @@ const World: React.FC<{f: number}> = ({f}) => {
             <circleGeometry args={[0.75, 32]} />
             <meshBasicMaterial color="#000" transparent opacity={0.14 * (1 - dive)} depthWrite={false} />
           </mesh>
-          <sprite position={[0, 1.0 + Math.abs(Math.sin(f / 5)) * 0.06, 0]} scale={[2.3, 2.3 * (594 / 639), 1]} renderOrder={10}>
+          <sprite position={[0, 1.0 + Math.abs(Math.sin(f / 5)) * 0.06, 0]} scale={[2.4, 2.4 * (582 / 525), 1]} renderOrder={10}>
             <spriteMaterial map={tex} transparent depthTest={false} opacity={1 - prog(f, T.dive[0], T.dive[0] + 14)} />
           </sprite>
         </group>

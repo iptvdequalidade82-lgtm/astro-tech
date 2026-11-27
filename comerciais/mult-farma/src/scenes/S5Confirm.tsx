@@ -22,7 +22,7 @@ const BG_END = `radial-gradient(ellipse 90% 60% at 50% 38%, #14A856 0%, ${COLORS
 
 const T = {
   expand: [0, 24] as const,
-  phoneIn: 50,
+  phoneIn: 52,
   bagDrop: 12,
   bagAway: [38, 54] as const,
   msg: 78,
@@ -140,43 +140,29 @@ export const S5Confirm: React.FC = () => {
         }}
       />
 
-      {/* sacola da entrega */}
-      {bagOp > 0 && (
-        <>
-          <div
-            style={{
-              position: 'absolute',
-              left: 540 - 170,
-              top: 1238,
-              width: 340,
-              height: 60,
-              borderRadius: '50%',
-              background: 'radial-gradient(ellipse at center, rgba(0,30,12,0.35), rgba(0,30,12,0) 70%)',
-              filter: 'blur(8px)',
-              opacity: bagFall * (1 - away),
-              transform: `scaleX(${0.5 + 0.5 * bagFall})`,
-            }}
-          />
-          <div
-            style={{
-              position: 'absolute',
-              left: bagX - 145,
-              top: bagY - 275,
-              width: 290,
-              height: 535,
-              transformOrigin: '50% 100%',
-              transform: `scale(${bagS * (2 - squash)}, ${bagS * squash}) rotate(${lerp(-8, 0, bagFall) + away * 20}deg)`,
-              opacity: bagOp,
-            }}
-          >
-            <Img src={staticFile('flow/sacola.png')} style={{width: '100%', height: '100%'}} />
-            {/* sacola personalizada: símbolo + marca impressos na face frontal */}
-            <div style={{position: 'absolute', left: '7%', width: '58%', top: '44%', display: 'flex', flexDirection: 'column', alignItems: 'center', mixBlendMode: 'multiply'}}>
-              <Img src={staticFile(ASSETS.symbol)} style={{width: 74, height: 84, objectFit: 'contain'}} />
-              <Img src={staticFile(ASSETS.logo)} style={{width: '100%', height: 48, objectFit: 'contain', marginTop: 8}} />
-            </div>
+      {/* entrega: porta, mão do cliente e sacola personalizada (render do Flow).
+          A câmera avança devagar até a sacola e mergulha nela — o verde do outro lado é onde o celular chega. */}
+      {f >= 4 && f < 60 && (
+        <div
+          style={{
+            position: 'absolute',
+            left: 0,
+            top: -8,
+            width: 1080,
+            height: 1936,
+            transformOrigin: '60% 64%',
+            transform: `translateX(${lerp(60, 0, settle(f, 4, 90))}px) scale(${lerp(1.0, 1.12, prog(f, 4, 42, EASE.soft)) * (1 + prog(f, 40, 58, EASE.in) * 2.6)})`,
+            opacity: Math.min(prog(f, 4, 14), 1 - prog(f, 48, 58)),
+            filter: f > 42 ? `blur(${prog(f, 42, 58) * 14}px)` : undefined,
+          }}
+        >
+          <Img src={staticFile('flow/entrega.png')} style={{width: '100%', height: '100%'}} />
+          {/* marca impressa na sacola */}
+          <div style={{position: 'absolute', left: (345 / 768) * 1080, width: (230 / 768) * 1080, top: (800 / 1376) * 1936, display: 'flex', flexDirection: 'column', alignItems: 'center', mixBlendMode: 'multiply'}}>
+            <Img src={staticFile(ASSETS.symbol)} style={{width: 92, height: 104, objectFit: 'contain'}} />
+            <Img src={staticFile(ASSETS.logo)} style={{width: '100%', height: 64, objectFit: 'contain', marginTop: 8}} />
           </div>
-        </>
+        </div>
       )}
 
       {/* três planos com a mesma câmera: trás, aparelho, frente (ordem garantida) */}
