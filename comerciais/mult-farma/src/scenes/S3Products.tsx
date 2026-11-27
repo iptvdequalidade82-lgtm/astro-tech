@@ -109,7 +109,7 @@ const BigWord: React.FC<{f: number; b: Beat}> = ({f, b}) => {
           color: '#fff',
           transform: `translateX(${x}px)`,
           filter: fast ? `blur(${Math.min(10, Math.abs(v) / 8)}px)` : undefined,
-          textShadow: '0 30px 60px rgba(0,40,15,0.25)',
+          textShadow: '0 8px 24px rgba(0,40,15,0.12)',
         }}
       >
         {b.word}
@@ -144,7 +144,7 @@ const Product: React.FC<{f: number; b: Beat; it: Item; idx: number; bi: number}>
           width: it.w * 0.84 * depthScale,
           height: 52,
           borderRadius: '50%',
-          background: 'radial-gradient(ellipse at center, rgba(0,22,9,0.5), rgba(0,22,9,0) 70%)',
+          background: 'radial-gradient(ellipse at center, rgba(0,22,9,0.32), rgba(0,22,9,0) 70%)',
           filter: 'blur(9px)',
           transform: `scale(${Math.max(0, 1 - lift * 0.9) * (1 - bob / 220)})`,
           opacity: Math.max(0, 1 - lift),
@@ -158,7 +158,7 @@ const Product: React.FC<{f: number; b: Beat; it: Item; idx: number; bi: number}>
           width: it.w,
           height: it.h,
           transform: `translateZ(${it.z}px) rotateY(${ry}deg) rotateZ(${rz}deg)`,
-          filter: `drop-shadow(0 40px 40px rgba(0,30,12,0.32))${it.hero ? '' : ' brightness(0.95)'}`,
+          filter: `drop-shadow(0 10px 14px rgba(0,30,12,0.16))${it.hero ? '' : ' brightness(0.97)'}`,
         }}
       >
         {src ? (
@@ -192,7 +192,7 @@ const Chip: React.FC<{f: number; b: Beat}> = ({f, b}) => {
             alignItems: 'center',
             gap: 18,
             transform: `translateY(${(1 - p) * 130 - o * 130}%)`,
-            boxShadow: '0 16px 40px rgba(0,40,15,0.25)',
+            boxShadow: '0 6px 18px rgba(0,40,15,0.15)',
           }}
         >
           <span

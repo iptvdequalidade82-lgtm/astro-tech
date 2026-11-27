@@ -153,11 +153,33 @@ export const S6Logo: React.FC = () => {
 
   return (
     <AbsoluteFill
-      style={{background: '#04170D', overflow: 'hidden'}}
+      style={{background: `radial-gradient(ellipse 95% 62% at 50% 40%, #12A452 0%, ${COLORS.green} 48%, ${COLORS.greenDeep} 100%)`, overflow: 'hidden'}}
     >
-      <Img
-        src={staticFile('flow/fundo-raios.jpg')}
-        style={{position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${1.06 - f * 0.0002})`}}
+      {/* luzes suaves em profundidade (bokeh) que derivam devagar */}
+      {[
+        {x: 180, y: 360, r: 260, a: 0.10, sp: 0.35},
+        {x: 900, y: 520, r: 340, a: 0.08, sp: -0.25},
+        {x: 760, y: 1420, r: 300, a: 0.07, sp: 0.3},
+        {x: 240, y: 1320, r: 200, a: 0.09, sp: -0.4},
+      ].map((b, i) => (
+        <div
+          key={i}
+          style={{
+            position: 'absolute',
+            left: b.x - b.r + Math.sin(f / 90 + i) * 30,
+            top: b.y - b.r + f * b.sp,
+            width: b.r * 2,
+            height: b.r * 2,
+            borderRadius: '50%',
+            background: `radial-gradient(circle, rgba(255,255,255,${b.a}) 0%, rgba(255,255,255,0) 70%)`,
+          }}
+        />
+      ))}
+      {/* faixa de luz diagonal que atravessa uma vez, no impacto */}
+      <AbsoluteFill
+        style={{
+          background: `linear-gradient(115deg, rgba(255,255,255,0) ${lerp(-40, 140, prog(f, HIT - 4, HIT + 40, EASE.inOut)) - 14}%, rgba(255,255,255,0.12) ${lerp(-40, 140, prog(f, HIT - 4, HIT + 40, EASE.inOut))}%, rgba(255,255,255,0) ${lerp(-40, 140, prog(f, HIT - 4, HIT + 40, EASE.inOut)) + 14}%)`,
+        }}
       />
       {/* vinheta + feixe que respira */}
       <AbsoluteFill
@@ -168,7 +190,7 @@ export const S6Logo: React.FC = () => {
           opacity: prog(f, HIT, HIT + 30),
         }}
       />
-      <AbsoluteFill style={{background: 'radial-gradient(ellipse 70% 55% at 50% 42%, rgba(0,0,0,0) 55%, rgba(0,25,10,0.45) 100%)'}} />
+      <AbsoluteFill style={{background: 'radial-gradient(ellipse 70% 55% at 50% 42%, rgba(0,0,0,0) 55%, rgba(0,25,10,0.28) 100%)'}} />
 
       {/* 3D: fitas, órbitas, partículas */}
       <AbsoluteFill>
@@ -209,7 +231,7 @@ export const S6Logo: React.FC = () => {
               width: LOGO_W,
               height: LOGO_H,
               transform: `rotateX(${tilt}deg) scale(${0.6 + 0.4 * lp})`,
-              filter: `blur(${blur}px) drop-shadow(0 26px 40px rgba(0,30,12,0.5))`,
+              filter: `blur(${blur}px) drop-shadow(0 14px 22px rgba(0,30,12,0.22))`,
               opacity: Math.min(1, prog(f, HIT - 1, HIT + 6) * 1.3),
             }}
           >
@@ -227,7 +249,7 @@ export const S6Logo: React.FC = () => {
               borderRadius: 40,
               borderBottomLeftRadius: 10,
               background: '#FFFFFF',
-              boxShadow: '0 24px 60px rgba(0,30,12,0.4)',
+              boxShadow: '0 10px 26px rgba(0,30,12,0.2)',
               transform: `translateY(${(1 - bubbleIn) * 90}px) scale(${0.6 + 0.4 * bubbleIn})`,
               transformOrigin: '0% 100%',
               opacity: Math.min(1, bubbleIn * 1.6),

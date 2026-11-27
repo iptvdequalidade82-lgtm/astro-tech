@@ -476,7 +476,7 @@ export const S2Phone: React.FC = () => {
                     width: 419 * HAND.k,
                     height: 1021 * HAND.k,
                     opacity: handIn * (1 - exitP),
-                    filter: 'drop-shadow(-10px 20px 30px rgba(0,30,12,0.25))',
+                    filter: 'drop-shadow(-4px 8px 14px rgba(0,30,12,0.12))',
                   }}
                 >
                   <Img src={staticFile('flow/mao.png')} style={{width: '100%', height: '100%'}} />

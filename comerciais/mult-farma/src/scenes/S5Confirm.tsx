@@ -17,7 +17,7 @@ import {Bubble, ChatScreen} from './S2Phone';
  */
 const PIN_D = 600;
 const BG = `radial-gradient(ellipse 90% 60% at 50% 42%, #0FA14E 0%, ${COLORS.green} 45%, ${COLORS.greenDeep} 100%)`;
-const BG_END = `radial-gradient(ellipse 90% 60% at 50% 40%, #0B9A4A 0%, ${COLORS.green} 45%, ${COLORS.greenDeep} 100%)`;
+const BG_END = `radial-gradient(ellipse 95% 62% at 50% 40%, #12A452 0%, ${COLORS.green} 48%, ${COLORS.greenDeep} 100%)`;
 
 const T = {
   expand: [0, 24] as const,
@@ -67,9 +67,7 @@ const Line: React.FC<{
             whiteSpace: 'nowrap',
             color: stroke ? 'transparent' : color,
             WebkitTextStroke: stroke ? `3px ${color}` : undefined,
-            textShadow: stroke
-              ? undefined
-              : '1px 1px 0 #0A7A3A, 2px 2px 0 #08703A, 3px 3px 0 #076634, 4px 4px 0 #065C2F, 5px 5px 0 #05532A, 6px 6px 0 #044A25, 0 30px 50px rgba(0,30,12,0.45)',
+            textShadow: stroke ? undefined : '0 6px 18px rgba(0,40,18,0.18)',
             transform: `translateY(${(1 - mask) * 100}%) skewX(${(1 - mask) * -12}deg)`,
           }}
         >
@@ -94,8 +92,8 @@ export const S5Confirm: React.FC = () => {
   const rotY = lerp(205, -20, spin) + Math.sin(f / 50) * 2;
   const rotX = lerp(-18, 8, fly);
   const rotZ = lerp(28, -5, fly);
-  const sc = lerp(0.18, 0.66, fly);
-  const py = lerp(420, -20, fly);
+  const sc = lerp(0.18, 0.52, fly);
+  const py = lerp(420, -70, fly);
 
   // 4) órbita de câmera + 5) dolly
   const orbit = tw(f, 40, 190, 9, -9, EASE.soft);
@@ -140,10 +138,8 @@ export const S5Confirm: React.FC = () => {
             transform: `translateZ(${dolly}px) rotateY(${orbit}deg) rotateX(2deg)`,
           }}
         >
-          {/* camada de trás: contorno gigante */}
-          <Line f={f} at={T.l1 - 8} txt="CUIDADO" y={40} z={-900} fromZ={-1600} size={300} color="rgba(255,255,255,0.22)" stroke />
           {/* atrás do aparelho */}
-          <Line f={f} at={T.l1} txt="SEU CUIDADO," y={120} z={-380} fromZ={-900} size={150} color="#FFFFFF" />
+          <Line f={f} at={T.l1} txt="SEU CUIDADO," y={300} z={-160} fromZ={-900} size={128} color="#FFFFFF" />
 
         </div>
       </AbsoluteFill>
@@ -198,7 +194,7 @@ export const S5Confirm: React.FC = () => {
           }}
         >
           {/* na frente do aparelho */}
-          <Line f={f} at={T.l2} txt="ONDE VOCÊ" y={1060} z={240} fromZ={900} size={132} color="#FFFFFF" />
+          <Line f={f} at={T.l2} txt="ONDE VOCÊ" y={1262} z={120} fromZ={900} size={120} color="#FFFFFF" />
           <Line
             f={f}
             at={T.l3}
@@ -207,19 +203,17 @@ export const S5Confirm: React.FC = () => {
                 ESTIVER<span style={{color: COLORS.red}}>.</span>
               </>
             }
-            y={1190}
-            z={300}
+            y={1380}
+            z={140}
             fromZ={1000}
-            size={132}
+            size={120}
             color="#FFFFFF"
           />
         </div>
       </AbsoluteFill>
 
       {/* mergulho no verde da assinatura */}
-      <AbsoluteFill style={{opacity: toGreen, background: '#04170D'}}>
-        <Img src={staticFile('flow/fundo-raios.jpg')} style={{width: '100%', height: '100%', objectFit: 'cover', transform: 'scale(1.06)'}} />
-      </AbsoluteFill>
+      <AbsoluteFill style={{opacity: toGreen, background: BG_END}} />
     </AbsoluteFill>
   );
 };

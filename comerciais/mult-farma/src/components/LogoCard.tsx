@@ -14,7 +14,7 @@ export const LogoCard: React.FC<{width: number; shine?: number}> = ({width, shin
         height: h,
         borderRadius: width * 0.08,
         background: 'linear-gradient(180deg, #FFFFFF 0%, #F1F5F2 100%)',
-        boxShadow: '0 30px 70px rgba(0,25,10,0.45), inset 0 -4px 0 rgba(0,90,42,0.12)',
+        boxShadow: '0 10px 28px rgba(0,25,10,0.18), inset 0 -3px 0 rgba(0,90,42,0.08)',
         overflow: 'hidden',
       }}
     >

@@ -32,14 +32,17 @@ if green_screen:
         hole = ndimage.binary_dilation(hole, iterations=1)
         alpha[hole] = np.minimum(alpha[hole], np.clip((90 - grn[hole]) / 50, 0, 1))
 inner = bgmask & ~np.isin(lab, list(border))
-alpha[inner] = 1  # buracos internos que não são fundo voltam a ser opacos
+# (buracos internos com magenta puro continuam transparentes, ex.: vão entre os dedos)
 if green_screen:
     alpha[hole & (grn > 60)] = 0
 # despill
 m = np.minimum(R, B)
-spill = np.clip(m - G - 12, 0, None) * np.clip((1.0 - alpha) * 4, 0, 1)
-R2 = R - spill * 0.9
-B2 = B - spill * 0.9
+spill = np.clip(m - G, 0, None)  # despill total: só afeta pixels com R e B acima de G (magenta)
+R2 = R - spill
+B2 = B - spill
+# borda: encolhe 1 px e suaviza (remove o halo rosa)
+alpha = ndimage.grey_erosion(alpha, size=(3, 3))
+alpha = ndimage.gaussian_filter(alpha, 0.6)
 if green_screen:
     gsp = np.clip(G - np.maximum(R, B), 0, None)
     G = G - gsp * 0.95

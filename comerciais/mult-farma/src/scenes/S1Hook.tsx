@@ -174,7 +174,7 @@ export const S1Hook: React.FC = () => {
             left: capX,
             top: capY,
             transform: `perspective(1400px) rotateY(${capTiltY}deg) rotate(${capRot}deg) scale(${capScale * (1 - antic * 0.06)})`,
-            filter: 'drop-shadow(0 40px 40px rgba(0,40,15,0.25))',
+            filter: 'drop-shadow(0 14px 18px rgba(0,40,15,0.14))',
           }}
         >
           {/* brilho verde saindo do miolo */}
