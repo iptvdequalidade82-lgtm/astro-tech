@@ -1,5 +1,5 @@
-import React, {useMemo} from 'react';
-import {AbsoluteFill, useCurrentFrame} from 'remotion';
+import React, {useEffect, useMemo, useState} from 'react';
+import {AbsoluteFill, Img, continueRender, delayRender, staticFile, useCurrentFrame} from 'remotion';
 import {ThreeCanvas} from '@remotion/three';
 import {useThree} from '@react-three/fiber';
 import * as THREE from 'three';
@@ -342,15 +342,171 @@ const Moto: React.FC<{f: number}> = ({f}) => {
   );
 };
 
+/* ---------- textura da moto (carregada antes do frame ser capturado) ---------- */
+const MAP_IN = 118;
+const useMotoTexture = () => {
+  const [tex, setTex] = useState<THREE.Texture | null>(null);
+  const [handle] = useState(() => delayRender('moto texture'));
+  useEffect(() => {
+    new THREE.TextureLoader().load(staticFile('flow/moto.png'), (t) => {
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = 8;
+      setTex(t);
+      continueRender(handle);
+    });
+  }, [handle]);
+  return tex;
+};
+
+/* ---------- plano lateral 2D: a moto do Flow atravessa a cidade (parallax) ---------- */
+const rnd = (i: number) => {
+  const x = Math.sin(i * 91.3 + 17.7) * 43758.5453;
+  return x - Math.floor(x);
+};
+const ROAD_Y = 1390;
+const worldX = (f: number) => (f < 40 ? (22 * f * f) / 80 : 22 * (f - 20));
+
+const Building: React.FC<{x: number; w: number; h: number; tone: number; windows: boolean}> = ({x, w, h, tone, windows}) => (
+  <div
+    style={{
+      position: 'absolute',
+      left: x,
+      top: ROAD_Y - 90 - h,
+      width: w,
+      height: h,
+      borderRadius: '10px 10px 0 0',
+      background: `linear-gradient(90deg, hsl(140,12%,${tone}%) 0%, hsl(140,10%,${tone - 4}%) 100%)`,
+    }}
+  >
+    {windows &&
+      Array.from({length: Math.floor((h - 60) / 90)}, (_, r) =>
+        Array.from({length: Math.max(1, Math.floor((w - 40) / 70))}, (_, c) => (
+          <div
+            key={`${r}-${c}`}
+            style={{position: 'absolute', left: 26 + c * 70, top: 40 + r * 90, width: 38, height: 52, borderRadius: 6, background: 'rgba(0,90,42,0.10)'}}
+          />
+        ))
+      )}
+  </div>
+);
+
+const SideRide: React.FC<{f: number}> = ({f}) => {
+  const wx = worldX(f);
+  const exit = prog(f, MAP_IN - 12, MAP_IN + 18, EASE.in);
+  const far = useMemo(() => Array.from({length: 18}, (_, i) => ({x: i * 260 + rnd(i) * 80, w: 200 + rnd(i + 50) * 120, h: 380 + rnd(i + 90) * 420})), []);
+  const mid = useMemo(() => Array.from({length: 14}, (_, i) => ({x: 700 + i * 430 + rnd(i + 7) * 90, w: 300 + rnd(i + 30) * 120, h: 300 + rnd(i + 60) * 330})), []);
+  const trees = useMemo(() => Array.from({length: 22}, (_, i) => ({x: 900 + i * 330 + rnd(i + 3) * 120, r: 60 + rnd(i + 11) * 40})), []);
+  const motoIn = settle(f, 0, 70);
+  const motoX = lerp(150, 230, motoIn);
+  const bob = Math.sin(f / 3.2) * 2.5;
+  const tilt = lerp(-3, 0, motoIn) + Math.sin(f / 7) * 0.4;
+  if (exit >= 1) return null;
+  return (
+    <AbsoluteFill
+      style={{
+        overflow: 'hidden',
+        transform: `translateY(${exit * 1100}px) scale(${1 - exit * 0.12})`,
+        filter: exit > 0.02 ? `blur(${exit * 10}px)` : undefined,
+        opacity: 1 - exit * 0.6,
+        background: 'linear-gradient(180deg, #F4F8F5 0%, #E6EEE8 60%, #DCE6DF 100%)',
+      }}
+    >
+      {/* sol/luz */}
+      <div style={{position: 'absolute', left: 620, top: 520, width: 520, height: 520, borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,255,255,0.9), rgba(255,255,255,0) 70%)'}} />
+      {/* camada distante */}
+      <div style={{position: 'absolute', inset: 0, transform: `translateX(${-wx * 0.18}px)`}}>
+        {far.map((b, i) => (
+          <div key={i} style={{position: 'absolute', left: b.x, top: ROAD_Y - 90 - b.h, width: b.w, height: b.h, borderRadius: '8px 8px 0 0', background: 'hsl(140,14%,86%)'}} />
+        ))}
+      </div>
+      {/* camada média: farmácia de saída + prédios */}
+      <div style={{position: 'absolute', inset: 0, transform: `translateX(${-wx * 0.55}px)`}}>
+        {/* farmácia */}
+        <div style={{position: 'absolute', left: -60, top: ROAD_Y - 90 - 560, width: 620, height: 560, background: '#FFFFFF', borderRadius: '14px 14px 0 0'}}>
+          <div style={{position: 'absolute', left: 0, right: 0, top: 150, height: 70, background: COLORS.green}} />
+          <div style={{position: 'absolute', left: 60, right: 60, top: 260, bottom: 0, background: 'linear-gradient(180deg, #DDEBE2, #C9DCCF)', borderRadius: '10px 10px 0 0'}} />
+          <div
+            style={{
+              position: 'absolute',
+              left: 270,
+              top: 30,
+              width: 90,
+              height: 90,
+              background: COLORS.red,
+              clipPath: 'polygon(35% 0,65% 0,65% 35%,100% 35%,100% 65%,65% 65%,65% 100%,35% 100%,35% 65%,0 65%,0 35%,35% 35%)',
+            }}
+          />
+        </div>
+        {mid.map((b, i) => (
+          <Building key={i} x={b.x} w={b.w} h={b.h} tone={i % 3 === 0 ? 93 : 98} windows />
+        ))}
+      </div>
+      {/* calçada + rua */}
+      <div style={{position: 'absolute', left: 0, right: 0, top: ROAD_Y - 90, height: 90, background: '#EDF2EE'}} />
+      <div style={{position: 'absolute', left: 0, right: 0, top: ROAD_Y, height: 300, background: 'linear-gradient(180deg, #C4CEC7, #B6C1BA)'}} />
+      <div style={{position: 'absolute', left: 0, right: 0, top: ROAD_Y + 140, height: 10, transform: `translateX(${-(wx % 180)}px)`, width: 1400}}>
+        {Array.from({length: 9}, (_, i) => (
+          <div key={i} style={{position: 'absolute', left: i * 180, width: 90, height: 10, borderRadius: 5, background: 'rgba(255,255,255,0.9)'}} />
+        ))}
+      </div>
+      {/* árvores (perto) */}
+      <div style={{position: 'absolute', inset: 0, transform: `translateX(${-wx * 0.85}px)`}}>
+        {trees.map((tr, i) => (
+          <div key={i}>
+            <div style={{position: 'absolute', left: tr.x - 6, top: ROAD_Y - 90 - 70, width: 12, height: 80, background: '#7C8F82', borderRadius: 4}} />
+            <div style={{position: 'absolute', left: tr.x - tr.r, top: ROAD_Y - 90 - 70 - tr.r * 1.7, width: tr.r * 2, height: tr.r * 2, borderRadius: '50%', background: i % 2 ? '#3FA866' : '#2E8E52'}} />
+          </div>
+        ))}
+      </div>
+      {/* linhas de velocidade */}
+      {[0, 1, 2, 3].map((i) => {
+        const len = 140 + rnd(i) * 120;
+        const off = ((f * 38 + i * 260) % 1300) - 200;
+        return (
+          <div
+            key={i}
+            style={{
+              position: 'absolute',
+              left: motoX - off,
+              top: ROAD_Y - 330 + i * 70,
+              width: len,
+              height: 5,
+              borderRadius: 3,
+              background: 'linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.85))',
+              opacity: prog(f, 30, 50) * 0.8,
+            }}
+          />
+        );
+      })}
+      {/* sombra + moto */}
+      <div style={{position: 'absolute', left: motoX + 40, top: ROAD_Y + 70, width: 560, height: 46, borderRadius: '50%', background: 'radial-gradient(ellipse at center, rgba(0,30,12,0.28), rgba(0,30,12,0) 70%)', filter: 'blur(6px)'}} />
+      <div
+        style={{
+          position: 'absolute',
+          left: motoX,
+          top: ROAD_Y + 92 - 600,
+          width: 646,
+          height: 600,
+          transform: `translateY(${bob}px) rotate(${tilt}deg)`,
+          transformOrigin: '70% 95%',
+        }}
+      >
+        <Img src={staticFile('flow/moto.png')} style={{width: '100%', height: '100%'}} />
+      </div>
+    </AbsoluteFill>
+  );
+};
+
 /* ---------- câmera + cena ---------- */
 const World: React.FC<{f: number}> = ({f}) => {
   const route = useMemo(buildRoute, []);
   const {camera} = useThree();
 
-  const u = tw(f, 0, T.rideEnd, 0, 1, EASE.soft);
+  const u = tw(f, MAP_IN, T.rideEnd, 0.18, 1, EASE.soft);
   const pos = route.getPointAt(Math.min(0.9999, u));
   const tan = route.getTangentAt(Math.min(0.9999, u));
-  const heading = Math.atan2(-tan.x, -tan.z); // moto aponta para -z local
+  void tan;
+  const tex = useMotoTexture();
 
   // rota desenhada (tubo) com drawRange progressivo
   const tube = useMemo(() => new THREE.TubeGeometry(route as unknown as THREE.Curve<THREE.Vector3>, 400, 0.13, 10, false), [route]);
@@ -358,25 +514,16 @@ const World: React.FC<{f: number}> = ({f}) => {
   const idxCount = tube.index ? tube.index.count : 0;
   tube.setDrawRange(0, Math.floor((idxCount / 6) * draw) * 6);
 
-  // --- câmera ---
-  const crane = prog(f, T.crane[0], T.crane[1], EASE.inOut);
+  // --- câmera: começa já no alto (o plano lateral é 2D, ver SideRide) ---
+  const crane = 1;
   const dive = prog(f, T.dive[0], T.dive[1], EASE.inOut);
-  // A) acompanhamento 3/4 pelo lado direito da moto
-  const side = new THREE.Vector3(Math.cos(heading), 0, -Math.sin(heading)); // direita da moto
-  const back = new THREE.Vector3(Math.sin(heading), 0, Math.cos(heading));
-  const follow = pos
-    .clone()
-    .add(side.clone().multiplyScalar(3.4 - f * 0.008))
-    .add(back.clone().multiplyScalar(-4.4 + f * 0.012))
-    .add(new THREE.Vector3(0, 4.8 + f * 0.008, 0));
-  const followLook = pos.clone().add(new THREE.Vector3(0, 0.75, 0)).add(back.clone().multiplyScalar(-0.6));
-  // B) mapa (alto, levemente inclinado) — acompanha a moto suavemente
+  const rise = 1 - prog(f, MAP_IN - 10, MAP_IN + 34, EASE.out); // leve descida de câmera na entrada do mapa
   const mapLook = new THREE.Vector3(lerp(0.2, 1.4, prog(f, 196, 280)), 0, lerp(0.6, -5.0, prog(f, 150, 270, EASE.soft)));
-  const mapPos = mapLook.clone().add(new THREE.Vector3(0, 21, 5.5));
-  // C) mergulho no pino (vista de cima, pino no centro)
+  const mapPos = mapLook.clone().add(new THREE.Vector3(0, 21 + rise * 9, 5.5 + rise * 2));
   const pinLook = PIN.clone().add(new THREE.Vector3(0, 1.55, 0));
   const pinPos = pinLook.clone().add(new THREE.Vector3(0, 5.2, 0.02));
-
+  const follow = mapPos;
+  const followLook = mapLook;
   const cPos = follow.clone().lerp(mapPos, crane).lerp(pinPos, dive);
   const cLook = followLook.clone().lerp(mapLook, crane).lerp(pinLook, dive);
   camera.position.copy(cPos);
@@ -415,9 +562,18 @@ const World: React.FC<{f: number}> = ({f}) => {
         <meshBasicMaterial color={COLORS.green} />
       </mesh>
       <Pin f={f} />
-      <group position={[pos.x, 0, pos.z]} rotation-y={heading}>
-        <Moto f={f} />
-      </group>
+      {/* moto do Flow como sprite (sempre de frente para a câmera), estilo app de delivery */}
+      {tex && (
+        <group position={[pos.x, 0, pos.z]}>
+          <mesh rotation-x={-Math.PI / 2} position={[0, 0.04, 0]}>
+            <circleGeometry args={[0.75, 32]} />
+            <meshBasicMaterial color="#000" transparent opacity={0.14 * (1 - dive)} depthWrite={false} />
+          </mesh>
+          <sprite position={[0, 1.0 + Math.abs(Math.sin(f / 5)) * 0.06, 0]} scale={[2.3, 2.3 * (594 / 639), 1]} renderOrder={10}>
+            <spriteMaterial map={tex} transparent depthTest={false} opacity={1 - prog(f, T.dive[0], T.dive[0] + 14)} />
+          </sprite>
+        </group>
+      )}
     </>
   );
 };
@@ -429,7 +585,7 @@ export const S4Delivery: React.FC = () => {
 
   // texto cinético por cima do 3D
   const l1 = prog(f, 20, 46, EASE.snap);
-  const l1out = prog(f, 150, 166, EASE.in);
+  const l1out = prog(f, MAP_IN - 14, MAP_IN + 2, EASE.in);
   const l2 = prog(f, T.pinDrop + 6, T.pinDrop + 32, EASE.snap);
   const l2out = prog(f, T.dive[0] - 6, T.dive[0] + 12, EASE.in);
 
@@ -438,13 +594,12 @@ export const S4Delivery: React.FC = () => {
       <div
         style={{
           fontFamily: FONT_DISPLAY,
-          fontWeight: 900,
-          fontStyle: 'italic',
-          fontSize: 116,
+          fontWeight: 800,
+                    fontSize: 116,
           letterSpacing: -4,
           lineHeight: '150px',
           color,
-          transform: `translateY(${(1 - p) * 110 - o * 110}%) skewX(${(1 - p) * -10}deg)`,
+          transform: `translateY(${(1 - p) * 110 - o * 110}%)`,
         }}
       >
         {txt}
@@ -454,7 +609,8 @@ export const S4Delivery: React.FC = () => {
 
   return (
     <AbsoluteFill style={{background: '#E7EEE8', transform: `translateX(${enter}px)`}}>
-      <AbsoluteFill style={{filter: blurIn > 0.02 ? `blur(${blurIn * 8}px)` : undefined}}>
+      {f >= MAP_IN - 16 && (
+      <AbsoluteFill style={{opacity: prog(f, MAP_IN - 16, MAP_IN + 8), transform: `scale(${lerp(1.1, 1, prog(f, MAP_IN - 16, MAP_IN + 30, EASE.out))})`}}>
         <ThreeCanvas
           width={WIDTH}
           height={HEIGHT}
@@ -465,6 +621,10 @@ export const S4Delivery: React.FC = () => {
         >
           <World f={f} />
         </ThreeCanvas>
+      </AbsoluteFill>
+      )}
+      <AbsoluteFill style={{filter: blurIn > 0.02 ? `blur(${blurIn * 8}px)` : undefined}}>
+        <SideRide f={f} />
       </AbsoluteFill>
       {/* véu claro no topo para leitura do título */}
       <div

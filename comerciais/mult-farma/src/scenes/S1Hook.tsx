@@ -85,7 +85,7 @@ export const S1Hook: React.FC = () => {
   const rad = lerp(0, SCREEN.r, m);
 
   // --- logo ---
-  const lp = pop(f, 123, {damping: 12, stiffness: 160});
+  const lp = pop(f, 112, {damping: 13, stiffness: 150}); // nasce de dentro da cápsula
   const away = prog(f, 160, 186, EASE.in);
   const lscale = (0.55 + 0.45 * lp) * (1 + 0.035 * prog(f, 123, 160, EASE.soft)) * (1 - away * 0.5);
   const lopacity = Math.min(1, lp * 1.4) * (1 - away);
@@ -114,12 +114,12 @@ export const S1Hook: React.FC = () => {
         <div
           style={{
             position: 'absolute',
-            top: 300,
+            top: 620,
             width: '100%',
             display: 'flex',
             justifyContent: 'center',
             fontFamily: FONT_DISPLAY,
-            fontWeight: 900,
+            fontWeight: 800,
             fontSize: 170,
             letterSpacing: -6,
             color: COLORS.greenInk,
@@ -254,7 +254,7 @@ export const S1Hook: React.FC = () => {
 
       {/* logo */}
       {f >= 123 && (
-        <div style={{position: 'absolute', left: 540 - 380, top: 960 - 152, transform: `scale(${lscale}) translateY(${away * -80}px)`, opacity: lopacity}}>
+        <div style={{position: 'absolute', left: 540 - 380, top: 960 - 152, transform: `translateY(${(1 - Math.min(1, lp)) * 120}px) scale(${lscale}) translateY(${away * -80}px)`, opacity: lopacity}}>
           <LogoCard width={760} shine={prog(f, 132, 160, EASE.inOut)} />
         </div>
       )}

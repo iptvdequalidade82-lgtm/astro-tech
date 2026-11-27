@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
-import {COLORS, FONT_DISPLAY} from '../config';
+import {ASSETS, COLORS, FONT_DISPLAY} from '../config';
 import {EASE, lerp, pop, prog, settle, tw} from '../lib/motion';
 import {PHONE_H, PHONE_W, PhoneMockup} from '../components/PhoneMockup';
 import {Bubble, ChatScreen} from './S2Phone';
@@ -18,7 +18,7 @@ import {Bubble, ChatScreen} from './S2Phone';
  */
 const PIN_D = 600;
 const BG = `radial-gradient(ellipse 90% 60% at 50% 42%, #0FA14E 0%, ${COLORS.green} 45%, ${COLORS.greenDeep} 100%)`;
-const BG_END = `radial-gradient(ellipse 95% 62% at 50% 40%, #12A452 0%, ${COLORS.green} 48%, ${COLORS.greenDeep} 100%)`;
+const BG_END = `radial-gradient(ellipse 90% 60% at 50% 38%, #14A856 0%, ${COLORS.green} 46%, ${COLORS.greenDeep} 100%)`;
 
 const T = {
   expand: [0, 24] as const,
@@ -62,16 +62,15 @@ const Line: React.FC<{
         <div
           style={{
             fontFamily: FONT_DISPLAY,
-            fontWeight: 900,
-            fontStyle: 'italic',
-            fontSize: size,
+            fontWeight: 800,
+                        fontSize: size,
             letterSpacing: -size * 0.035,
             lineHeight: 1.05,
             whiteSpace: 'nowrap',
             color: stroke ? 'transparent' : color,
             WebkitTextStroke: stroke ? `3px ${color}` : undefined,
             textShadow: stroke ? undefined : '0 6px 18px rgba(0,40,18,0.18)',
-            transform: `translateY(${(1 - mask) * 100}%) skewX(${(1 - mask) * -12}deg)`,
+            transform: `translateY(${(1 - mask) * 100}%)`,
           }}
         >
           {txt}
@@ -171,6 +170,11 @@ export const S5Confirm: React.FC = () => {
             }}
           >
             <Img src={staticFile('flow/sacola.png')} style={{width: '100%', height: '100%'}} />
+            {/* sacola personalizada: símbolo + marca impressos na face frontal */}
+            <div style={{position: 'absolute', left: '7%', width: '58%', top: '44%', display: 'flex', flexDirection: 'column', alignItems: 'center', mixBlendMode: 'multiply'}}>
+              <Img src={staticFile(ASSETS.symbol)} style={{width: 74, height: 84, objectFit: 'contain'}} />
+              <Img src={staticFile(ASSETS.logo)} style={{width: '100%', height: 48, objectFit: 'contain', marginTop: 8}} />
+            </div>
           </div>
         </>
       )}
@@ -262,7 +266,6 @@ export const S5Confirm: React.FC = () => {
 
       {/* mergulho no verde da assinatura */}
       <AbsoluteFill style={{opacity: toGreen, background: BG_END}}>
-        <Img src={staticFile('flow/fundo-final.jpg')} style={{width: '100%', height: '100%', objectFit: 'cover', transform: 'scale(1.08)'}} />
       </AbsoluteFill>
     </AbsoluteFill>
   );

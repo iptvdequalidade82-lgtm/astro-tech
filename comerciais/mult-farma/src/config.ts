@@ -37,7 +37,7 @@ export const COLORS = {
   waOut: '#D9FDD3',
 } as const;
 
-export const FONT_DISPLAY = 'Montserrat, sans-serif';
+export const FONT_DISPLAY = '"Inter Tight", Inter, sans-serif'; // família única: Inter Tight (títulos) + Inter (interface)
 export const FONT_UI = 'Inter, sans-serif';
 
 /**

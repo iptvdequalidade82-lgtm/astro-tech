@@ -163,7 +163,7 @@ export const ChatScreen: React.FC<{f: number; extra?: React.ReactNode}> = ({f, e
           overflow: 'hidden',
         }}
       >
-        <div style={{display: 'flex', justifyContent: 'center', margin: '0 0 auto', paddingTop: 22}}>
+        <div style={{display: 'flex', justifyContent: 'center', margin: 0, paddingTop: 22}}>
           <div
             style={{
               background: '#fff',
@@ -177,6 +177,23 @@ export const ChatScreen: React.FC<{f: number; extra?: React.ReactNode}> = ({f, e
             }}
           >
             HOJE
+          </div>
+        </div>
+        <div style={{display: 'flex', justifyContent: 'center', margin: '14px 40px auto'}}>
+          <div
+            style={{
+              background: '#FFF3C4',
+              borderRadius: 14,
+              padding: '12px 18px',
+              fontFamily: FONT_UI,
+              fontSize: 17,
+              lineHeight: 1.35,
+              color: '#54656F',
+              textAlign: 'center',
+              opacity: prog(f, 66, 86),
+            }}
+          >
+            🔒 As mensagens e as ligações são protegidas com a criptografia de ponta a ponta.
           </div>
         </div>
         {m1 > 0.001 && (
@@ -425,13 +442,12 @@ export const S2Phone: React.FC = () => {
               <div
                 style={{
                   fontFamily: FONT_DISPLAY,
-                  fontWeight: 900,
-                  fontStyle: 'italic',
-                  fontSize: 120,
+                  fontWeight: 800,
+                                    fontSize: 120,
                   letterSpacing: -4,
                   lineHeight: '132px',
                   color: l.color,
-                  transform: `translateY(${(1 - p) * 110 - titleExit * 160}%) skewX(${(1 - p) * -10}deg)`,
+                  transform: `translateY(${(1 - p) * 110 - titleExit * 160}%)`,
                 }}
               >
                 {l.txt}
