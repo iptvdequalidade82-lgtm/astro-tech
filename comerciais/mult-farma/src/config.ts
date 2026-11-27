@@ -48,7 +48,7 @@ export const FONT_UI = 'Inter, sans-serif';
 export const ASSETS = {
   logo: 'brand/logo-multfarma.png', // logo oficial enviado (sem símbolo)
   logoRatio: 1800 / 1200,
-  symbol: 'brand/simbolo-multfarma-TEMP.png',
+  symbol: 'brand/simbolo-multfarma.png', // símbolo oficial (enviado em amarelo; aplicado em verde)
 };
 
 /**

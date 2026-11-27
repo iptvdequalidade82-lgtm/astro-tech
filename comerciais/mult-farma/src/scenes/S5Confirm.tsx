@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
 import {COLORS, FONT_DISPLAY} from '../config';
-import {EASE, lerp, prog, settle, tw} from '../lib/motion';
+import {EASE, lerp, pop, prog, settle, tw} from '../lib/motion';
 import {PHONE_H, PHONE_W, PhoneMockup} from '../components/PhoneMockup';
 import {Bubble, ChatScreen} from './S2Phone';
 
@@ -9,6 +9,7 @@ import {Bubble, ChatScreen} from './S2Phone';
  * CENA 05 — "Seu cuidado, onde você estiver."
  * Fecha a história no mesmo lugar onde ela começou: a conversa.
  * 1) a cabeça verde do pino (vista de cima) se expande e vira o fundo;
+ * 1b) a sacola da entrega cai no centro, assenta com mola e voa para dentro do chat;
  * 2) o celular atravessa o espaço girando (mostra a traseira) e pousa em 3/4;
  * 3) a Mult Farma confirma a entrega no chat;
  * 4) a frase se monta em camadas de profundidade — atrás e na frente do aparelho —
@@ -21,8 +22,10 @@ const BG_END = `radial-gradient(ellipse 95% 62% at 50% 40%, #12A452 0%, ${COLORS
 
 const T = {
   expand: [0, 24] as const,
-  phoneIn: 10,
-  msg: 62,
+  phoneIn: 32,
+  bagDrop: 16,
+  bagAway: [44, 62] as const,
+  msg: 60,
   l1: 84,
   l2: 98,
   l3: 108,
@@ -102,6 +105,16 @@ export const S5Confirm: React.FC = () => {
 
   const msgP = settle(f, T.msg, 200);
 
+  // sacola: cai, assenta (squash) e voa encolhendo até o balão do chat
+  const bagFall = settle(f, T.bagDrop, 160);
+  const bagSq = pop(f, T.bagDrop + 9, {damping: 9, stiffness: 220});
+  const away = prog(f, T.bagAway[0], T.bagAway[1], EASE.inOut);
+  const bagX = lerp(540, 470, away);
+  const bagY = lerp(lerp(-500, 1000, bagFall), 1130, away);
+  const bagS = lerp(1, 0.08, away);
+  const bagOp = f < T.bagDrop ? 0 : 1 - prog(f, T.bagAway[1] - 6, T.bagAway[1]);
+  const squash = f > T.bagDrop + 9 ? 1 + (1 - bagSq) * 0.12 : 1;
+
   return (
     <AbsoluteFill style={{overflow: 'hidden'}}>
       {/* fundo verde nasce do pino */}
@@ -127,6 +140,41 @@ export const S5Confirm: React.FC = () => {
           opacity: ex,
         }}
       />
+
+      {/* sacola da entrega */}
+      {bagOp > 0 && (
+        <>
+          <div
+            style={{
+              position: 'absolute',
+              left: 540 - 200,
+              top: 1260,
+              width: 400,
+              height: 60,
+              borderRadius: '50%',
+              background: 'radial-gradient(ellipse at center, rgba(0,30,12,0.35), rgba(0,30,12,0) 70%)',
+              filter: 'blur(8px)',
+              opacity: bagFall * (1 - away),
+              transform: `scaleX(${0.5 + 0.5 * bagFall})`,
+            }}
+          />
+          <div
+            style={{
+              position: 'absolute',
+              left: bagX - 180,
+              top: bagY - 260,
+              width: 360,
+              height: 520,
+              transformOrigin: '50% 100%',
+              transform: `scale(${bagS * (2 - squash)}, ${bagS * squash}) rotate(${lerp(-8, 0, bagFall) + away * 20}deg)`,
+              opacity: bagOp,
+              filter: 'drop-shadow(0 10px 14px rgba(0,30,12,0.18))',
+            }}
+          >
+            <Img src={staticFile('flow/sacola.png')} style={{width: '100%', height: '100%'}} />
+          </div>
+        </>
+      )}
 
       {/* três planos com a mesma câmera: trás, aparelho, frente (ordem garantida) */}
       <AbsoluteFill style={{perspective: 1600, perspectiveOrigin: '50% 48%'}}>
@@ -163,6 +211,7 @@ export const S5Confirm: React.FC = () => {
               height: PHONE_H,
               transformStyle: 'preserve-3d',
               transform: `translate3d(0, ${py}px, 0) scale(${sc})`,
+              opacity: f < T.phoneIn ? 0 : 1,
             }}
           >
             <PhoneMockup rotX={rotX} rotY={rotY} rotZ={rotZ}>
@@ -213,7 +262,9 @@ export const S5Confirm: React.FC = () => {
       </AbsoluteFill>
 
       {/* mergulho no verde da assinatura */}
-      <AbsoluteFill style={{opacity: toGreen, background: BG_END}} />
+      <AbsoluteFill style={{opacity: toGreen, background: BG_END}}>
+        <Img src={staticFile('flow/fundo-final.jpg')} style={{width: '100%', height: '100%', objectFit: 'cover', transform: 'scale(1.08)'}} />
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };

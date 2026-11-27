@@ -155,26 +155,10 @@ export const S6Logo: React.FC = () => {
     <AbsoluteFill
       style={{background: `radial-gradient(ellipse 95% 62% at 50% 40%, #12A452 0%, ${COLORS.green} 48%, ${COLORS.greenDeep} 100%)`, overflow: 'hidden'}}
     >
-      {/* luzes suaves em profundidade (bokeh) que derivam devagar */}
-      {[
-        {x: 180, y: 360, r: 260, a: 0.10, sp: 0.35},
-        {x: 900, y: 520, r: 340, a: 0.08, sp: -0.25},
-        {x: 760, y: 1420, r: 300, a: 0.07, sp: 0.3},
-        {x: 240, y: 1320, r: 200, a: 0.09, sp: -0.4},
-      ].map((b, i) => (
-        <div
-          key={i}
-          style={{
-            position: 'absolute',
-            left: b.x - b.r + Math.sin(f / 90 + i) * 30,
-            top: b.y - b.r + f * b.sp,
-            width: b.r * 2,
-            height: b.r * 2,
-            borderRadius: '50%',
-            background: `radial-gradient(circle, rgba(255,255,255,${b.a}) 0%, rgba(255,255,255,0) 70%)`,
-          }}
-        />
-      ))}
+      <Img
+        src={staticFile('flow/fundo-final.jpg')}
+        style={{position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${1.08 - f * 0.00025}) rotate(${f * 0.006}deg)`}}
+      />
       {/* faixa de luz diagonal que atravessa uma vez, no impacto */}
       <AbsoluteFill
         style={{
