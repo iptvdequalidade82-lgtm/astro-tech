@@ -70,7 +70,7 @@ const Word: React.FC<{f: number; b: Beat; cx: number}> = ({f, b, cx}) => {
         fontSize: 210,
         letterSpacing: -8,
         lineHeight: 1,
-        color: '#FFFFFF',
+        color: COLORS.green,
         whiteSpace: 'nowrap',
       }}
     >
@@ -97,10 +97,10 @@ const Product: React.FC<{f: number; b: Beat; it: Item; cx: number; idx: number}>
   const float = Math.sin((f + it.phase * 40) / 32) * 12;
   const rz = lerp(it.rz + (it.x > 0 ? 14 : -14), it.rz, land) + Math.sin((f + it.phase * 30) / 45) * 1.4;
   const blur = Math.min(10, Math.abs(camSpeed(f)) / 6);
-  const scale = it.z > 0 ? 1.04 : it.z < 0 ? 0.92 : 1;
+  const scale = (it.z > 0 ? 1.04 : it.z < 0 ? 0.92 : 1) * 1.18; // produtos maiores na tela
   const w = it.w * scale;
   const h = it.h * scale;
-  const top = 900 + it.y - it.h / 2 + enterY + float;
+  const top = 930 + it.y - (it.h * 1.18) / 2 + enterY + float;
   const lift = Math.max(0, FLOOR_Y - (top + h));
   const shadowK = Math.max(0, 1 - lift / 260);
   const shine = lerp(-30, 130, prog(f, st + 14, st + 46, EASE.inOut));
@@ -145,7 +145,7 @@ const Product: React.FC<{f: number; b: Beat; it: Item; cx: number; idx: number}>
           height: h,
           transform: `scaleY(-1) rotate(${-rz}deg)`,
           transformOrigin: '50% 0%',
-          opacity: 0.14 * land,
+          opacity: 0.22 * land,
           WebkitMaskImage: 'linear-gradient(0deg, rgba(0,0,0,0) 75%, rgba(0,0,0,1) 100%)',
           filter: `blur(${2 + blur}px)`,
         }}
@@ -187,10 +187,10 @@ export const S3Products: React.FC = () => {
   const bgIn = prog(f, 4, 14, EASE.soft);
 
   return (
-    <AbsoluteFill style={{opacity: bgIn, overflow: 'hidden', background: COLORS.greenDeep}}>
+    <AbsoluteFill style={{opacity: bgIn, overflow: 'hidden', background: '#F3F6F3'}}>
       <AbsoluteFill
         style={{
-          background: `radial-gradient(ellipse 70% 45% at 50% 38%, #1DB463 0%, #0E9A4B 38%, ${COLORS.green} 62%, ${COLORS.greenDeep} 100%)`,
+          background: 'radial-gradient(ellipse 75% 50% at 50% 40%, #FFFFFF 0%, #F4F7F4 55%, #E3EAE4 100%)',
         }}
       />
       <div
@@ -200,7 +200,7 @@ export const S3Products: React.FC = () => {
           right: 0,
           top: FLOOR_Y - 60,
           bottom: 0,
-          background: 'linear-gradient(180deg, rgba(0,60,28,0) 0%, rgba(0,60,28,0.25) 12%, rgba(0,40,18,0.55) 100%)',
+          background: 'linear-gradient(180deg, rgba(210,222,213,0) 0%, rgba(210,222,213,0.55) 10%, rgba(196,210,200,0.9) 100%)',
         }}
       />
       <div
@@ -211,7 +211,7 @@ export const S3Products: React.FC = () => {
           width: 1120,
           height: 220,
           borderRadius: '50%',
-          background: 'radial-gradient(ellipse at center, rgba(255,255,255,0.15), rgba(255,255,255,0) 70%)',
+          background: 'radial-gradient(ellipse at center, rgba(255,255,255,0.9), rgba(255,255,255,0) 70%)',
         }}
       />
       {BEATS.map((b, i) => (
@@ -236,10 +236,35 @@ export const S3Products: React.FC = () => {
               width: r * 2,
               height: r * 2,
               borderRadius: '50%',
-              background: 'radial-gradient(circle, rgba(255,255,255,0.2), rgba(255,255,255,0) 70%)',
+              background: 'radial-gradient(circle, rgba(0,132,61,0.07), rgba(0,132,61,0) 70%)',
               filter: 'blur(3px)',
             }}
           />
+        );
+      })}
+      {/* máscara por objeto: o produto da próxima categoria passa rente à câmera e revela o novo set */}
+      {[
+        {slot: 'belezaHero', a: 90, b: 124, w: 1500},
+        {slot: 'higieneApoio', a: 186, b: 220, w: 1100},
+      ].map((wp, i) => {
+        const src = PRODUCT_IMAGES[wp.slot];
+        if (!src || f < wp.a || f > wp.b) return null;
+        const p = prog(f, wp.a, wp.b, EASE.inOut);
+        return (
+          <div
+            key={i}
+            style={{
+              position: 'absolute',
+              left: lerp(1150, -wp.w - 150, p),
+              top: 960 - wp.w * 0.62,
+              width: wp.w,
+              height: wp.w * 1.24,
+              transform: `rotate(${lerp(-12, 10, p)}deg)`,
+              filter: 'blur(7px)',
+            }}
+          >
+            <Img src={staticFile(src)} style={{width: '100%', height: '100%', objectFit: 'contain'}} />
+          </div>
         );
       })}
     </AbsoluteFill>

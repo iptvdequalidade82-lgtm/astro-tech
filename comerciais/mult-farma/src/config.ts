@@ -74,6 +74,8 @@ export const NARRATION_FILE: string | null = null; // não usado: a narração e
 /** Take gerado no ElevenLabs (voz "Mateus", eleven_v4), normalizado a -14 LUFS.
  *  Cada fala é um trecho [inSec, outSec] do arquivo, posicionado no frame `from`. */
 export const NARRATION_TAKE = 'audio/narracao.wav';
+/** V10: versão só visual (sem narração, trilha ou efeitos). Mude para true para religar a voz. */
+export const AUDIO_ENABLED = false;
 export const NARRATION: {from: number; text: string; inSec: number; outSec: number; file: string | null}[] = [
   {from: s(0.3), text: 'Precisou de alguma coisa da farmácia?', inSec: 0.0, outSec: 1.95, file: null},
   {from: s(3.4), text: 'Chama a Mult Farma no WhatsApp.', inSec: 2.12, outSec: 3.88, file: null},

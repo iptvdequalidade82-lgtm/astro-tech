@@ -1,147 +1,58 @@
 import React from 'react';
 import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
-import {ASSETS, COLORS, FONT_DISPLAY} from '../config';
-import {EASE, lerp, pop, prog, settle, tw} from '../lib/motion';
-import {PHONE_H, PHONE_W, PhoneMockup} from '../components/PhoneMockup';
-import {Bubble, ChatScreen} from './S2Phone';
+import {ASSETS, COLORS, FONT_DISPLAY, FONT_UI} from '../config';
+import {EASE, lerp, pop, prog, settle} from '../lib/motion';
 
 /**
- * CENA 05 — "Seu cuidado, onde você estiver."
- * Fecha a história no mesmo lugar onde ela começou: a conversa.
- * 1) a cabeça verde do pino (vista de cima) se expande e vira o fundo;
- * 1b) a sacola da entrega cai no centro, assenta com mola e voa para dentro do chat;
- * 2) o celular atravessa o espaço girando (mostra a traseira) e pousa em 3/4;
- * 3) a Mult Farma confirma a entrega no chat;
- * 4) a frase se monta em camadas de profundidade — atrás e na frente do aparelho —
- *    com a câmera orbitando (parallax real entre as camadas);
- * 5) dolly-in: a câmera atravessa a tipografia e mergulha no verde da assinatura.
+ * CENA 05 — Entrega concluída.
+ * 1) a cabeça do pino (vista de cima) se abre e vira o fundo verde;
+ * 2) na porta, a sacola Mult Farma é entregue; a câmera avança e atravessa a sacola;
+ * 3) do outro lado, a sacola pousa com peso (antecipação, achatamento, balanço que
+ *    amortece) e o selo "Pedido entregue" nasce do próprio balanço;
+ * 4) "Seu cuidado, onde você estiver." se monta acima;
+ * 5) a câmera avança até a marca impressa na sacola — corte por continuidade para a assinatura.
  */
 const PIN_D = 600;
-const BG = `radial-gradient(ellipse 90% 60% at 50% 42%, #0FA14E 0%, ${COLORS.green} 45%, ${COLORS.greenDeep} 100%)`;
-const BG_END = `radial-gradient(ellipse 90% 60% at 50% 38%, #14A856 0%, ${COLORS.green} 46%, ${COLORS.greenDeep} 100%)`;
-
-const T = {
-  expand: [0, 24] as const,
-  phoneIn: 52,
-  bagDrop: 12,
-  bagAway: [38, 54] as const,
-  msg: 78,
-  l1: 84,
-  l2: 98,
-  l3: 108,
-  dolly: [146, 184] as const,
-};
-
-const Line: React.FC<{
-  f: number;
-  at: number;
-  txt: React.ReactNode;
-  y: number;
-  z: number;
-  size: number;
-  color: string;
-  fromZ: number;
-  stroke?: boolean;
-}> = ({f, at, txt, y, z, size, color, fromZ, stroke}) => {
-  const p = settle(f, at, 120);
-  const mask = prog(f, at, at + 26, EASE.snap);
-  if (f < at - 1) return null;
-  return (
-    <div
-      style={{
-        position: 'absolute',
-        top: y,
-        left: -200,
-        width: 1480,
-        textAlign: 'center',
-        transform: `translateZ(${lerp(fromZ, z, p)}px)`,
-        opacity: Math.min(1, mask * 1.6),
-      }}
-    >
-      <div style={{overflow: 'hidden', display: 'inline-block', padding: '0 30px'}}>
-        <div
-          style={{
-            fontFamily: FONT_DISPLAY,
-            fontWeight: 800,
-                        fontSize: size,
-            letterSpacing: -size * 0.035,
-            lineHeight: 1.05,
-            whiteSpace: 'nowrap',
-            color: stroke ? 'transparent' : color,
-            WebkitTextStroke: stroke ? `3px ${color}` : undefined,
-            textShadow: stroke ? undefined : '0 6px 18px rgba(0,40,18,0.18)',
-            transform: `translateY(${(1 - mask) * 100}%)`,
-          }}
-        >
-          {txt}
-        </div>
-      </div>
-    </div>
-  );
-};
+const GREEN = `linear-gradient(180deg, #0C9A4C 0%, ${COLORS.green} 55%, #00753A 100%)`;
+const BAG = {w: 470, h: 784, cy: 1030};
+const LOGO_ON_BAG = {x: 540, y: BAG.cy - BAG.h / 2 + BAG.h * 0.6}; // centro da marca na face da sacola
 
 export const S5Confirm: React.FC = () => {
   const f = useCurrentFrame();
 
   // 1) pino → fundo
-  const ex = prog(f, T.expand[0], T.expand[1], EASE.inOut);
+  const ex = prog(f, 0, 22, EASE.inOut);
   const pinR = lerp(PIN_D / 2, 1500, ex);
-  const dot = 1 - prog(f, 2, 16, EASE.in);
+  const dot = 1 - prog(f, 2, 14, EASE.in);
 
-  // 2) celular voando
-  const fly = settle(f, T.phoneIn, 62);
-  const spin = settle(f, T.phoneIn, 48);
-  const rotY = lerp(205, -20, spin) + Math.sin(f / 50) * 2;
-  const rotX = lerp(-18, 8, fly);
-  const rotZ = lerp(28, -5, fly);
-  const sc = lerp(0.18, 0.52, fly);
-  const py = lerp(420, -70, fly);
+  // 3) sacola pousa
+  const drop = prog(f, 56, 74, EASE.in);
+  const land = pop(f, 74, {damping: 9, stiffness: 240});
+  const sway = f >= 74 ? Math.sin((f - 74) / 6) * 5 * Math.exp(-(f - 74) / 22) : 0;
+  const squash = f >= 74 ? 1 + (1 - land) * 0.08 : 1;
+  const bagY = f < 74 ? lerp(-900, 0, drop) : 0;
 
-  // 4) órbita de câmera + 5) dolly
-  const orbit = tw(f, 40, 190, 9, -9, EASE.soft);
-  const dolly = tw(f, T.dolly[0], T.dolly[1], 0, 1450, EASE.in);
-  const toGreen = prog(f, 162, 180, EASE.inOut);
+  // selo
+  const seal = pop(f, 86, {damping: 12, stiffness: 180});
+  const check = prog(f, 96, 112, EASE.out);
+  const ring = prog(f, 92, 132, EASE.out);
 
-  const msgP = settle(f, T.msg, 200);
+  // texto
+  const l1 = prog(f, 104, 130, EASE.snap);
+  const l2 = prog(f, 112, 138, EASE.snap);
 
-  // sacola: cai, assenta (squash) e voa encolhendo até o balão do chat
-  const bagFall = settle(f, T.bagDrop, 160);
-  const bagSq = pop(f, T.bagDrop + 9, {damping: 9, stiffness: 220});
-  const away = prog(f, T.bagAway[0], T.bagAway[1], EASE.inOut);
-  const bagX = lerp(540, 470, away);
-  const bagY = lerp(lerp(-500, 1000, bagFall), 1130, away);
-  const bagS = lerp(1, 0.08, away);
-  const bagOp = f < T.bagDrop ? 0 : 1 - prog(f, T.bagAway[1] - 6, T.bagAway[1]);
-  const squash = f > T.bagDrop + 9 ? 1 + (1 - bagSq) * 0.12 : 1;
+  // 5) mergulho na marca da sacola
+  const dolly = prog(f, 150, 192, EASE.in);
+  const zoom = 1 + dolly * dolly * 9;
+  const uiOut = prog(f, 148, 162, EASE.in);
+  const toWhite = prog(f, 176, 194, EASE.inOut);
 
   return (
     <AbsoluteFill style={{overflow: 'hidden'}}>
-      {/* fundo verde nasce do pino */}
-      <AbsoluteFill style={{background: BG, clipPath: `circle(${pinR}px at 540px 960px)`}} />
-      {/* miolo branco do pino some */}
-      <div
-        style={{
-          position: 'absolute',
-          left: 540 - 120 * dot,
-          top: 960 - 120 * dot,
-          width: 240 * dot,
-          height: 240 * dot,
-          borderRadius: '50%',
-          background: '#fff',
-        }}
-      />
-      {/* luz de fundo que gira lentamente */}
-      <AbsoluteFill
-        style={{
-          background:
-            'conic-gradient(from 210deg at 50% 45%, rgba(255,255,255,0) 0deg, rgba(255,255,255,0.09) 22deg, rgba(255,255,255,0) 46deg, rgba(255,255,255,0) 170deg, rgba(255,255,255,0.07) 196deg, rgba(255,255,255,0) 222deg)',
-          transform: `rotate(${f * 0.12}deg) scale(1.7)`,
-          opacity: ex,
-        }}
-      />
+      <AbsoluteFill style={{background: GREEN, clipPath: `circle(${pinR}px at 540px 960px)`}} />
+      <div style={{position: 'absolute', left: 540 - 120 * dot, top: 960 - 120 * dot, width: 240 * dot, height: 240 * dot, borderRadius: '50%', background: '#fff'}} />
 
-      {/* entrega: porta, mão do cliente e sacola personalizada (render do Flow).
-          A câmera avança devagar até a sacola e mergulha nela — o verde do outro lado é onde o celular chega. */}
+      {/* 2) entrega na porta */}
       {f >= 4 && f < 60 && (
         <div
           style={{
@@ -157,7 +68,6 @@ export const S5Confirm: React.FC = () => {
           }}
         >
           <Img src={staticFile('flow/entrega.png')} style={{width: '100%', height: '100%'}} />
-          {/* marca impressa na sacola */}
           <div style={{position: 'absolute', left: (345 / 768) * 1080, width: (230 / 768) * 1080, top: (800 / 1376) * 1936, display: 'flex', flexDirection: 'column', alignItems: 'center', mixBlendMode: 'multiply'}}>
             <Img src={staticFile(ASSETS.symbol)} style={{width: 92, height: 104, objectFit: 'contain'}} />
             <Img src={staticFile(ASSETS.logo)} style={{width: '100%', height: 64, objectFit: 'contain', marginTop: 8}} />
@@ -165,94 +75,95 @@ export const S5Confirm: React.FC = () => {
         </div>
       )}
 
-      {/* três planos com a mesma câmera: trás, aparelho, frente (ordem garantida) */}
-      <AbsoluteFill style={{perspective: 1600, perspectiveOrigin: '50% 48%'}}>
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            transformStyle: 'preserve-3d',
-            transform: `translateZ(${dolly}px) rotateY(${orbit}deg) rotateX(2deg)`,
-          }}
-        >
-          {/* atrás do aparelho */}
-          <Line f={f} at={T.l1} txt="SEU CUIDADO," y={300} z={-160} fromZ={-900} size={128} color="#FFFFFF" />
+      {/* 3–5) sacola + selo + texto, num grupo que a câmera atravessa */}
+      {f >= 54 && (
+        <AbsoluteFill style={{transform: `scale(${zoom})`, transformOrigin: `${LOGO_ON_BAG.x}px ${LOGO_ON_BAG.y}px`}}>
+          {/* texto */}
+          <div style={{position: 'absolute', top: 250, left: 0, right: 0, textAlign: 'center', opacity: 1 - uiOut, fontFamily: FONT_DISPLAY, fontWeight: 800, letterSpacing: -4, color: '#FFFFFF'}}>
+            <div style={{overflow: 'hidden', height: 118}}>
+              <div style={{fontSize: 104, lineHeight: '118px', transform: `translateY(${(1 - l1) * 100}%)`}}>Seu cuidado,</div>
+            </div>
+            <div style={{overflow: 'hidden', height: 118}}>
+              <div style={{fontSize: 104, lineHeight: '118px', transform: `translateY(${(1 - l2) * 100}%)`}}>
+                onde você estiver<span style={{color: COLORS.red}}>.</span>
+              </div>
+            </div>
+          </div>
 
-        </div>
-      </AbsoluteFill>
-
-      <AbsoluteFill style={{perspective: 1600, perspectiveOrigin: '50% 48%'}}>
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            transformStyle: 'preserve-3d',
-            transform: `translateZ(${dolly}px) rotateY(${orbit}deg) rotateX(2deg)`,
-          }}
-        >
-          {/* celular */}
+          {/* sombra de contato */}
           <div
             style={{
               position: 'absolute',
-              left: 540 - PHONE_W / 2,
-              top: 990 - PHONE_H / 2,
-              width: PHONE_W,
-              height: PHONE_H,
-              transformStyle: 'preserve-3d',
-              transform: `translate3d(0, ${py}px, 0) scale(${sc})`,
-              opacity: f < T.phoneIn ? 0 : 1,
+              left: 540 - 270,
+              top: BAG.cy + BAG.h / 2 - 26,
+              width: 540,
+              height: 52,
+              borderRadius: '50%',
+              background: 'radial-gradient(ellipse at center, rgba(0,30,12,0.32), rgba(0,30,12,0) 70%)',
+              filter: 'blur(8px)',
+              opacity: f < 74 ? drop * 0.6 : 1,
+              transform: `scaleX(${f < 74 ? 0.5 + drop * 0.5 : 1 + (1 - land) * 0.1})`,
+            }}
+          />
+          {/* sacola */}
+          <div
+            style={{
+              position: 'absolute',
+              left: 540 - BAG.w / 2,
+              top: BAG.cy - BAG.h / 2 + bagY,
+              width: BAG.w,
+              height: BAG.h,
+              transformOrigin: '50% 100%',
+              transform: `rotate(${sway}deg) scale(${2 - squash}, ${squash})`,
             }}
           >
-            <PhoneMockup rotX={rotX} rotY={rotY} rotZ={rotZ}>
-              <ChatScreen
-                f={400}
-                extra={
-                  msgP > 0.001 ? (
-                    <Bubble side="in" p={msgP} h={148} time="">
-                      Pedido entregue!
-                      <br />
-                      Conte sempre com a gente.
-                    </Bubble>
-                  ) : null
-                }
-              />
-            </PhoneMockup>
+            <Img src={staticFile('flow/sacola-frente.png')} style={{width: '100%', height: '100%'}} />
+            <div style={{position: 'absolute', left: '14%', width: '72%', top: '47%', display: 'flex', flexDirection: 'column', alignItems: 'center', mixBlendMode: 'multiply'}}>
+              <Img src={staticFile(ASSETS.symbol)} style={{width: 118, height: 134, objectFit: 'contain'}} />
+              <Img src={staticFile(ASSETS.logo)} style={{width: '100%', height: 92, objectFit: 'contain', marginTop: 10}} />
+            </div>
           </div>
 
-        </div>
-      </AbsoluteFill>
+          {/* selo "Pedido entregue" */}
+          <div style={{position: 'absolute', top: BAG.cy - BAG.h / 2 - 110, left: 0, right: 0, display: 'flex', justifyContent: 'center', opacity: 1 - uiOut}}>
+            <div style={{position: 'relative'}}>
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  borderRadius: 60,
+                  border: '3px solid rgba(255,255,255,0.85)',
+                  transform: `scale(${1 + ring * 0.25}, ${1 + ring * 0.6})`,
+                  opacity: f >= 92 ? 1 - ring : 0,
+                }}
+              />
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 18,
+                  padding: '18px 36px 18px 18px',
+                  borderRadius: 60,
+                  background: '#FFFFFF',
+                  boxShadow: '0 10px 26px rgba(0,30,12,0.18)',
+                  transform: `translateY(${(1 - seal) * 60}px) scale(${0.6 + 0.4 * seal})`,
+                  opacity: Math.min(1, seal * 1.5),
+                }}
+              >
+                <div style={{width: 64, height: 64, borderRadius: 32, background: COLORS.green, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+                  <svg width="36" height="36" viewBox="0 0 24 24">
+                    <path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - check} />
+                  </svg>
+                </div>
+                <div style={{fontFamily: FONT_UI, fontWeight: 700, fontSize: 40, color: COLORS.greenInk, letterSpacing: -0.5}}>Pedido entregue</div>
+              </div>
+            </div>
+          </div>
+        </AbsoluteFill>
+      )}
 
-      <AbsoluteFill style={{perspective: 1600, perspectiveOrigin: '50% 48%'}}>
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            transformStyle: 'preserve-3d',
-            transform: `translateZ(${dolly}px) rotateY(${orbit}deg) rotateX(2deg)`,
-          }}
-        >
-          {/* na frente do aparelho */}
-          <Line f={f} at={T.l2} txt="ONDE VOCÊ" y={1262} z={120} fromZ={900} size={120} color="#FFFFFF" />
-          <Line
-            f={f}
-            at={T.l3}
-            txt={
-              <>
-                ESTIVER<span style={{color: COLORS.red}}>.</span>
-              </>
-            }
-            y={1380}
-            z={140}
-            fromZ={1000}
-            size={120}
-            color="#FFFFFF"
-          />
-        </div>
-      </AbsoluteFill>
-
-      {/* mergulho no verde da assinatura */}
-      <AbsoluteFill style={{opacity: toGreen, background: BG_END}}>
-      </AbsoluteFill>
+      {/* do outro lado da marca: o branco da assinatura */}
+      <AbsoluteFill style={{background: '#FFFFFF', opacity: toWhite}} />
     </AbsoluteFill>
   );
 };

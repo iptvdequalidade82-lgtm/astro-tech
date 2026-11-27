@@ -2,268 +2,203 @@ import React from 'react';
 import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
 import {ASSETS, COLORS, FONT_DISPLAY} from '../config';
 import {EASE, lerp, pop, prog, settle} from '../lib/motion';
-import {SCREEN, SCREEN_BOX} from '../lib/geom';
-import {LogoCard} from '../components/LogoCard';
+import {AVATAR, SCREEN, SCREEN_BOX} from '../lib/geom';
 
 /**
- * CENA 01 — "Precisou? Mult Farma."
- * Estúdio claro. Uma cápsula vermelha e branca (as cores da marca) atravessa o
- * espaço girando e para no centro; "Precisou?" se monta acima. A cápsula se abre
- * com mola, as metades voam para fora e do meio nasce o verde que toma a tela.
- * O logo entra com spring e o verde encolhe até virar a tela do celular.
+ * CENA 01 — "Precisou?" (tipografia cinética → marca → tela do celular)
+ * 1) as letras de "Precisou" chegam desde o primeiro quadro, cada uma com
+ *    trajetória e rotação próprias e assentamento com mola (follow-through);
+ * 2) a palavra respira (antecipação) e o ponto do "?" se solta, cai com
+ *    gravidade, achata no impacto e quica;
+ * 3) o ponto se transforma na placa da marca (morph círculo → retângulo,
+ *    vermelho → branco); a marca é revelada por máscara;
+ * 4) a placa se expande até virar a tela do celular, ficando verde, enquanto
+ *    o símbolo viaja até o lugar do avatar do WhatsApp (continuidade espacial).
  */
-
-// cápsula (render do Flow, recortada em duas metades no mesmo quadro 439×491)
-const CAP = {w: 439, h: 491, k: 1.38};
-const AX = {x: 0.635, y: -0.773}; // eixo branco → vermelho
-const CX = 540;
-const CY = 1080;
-
-const Half: React.FC<{src: string; off: number; rot: number; scale: number; opacity: number; dir: 1 | -1; blur: number}> = ({
-  src,
-  off,
-  rot,
-  scale,
-  opacity,
-  dir,
-  blur,
-}) => (
-  <div
-    style={{
-      position: 'absolute',
-      left: -(CAP.w * CAP.k) / 2,
-      top: -(CAP.h * CAP.k) / 2,
-      width: CAP.w * CAP.k,
-      height: CAP.h * CAP.k,
-      transform: `translate(${AX.x * off * dir}px, ${AX.y * off * dir}px) rotate(${rot}deg) scale(${scale})`,
-      opacity,
-      filter: blur > 0.3 ? `blur(${blur}px)` : undefined,
-    }}
-  >
-    <Img src={staticFile(src)} style={{width: '100%', height: '100%'}} />
-  </div>
-);
+const WORD = 'Precisou';
+const WORD_Y = 760;
+const FS = 214;
+const LETTER_FROM = [
+  {x: -260, y: -420, r: -40},
+  {x: 120, y: 520, r: 30},
+  {x: -60, y: -500, r: 18},
+  {x: 200, y: 460, r: -26},
+  {x: -180, y: 380, r: 34},
+  {x: 90, y: -460, r: -22},
+  {x: 260, y: 400, r: 28},
+  {x: -120, y: -380, r: -30},
+];
+const DOT0 = {x: 540 + 395, y: WORD_Y + 150}; // posição aproximada do ponto do "?"
+const FLOOR = 1140;
+const CARD = {w: 780, h: 300, r: 48};
 
 export const S1Hook: React.FC = () => {
   const f = useCurrentFrame();
 
-  // --- cápsula: voo de entrada ---
-  const fly = settle(f, 0, 58);
-  const spinP = pop(f, 0, {damping: 16, stiffness: 70});
-  const capX = lerp(CX + 700, CX, fly);
-  const capY = lerp(CY - 900, CY, fly) + Math.sin(f / 22) * 8 * fly;
-  const capRot = lerp(-220, 0, spinP) + Math.sin(f / 30) * 3;
-  const capScale = lerp(0.25, 1, fly);
-  const capTiltY = lerp(60, 0, fly) + Math.sin(f / 26) * 6;
+  // respiração/antecipação da palavra antes do ponto cair
+  const breathe = prog(f, 54, 66, EASE.inOut) * (1 - prog(f, 66, 74, EASE.out));
+  const wordExit = prog(f, 98, 124, EASE.in);
 
-  // antecipação (encolhe um pouco) → abre
-  const antic = prog(f, 78, 92, EASE.inOut) * (1 - prog(f, 92, 98));
-  const open = settle(f, 92, 150);
-  const fling = prog(f, 104, 132, EASE.in);
-  const halfOff = -12 + open * 120 + fling * 900;
-  const halfScale = 1 + fling * 0.9;
-  const halfOpacity = 1 - prog(f, 120, 134);
+  // ponto do "?": solta, cai, quica
+  const fall = prog(f, 70, 92, EASE.in);
+  const bounce = pop(f, 92, {damping: 8, stiffness: 260});
+  const squash = f >= 92 ? 1 + (1 - bounce) * 0.45 : 1;
+  const dotX = lerp(DOT0.x, 540, prog(f, 70, 98, EASE.inOut));
+  const dotY = f < 92 ? lerp(DOT0.y, FLOOR, fall) : FLOOR - Math.max(0, Math.sin(Math.min(1, (f - 92) / 16) * Math.PI)) * 70 * (1 - prog(f, 92, 108));
 
-  // --- verde que nasce do miolo da cápsula ---
-  const glow = prog(f, 92, 104, EASE.out);
-  const burst = prog(f, 96, 126, EASE.inOut);
-  const radius = burst * 2400;
+  // morph ponto → placa
+  const grow = settle(f, 106, 150);
+  const cw = lerp(46, CARD.w, grow);
+  const ch = lerp(46, CARD.h, settle(f, 110, 140));
+  const cr = lerp(23, CARD.r, grow);
+  const toWhite = prog(f, 106, 122);
+  const cardY = lerp(FLOOR, 960, settle(f, 118, 110));
+  const wipe = prog(f, 128, 152, EASE.out);
+  const symPop = pop(f, 124, {damping: 11, stiffness: 180});
 
-  // --- tipografia ---
-  const WORD = 'Precisou';
-  const qPop = pop(f, 50, {damping: 11, stiffness: 190});
-  const textOut = prog(f, 98, 122, EASE.inOut);
+  // placa → tela do celular
+  const m = prog(f, 162, 198, EASE.inOut);
+  const left = lerp(540 - cw / 2, SCREEN_BOX.left, m);
+  const top = lerp(cardY - ch / 2, SCREEN_BOX.top, m);
+  const width = lerp(cw, SCREEN.w, m);
+  const height = lerp(ch, SCREEN.h, m);
+  const radius = lerp(cr, SCREEN.r, m);
+  const green = prog(f, 158, 180, EASE.inOut);
+  const markOut = prog(f, 150, 162, EASE.in);
+  // símbolo viaja até o avatar
+  const travel = prog(f, 162, 196, EASE.inOut);
+  const symX = lerp(540 - CARD.w / 2 + 40 + 75, AVATAR.x, travel);
+  const symY = lerp(cardY, AVATAR.y, travel);
+  const symS = lerp(1, 0.32, travel);
 
-  // --- morph verde → tela do celular ---
-  const m = prog(f, 166, 198, EASE.inOut);
-  const inset = {
-    top: lerp(0, SCREEN_BOX.top, m),
-    left: lerp(0, SCREEN_BOX.left, m),
-    right: lerp(0, 1080 - SCREEN_BOX.right, m),
-    bottom: lerp(0, 1920 - SCREEN_BOX.bottom, m),
-  };
-  const rad = lerp(0, SCREEN.r, m);
-
-  // --- logo ---
-  const lp = pop(f, 112, {damping: 13, stiffness: 150}); // nasce de dentro da cápsula
-  const away = prog(f, 160, 186, EASE.in);
-  const lscale = (0.55 + 0.45 * lp) * (1 + 0.035 * prog(f, 123, 160, EASE.soft)) * (1 - away * 0.5);
-  const lopacity = Math.min(1, lp * 1.4) * (1 - away);
-  const rayP = prog(f, 124, 156, EASE.out);
-  const rays = Array.from({length: 10}, (_, i) => i);
-
-  const push = 1 + (f / 200) * 0.04;
+  const red = COLORS.red;
+  const cardBg = f < 106 ? red : `rgb(${Math.round(lerp(227, 255, toWhite))},${Math.round(lerp(6, 255, toWhite))},${Math.round(lerp(19, 255, toWhite))})`;
 
   return (
-    <AbsoluteFill style={{background: COLORS.paper, overflow: 'hidden'}}>
-      {/* estúdio: luz principal + chão */}
-      <AbsoluteFill style={{background: 'radial-gradient(ellipse 75% 50% at 50% 50%, #FFFFFF 0%, #EEF3EF 55%, #DCE6DE 100%)'}} />
+    <AbsoluteFill style={{overflow: 'hidden', background: '#F6F8F6'}}>
+      <AbsoluteFill style={{background: 'radial-gradient(ellipse 80% 55% at 50% 48%, #FFFFFF 0%, #F2F5F2 60%, #E4EBE5 100%)'}} />
+
+      {/* palavra */}
       <div
         style={{
           position: 'absolute',
-          left: 0,
-          right: 0,
-          top: 1380,
-          bottom: 0,
-          background: 'linear-gradient(180deg, rgba(200,214,204,0) 0%, rgba(190,206,195,0.55) 100%)',
+          top: WORD_Y,
+          width: '100%',
+          display: 'flex',
+          justifyContent: 'center',
+          fontFamily: FONT_DISPLAY,
+          fontWeight: 800,
+          fontSize: FS,
+          letterSpacing: -9,
+          lineHeight: 1,
+          color: COLORS.greenInk,
+          transform: `scale(${1 + breathe * 0.025}, ${1 - breathe * 0.05})`,
+          transformOrigin: '50% 100%',
+        }}
+      >
+        {WORD.split('').map((ch, i) => {
+          const st = i * 2 - 10; // já em movimento no primeiro quadro
+          const p = settle(f, st, 150);
+          const fr = LETTER_FROM[i];
+          const ex = prog(f, 98 + i * 2, 120 + i * 2, EASE.in);
+          return (
+            <span
+              key={i}
+              style={{
+                display: 'inline-block',
+                transform: `translate(${fr.x * (1 - p)}px, ${fr.y * (1 - p) - ex * 700}px) rotate(${fr.r * (1 - p) + ex * -12}deg)`,
+                opacity: Math.min(1, p * 2.2) * (1 - ex),
+                filter: p < 0.85 || ex > 0.05 ? `blur(${(1 - p) * 10 + ex * 8}px)` : undefined,
+              }}
+            >
+              {ch}
+            </span>
+          );
+        })}
+        {/* "?" — corpo fica, o ponto é um elemento separado que cai */}
+        <span
+          style={{
+            display: 'inline-block',
+            color: red,
+            marginLeft: 6,
+            transform: `scale(${pop(f, 10, {damping: 10, stiffness: 200})}) rotate(${(1 - pop(f, 10, {damping: 10, stiffness: 200})) * -40}deg) translateY(${wordExit * -700}px)`,
+            transformOrigin: '50% 80%',
+            opacity: 1 - wordExit,
+            clipPath: f >= 70 ? 'inset(0 0 31% 0)' : undefined,
+          }}
+        >
+          ?
+        </span>
+      </div>
+
+      {/* sombra do ponto/placa no chão */}
+      <div
+        style={{
+          position: 'absolute',
+          left: 540 - 140,
+          top: FLOOR + 30,
+          width: 280,
+          height: 30,
+          borderRadius: '50%',
+          background: 'radial-gradient(ellipse at center, rgba(10,46,26,0.28), rgba(10,46,26,0) 70%)',
+          filter: 'blur(6px)',
+          opacity: f >= 70 && f < 112 ? fall : 0,
         }}
       />
 
-      <AbsoluteFill style={{transform: `scale(${push})`}}>
-        {/* palavra */}
+      {/* ponto → placa → tela */}
+      {f >= 70 && (
         <div
           style={{
             position: 'absolute',
-            top: 620,
-            width: '100%',
-            display: 'flex',
-            justifyContent: 'center',
-            fontFamily: FONT_DISPLAY,
-            fontWeight: 800,
-            fontSize: 170,
-            letterSpacing: -6,
-            color: COLORS.greenInk,
-            lineHeight: 1,
-            opacity: 1 - textOut,
-            filter: textOut > 0.02 ? `blur(${textOut * 12}px)` : undefined,
-            transform: `scale(${lerp(1, 0.9, textOut)})`,
+            left: f < 106 ? dotX - 23 * (2 - squash) : left,
+            top: f < 106 ? dotY - 23 * squash * 2 + 23 : top,
+            width: f < 106 ? 46 * (2 - squash) : width,
+            height: f < 106 ? 46 * squash : height,
+            borderRadius: f < 106 ? 23 : radius,
+            background: green > 0 ? `linear-gradient(180deg, ${COLORS.waHeader}, ${COLORS.green})` : cardBg,
+            boxShadow: f >= 106 ? `0 ${16 * (1 - m)}px ${40 * (1 - m)}px rgba(0,40,15,${0.16 * (1 - m)})` : undefined,
+            overflow: 'hidden',
           }}
         >
-          {WORD.split('').map((ch, i) => {
-            const st = 14 + i * 3;
-            const p = prog(f, st, st + 32, EASE.snap);
-            return (
-              <span key={i} style={{display: 'inline-block', overflow: 'hidden', padding: '0 1px 14px'}}>
-                <span style={{display: 'inline-block', transform: `translateY(${(1 - p) * 120}%) rotate(${(1 - p) * 8}deg)`}}>{ch}</span>
-              </span>
-            );
-          })}
-          <span
-            style={{
-              display: 'inline-block',
-              color: COLORS.red,
-              transform: `scale(${qPop}) rotate(${(1 - qPop) * -24}deg)`,
-              transformOrigin: '50% 85%',
-              marginLeft: 6,
-            }}
-          >
-            ?
-          </span>
-        </div>
-
-        {/* sombra da cápsula no chão */}
-        <div
-          style={{
-            position: 'absolute',
-            left: CX - 260,
-            top: 1440,
-            width: 520,
-            height: 70,
-            borderRadius: '50%',
-            background: 'radial-gradient(ellipse at center, rgba(10,46,26,0.35), rgba(10,46,26,0) 70%)',
-            filter: 'blur(12px)',
-            opacity: fly * (1 - open) * (1 + Math.sin(f / 22) * 0.08),
-            transform: `scaleX(${0.7 + 0.3 * fly})`,
-          }}
-        />
-
-        {/* cápsula */}
-        <div
-          style={{
-            position: 'absolute',
-            left: capX,
-            top: capY,
-            transform: `perspective(1400px) rotateY(${capTiltY}deg) rotate(${capRot}deg) scale(${capScale * (1 - antic * 0.06)})`,
-            filter: 'drop-shadow(0 14px 18px rgba(0,40,15,0.14))',
-          }}
-        >
-          {/* brilho verde saindo do miolo */}
-          <div
-            style={{
-              position: 'absolute',
-              left: -260,
-              top: -260,
-              width: 520,
-              height: 520,
-              borderRadius: '50%',
-              background: 'radial-gradient(circle, rgba(60,230,130,0.95) 0%, rgba(0,160,70,0.6) 35%, rgba(0,132,61,0) 70%)',
-              transform: `scale(${glow * (1 + open * 0.6)})`,
-              opacity: glow,
-            }}
-          />
-          {/* cápsula do Flow em 3 estados: fechada → fresta com luz verde → explosão de luz */}
-          {[0, 1, 2].map((k) => {
-            const o0 = k === 0 ? 1 - prog(f, 86, 96) : k === 1 ? prog(f, 86, 96) * (1 - prog(f, 104, 110)) : prog(f, 104, 110);
-            return (
-              <div key={k} style={{position: 'absolute', left: -650, top: -380, width: 1300, height: 760, opacity: f >= 104 && k === 2 ? 0 : o0}}>
-                <Img src={staticFile(`flow/capsula-${k}.png`)} style={{width: '100%', height: '100%'}} />
-              </div>
-            );
-          })}
-        </div>
-      </AbsoluteFill>
-
-      {/* verde que nasce do miolo e vira a tela do celular */}
-      {burst > 0 && (
-        <AbsoluteFill
-          style={{
-            clipPath:
-              m > 0
-                ? `inset(${inset.top}px ${inset.right}px ${inset.bottom}px ${inset.left}px round ${rad}px)`
-                : `circle(${radius}px at ${CX}px ${CY}px)`,
-            background: `radial-gradient(ellipse 80% 60% at 50% 45%, #0B9A4A 0%, ${COLORS.green} 45%, ${COLORS.greenDeep} 100%)`,
-          }}
-        >
-          <div
-            style={{
-              position: 'absolute',
-              left: 540 - 300,
-              top: 960 - 300,
-              width: 600,
-              height: 600,
-              borderRadius: '50%',
-              border: `${lerp(40, 1, rayP)}px solid rgba(255,255,255,${0.35 * (1 - rayP)})`,
-              transform: `scale(${lerp(0.5, 2.6, rayP)})`,
-              opacity: f > 124 ? 1 : 0,
-            }}
-          />
-          {rays.map((i) => {
-            const a = (i / rays.length) * Math.PI * 2 + 0.3;
-            const d0 = lerp(260, 470, rayP);
-            const len = lerp(90, 10, rayP);
-            return (
-              <div
-                key={i}
-                style={{
-                  position: 'absolute',
-                  left: 540 + Math.cos(a) * d0 - 7,
-                  top: 960 + Math.sin(a) * d0 * 0.75 - len / 2,
-                  width: 14,
-                  height: len,
-                  borderRadius: 7,
-                  background: i % 3 === 0 ? COLORS.red : '#fff',
-                  transform: `rotate(${(a * 180) / Math.PI + 90}deg)`,
-                  opacity: f > 124 ? 1 - rayP : 0,
-                }}
-              />
-            );
-          })}
-        </AbsoluteFill>
-      )}
-
-      {/* a explosão de luz da cápsula fica por cima do verde e se dissolve nele */}
-      {f >= 104 && f < 134 && (
-        <div style={{position: 'absolute', left: capX, top: capY, transform: `rotate(${capRot}deg) scale(${capScale * (1 + prog(f, 104, 134, EASE.out) * 0.8)})`, opacity: prog(f, 104, 110) * (1 - prog(f, 114, 134))}}>
-          <div style={{position: 'absolute', left: -650, top: -380, width: 1300, height: 760}}>
-            <Img src={staticFile('flow/capsula-2.png')} style={{width: '100%', height: '100%'}} />
-          </div>
+          {green > 0 && green < 1 && <div style={{position: 'absolute', inset: 0, background: '#fff', opacity: 1 - green}} />}
+          {/* marca */}
+          {f >= 120 && (
+            <div
+              style={{
+                position: 'absolute',
+                left: 230,
+                top: CARD.h / 2 - 72,
+                width: 510,
+                height: 144,
+                clipPath: `inset(0 ${(1 - wipe) * 100}% 0 0)`,
+                transform: `translateX(${(1 - wipe) * -24}px)`,
+                opacity: 1 - markOut,
+              }}
+            >
+              <Img src={staticFile(ASSETS.logo)} style={{width: '100%', height: '100%', objectFit: 'contain'}} />
+            </div>
+          )}
         </div>
       )}
 
-      {/* logo */}
-      {f >= 123 && (
-        <div style={{position: 'absolute', left: 540 - 380, top: 960 - 152, transform: `translateY(${(1 - Math.min(1, lp)) * 120}px) scale(${lscale}) translateY(${away * -80}px)`, opacity: lopacity}}>
-          <LogoCard width={760} shine={prog(f, 132, 160, EASE.inOut)} />
+      {/* símbolo (fora da placa para poder viajar até o avatar) */}
+      {f >= 124 && (
+        <div
+          style={{
+            position: 'absolute',
+            left: symX - 75,
+            top: symY - 85,
+            width: 150,
+            height: 170,
+            transform: `scale(${symPop * symS}) rotate(${(1 - symPop) * -30}deg)`,
+            opacity: 1 - prog(f, 192, 200),
+          }}
+        >
+          {travel > 0 && (
+            <div style={{position: 'absolute', inset: -40, borderRadius: '50%', background: '#fff', opacity: travel, transform: `scale(${travel})`}} />
+          )}
+          <Img src={staticFile(ASSETS.symbol)} style={{position: 'relative', width: '100%', height: '100%', objectFit: 'contain'}} />
         </div>
       )}
     </AbsoluteFill>

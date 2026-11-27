@@ -344,6 +344,31 @@ const Moto: React.FC<{f: number}> = ({f}) => {
 
 /* ---------- textura da moto (carregada antes do frame ser capturado) ---------- */
 const MAP_IN = 118;
+const ROUTE = buildRoute();
+const motoU = (f: number) => tw(f, MAP_IN, T.rideEnd, 0.3, 0.965, EASE.soft);
+const mapCam = (f: number) => {
+  const dive = prog(f, T.dive[0], T.dive[1], EASE.inOut);
+  const rise = 1 - prog(f, MAP_IN - 10, MAP_IN + 34, EASE.out);
+  const mapLook = new THREE.Vector3(lerp(0.2, 1.4, prog(f, 196, 280)), 0, lerp(0.6, -5.0, prog(f, 150, 270, EASE.soft)));
+  const mapPos = mapLook.clone().add(new THREE.Vector3(0, 21 + rise * 9, 5.5 + rise * 2));
+  const pinLook = PIN.clone().add(new THREE.Vector3(0, 1.55, 0));
+  const pinPos = pinLook.clone().add(new THREE.Vector3(0, 5.2, 0.02));
+  return {pos: mapPos.clone().lerp(pinPos, dive), look: mapLook.clone().lerp(pinLook, dive), fov: lerp(42, 34, dive), dive};
+};
+/** Projeta um ponto do mundo 3D na tela (px) com a mesma câmera do mapa — usado para casar o plano 2D com o 3D. */
+const projectMap = (f: number, p: THREE.Vector3) => {
+  const c = mapCam(f);
+  const cam = new THREE.PerspectiveCamera(c.fov, WIDTH / HEIGHT, 0.1, 120);
+  cam.position.copy(c.pos);
+  cam.up.set(0, 1, 0);
+  cam.lookAt(c.look);
+  cam.updateMatrixWorld();
+  cam.updateProjectionMatrix();
+  const v = p.clone().project(cam);
+  const dist = cam.position.distanceTo(p);
+  const pxPerUnit = HEIGHT / (2 * dist * Math.tan(((c.fov / 2) * Math.PI) / 180));
+  return {x: (v.x * 0.5 + 0.5) * WIDTH, y: (-v.y * 0.5 + 0.5) * HEIGHT, k: pxPerUnit};
+};
 const useMotoTexture = () => {
   const [tex, setTex] = useState<THREE.Texture | null>(null);
   const [handle] = useState(() => delayRender('moto texture'));
@@ -392,7 +417,7 @@ const Building: React.FC<{x: number; w: number; h: number; tone: number; windows
 
 const SideRide: React.FC<{f: number}> = ({f}) => {
   const wx = worldX(f);
-  const exit = prog(f, MAP_IN - 12, MAP_IN + 18, EASE.in);
+  const exit = prog(f, MAP_IN - 28, MAP_IN + 8, EASE.inOut); // o cenário deita e vira chão do mapa
   const far = useMemo(() => Array.from({length: 18}, (_, i) => ({x: i * 260 + rnd(i) * 80, w: 200 + rnd(i + 50) * 120, h: 380 + rnd(i + 90) * 420})), []);
   const mid = useMemo(() => Array.from({length: 14}, (_, i) => ({x: 700 + i * 430 + rnd(i + 7) * 90, w: 300 + rnd(i + 30) * 120, h: 300 + rnd(i + 60) * 330})), []);
   const trees = useMemo(() => Array.from({length: 22}, (_, i) => ({x: 900 + i * 330 + rnd(i + 3) * 120, r: 60 + rnd(i + 11) * 40})), []);
@@ -400,14 +425,22 @@ const SideRide: React.FC<{f: number}> = ({f}) => {
   const motoX = lerp(150, 230, motoIn);
   const bob = Math.sin(f / 3.2) * 2.5;
   const tilt = lerp(-3, 0, motoIn) + Math.sin(f / 7) * 0.4;
-  if (exit >= 1) return null;
+  // posição da moto no mapa (mesma câmera do 3D), para o plano 2D desembocar exatamente nela
+  const tgt = projectMap(Math.max(f, MAP_IN - 28), ROUTE.getPointAt(motoU(MAP_IN + 8)).clone().add(new THREE.Vector3(0, 1.0, 0)));
+  const sw = 2.4 * tgt.k; // largura do sprite no mapa (px)
+  const mx = lerp(motoX + 323, tgt.x, exit);
+  const my = lerp(ROAD_Y + 92 - 300, tgt.y, exit);
+  const mw = lerp(646, sw, exit);
+  const toTop = prog(f, MAP_IN - 10, MAP_IN + 4);
+  if (f > MAP_IN + 10) return null;
   return (
+    <>
     <AbsoluteFill
       style={{
         overflow: 'hidden',
-        transform: `translateY(${exit * 1100}px) scale(${1 - exit * 0.12})`,
-        filter: exit > 0.02 ? `blur(${exit * 10}px)` : undefined,
-        opacity: 1 - exit * 0.6,
+        transform: `perspective(1300px) rotateX(${exit * 80}deg) scale(${1 - exit * 0.25})`,
+        transformOrigin: `50% ${ROAD_Y}px`,
+        opacity: 1 - prog(f, MAP_IN - 12, MAP_IN + 6),
         background: 'linear-gradient(180deg, #F4F8F5 0%, #E6EEE8 60%, #DCE6DF 100%)',
       }}
     >
@@ -478,22 +511,25 @@ const SideRide: React.FC<{f: number}> = ({f}) => {
           />
         );
       })}
-      {/* sombra + moto */}
-      <div style={{position: 'absolute', left: motoX + 40, top: ROAD_Y + 70, width: 560, height: 46, borderRadius: '50%', background: 'radial-gradient(ellipse at center, rgba(0,30,12,0.28), rgba(0,30,12,0) 70%)', filter: 'blur(6px)'}} />
-      <div
-        style={{
-          position: 'absolute',
-          left: motoX,
-          top: ROAD_Y + 92 - 600,
-          width: 646,
-          height: 600,
-          transform: `translateY(${bob}px) rotate(${tilt}deg)`,
-          transformOrigin: '70% 95%',
-        }}
-      >
-        <Img src={staticFile('flow/moto.png')} style={{width: '100%', height: '100%'}} />
-      </div>
+      {/* sombra */}
+      <div style={{position: 'absolute', left: motoX + 40, top: ROAD_Y + 70, width: 560, height: 46, borderRadius: '50%', background: 'radial-gradient(ellipse at center, rgba(0,30,12,0.28), rgba(0,30,12,0) 70%)', filter: 'blur(6px)', opacity: 1 - exit}} />
     </AbsoluteFill>
+    {/* moto: fica de pé enquanto o cenário deita, viaja até sua posição no mapa e vira a vista de cima */}
+    <div
+      style={{
+        position: 'absolute',
+        left: mx - mw / 2,
+        top: my - (mw * 600) / 646 / 2,
+        width: mw,
+        height: (mw * 600) / 646,
+        transform: `translateY(${bob * (1 - exit)}px) rotate(${tilt * (1 - exit)}deg)`,
+        transformOrigin: '70% 95%',
+      }}
+    >
+      <Img src={staticFile('flow/moto.png')} style={{position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 1 - toTop}} />
+      <Img src={staticFile('flow/moto-topo.png')} style={{position: 'absolute', left: '5%', top: -((mw * 582) / 525 - (mw * 600) / 646) / 2, width: '90%', height: (mw * 0.9 * 582) / 525, opacity: toTop}} />
+    </div>
+    </>
   );
 };
 
@@ -502,7 +538,7 @@ const World: React.FC<{f: number}> = ({f}) => {
   const route = useMemo(buildRoute, []);
   const {camera} = useThree();
 
-  const u = tw(f, MAP_IN, T.rideEnd, 0.18, 1, EASE.soft);
+  const u = motoU(f);
   const pos = route.getPointAt(Math.min(0.9999, u));
   const tan = route.getTangentAt(Math.min(0.9999, u));
   void tan;
@@ -510,26 +546,20 @@ const World: React.FC<{f: number}> = ({f}) => {
 
   // rota desenhada (tubo) com drawRange progressivo
   const tube = useMemo(() => new THREE.TubeGeometry(route as unknown as THREE.Curve<THREE.Vector3>, 400, 0.13, 10, false), [route]);
-  const draw = prog(f, T.routeDraw[0], T.routeDraw[1], EASE.inOut);
+  const draw = f < MAP_IN ? 0 : u; // a rota se desenha atrás da moto (reage ao movimento)
+  const tubeFull = useMemo(() => new THREE.TubeGeometry(route as unknown as THREE.Curve<THREE.Vector3>, 400, 0.09, 8, false), [route]);
   const idxCount = tube.index ? tube.index.count : 0;
   tube.setDrawRange(0, Math.floor((idxCount / 6) * draw) * 6);
 
-  // --- câmera: começa já no alto (o plano lateral é 2D, ver SideRide) ---
-  const crane = 1;
-  const dive = prog(f, T.dive[0], T.dive[1], EASE.inOut);
-  const rise = 1 - prog(f, MAP_IN - 10, MAP_IN + 34, EASE.out); // leve descida de câmera na entrada do mapa
-  const mapLook = new THREE.Vector3(lerp(0.2, 1.4, prog(f, 196, 280)), 0, lerp(0.6, -5.0, prog(f, 150, 270, EASE.soft)));
-  const mapPos = mapLook.clone().add(new THREE.Vector3(0, 21 + rise * 9, 5.5 + rise * 2));
-  const pinLook = PIN.clone().add(new THREE.Vector3(0, 1.55, 0));
-  const pinPos = pinLook.clone().add(new THREE.Vector3(0, 5.2, 0.02));
-  const follow = mapPos;
-  const followLook = mapLook;
-  const cPos = follow.clone().lerp(mapPos, crane).lerp(pinPos, dive);
-  const cLook = followLook.clone().lerp(mapLook, crane).lerp(pinLook, dive);
+  // --- câmera compartilhada com o plano 2D (mapCam) ---
+  const mc = mapCam(f);
+  const dive = mc.dive;
+  const cPos = mc.pos;
+  const cLook = mc.look;
   camera.position.copy(cPos);
   camera.up.set(0, 1, 0);
   camera.lookAt(cLook);
-  (camera as THREE.PerspectiveCamera).fov = lerp(lerp(36, 42, crane), 34, dive);
+  (camera as THREE.PerspectiveCamera).fov = mc.fov;
   camera.updateProjectionMatrix();
 
   return (
@@ -553,6 +583,10 @@ const World: React.FC<{f: number}> = ({f}) => {
       <Pharmacy />
       <House />
       {/* rota */}
+      {/* rota completa, discreta, e o trecho já percorrido em verde forte */}
+      <mesh geometry={tubeFull} position={[0, 0.025, 0]}>
+        <meshBasicMaterial color="#14A851" transparent opacity={0.22 * prog(f, MAP_IN, MAP_IN + 30)} depthWrite={false} />
+      </mesh>
       <mesh geometry={tube} position={[0, 0.03, 0]}>
         <meshStandardMaterial color="#14A851" emissive="#0B8A3E" emissiveIntensity={0.35} roughness={0.5} />
       </mesh>
@@ -570,7 +604,7 @@ const World: React.FC<{f: number}> = ({f}) => {
             <meshBasicMaterial color="#000" transparent opacity={0.14 * (1 - dive)} depthWrite={false} />
           </mesh>
           <sprite position={[0, 1.0 + Math.abs(Math.sin(f / 5)) * 0.06, 0]} scale={[2.4, 2.4 * (582 / 525), 1]} renderOrder={10}>
-            <spriteMaterial map={tex} transparent depthTest={false} opacity={1 - prog(f, T.dive[0], T.dive[0] + 14)} />
+            <spriteMaterial map={tex} transparent depthTest={false} opacity={(f >= MAP_IN + 8 ? 1 : 0) * (1 - prog(f, T.dive[0], T.dive[0] + 14))} />
           </sprite>
         </group>
       )}
@@ -610,7 +644,7 @@ export const S4Delivery: React.FC = () => {
   return (
     <AbsoluteFill style={{background: '#E7EEE8', transform: `translateX(${enter}px)`}}>
       {f >= MAP_IN - 16 && (
-      <AbsoluteFill style={{opacity: prog(f, MAP_IN - 16, MAP_IN + 8), transform: `scale(${lerp(1.1, 1, prog(f, MAP_IN - 16, MAP_IN + 30, EASE.out))})`}}>
+      <AbsoluteFill style={{opacity: prog(f, MAP_IN - 20, MAP_IN + 2), transform: 'none'}}>
         <ThreeCanvas
           width={WIDTH}
           height={HEIGHT}

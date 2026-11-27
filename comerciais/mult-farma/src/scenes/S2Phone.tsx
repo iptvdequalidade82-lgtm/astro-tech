@@ -123,7 +123,7 @@ const TypingDots: React.FC<{f: number; p: number}> = ({f, p}) => (
 export const ChatScreen: React.FC<{f: number; extra?: React.ReactNode}> = ({f, extra}) => {
   const collapse = prog(f, T.coverCollapse[0], T.coverCollapse[1], EASE.inOut);
   const coverH = lerp(SCREEN.h, STATUS_H + HEADER_H, collapse);
-  const avatar = pop(f, 40, {damping: 12});
+  const avatar = f < 30 ? 1 : 1; // o símbolo já chega da abertura (continuidade)
   const nameIn = prog(f, 46, 70);
 
   const typed = Math.floor(tw(f, T.typeStart, T.typeEnd, 0, INPUT_TEXT.length, (t) => t));
@@ -383,6 +383,40 @@ export const ChatScreen: React.FC<{f: number; extra?: React.ReactNode}> = ({f, e
   );
 };
 
+
+/* balões que saltam para fora da tela (extrapolam o aparelho) */
+const PopOut: React.FC<{f: number; at: number; out: number; side: 'in' | 'out'; x: number; y: number; children: React.ReactNode}> = ({f, at, out, side, x, y, children}) => {
+  if (f < at || f > out + 14) return null;
+  const p = pop(f, at, {damping: 13, stiffness: 150});
+  const o = prog(f, out, out + 14, EASE.in);
+  const isOut = side === 'out';
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: x,
+        top: y,
+        transform: `translate(${(1 - p) * (isOut ? -160 : 160)}px, ${(1 - p) * 220 + o * -40}px) scale(${(0.45 + 0.55 * p) * (1 - o * 0.3)}) rotate(${(1 - p) * (isOut ? 8 : -8)}deg)`,
+        transformOrigin: isOut ? '100% 100%' : '0% 100%',
+        opacity: Math.min(1, p * 1.6) * (1 - o),
+        maxWidth: 640,
+        padding: '26px 34px 22px',
+        borderRadius: 36,
+        [isOut ? 'borderBottomRightRadius' : 'borderBottomLeftRadius']: 10,
+        background: isOut ? COLORS.waOut : '#FFFFFF',
+        boxShadow: '0 18px 40px rgba(0,40,15,0.16)',
+        fontFamily: FONT_UI,
+        fontWeight: 500,
+        fontSize: 46,
+        lineHeight: 1.22,
+        color: '#111B21',
+      }}
+    >
+      {children}
+    </div>
+  );
+};
+
 /* ---------- Cena ---------- */
 const HAND = {k: 2.56, left: 333 - 230 * 2.56, top: 1250 - 430 * 2.56};
 export const S2Phone: React.FC = () => {
@@ -391,23 +425,44 @@ export const S2Phone: React.FC = () => {
   const visible = f >= T.bodyIn - 2;
   const body = prog(f, T.bodyIn, T.bodyIn + 20, EASE.out);
 
-  // rotação de entrada (spring) + deriva lenta + retorno para frente na saída
+  // coreografia de câmera: plano aberto → close na digitação → médio na resposta → close na mensagem → mergulho
+  type K = {f: number; sc: number; tx: number; ty: number; ry: number; rx: number; rz: number};
+  const KEYS: K[] = [
+    {f: 22, sc: 1, tx: 0, ty: 0, ry: 0, rx: 0, rz: 0},
+    {f: 56, sc: 0.86, tx: 30, ty: 170, ry: -24, rx: 10, rz: -4},
+    {f: 98, sc: 1.42, tx: -20, ty: -640, ry: -10, rx: 7, rz: -2},
+    {f: 112, sc: 1.42, tx: -30, ty: -650, ry: -6, rx: 6, rz: -1},
+    {f: 140, sc: 1.16, tx: 20, ty: -170, ry: 16, rx: 4, rz: 2},
+    {f: 196, sc: 1.2, tx: 10, ty: -220, ry: 10, rx: 3, rz: 1},
+    {f: 232, sc: 1.34, tx: -10, ty: -470, ry: -12, rx: 5, rz: -2},
+    {f: 244, sc: 1.36, tx: -10, ty: -480, ry: -12, rx: 5, rz: -2},
+    {f: 274, sc: 3.4, tx: 0, ty: 0, ry: 0, rx: 0, rz: 0},
+  ];
+  const cam = (() => {
+    let i = 0;
+    while (i < KEYS.length - 2 && f > KEYS[i + 1].f) i++;
+    const A = KEYS[i];
+    const B = KEYS[i + 1];
+    const k = i === 0 ? settle(f, A.f, 70) : prog(f, A.f, B.f, EASE.inOut);
+    const L = (x: keyof K) => lerp(A[x], B[x], Math.min(1, k));
+    return {sc: L('sc'), tx: L('tx'), ty: L('ty'), ry: L('ry'), rx: L('rx'), rz: L('rz')};
+  })();
   const r = settle(f, T.rotIn, 70);
   const exitP = prog(f, T.exit[0], T.exit[1], EASE.inOut);
-  const drift = Math.sin(f / 70) * 2.2;
-  const rotY = lerp(lerp(0, -26, r) + drift + tw(f, 150, 244, 0, 12, EASE.soft), 0, exitP);
-  const rotX = lerp(lerp(0, 10, r) + Math.cos(f / 85) * 1.2, 0, exitP);
-  const rotZ = lerp(lerp(0, -4, r), 0, exitP);
-  const sc = lerp(lerp(1, 0.88, r), 3.4, exitP);
-  const ty = lerp(lerp(0, 150, r) + Math.sin(f / 45) * 6, 0, exitP);
-  const tx = lerp(lerp(0, 30, r), 0, exitP);
+  const breath = 1 - exitP;
+  const rotY = cam.ry + Math.sin(f / 70) * 2 * breath;
+  const rotX = cam.rx + Math.cos(f / 85) * 1.2 * breath;
+  const rotZ = cam.rz;
+  const sc = cam.sc;
+  const ty = cam.ty + Math.sin(f / 45) * 5 * breath;
+  const tx = cam.tx;
 
   const lines = [
-    {txt: 'NA PALMA', at: 58, color: COLORS.greenInk},
-    {txt: 'DA SUA MÃO.', at: 68, color: COLORS.green},
+    {txt: 'Na palma', at: 34, color: COLORS.greenInk},
+    {txt: 'da sua mão.', at: 42, color: COLORS.green},
   ];
   const handIn = settle(f, 40, 90);
-  const titleExit = prog(f, T.exit[0] - 6, T.exit[0] + 16, EASE.in);
+  const titleExit = prog(f, 80, 94, EASE.in); // sai quando a câmera desce para a digitação
   const greenCover = prog(f, T.exit[0] + 6, T.exit[1] - 4, EASE.inOut);
   const bgIn = f >= 24 ? 1 : 0;
 
@@ -498,13 +553,24 @@ export const S2Phone: React.FC = () => {
                   <Img src={staticFile('flow/mao.png')} style={{width: '100%', height: '100%'}} />
                 </div>
               }
-              overlay={<div style={{position: 'absolute', inset: 0, background: COLORS.green, opacity: greenCover}} />}
+              overlay={<div style={{position: 'absolute', inset: 0, background: '#F7F9F7', opacity: greenCover}} />}
             >
               <ChatScreen f={f} />
             </PhoneMockup>
           </div>
         </AbsoluteFill>
       )}
+      <PopOut f={f} at={T.send1 + 2} out={138} side="out" x={330} y={560}>
+        Oi! Vocês fazem entregas?
+      </PopOut>
+      <PopOut f={f} at={T.msg2 + 2} out={198} side="in" x={60} y={430}>
+        Fazemos sim!
+        <br />
+        Como podemos ajudar?
+      </PopOut>
+      <PopOut f={f} at={T.msg3 + 2} out={240} side="out" x={250} y={470}>
+        Preciso de um repelente pro bebê e um shampoo.
+      </PopOut>
     </AbsoluteFill>
   );
 };

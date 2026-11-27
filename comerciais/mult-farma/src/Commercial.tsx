@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, Sequence} from 'remotion';
-import {SCENES} from './config';
+import {AUDIO_ENABLED, SCENES} from './config';
 import {S1Hook} from './scenes/S1Hook';
 import {S2Phone} from './scenes/S2Phone';
 import {S3Products} from './scenes/S3Products';
@@ -31,7 +31,7 @@ export const Commercial: React.FC<{guides?: boolean}> = ({guides = false}) => (
     <Sequence from={SCENES.logo.from} durationInFrames={SCENES.logo.dur} name="06 Assinatura">
       <S6Logo />
     </Sequence>
-    <AudioLayer />
+    {AUDIO_ENABLED && <AudioLayer />}
     {guides && <SafeZones />}
   </AbsoluteFill>
 );
