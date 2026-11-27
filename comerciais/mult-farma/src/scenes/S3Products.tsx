@@ -35,29 +35,27 @@ const BEATS: Beat[] = [
     word: 'BEBÊ',
     chip: 'Cuidados infantis',
     items: [
-      {slot: 'infantilApoio', kind: 'box', tint: '#7BC89A', w: 300, h: 350, x: -250, y: 120, z: -260, ry: 18, rz: -3, delay: 12},
-      {slot: 'infantilHero', kind: 'tube', tint: '#A9D9BC', w: 250, h: 650, x: 40, y: -10, z: 0, ry: -8, rz: -8, delay: 4, hero: true},
+      {slot: 'infantilHero', kind: 'tube', tint: '#A9D9BC', w: 290, h: 757, x: 30, y: -20, z: 0, ry: -6, rz: -7, delay: 4, hero: true},
     ],
   },
   {
     from: 104,
     to: 200,
     word: 'BELEZA',
-    chip: 'Higiene e beleza',
+    chip: 'Beleza e cuidados',
     items: [
-      {slot: 'belezaApoio', kind: 'tube', tint: COLORS.red, w: 200, h: 520, x: 260, y: 110, z: -240, ry: -20, rz: 9, delay: 12},
-      {slot: 'belezaHero', kind: 'bottle', tint: COLORS.greenDeep, w: 270, h: 690, x: -50, y: -20, z: 0, ry: 10, rz: -5, delay: 4, hero: true},
+      {slot: 'belezaApoio', kind: 'bottle', tint: COLORS.greenDeep, w: 220, h: 678, x: 250, y: -70, z: -220, ry: -8, rz: 7, delay: 12},
+      {slot: 'belezaHero', kind: 'box', tint: COLORS.green, w: 560, h: 554, x: -60, y: 70, z: 40, ry: 6, rz: -4, delay: 4, hero: true},
     ],
   },
   {
     from: 200,
     to: 290,
-    word: 'SAÚDE',
-    chip: 'Saúde e dia a dia',
+    word: 'HIGIENE',
+    chip: 'Higiene e dia a dia',
     items: [
-      {slot: 'saudeApoio1', kind: 'spray', tint: COLORS.red, w: 170, h: 470, x: -300, y: 130, z: -220, ry: 22, rz: -6, delay: 12},
-      {slot: 'saudeApoio2', kind: 'box', tint: COLORS.green, w: 280, h: 326, x: 290, y: 170, z: -220, ry: -16, rz: 4, delay: 15},
-      {slot: 'saudeHero', kind: 'device', tint: COLORS.green, w: 520, h: 452, x: 0, y: -40, z: 40, ry: -6, rz: -3, delay: 4, hero: true},
+      {slot: 'higieneApoio', kind: 'bottle', tint: COLORS.red, w: 300, h: 685, x: 180, y: 0, z: -140, ry: -8, rz: 6, delay: 10},
+      {slot: 'higieneHero', kind: 'tube', tint: COLORS.green, w: 255, h: 710, x: -170, y: -10, z: 40, ry: 7, rz: -9, delay: 4, hero: true},
     ],
   },
 ];
@@ -86,7 +84,7 @@ const BigWord: React.FC<{f: number; b: Beat}> = ({f, b}) => {
     fontFamily: FONT_DISPLAY,
     fontWeight: 900,
     fontStyle: 'italic',
-    fontSize: b.word.length > 5 ? 262 : 312,
+    fontSize: b.word.length > 6 ? 236 : b.word.length > 5 ? 262 : 312,
     letterSpacing: -10,
     lineHeight: 1,
     whiteSpace: 'nowrap',
@@ -122,6 +120,7 @@ const BigWord: React.FC<{f: number; b: Beat}> = ({f, b}) => {
 
 const Product: React.FC<{f: number; b: Beat; it: Item; idx: number; bi: number}> = ({f, b, it, idx, bi}) => {
   const st = b.from + it.delay;
+  const src = PRODUCT_IMAGES[it.slot] ?? null;
   const inP = settle(f, st, it.hero ? 95 : 80);
   const spin = pop(f, st, {damping: 15, stiffness: 105});
   const out = prog(f, b.to - 14 + idx * 2, b.to + 6, EASE.in);
@@ -129,11 +128,10 @@ const Product: React.FC<{f: number; b: Beat; it: Item; idx: number; bi: number}>
 
   const fromBelow = it.hero ? 1000 : 700;
   const y = lerp(fromBelow, 0, inP) - out * 1300;
-  const ry = lerp(it.hero ? 200 : 70, it.ry, spin) + Math.sin((f - st) / 34) * 5 + out * -50;
+  const ry = lerp(src ? (it.hero ? 84 : -70) : it.hero ? 200 : 70, it.ry, spin) + Math.sin((f - st) / 34) * 5 + out * -50;
   const rz = lerp(it.rz - 22, it.rz, spin) + out * 18;
   const bob = Math.sin((f - st) / 28 + idx * 1.7) * (it.hero ? 12 : 8);
   const lift = Math.min(1, 1 - inP + out);
-  const src = PRODUCT_IMAGES[it.slot];
   const depthScale = 1 + it.z / 1800;
 
   return (

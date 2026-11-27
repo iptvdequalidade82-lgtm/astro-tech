@@ -56,13 +56,11 @@ export const ASSETS = {
  * Ex.: infantilHero: 'products/xo-baby.png'
  */
 export const PRODUCT_IMAGES: Record<string, string | null> = {
-  infantilHero: null, // Xô Inseto Baby 100 mL (bisnaga)
-  infantilApoio: null,
-  belezaHero: null, // Clear Men 400 mL (frasco)
-  belezaApoio: null, // Kit Elseve
-  saudeHero: null, // G-Tech BSP11 (aparelho)
-  saudeApoio1: null, // Sinustrat Forte (spray)
-  saudeApoio2: null, // Artrimed Colágeno (caixa)
+  infantilHero: 'products/xo-baby.png', // Xô Inseto Baby 100 mL
+  belezaHero: 'products/nivea-facial.png', // Nivea Facial 7 em 1
+  belezaApoio: 'products/clear-men.png', // Clear Men Ice Cool Menthol 400 mL
+  higieneHero: 'products/colgate.png', // Colgate Natural Extracts Purificante
+  higieneApoio: 'products/listerine.png', // Listerine Melancia & Hortelã 500 mL
 };
 
 /* ------------------------------------------------------------------ */
