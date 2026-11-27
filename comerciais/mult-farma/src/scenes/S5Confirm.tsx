@@ -22,10 +22,10 @@ const BG_END = `radial-gradient(ellipse 95% 62% at 50% 40%, #12A452 0%, ${COLORS
 
 const T = {
   expand: [0, 24] as const,
-  phoneIn: 32,
-  bagDrop: 16,
-  bagAway: [44, 62] as const,
-  msg: 60,
+  phoneIn: 50,
+  bagDrop: 12,
+  bagAway: [38, 54] as const,
+  msg: 78,
   l1: 84,
   l2: 98,
   l3: 108,
