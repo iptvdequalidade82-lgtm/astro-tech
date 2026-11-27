@@ -1,16 +1,31 @@
 import React from 'react';
 import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
-import {ASSETS, COLORS, FONT_DISPLAY} from '../config';
+import {COLORS, FONT_DISPLAY, PRODUCT_IMAGES} from '../config';
 import {EASE, lerp, pop, prog, settle, tw} from '../lib/motion';
+import {BlankPack, PackKind} from '../components/BlankPack';
 
 /**
  * CENA 03 — Produtos por categoria.
- * Palavra gigante atravessa a tela (com rastro de motion blur controlado),
- * produtos entram girando em 3D com spring, sombra de contato reage à altura.
+ * Palavra gigante em duas camadas (contorno ao fundo + sólida) atravessa a tela;
+ * o produto principal entra girando em 3D com spring, os de apoio entram em
+ * profundidade (parallax). Piscina de luz no chão + sombra de contato que reage à altura.
  * Sem preços, sem descontos, sem atributos inventados.
  */
 
-type Item = {src: string; w: number; h: number; x: number; y: number; z: number; ry: number; rz: number; card?: boolean; delay: number};
+type Item = {
+  slot: string;
+  kind: PackKind;
+  tint: string;
+  w: number;
+  h: number;
+  x: number;
+  y: number;
+  z: number;
+  ry: number;
+  rz: number;
+  delay: number;
+  hero?: boolean;
+};
 type Beat = {from: number; to: number; word: string; chip: string; items: Item[]};
 
 const BEATS: Beat[] = [
@@ -19,7 +34,10 @@ const BEATS: Beat[] = [
     to: 104,
     word: 'BEBÊ',
     chip: 'Cuidados infantis',
-    items: [{src: ASSETS.xo, w: 360, h: 919, x: 0, y: -20, z: 0, ry: 0, rz: -7, delay: 6}],
+    items: [
+      {slot: 'infantilApoio', kind: 'box', tint: '#7BC89A', w: 300, h: 350, x: -250, y: 120, z: -260, ry: 18, rz: -3, delay: 12},
+      {slot: 'infantilHero', kind: 'tube', tint: '#A9D9BC', w: 250, h: 650, x: 40, y: -10, z: 0, ry: -8, rz: -8, delay: 4, hero: true},
+    ],
   },
   {
     from: 104,
@@ -27,8 +45,8 @@ const BEATS: Beat[] = [
     word: 'BELEZA',
     chip: 'Higiene e beleza',
     items: [
-      {src: ASSETS.elseve, w: 470, h: 385, x: -90, y: -60, z: 60, ry: 14, rz: -4, card: true, delay: 4},
-      {src: ASSETS.clear, w: 300, h: 442, x: 230, y: 160, z: -60, ry: -18, rz: 5, card: true, delay: 10},
+      {slot: 'belezaApoio', kind: 'tube', tint: COLORS.red, w: 200, h: 520, x: 260, y: 110, z: -240, ry: -20, rz: 9, delay: 12},
+      {slot: 'belezaHero', kind: 'bottle', tint: COLORS.greenDeep, w: 270, h: 690, x: -50, y: -20, z: 0, ry: 10, rz: -5, delay: 4, hero: true},
     ],
   },
   {
@@ -37,83 +55,100 @@ const BEATS: Beat[] = [
     word: 'SAÚDE',
     chip: 'Saúde e dia a dia',
     items: [
-      {src: ASSETS.sinustrat, w: 290, h: 331, x: -255, y: 120, z: -80, ry: 22, rz: -5, card: true, delay: 10},
-      {src: ASSETS.artrimed, w: 320, h: 309, x: 250, y: 150, z: -80, ry: -22, rz: 5, card: true, delay: 14},
-      {src: ASSETS.gtech, w: 470, h: 338, x: 0, y: -110, z: 90, ry: 0, rz: -2, card: true, delay: 4},
+      {slot: 'saudeApoio1', kind: 'spray', tint: COLORS.red, w: 170, h: 470, x: -300, y: 130, z: -220, ry: 22, rz: -6, delay: 12},
+      {slot: 'saudeApoio2', kind: 'box', tint: COLORS.green, w: 280, h: 326, x: 290, y: 170, z: -220, ry: -16, rz: 4, delay: 15},
+      {slot: 'saudeHero', kind: 'device', tint: COLORS.green, w: 520, h: 452, x: 0, y: -40, z: 40, ry: -6, rz: -3, delay: 4, hero: true},
     ],
   },
 ];
 
 const CX = 540;
 const CY = 960;
-const FLOOR_Y = 1360;
+const FLOOR_Y = 1330;
+
+const wordX = (fr: number, b: Beat) => {
+  if (fr < b.from + 24) return tw(fr, b.from - 2, b.from + 24, 1300, 90, EASE.out);
+  if (fr < b.to - 16) return tw(fr, b.from + 24, b.to - 16, 90, -90, (t) => t);
+  return tw(fr, b.to - 16, b.to + 2, -90, -1600, EASE.in);
+};
 
 const BigWord: React.FC<{f: number; b: Beat}> = ({f, b}) => {
-  const len = b.to - b.from;
-  const xAt = (fr: number) => {
-    if (fr < b.from + 22) return tw(fr, b.from - 2, b.from + 22, 1250, 110, EASE.out);
-    if (fr < b.to - 16) return tw(fr, b.from + 22, b.to - 16, 110, -110, (t) => t);
-    return tw(fr, b.to - 16, b.to + 2, -110, -1500, EASE.in);
-  };
   if (f < b.from - 4 || f > b.to + 4) return null;
-  const x = xAt(f);
-  const v = x - xAt(f - 1); // velocidade (px/frame) → intensidade do rastro
-  const ghosts = Math.abs(v) > 6 ? [0.5, 0.28, 0.12] : [];
+  const x = wordX(f, b);
+  const v = x - wordX(f - 1, b);
+  const fast = Math.abs(v) > 22;
   const style: React.CSSProperties = {
     position: 'absolute',
-    top: CY - 250,
+    top: CY - 230,
     left: 0,
     width: 1080,
     textAlign: 'center',
     fontFamily: FONT_DISPLAY,
     fontWeight: 900,
     fontStyle: 'italic',
-    fontSize: b.word.length > 5 ? 270 : 320,
-    letterSpacing: -12,
+    fontSize: b.word.length > 5 ? 262 : 312,
+    letterSpacing: -10,
     lineHeight: 1,
     whiteSpace: 'nowrap',
-    color: '#fff',
   };
-  void len;
   return (
     <>
-      {ghosts.map((o, i) => (
-        <div key={i} style={{...style, transform: `translateX(${x - v * (i + 1) * 0.9}px)`, opacity: o * 0.5}}>
-          {b.word}
-        </div>
-      ))}
-      <div style={{...style, transform: `translateX(${x}px)`}}>{b.word}</div>
+      {/* contorno em profundidade: move mais devagar (parallax) */}
+      <div
+        style={{
+          ...style,
+          top: CY - 470,
+          color: 'transparent',
+          WebkitTextStroke: '3px rgba(255,255,255,0.28)',
+          transform: `translateX(${x * 0.55}px) scale(0.92)`,
+        }}
+      >
+        {b.word}
+      </div>
+      <div
+        style={{
+          ...style,
+          color: '#fff',
+          transform: `translateX(${x}px)`,
+          filter: fast ? `blur(${Math.min(10, Math.abs(v) / 8)}px)` : undefined,
+          textShadow: '0 30px 60px rgba(0,40,15,0.25)',
+        }}
+      >
+        {b.word}
+      </div>
     </>
   );
 };
 
-const Product: React.FC<{f: number; b: Beat; it: Item; idx: number}> = ({f, b, it, idx}) => {
+const Product: React.FC<{f: number; b: Beat; it: Item; idx: number; bi: number}> = ({f, b, it, idx, bi}) => {
   const st = b.from + it.delay;
-  const inP = settle(f, st, 95);
-  const spin = pop(f, st, {damping: 14, stiffness: 110});
+  const inP = settle(f, st, it.hero ? 95 : 80);
+  const spin = pop(f, st, {damping: 15, stiffness: 105});
   const out = prog(f, b.to - 14 + idx * 2, b.to + 6, EASE.in);
   if (f < st - 1 || out >= 1) return null;
 
-  const y = lerp(900, 0, inP) - out * 1300;
-  const ry = lerp(110, it.ry, spin) + Math.sin((f - st) / 30) * 4 + out * -60;
-  const rz = lerp(it.rz - 25, it.rz, spin) + out * 20;
-  const bob = Math.sin((f - st) / 26 + idx) * 10;
-  const lift = 1 - inP + out; // 0 = pousado
+  const fromBelow = it.hero ? 1000 : 700;
+  const y = lerp(fromBelow, 0, inP) - out * 1300;
+  const ry = lerp(it.hero ? 200 : 70, it.ry, spin) + Math.sin((f - st) / 34) * 5 + out * -50;
+  const rz = lerp(it.rz - 22, it.rz, spin) + out * 18;
+  const bob = Math.sin((f - st) / 28 + idx * 1.7) * (it.hero ? 12 : 8);
+  const lift = Math.min(1, 1 - inP + out);
+  const src = PRODUCT_IMAGES[it.slot];
+  const depthScale = 1 + it.z / 1800;
 
   return (
     <>
-      {/* sombra de contato — encolhe quando o objeto sobe */}
       <div
         style={{
           position: 'absolute',
-          left: CX + it.x - it.w * 0.45,
-          top: FLOOR_Y + it.y * 0.25 - 30,
-          width: it.w * 0.9,
-          height: 60,
+          left: CX + it.x * depthScale - it.w * 0.42 * depthScale,
+          top: FLOOR_Y + it.y * 0.18 - 26 + it.z * 0.12,
+          width: it.w * 0.84 * depthScale,
+          height: 52,
           borderRadius: '50%',
-          background: 'radial-gradient(ellipse at center, rgba(0,25,10,0.45), rgba(0,25,10,0) 70%)',
-          filter: 'blur(10px)',
-          transform: `scale(${Math.max(0, 1 - lift * 0.9) * (1 - bob / 200)})`,
+          background: 'radial-gradient(ellipse at center, rgba(0,22,9,0.5), rgba(0,22,9,0) 70%)',
+          filter: 'blur(9px)',
+          transform: `scale(${Math.max(0, 1 - lift * 0.9) * (1 - bob / 220)})`,
           opacity: Math.max(0, 1 - lift),
         }}
       />
@@ -124,49 +159,14 @@ const Product: React.FC<{f: number; b: Beat; it: Item; idx: number}> = ({f, b, i
           top: CY + it.y - it.h / 2 + y + bob,
           width: it.w,
           height: it.h,
-          transformStyle: 'preserve-3d',
           transform: `translateZ(${it.z}px) rotateY(${ry}deg) rotateZ(${rz}deg)`,
+          filter: `drop-shadow(0 40px 40px rgba(0,30,12,0.32))${it.hero ? '' : ' brightness(0.95)'}`,
         }}
       >
-        {it.card ? (
-          <div
-            style={{
-              position: 'absolute',
-              inset: 0,
-              borderRadius: 42,
-              overflow: 'hidden',
-              background: '#0E110F',
-              boxShadow: '0 40px 80px rgba(0,30,12,0.45), 0 0 0 5px rgba(255,255,255,0.9)',
-            }}
-          >
-            <Img
-              src={staticFile(it.src)}
-              style={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-                WebkitMaskImage: 'radial-gradient(ellipse 75% 75% at 50% 50%, #000 62%, transparent 100%)',
-              }}
-            />
-            {/* brilho de vitrine */}
-            <div
-              style={{
-                position: 'absolute',
-                inset: 0,
-                background: `linear-gradient(${120 + ry}deg, rgba(255,255,255,0) 35%, rgba(255,255,255,0.18) 48%, rgba(255,255,255,0) 60%)`,
-              }}
-            />
-          </div>
+        {src ? (
+          <Img src={staticFile(src)} style={{width: '100%', height: '100%', objectFit: 'contain'}} />
         ) : (
-          <Img
-            src={staticFile(it.src)}
-            style={{
-              width: '100%',
-              height: '100%',
-              objectFit: 'contain',
-              filter: 'drop-shadow(0 50px 50px rgba(0,30,12,0.35))',
-            }}
-          />
+          <BlankPack kind={it.kind} tint={it.tint} id={`p${bi}-${idx}`} />
         )}
       </div>
     </>
@@ -178,11 +178,11 @@ const Chip: React.FC<{f: number; b: Beat}> = ({f, b}) => {
   const o = prog(f, b.to - 12, b.to, EASE.in);
   if (f < b.from || f > b.to + 2) return null;
   return (
-    <div style={{position: 'absolute', top: FLOOR_Y + 70, left: 0, right: 0, display: 'flex', justifyContent: 'center'}}>
+    <div style={{position: 'absolute', top: FLOOR_Y + 66, left: 0, right: 0, display: 'flex', justifyContent: 'center'}}>
       <div style={{overflow: 'hidden', borderRadius: 50, padding: 4}}>
         <div
           style={{
-            background: '#fff',
+            background: 'rgba(255,255,255,0.96)',
             color: COLORS.greenDeep,
             fontFamily: FONT_DISPLAY,
             fontWeight: 800,
@@ -216,15 +216,13 @@ export const S3Products: React.FC = () => {
   const f = useCurrentFrame();
   const bgIn = prog(f, 6, 16, EASE.soft);
   const whip = prog(f, 284, 306, EASE.in);
-
-  // partículas: cruzes de farmácia em 3 profundidades, reagem às trocas de categoria
   const kick = BEATS.reduce((acc, b) => acc + prog(f, b.from - 4, b.from + 20, EASE.out), 0);
   const parts = [
-    {x: 120, y: 420, s: 26, d: 0.4},
-    {x: 930, y: 520, s: 18, d: 0.25},
-    {x: 860, y: 1240, s: 30, d: 0.55},
-    {x: 170, y: 1180, s: 16, d: 0.2},
-    {x: 540, y: 330, s: 14, d: 0.3},
+    {x: 120, y: 420, s: 24, d: 0.4},
+    {x: 930, y: 520, s: 16, d: 0.25},
+    {x: 880, y: 1230, s: 28, d: 0.55},
+    {x: 160, y: 1170, s: 14, d: 0.2},
+    {x: 560, y: 330, s: 12, d: 0.3},
   ];
 
   return (
@@ -234,15 +232,25 @@ export const S3Products: React.FC = () => {
           background: `radial-gradient(ellipse 85% 55% at 50% 46%, #12A452 0%, ${COLORS.green} 42%, ${COLORS.greenDeep} 100%)`,
         }}
       />
-      {/* chão / horizonte sutil */}
       <div
         style={{
           position: 'absolute',
-          top: FLOOR_Y - 40,
+          left: 540 - 520,
+          top: FLOOR_Y - 140,
+          width: 1040,
+          height: 280,
+          borderRadius: '50%',
+          background: 'radial-gradient(ellipse at center, rgba(255,255,255,0.20), rgba(255,255,255,0) 68%)',
+        }}
+      />
+      <div
+        style={{
+          position: 'absolute',
+          top: FLOOR_Y + 40,
           left: 0,
           right: 0,
           bottom: 0,
-          background: 'linear-gradient(180deg, rgba(0,40,18,0) 0%, rgba(0,40,18,0.28) 100%)',
+          background: 'linear-gradient(180deg, rgba(0,40,18,0) 0%, rgba(0,40,18,0.3) 100%)',
         }}
       />
       <AbsoluteFill
@@ -260,7 +268,7 @@ export const S3Products: React.FC = () => {
               top: p.y + Math.sin(f / 40 + i) * 14,
               width: p.s * 2,
               height: p.s * 2,
-              background: i % 2 ? 'rgba(255,255,255,0.35)' : 'rgba(255,255,255,0.18)',
+              background: i % 2 ? 'rgba(255,255,255,0.30)' : 'rgba(255,255,255,0.16)',
               clipPath:
                 'polygon(35% 0,65% 0,65% 35%,100% 35%,100% 65%,65% 65%,65% 100%,35% 100%,35% 65%,0 65%,0 35%,35% 35%)',
               transform: `rotate(${f * 0.4 * (i % 2 ? 1 : -1) + kick * 45}deg)`,
@@ -270,8 +278,8 @@ export const S3Products: React.FC = () => {
         {BEATS.map((b, i) => (
           <BigWord key={i} f={f} b={b} />
         ))}
-        <AbsoluteFill style={{perspective: 1800, perspectiveOrigin: '50% 45%'}}>
-          {BEATS.map((b, bi) => b.items.map((it, ii) => <Product key={`${bi}-${ii}`} f={f} b={b} it={it} idx={ii} />))}
+        <AbsoluteFill style={{perspective: 1800, perspectiveOrigin: '50% 45%', transformStyle: 'preserve-3d'}}>
+          {BEATS.map((b, bi) => b.items.map((it, ii) => <Product key={`${bi}-${ii}`} f={f} b={b} it={it} idx={ii} bi={bi} />))}
         </AbsoluteFill>
         {BEATS.map((b, i) => (
           <Chip key={i} f={f} b={b} />

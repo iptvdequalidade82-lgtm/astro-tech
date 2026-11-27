@@ -80,7 +80,11 @@ const City: React.FC = () => {
         }
       }
     }
-    return out.filter((b) => !(Math.abs(b.x - 5.2) < 1.9 && Math.abs(b.z + 7.2) < 1.6)); // abre espaço para a casa de destino
+    return out.filter(
+      (b) =>
+        !(Math.abs(b.x - 5.2) < 1.9 && Math.abs(b.z + 7.2) < 1.6) && // casa de destino
+        !(b.x > -2.2 && b.x < 2.2 && b.z > 8 && b.z < 17 && b.h > 0.9) // libera o primeiro plano da câmera
+    ); // abre espaço para a casa de destino
   }, []);
 
   const trees = useMemo(() => {

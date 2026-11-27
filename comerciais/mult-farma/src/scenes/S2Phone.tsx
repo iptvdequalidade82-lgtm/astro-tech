@@ -2,7 +2,8 @@ import React from 'react';
 import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
 import {ASSETS, COLORS, FONT_DISPLAY, FONT_UI} from '../config';
 import {EASE, lerp, pop, prog, settle, tw} from '../lib/motion';
-import {BEZEL, HEADER_H, SCREEN, SCREEN_BOX, STATUS_H} from '../lib/geom';
+import {HEADER_H, SCREEN, STATUS_H} from '../lib/geom';
+import {PHONE_H, PHONE_W, PhoneMockup, PhoneShadow} from '../components/PhoneMockup';
 
 /**
  * CENA 02 — "Na palma da sua mão"
@@ -32,7 +33,7 @@ const Ticks: React.FC<{color: string}> = ({color}) => (
   </svg>
 );
 
-const Bubble: React.FC<{
+export const Bubble: React.FC<{
   side: 'in' | 'out';
   p: number;
   h: number;
@@ -119,7 +120,7 @@ const TypingDots: React.FC<{f: number; p: number}> = ({f, p}) => (
 );
 
 /* ---------- Conteúdo da tela ---------- */
-const ChatScreen: React.FC<{f: number}> = ({f}) => {
+export const ChatScreen: React.FC<{f: number; extra?: React.ReactNode}> = ({f, extra}) => {
   const collapse = prog(f, T.coverCollapse[0], T.coverCollapse[1], EASE.inOut);
   const coverH = lerp(SCREEN.h, STATUS_H + HEADER_H, collapse);
   const avatar = pop(f, 40, {damping: 12});
@@ -198,6 +199,7 @@ const ChatScreen: React.FC<{f: number}> = ({f}) => {
             pro bebê e um shampoo.
           </Bubble>
         )}
+        {extra}
       </div>
 
       {/* barra de digitação */}
@@ -364,35 +366,29 @@ const ChatScreen: React.FC<{f: number}> = ({f}) => {
   );
 };
 
-/* ---------- Corpo 3D do celular ---------- */
-const PHONE_W = SCREEN.w + BEZEL * 2;
-const PHONE_H = SCREEN.h + BEZEL * 2;
-const DEPTH = 30;
-
+/* ---------- Cena ---------- */
 export const S2Phone: React.FC = () => {
   const f = useCurrentFrame();
 
   const visible = f >= T.bodyIn - 2;
-  const body = prog(f, T.bodyIn, T.bodyIn + 18);
+  const body = prog(f, T.bodyIn, T.bodyIn + 20, EASE.out);
 
   // rotação de entrada (spring) + deriva lenta + retorno para frente na saída
   const r = settle(f, T.rotIn, 70);
   const exitP = prog(f, T.exit[0], T.exit[1], EASE.inOut);
   const drift = Math.sin(f / 70) * 2.2;
-  const rotY = lerp(lerp(0, -22, r) + drift + tw(f, 150, 244, 0, 9, EASE.soft), 0, exitP);
-  const rotX = lerp(lerp(0, 9, r) + Math.cos(f / 85) * 1.2, 0, exitP);
-  const rotZ = lerp(lerp(0, -3.5, r), 0, exitP);
-  const sc = lerp(lerp(1, 0.87, r), 3.3, exitP);
+  const rotY = lerp(lerp(0, -26, r) + drift + tw(f, 150, 244, 0, 12, EASE.soft), 0, exitP);
+  const rotX = lerp(lerp(0, 10, r) + Math.cos(f / 85) * 1.2, 0, exitP);
+  const rotZ = lerp(lerp(0, -4, r), 0, exitP);
+  const sc = lerp(lerp(1, 0.88, r), 3.4, exitP);
   const ty = lerp(lerp(0, 150, r) + Math.sin(f / 45) * 6, 0, exitP);
-  const tx = lerp(lerp(0, 36, r), 0, exitP);
+  const tx = lerp(lerp(0, 30, r), 0, exitP);
 
-  // título cinético
   const lines = [
     {txt: 'NA PALMA', at: 58, color: COLORS.greenInk},
     {txt: 'DA SUA MÃO.', at: 68, color: COLORS.green},
   ];
   const titleExit = prog(f, T.exit[0] - 6, T.exit[0] + 16, EASE.in);
-
   const greenCover = prog(f, T.exit[0] + 6, T.exit[1] - 4, EASE.inOut);
   const bgIn = f >= 24 ? 1 : 0;
 
@@ -401,7 +397,20 @@ export const S2Phone: React.FC = () => {
       <AbsoluteFill
         style={{
           opacity: bgIn,
-          background: 'radial-gradient(ellipse 75% 55% at 50% 58%, #FFFFFF 0%, #EEF3EE 55%, #DDE7DF 100%)',
+          background: 'radial-gradient(ellipse 75% 55% at 50% 58%, #FFFFFF 0%, #EEF3EE 55%, #DCE6DE 100%)',
+        }}
+      />
+      {/* grande halo verde atrás do aparelho: separa figura e fundo */}
+      <div
+        style={{
+          position: 'absolute',
+          left: 540 - 520 + tx,
+          top: SCREEN.cy + ty - 520,
+          width: 1040,
+          height: 1040,
+          borderRadius: '50%',
+          background: 'radial-gradient(circle, rgba(0,132,61,0.16) 0%, rgba(0,132,61,0.06) 45%, rgba(0,132,61,0) 70%)',
+          opacity: body * (1 - exitP),
         }}
       />
 
@@ -430,25 +439,16 @@ export const S2Phone: React.FC = () => {
         })}
       </div>
 
-      {/* sombra de contato */}
-      <div
-        style={{
-          position: 'absolute',
-          left: 540 - 300 + tx * 1.4,
-          top: SCREEN.cy + ty + PHONE_H * 0.4 * sc + 40,
-          width: 600,
-          height: 90,
-          borderRadius: '50%',
-          background: 'radial-gradient(ellipse at center, rgba(10,46,26,0.38), rgba(10,46,26,0) 70%)',
-          filter: 'blur(14px)',
-          opacity: visible ? body * (1 - exitP) : 0,
-          transform: `scaleX(${0.75 + r * 0.35})`,
-        }}
+      <PhoneShadow
+        x={540 + tx * 1.6}
+        y={SCREEN.cy + ty + (PHONE_H / 2) * sc + 50}
+        w={PHONE_W * sc}
+        spread={0.8 + r * 0.25}
+        opacity={visible ? body * (1 - exitP) : 0}
       />
 
-      {/* celular */}
       {visible && (
-        <AbsoluteFill style={{perspective: 2600, perspectiveOrigin: '50% 45%'}}>
+        <AbsoluteFill style={{perspective: 2400, perspectiveOrigin: '50% 45%'}}>
           <div
             style={{
               position: 'absolute',
@@ -457,107 +457,18 @@ export const S2Phone: React.FC = () => {
               width: PHONE_W,
               height: PHONE_H,
               transformStyle: 'preserve-3d',
-              transform: `translate3d(${tx}px, ${ty}px, 0) scale(${sc}) rotateX(${rotX}deg) rotateY(${rotY}deg) rotateZ(${rotZ}deg)`,
+              transform: `translate3d(${tx}px, ${ty}px, 0) scale(${sc})`,
             }}
           >
-            {/* espessura: camadas empilhadas em Z */}
-            {Array.from({length: 14}, (_, i) => {
-              const z = -(i + 1) * (DEPTH / 14);
-              const shade = 30 + Math.round((i / 14) * 18);
-              return (
-                <div
-                  key={i}
-                  style={{
-                    position: 'absolute',
-                    inset: 0,
-                    borderRadius: SCREEN.r + BEZEL,
-                    background: `rgb(${shade - 6},${shade},${shade - 4})`,
-                    transform: `translateZ(${z}px)`,
-                    opacity: body,
-                  }}
-                />
-              );
-            })}
-            {/* aro metálico */}
-            <div
-              style={{
-                position: 'absolute',
-                inset: -3,
-                borderRadius: SCREEN.r + BEZEL + 3,
-                background: `linear-gradient(${120 + rotY * 3}deg, #6E7A73, #1C2420 35%, #9AA59F 52%, #1C2420 70%, #4E5953)`,
-                transform: 'translateZ(-1px)',
-                opacity: body,
-              }}
-            />
-            {/* moldura frontal */}
-            <div
-              style={{
-                position: 'absolute',
-                inset: lerp(BEZEL, 0, body),
-                borderRadius: SCREEN.r + BEZEL * body,
-                background: '#0A0D0B',
-              }}
-            />
-            {/* tela */}
-            <div
-              style={{
-                position: 'absolute',
-                left: BEZEL,
-                top: BEZEL,
-                width: SCREEN.w,
-                height: SCREEN.h,
-                borderRadius: SCREEN.r,
-                overflow: 'hidden',
-                transform: 'translateZ(0.5px)',
-              }}
+            <PhoneMockup
+              rotX={rotX}
+              rotY={rotY}
+              rotZ={rotZ}
+              build={body}
+              overlay={<div style={{position: 'absolute', inset: 0, background: COLORS.green, opacity: greenCover}} />}
             >
               <ChatScreen f={f} />
-              {/* ilha da câmera */}
-              <div
-                style={{
-                  position: 'absolute',
-                  top: 14,
-                  left: SCREEN.w / 2 - 70,
-                  width: 140,
-                  height: 36,
-                  borderRadius: 18,
-                  background: '#050706',
-                  opacity: body,
-                }}
-              />
-              {/* reflexo do vidro, acompanha a rotação */}
-              <div
-                style={{
-                  position: 'absolute',
-                  inset: 0,
-                  background: `linear-gradient(${115 + rotY}deg, rgba(255,255,255,0) ${30 + rotY * 1.5}%, rgba(255,255,255,0.16) ${40 + rotY * 1.5}%, rgba(255,255,255,0) ${52 + rotY * 1.5}%)`,
-                  opacity: body,
-                  pointerEvents: 'none',
-                }}
-              />
-              {/* verde que toma a tela no push para a cena de produtos */}
-              <div style={{position: 'absolute', inset: 0, background: COLORS.green, opacity: greenCover}} />
-            </div>
-            {/* botões laterais */}
-            {[
-              {top: 300, h: 150},
-              {top: 480, h: 90},
-            ].map((b, i) => (
-              <div
-                key={i}
-                style={{
-                  position: 'absolute',
-                  right: -6,
-                  top: b.top,
-                  width: 8,
-                  height: b.h,
-                  borderRadius: 4,
-                  background: 'linear-gradient(90deg,#3a443f,#7b8780)',
-                  transform: `translateZ(${-DEPTH / 2}px)`,
-                  opacity: body,
-                }}
-              />
-            ))}
+            </PhoneMockup>
           </div>
         </AbsoluteFill>
       )}

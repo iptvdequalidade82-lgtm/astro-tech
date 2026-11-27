@@ -11,16 +11,18 @@ src/
   Commercial.tsx         ← linha do tempo mestre (cenas sobrepostas = transições por continuidade)
   scenes/
     S1Hook.tsx           0–3,4 s   "Precisou?" → explosão verde → logo → o verde vira a tela do celular
-    S2Phone.tsx          2,9–7,5 s celular 3D (espessura em camadas Z) + conversa de WhatsApp animada
-    S3Products.tsx       7,2–12,3 s categorias: palavra gigante com rastro + produtos girando em 3D
+    S2Phone.tsx          2,9–7,5 s celular 3D + conversa de WhatsApp animada
+    S3Products.tsx       7,2–12,3 s categorias: palavra gigante em 2 camadas + produtos girando em 3D
     S4Delivery.tsx       12–17,3 s cidade, moto e rota em Three.js — plano contínuo 3/4 → mapa → pino
-    S5Confirm.tsx        17–20,3 s o pino vira ponto verde → check → "Seu cuidado, onde você estiver."
-    S6Logo.tsx           20–24 s   assinatura: logo em plano 3D, brilho, CTA WhatsApp, @multfarma_jac
+    S5Confirm.tsx        17–20,3 s pino vira fundo → celular volta girando → tipografia 3D em camadas → dolly
+    S6Logo.tsx           20–24 s   fitas de luz 3D (Three.js) convergem → logo → CTA em balão → @
+  components/PhoneMockup.tsx  mockup de celular 3D (titânio, espessura iluminada, traseira, botões)
+  components/BlankPack.tsx    embalagens neutras usadas enquanto as fotos não chegam
   components/AudioLayer.tsx   trilha com ducking, narração, SFX por cue
   components/SafeZones.tsx    guias do Reels (composição "MultFarma-Guias")
 public/
   brand/      logo e símbolo (TEMPORÁRIOS — recortados das capturas)
-  products/   embalagens (xo-baby.png boa; demais -TEMP em baixa resolução)
+  products/   fotos de produto (PNG transparente) — apontadas em PRODUCT_IMAGES
   audio/      coloque aqui trilha, SFX e narração
 ```
 
@@ -40,8 +42,9 @@ Em outra máquina, remova `setBrowserExecutable` e `setChromiumOpenGlRenderer` s
 ## Trocar assets (sem reconstruir nada)
 
 1. Logo oficial: salve PNG transparente (≥ 2000 px de largura) ou SVG em `public/brand/` e altere `ASSETS.logo` / `ASSETS.symbol` em `config.ts`.
-2. Produtos: substitua os arquivos `-TEMP` por packshots oficiais com fundo transparente e ajuste `ASSETS`.
-   Os cards de produto se adaptam; para PNG recortado sem card, troque `card: true` por `card: false` no item em `S3Products.tsx` e ajuste `w/h` à proporção.
+2. Produtos: coloque os PNGs transparentes em `public/products/` e preencha `PRODUCT_IMAGES` em `config.ts`
+   (ex.: `infantilHero: 'products/xo-baby.png'`). Enquanto o slot for `null`, aparece uma embalagem neutra.
+   Se a proporção da foto for diferente, ajuste `w`/`h` do item em `S3Products.tsx`.
 
 ## Narração (estrutura pronta)
 

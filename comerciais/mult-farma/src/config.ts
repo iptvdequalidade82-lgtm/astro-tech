@@ -18,8 +18,8 @@ export const SCENES = {
   phone: {from: s(2.9), dur: s(4.6)}, //      2.9–7.5s celular 3D + conversa no WhatsApp
   products: {from: s(7.2), dur: s(5.1)}, //   7.2–12.3s produtos por categoria
   delivery: {from: s(12.0), dur: s(5.3)}, //  12–17.3s cena 3D de delivery (Three.js)
-  confirm: {from: s(17.0), dur: s(3.3)}, //   17–20.3s ponto verde → check → "Seu cuidado..."
-  logo: {from: s(20.0), dur: s(4.0)}, //      20–24s  assinatura
+  confirm: {from: s(17.0), dur: s(3.3)}, //   17–20.3s pino → celular volta + tipografia 3D em camadas
+  logo: {from: s(20.0), dur: s(4.0)}, //      20–24s  fitas de luz 3D → logo → CTA em balão
 } as const;
 
 export const COLORS = {
@@ -48,12 +48,21 @@ export const FONT_UI = 'Inter, sans-serif';
 export const ASSETS = {
   logo: 'brand/logo-multfarma-TEMP.png',
   symbol: 'brand/simbolo-multfarma-TEMP.png',
-  xo: 'products/xo-baby.png',
-  elseve: 'products/elseve-TEMP.png',
-  clear: 'products/clear-TEMP.png',
-  gtech: 'products/gtech-TEMP.png',
-  sinustrat: 'products/sinustrat-TEMP.png',
-  artrimed: 'products/artrimed-TEMP.png',
+};
+
+/**
+ * Fotos de produto (PNG com fundo transparente, ≥ 1500 px). Enquanto for null,
+ * a cena mostra uma embalagem "blank" neutra no mesmo lugar e proporção.
+ * Ex.: infantilHero: 'products/xo-baby.png'
+ */
+export const PRODUCT_IMAGES: Record<string, string | null> = {
+  infantilHero: null, // Xô Inseto Baby 100 mL (bisnaga)
+  infantilApoio: null,
+  belezaHero: null, // Clear Men 400 mL (frasco)
+  belezaApoio: null, // Kit Elseve
+  saudeHero: null, // G-Tech BSP11 (aparelho)
+  saudeApoio1: null, // Sinustrat Forte (spray)
+  saudeApoio2: null, // Artrimed Colágeno (caixa)
 };
 
 /* ------------------------------------------------------------------ */
@@ -135,11 +144,16 @@ export const SFX_CUES: {at: number; kind: SfxKind; vol?: number; lead?: number; 
   {at: s(14.2), kind: 'swoosh_soft', note: 'câmera sobe para vista de mapa'},
   {at: s(14.8), kind: 'pin', note: 'pino de destino cai'},
   {at: s(16.6), kind: 'pin', vol: 0.6, note: 'moto chega / pino pulsa'},
-  {at: s(17.3), kind: 'pop', note: 'ponto verde cresce'},
-  {at: s(17.75), kind: 'success', note: 'check desenha'},
-  {at: s(19.0), kind: 'riser', lead: s(1.0), note: 'riser até a marca'},
-  {at: s(20.0), kind: 'swoosh_soft', note: 'card verde sobe'},
-  {at: s(20.45), kind: 'logo_hit', note: 'assinatura sonora — logo'},
-  {at: s(21.0), kind: 'shine', vol: 0.5, note: 'brilho atravessa o logo'},
-  {at: s(21.7), kind: 'pop', vol: 0.6, note: 'CTA WhatsApp entra'},
+  {at: s(17.0), kind: 'whoosh', note: 'cabeça do pino se expande e vira o fundo verde'},
+  {at: s(17.25), kind: 'swoosh_soft', note: 'celular atravessa o espaço girando'},
+  {at: s(18.05), kind: 'notification', note: '"Pedido entregue!" chega no chat'},
+  {at: s(18.4), kind: 'swoosh_soft', vol: 0.7, note: '"SEU CUIDADO," monta atrás do aparelho'},
+  {at: s(18.65), kind: 'whoosh', vol: 0.6, note: '"ONDE VOCÊ" voa para frente do aparelho'},
+  {at: s(18.8), kind: 'pop', vol: 0.7, note: '"ESTIVER." assenta'},
+  {at: s(19.45), kind: 'whoosh', note: 'dolly: câmera atravessa a tipografia'},
+  {at: s(20.45), kind: 'riser', lead: s(0.45), note: 'fitas de luz espiralam até o centro'},
+  {at: s(20.45), kind: 'logo_hit', note: 'assinatura sonora — encontro das fitas + logo'},
+  {at: s(21.25), kind: 'shine', vol: 0.5, note: 'brilho atravessa o logo'},
+  {at: s(21.67), kind: 'pop', vol: 0.6, note: 'balão do CTA nasce (digitando…)'},
+  {at: s(22.0), kind: 'send', vol: 0.6, note: 'balão vira "Faça seu pedido pelo WhatsApp"'},
 ];
