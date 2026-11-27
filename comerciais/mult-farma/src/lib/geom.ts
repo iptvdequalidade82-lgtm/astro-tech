@@ -1,5 +1,5 @@
 /** Geometria compartilhada: a tela verde da abertura vira exatamente a tela do celular. */
-export const SCREEN = {w: 600, h: 1250, cx: 540, cy: 985, r: 78};
+export const SCREEN = {w: 600, h: 1318, cx: 540, cy: 985, r: 80}; // proporção da tela do celular gerado no Flow
 export const SCREEN_BOX = {
   left: SCREEN.cx - SCREEN.w / 2,
   top: SCREEN.cy - SCREEN.h / 2,
