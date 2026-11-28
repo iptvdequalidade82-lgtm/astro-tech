@@ -10,7 +10,7 @@ import {EASE, lerp, pop, prog, settle} from '../lib/motion';
  * sem placa. Uma faixa verde sobe por baixo como base da composição e recebe o CTA,
  * que entra grande e "pulsa" uma vez como um toque.
  */
-const MARK_Y = 700;
+const MARK_Y = 640;
 
 export const S6Logo: React.FC = () => {
   const f = useCurrentFrame();
@@ -22,6 +22,10 @@ export const S6Logo: React.FC = () => {
   const shine = lerp(-30, 130, prog(f, 40, 76, EASE.inOut));
 
   const tag = prog(f, 34, 62, EASE.snap);
+  // assinatura: o ponto vermelho da abertura volta e cai como ponto final da frase
+  const dotFall = prog(f, 60, 76, EASE.in);
+  const dotY = f < 60 ? -900 : f < 76 ? lerp(-900, 0, dotFall) : -Math.max(0, Math.sin(Math.min(1, (f - 76) / 10) * Math.PI)) * 26 * (1 - prog(f, 76, 90));
+  const dotS = f >= 76 && f < 80 ? 1.25 : 1;
   const band = settle(f, 52, 110);
   const cta = pop(f, 74, {damping: 14, stiffness: 150});
   const press = f >= 150 && f < 166 ? Math.sin(((f - 150) / 16) * Math.PI) : 0;
@@ -30,7 +34,6 @@ export const S6Logo: React.FC = () => {
 
   return (
     <AbsoluteFill style={{background: '#FFFFFF', overflow: 'hidden'}}>
-      <AbsoluteFill style={{background: 'radial-gradient(ellipse 80% 45% at 50% 36%, #FFFFFF 0%, #F6F8F6 60%, #ECF1ED 100%)'}} />
 
       {/* assinatura: símbolo + marca, cores originais */}
       <div
@@ -62,35 +65,21 @@ export const S6Logo: React.FC = () => {
       </div>
 
       {/* frase da marca */}
-      <div style={{position: 'absolute', top: MARK_Y + 170, left: 0, right: 0, textAlign: 'center', overflow: 'hidden', height: 84}}>
+      <div style={{position: 'absolute', top: MARK_Y + 175, left: 0, right: 0, textAlign: 'center', overflow: 'visible', height: 84, clipPath: 'inset(-1000px 0 0 0)'}}>
         <div style={{fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 58, letterSpacing: -1.5, lineHeight: '84px', color: COLORS.greenInk, transform: `translateY(${(1 - tag) * 100}%)`}}>
-          Com você em todos os momentos.
+          Com você em todos os momentos<span style={{color: COLORS.red, display: 'inline-block', transform: `translateY(${dotY}px) scale(${dotS})`}}>.</span>
         </div>
       </div>
 
-      {/* faixa verde de base */}
-      <div
-        style={{
-          position: 'absolute',
-          left: 0,
-          right: 0,
-          top: lerp(1920, 1010, band),
-          height: 1000,
-          borderTopLeftRadius: lerp(400, 90, band),
-          borderTopRightRadius: lerp(400, 90, band),
-          background: `linear-gradient(180deg, #0C9A4C 0%, ${COLORS.green} 50%, #00753A 100%)`,
-        }}
-      />
-
       {/* CTA */}
-      <div style={{position: 'absolute', top: 1110, left: 0, right: 0, display: 'flex', justifyContent: 'center'}}>
+      <div style={{position: 'absolute', top: 990, left: 0, right: 0, display: 'flex', justifyContent: 'center'}}>
         <div style={{position: 'relative'}}>
           <div
             style={{
               position: 'absolute',
               inset: 0,
               borderRadius: 90,
-              border: '4px solid rgba(255,255,255,0.85)',
+              border: `4px solid ${COLORS.green}`,
               transform: `scale(${1 + ripple * 0.15}, ${1 + ripple * 0.45})`,
               opacity: f >= 156 ? 1 - ripple : 0,
             }}
@@ -103,29 +92,29 @@ export const S6Logo: React.FC = () => {
               height: 180,
               padding: '0 64px 0 34px',
               borderRadius: 90,
-              background: '#FFFFFF',
-              boxShadow: `0 ${12 - press * 6}px ${30 - press * 12}px rgba(0,30,12,0.22)`,
+              background: COLORS.green,
+              boxShadow: `0 ${12 - press * 6}px ${30 - press * 12}px rgba(0,60,25,0.25)`,
               transform: `translateY(${(1 - cta) * 120 + press * 6}px) scale(${(0.85 + 0.15 * cta) * (1 - press * 0.04)})`,
               opacity: Math.min(1, cta * 1.5),
             }}
           >
-            <div style={{width: 108, height: 108, borderRadius: 54, background: `linear-gradient(145deg, #16B85C, ${COLORS.green})`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0}}>
+            <div style={{width: 108, height: 108, borderRadius: 54, background: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0}}>
               <svg width="58" height="58" viewBox="0 0 24 24">
-                <path d="M12 3C7 3 3 6.6 3 11c0 2.2 1 4.2 2.7 5.6L5 21l4.3-2.3c.9.2 1.8.3 2.7.3 5 0 9-3.6 9-8s-4-8-9-8z" fill="#fff" />
+                <path d="M12 3C7 3 3 6.6 3 11c0 2.2 1 4.2 2.7 5.6L5 21l4.3-2.3c.9.2 1.8.3 2.7.3 5 0 9-3.6 9-8s-4-8-9-8z" fill={COLORS.green} />
               </svg>
             </div>
-            <div style={{fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 56, color: COLORS.greenInk, letterSpacing: -1.5, lineHeight: 1.05, whiteSpace: 'nowrap'}}>
+            <div style={{fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 56, color: '#FFFFFF', letterSpacing: -1.5, lineHeight: 1.05, whiteSpace: 'nowrap'}}>
               Faça seu pedido
               <br />
-              <span style={{color: COLORS.green}}>pelo WhatsApp</span>
+              <span style={{color: '#FFFFFF'}}>pelo WhatsApp</span>
             </div>
           </div>
         </div>
       </div>
 
       {/* @ */}
-      <div style={{position: 'absolute', top: 1340, left: 0, right: 0, textAlign: 'center', overflow: 'hidden', height: 72}}>
-        <div style={{fontFamily: FONT_UI, fontWeight: 700, fontSize: 46, lineHeight: '72px', color: '#FFFFFF', transform: `translateY(${(1 - handle) * 100}%)`}}>
+      <div style={{position: 'absolute', top: 1215, left: 0, right: 0, textAlign: 'center', overflow: 'hidden', height: 72}}>
+        <div style={{fontFamily: FONT_UI, fontWeight: 700, fontSize: 46, lineHeight: '72px', color: COLORS.green, transform: `translateY(${(1 - handle) * 100}%)`}}>
           @multfarma_jac
         </div>
       </div>

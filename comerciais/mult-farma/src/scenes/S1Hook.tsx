@@ -5,20 +5,18 @@ import {EASE, lerp, pop, prog, settle} from '../lib/motion';
 import {AVATAR, SCREEN, SCREEN_BOX} from '../lib/geom';
 
 /**
- * CENA 01 — "Precisou?" (tipografia cinética → marca → tela do celular)
- * 1) as letras de "Precisou" chegam desde o primeiro quadro, cada uma com
- *    trajetória e rotação próprias e assentamento com mola (follow-through);
- * 2) a palavra respira (antecipação) e o ponto do "?" se solta, cai com
- *    gravidade, achata no impacto e quica;
- * 3) o ponto se transforma na placa da marca (morph círculo → retângulo,
- *    vermelho → branco); a marca é revelada por máscara;
- * 4) a placa se expande até virar a tela do celular, ficando verde, enquanto
- *    o símbolo viaja até o lugar do avatar do WhatsApp (continuidade espacial).
+ * CENA 01 — "Precisou?" → símbolo → tela do celular. Fundo branco sólido.
+ * 1) letras monumentais chegam desde o primeiro quadro, cada uma com trajetória própria;
+ * 2) o ponto vermelho do "?" se solta, cai, quica e salta até virar a cabeça do
+ *    símbolo da Mult Farma (vermelho → verde) — o símbolo se revela a partir dele;
+ * 3) a marca desliza para fora de trás do símbolo (oclusão), sem placa;
+ * 4) o verde da tela do celular nasce do símbolo e se expande até o formato do aparelho;
+ *    a marca recolhe e o símbolo vira o avatar do WhatsApp.
  */
 const WORD = 'Precisou';
-const WORD_Y = 760;
-const FS = 214;
-const LETTER_FROM = [
+const WORD_Y = 700;
+const FS = 230;
+const FROM = [
   {x: -260, y: -420, r: -40},
   {x: 120, y: 520, r: 30},
   {x: -60, y: -500, r: 18},
@@ -28,57 +26,52 @@ const LETTER_FROM = [
   {x: 260, y: 400, r: 28},
   {x: -120, y: -380, r: -30},
 ];
-const DOT0 = {x: 540 + 395, y: WORD_Y + 150}; // posição aproximada do ponto do "?"
-const FLOOR = 1140;
-const CARD = {w: 780, h: 300, r: 48};
+const DOT0 = {x: 540 + 415, y: WORD_Y + 165};
+const FLOOR = 1150;
+// lockup final: símbolo + marca, centrado
+const SYM = {w: 230, h: 260};
+const LOCK = {left: 540 - 400, cy: 990};
+const HEAD = {x: LOCK.left + SYM.w * 0.343, y: LOCK.cy - SYM.h / 2 + SYM.h * 0.149, r: SYM.w * 0.166};
+const SYM_C = {x: LOCK.left + SYM.w / 2, y: LOCK.cy};
 
 export const S1Hook: React.FC = () => {
   const f = useCurrentFrame();
 
-  // respiração/antecipação da palavra antes do ponto cair
-  const breathe = prog(f, 54, 66, EASE.inOut) * (1 - prog(f, 66, 74, EASE.out));
-  const wordExit = prog(f, 98, 124, EASE.in);
+  const breathe = prog(f, 52, 64, EASE.inOut) * (1 - prog(f, 64, 72, EASE.out));
+  const qPop = pop(f, 10, {damping: 10, stiffness: 200});
 
-  // ponto do "?": solta, cai, quica
-  const fall = prog(f, 70, 92, EASE.in);
-  const bounce = pop(f, 92, {damping: 8, stiffness: 260});
-  const squash = f >= 92 ? 1 + (1 - bounce) * 0.45 : 1;
-  const dotX = lerp(DOT0.x, 540, prog(f, 70, 98, EASE.inOut));
-  const dotY = f < 92 ? lerp(DOT0.y, FLOOR, fall) : FLOOR - Math.max(0, Math.sin(Math.min(1, (f - 92) / 16) * Math.PI)) * 70 * (1 - prog(f, 92, 108));
+  // ponto: cai, quica, salta para a cabeça do símbolo
+  const fall = prog(f, 68, 88, EASE.in);
+  const b1 = f >= 88 ? Math.sin(Math.min(1, (f - 88) / 12) * Math.PI) * 60 : 0;
+  const squash = f >= 88 && f < 94 ? 1 + (1 - (f - 88) / 6) * 0.45 : 1;
+  const jump = prog(f, 100, 122, EASE.inOut);
+  const arc = Math.sin(jump * Math.PI) * 260;
+  const dx = f < 100 ? lerp(DOT0.x, 560, prog(f, 68, 98, EASE.inOut)) : lerp(560, HEAD.x, jump);
+  const dy = f < 88 ? lerp(DOT0.y, FLOOR, fall) : f < 100 ? FLOOR - b1 : lerp(FLOOR, HEAD.y, jump) - arc;
+  const dr = lerp(24, HEAD.r, jump);
+  const dotCol = jump > 0 ? `rgb(${Math.round(lerp(227, 0, jump))},${Math.round(lerp(6, 132, jump))},${Math.round(lerp(19, 61, jump))})` : COLORS.red;
 
-  // morph ponto → placa
-  const grow = settle(f, 106, 150);
-  const cw = lerp(46, CARD.w, grow);
-  const ch = lerp(46, CARD.h, settle(f, 110, 140));
-  const cr = lerp(23, CARD.r, grow);
-  const toWhite = prog(f, 106, 122);
-  const cardY = lerp(FLOOR, 960, settle(f, 118, 110));
-  const wipe = prog(f, 128, 152, EASE.out);
-  const symPop = pop(f, 124, {damping: 11, stiffness: 180});
+  // palavra sai quando o ponto salta
+  const wordOut = (i: number) => prog(f, 96 + i * 2, 118 + i * 2, EASE.in);
 
-  // placa → tela do celular
-  const m = prog(f, 162, 198, EASE.inOut);
-  const left = lerp(540 - cw / 2, SCREEN_BOX.left, m);
-  const top = lerp(cardY - ch / 2, SCREEN_BOX.top, m);
-  const width = lerp(cw, SCREEN.w, m);
-  const height = lerp(ch, SCREEN.h, m);
-  const radius = lerp(cr, SCREEN.r, m);
-  const green = prog(f, 158, 180, EASE.inOut);
-  const markOut = prog(f, 150, 162, EASE.in);
-  // símbolo viaja até o avatar
-  const travel = prog(f, 162, 196, EASE.inOut);
-  const symX = lerp(540 - CARD.w / 2 + 40 + 75, AVATAR.x, travel);
-  const symY = lerp(cardY, AVATAR.y, travel);
-  const symS = lerp(1, 0.32, travel);
+  // símbolo se revela a partir da cabeça
+  const reveal = prog(f, 120, 146, EASE.out);
+  const markIn = prog(f, 132, 158, EASE.out);
+  const markOut = prog(f, 158, 172, EASE.in);
 
-  const red = COLORS.red;
-  const cardBg = f < 106 ? red : `rgb(${Math.round(lerp(227, 255, toWhite))},${Math.round(lerp(6, 255, toWhite))},${Math.round(lerp(19, 255, toWhite))})`;
+  // verde nasce do símbolo → tela
+  const g = prog(f, 160, 198, EASE.inOut);
+  const gR = lerp(0, 1700, g);
+  // símbolo → avatar
+  const travel = prog(f, 166, 198, EASE.inOut);
+  const sx = lerp(SYM_C.x, AVATAR.x, travel);
+  const sy = lerp(SYM_C.y, AVATAR.y, travel);
+  const ss = lerp(1, (AVATAR.d * 0.72) / SYM.h, travel);
+  const disc = prog(f, 170, 196, EASE.out);
 
   return (
-    <AbsoluteFill style={{overflow: 'hidden', background: '#F6F8F6'}}>
-      <AbsoluteFill style={{background: 'radial-gradient(ellipse 80% 55% at 50% 48%, #FFFFFF 0%, #F2F5F2 60%, #E4EBE5 100%)'}} />
-
-      {/* palavra */}
+    <AbsoluteFill style={{overflow: 'hidden', background: '#FFFFFF'}}>
+      {/* palavra monumental */}
       <div
         style={{
           position: 'absolute',
@@ -89,7 +82,7 @@ export const S1Hook: React.FC = () => {
           fontFamily: FONT_DISPLAY,
           fontWeight: 800,
           fontSize: FS,
-          letterSpacing: -9,
+          letterSpacing: -10,
           lineHeight: 1,
           color: COLORS.greenInk,
           transform: `scale(${1 + breathe * 0.025}, ${1 - breathe * 0.05})`,
@@ -97,16 +90,15 @@ export const S1Hook: React.FC = () => {
         }}
       >
         {WORD.split('').map((ch, i) => {
-          const st = i * 2 - 10; // já em movimento no primeiro quadro
-          const p = settle(f, st, 150);
-          const fr = LETTER_FROM[i];
-          const ex = prog(f, 98 + i * 2, 120 + i * 2, EASE.in);
+          const p = settle(f, i * 2 - 10, 150);
+          const fr = FROM[i];
+          const ex = wordOut(i);
           return (
             <span
               key={i}
               style={{
                 display: 'inline-block',
-                transform: `translate(${fr.x * (1 - p)}px, ${fr.y * (1 - p) - ex * 700}px) rotate(${fr.r * (1 - p) + ex * -12}deg)`,
+                transform: `translate(${fr.x * (1 - p)}px, ${fr.y * (1 - p) - ex * 760}px) rotate(${fr.r * (1 - p) - ex * 10}deg)`,
                 opacity: Math.min(1, p * 2.2) * (1 - ex),
                 filter: p < 0.85 || ex > 0.05 ? `blur(${(1 - p) * 10 + ex * 8}px)` : undefined,
               }}
@@ -115,92 +107,105 @@ export const S1Hook: React.FC = () => {
             </span>
           );
         })}
-        {/* "?" — corpo fica, o ponto é um elemento separado que cai */}
         <span
           style={{
             display: 'inline-block',
-            color: red,
+            color: COLORS.red,
             marginLeft: 6,
-            transform: `scale(${pop(f, 10, {damping: 10, stiffness: 200})}) rotate(${(1 - pop(f, 10, {damping: 10, stiffness: 200})) * -40}deg) translateY(${wordExit * -700}px)`,
+            transform: `scale(${qPop}) rotate(${(1 - qPop) * -40}deg) translateY(${wordOut(8) * -760}px)`,
             transformOrigin: '50% 80%',
-            opacity: 1 - wordExit,
-            clipPath: f >= 70 ? 'inset(0 0 31% 0)' : undefined,
+            opacity: 1 - wordOut(8),
+            clipPath: f >= 68 ? 'inset(0 0 31% 0)' : undefined,
           }}
         >
           ?
         </span>
       </div>
 
-      {/* sombra do ponto/placa no chão */}
+      {/* verde da tela nascendo do símbolo (recortado no formato do aparelho) */}
+      {g > 0 && (
+        <div
+          style={{
+            position: 'absolute',
+            left: SCREEN_BOX.left,
+            top: SCREEN_BOX.top,
+            width: SCREEN.w,
+            height: SCREEN.h,
+            borderRadius: SCREEN.r,
+            background: COLORS.green,
+            clipPath: `circle(${gR}px at ${SYM_C.x - SCREEN_BOX.left}px ${SYM_C.y - SCREEN_BOX.top}px)`,
+          }}
+        />
+      )}
+
+      {/* marca: desliza para fora de trás do símbolo */}
+      {f >= 128 && (
+        <div
+          style={{
+            position: 'absolute',
+            left: LOCK.left + SYM.w - 10,
+            top: LOCK.cy - 82,
+            width: 570,
+            height: 164,
+            clipPath: `inset(0 0 0 0)`,
+            overflow: 'hidden',
+            opacity: 1 - markOut,
+          }}
+        >
+          <div style={{width: '100%', height: '100%', transform: `translateX(${lerp(-560, 0, markIn) + markOut * -560}px)`}}>
+            <Img src={staticFile(ASSETS.logo)} style={{width: '100%', height: '100%', objectFit: 'contain'}} />
+          </div>
+        </div>
+      )}
+
+      {/* símbolo: revelado em círculo a partir da cabeça; depois vira o avatar */}
+      {f >= 118 && (
+        <div
+          style={{
+            position: 'absolute',
+            left: sx - SYM.w / 2,
+            top: sy - SYM.h / 2,
+            width: SYM.w,
+            height: SYM.h,
+            transform: `scale(${ss})`,
+            opacity: 1 - prog(f, 196, 202),
+          }}
+        >
+          <div style={{position: 'absolute', left: -SYM.w * 0.2, top: -SYM.h * 0.12, width: SYM.w * 1.4, height: SYM.w * 1.4, borderRadius: '50%', background: '#fff', transform: `scale(${disc})`}} />
+          <div style={{position: 'absolute', inset: 0, clipPath: `circle(${reveal * 140}% at ${34.3}% ${14.9}%)`}}>
+            <Img src={staticFile(ASSETS.symbol)} style={{width: '100%', height: '100%', objectFit: 'contain'}} />
+          </div>
+        </div>
+      )}
+
+      {/* ponto vermelho → cabeça verde */}
+      {f >= 68 && f < 124 && (
+        <div
+          style={{
+            position: 'absolute',
+            left: dx - dr * (2 - squash),
+            top: dy - dr * squash * 2 + dr,
+            width: dr * 2 * (2 - squash),
+            height: dr * 2 * squash,
+            borderRadius: '50%',
+            background: dotCol,
+          }}
+        />
+      )}
+      {/* sombra do ponto */}
       <div
         style={{
           position: 'absolute',
-          left: 540 - 140,
+          left: 560 - 90,
           top: FLOOR + 30,
-          width: 280,
-          height: 30,
+          width: 180,
+          height: 24,
           borderRadius: '50%',
-          background: 'radial-gradient(ellipse at center, rgba(10,46,26,0.28), rgba(10,46,26,0) 70%)',
-          filter: 'blur(6px)',
-          opacity: f >= 70 && f < 112 ? fall : 0,
+          background: 'radial-gradient(ellipse at center, rgba(10,46,26,0.25), rgba(10,46,26,0) 70%)',
+          filter: 'blur(5px)',
+          opacity: f >= 68 && f < 112 ? fall * (1 - jump) : 0,
         }}
       />
-
-      {/* ponto → placa → tela */}
-      {f >= 70 && (
-        <div
-          style={{
-            position: 'absolute',
-            left: f < 106 ? dotX - 23 * (2 - squash) : left,
-            top: f < 106 ? dotY - 23 * squash * 2 + 23 : top,
-            width: f < 106 ? 46 * (2 - squash) : width,
-            height: f < 106 ? 46 * squash : height,
-            borderRadius: f < 106 ? 23 : radius,
-            background: green > 0 ? `linear-gradient(180deg, ${COLORS.waHeader}, ${COLORS.green})` : cardBg,
-            boxShadow: f >= 106 ? `0 ${16 * (1 - m)}px ${40 * (1 - m)}px rgba(0,40,15,${0.16 * (1 - m)})` : undefined,
-            overflow: 'hidden',
-          }}
-        >
-          {green > 0 && green < 1 && <div style={{position: 'absolute', inset: 0, background: '#fff', opacity: 1 - green}} />}
-          {/* marca */}
-          {f >= 120 && (
-            <div
-              style={{
-                position: 'absolute',
-                left: 230,
-                top: CARD.h / 2 - 72,
-                width: 510,
-                height: 144,
-                clipPath: `inset(0 ${(1 - wipe) * 100}% 0 0)`,
-                transform: `translateX(${(1 - wipe) * -24}px)`,
-                opacity: 1 - markOut,
-              }}
-            >
-              <Img src={staticFile(ASSETS.logo)} style={{width: '100%', height: '100%', objectFit: 'contain'}} />
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* símbolo (fora da placa para poder viajar até o avatar) */}
-      {f >= 124 && (
-        <div
-          style={{
-            position: 'absolute',
-            left: symX - 75,
-            top: symY - 85,
-            width: 150,
-            height: 170,
-            transform: `scale(${symPop * symS}) rotate(${(1 - symPop) * -30}deg)`,
-            opacity: 1 - prog(f, 192, 200),
-          }}
-        >
-          {travel > 0 && (
-            <div style={{position: 'absolute', inset: -40, borderRadius: '50%', background: '#fff', opacity: travel, transform: `scale(${travel})`}} />
-          )}
-          <Img src={staticFile(ASSETS.symbol)} style={{position: 'relative', width: '100%', height: '100%', objectFit: 'contain'}} />
-        </div>
-      )}
     </AbsoluteFill>
   );
 };

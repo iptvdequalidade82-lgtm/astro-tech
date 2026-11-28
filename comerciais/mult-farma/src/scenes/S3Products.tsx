@@ -13,7 +13,7 @@ import {EASE, lerp, prog, settle} from '../lib/motion';
  */
 
 type Item = {slot: string; w: number; h: number; x: number; y: number; z: number; rz: number; phase: number; from: 'below' | 'side'};
-type Beat = {x: number; word: string; arrive: number; items: Item[]};
+type Beat = {x: number; word: string; arrive: number; items: Item[]; dark?: boolean; front?: boolean};
 
 const FLOOR_Y = 1330;
 const BEATS: Beat[] = [
@@ -21,12 +21,14 @@ const BEATS: Beat[] = [
     x: 0,
     word: 'Bebê',
     arrive: 6,
+    front: true,
     items: [{slot: 'infantilHero', w: 300, h: 783, x: 40, y: 0, z: 0, rz: -6, phase: 0, from: 'below'}],
   },
   {
     x: 1180,
     word: 'Beleza',
     arrive: 108,
+    dark: true,
     items: [
       {slot: 'belezaApoio', w: 210, h: 647, x: 210, y: -40, z: -1, rz: 5, phase: 1.3, from: 'side'},
       {slot: 'belezaHero', w: 520, h: 514, x: -90, y: 120, z: 1, rz: -3, phase: 0.4, from: 'side'},
@@ -36,6 +38,7 @@ const BEATS: Beat[] = [
     x: 2360,
     word: 'Higiene',
     arrive: 204,
+    front: true,
     items: [
       {slot: 'higieneApoio', w: 300, h: 685, x: 150, y: 20, z: -1, rz: 4, phase: 2.1, from: 'side'},
       {slot: 'higieneHero', w: 250, h: 696, x: -150, y: 10, z: 1, rz: -7, phase: 0.8, from: 'side'},
@@ -51,7 +54,7 @@ const camX = (f: number) => {
 };
 const camSpeed = (f: number) => camX(f) - camX(f - 1);
 
-const Word: React.FC<{f: number; b: Beat; cx: number}> = ({f, b, cx}) => {
+const Word: React.FC<{f: number; b: Beat; cx: number; front?: boolean}> = ({f, b, cx, front}) => {
   const d = b.x - cx;
   const sx = d * 0.55;
   const vis = Math.max(0, 1 - Math.abs(d) / 520); // só a categoria em foco aparece
@@ -61,16 +64,18 @@ const Word: React.FC<{f: number; b: Beat; cx: number}> = ({f, b, cx}) => {
       style={{
         position: 'absolute',
         left: sx,
-        top: 255,
+        top: 225,
         opacity: vis,
+        // cópia da frente: só a metade de baixo das letras, que passa NA FRENTE do topo do produto (oclusão)
+        clipPath: front ? 'inset(54% 0 0 0)' : undefined,
         width: 1080,
         textAlign: 'center',
         fontFamily: FONT_DISPLAY,
         fontWeight: 800,
-        fontSize: 210,
-        letterSpacing: -8,
+        fontSize: 270,
+        letterSpacing: -12,
         lineHeight: 1,
-        color: COLORS.green,
+        color: b.dark ? '#FFFFFF' : COLORS.green,
         whiteSpace: 'nowrap',
       }}
     >
@@ -97,10 +102,10 @@ const Product: React.FC<{f: number; b: Beat; it: Item; cx: number; idx: number}>
   const float = Math.sin((f + it.phase * 40) / 32) * 12;
   const rz = lerp(it.rz + (it.x > 0 ? 14 : -14), it.rz, land) + Math.sin((f + it.phase * 30) / 45) * 1.4;
   const blur = Math.min(10, Math.abs(camSpeed(f)) / 6);
-  const scale = (it.z > 0 ? 1.04 : it.z < 0 ? 0.92 : 1) * 1.18; // produtos maiores na tela
+  const scale = (it.z > 0 ? 1.04 : it.z < 0 ? 0.92 : 1) * 1.42; // protagonismo: ~20% maior que a V10
   const w = it.w * scale;
   const h = it.h * scale;
-  const top = 930 + it.y - (it.h * 1.18) / 2 + enterY + float;
+  const top = 990 + it.y - (it.h * 1.42) / 2 + enterY + float;
   const lift = Math.max(0, FLOOR_Y - (top + h));
   const shadowK = Math.max(0, 1 - lift / 260);
   const shine = lerp(-30, 130, prog(f, st + 14, st + 46, EASE.inOut));
@@ -185,35 +190,18 @@ export const S3Products: React.FC = () => {
   const f = useCurrentFrame();
   const cx = camX(f);
   const bgIn = prog(f, 4, 14, EASE.soft);
+  const W1 = {a: 90, b: 124, w: 1500};
+  const W2 = {a: 186, b: 220, w: 1100};
+  const wx = (w: {a: number; b: number; w: number}) => lerp(1150, -w.w - 150, prog(f, w.a, w.b, EASE.inOut)) + w.w / 2; // centro do produto
+  const greenClip =
+    f < W1.a ? 'inset(0 0 0 100%)' : f <= W1.b ? `inset(0 0 0 ${Math.max(0, wx(W1))}px)` : f < W2.a ? 'inset(0)' : f <= W2.b ? `inset(0 ${Math.max(0, 1080 - wx(W2))}px 0 0)` : 'inset(0 100% 0 0)';
 
   return (
-    <AbsoluteFill style={{opacity: bgIn, overflow: 'hidden', background: '#F3F6F3'}}>
-      <AbsoluteFill
-        style={{
-          background: 'radial-gradient(ellipse 75% 50% at 50% 40%, #FFFFFF 0%, #F4F7F4 55%, #E3EAE4 100%)',
-        }}
-      />
-      <div
-        style={{
-          position: 'absolute',
-          left: 0,
-          right: 0,
-          top: FLOOR_Y - 60,
-          bottom: 0,
-          background: 'linear-gradient(180deg, rgba(210,222,213,0) 0%, rgba(210,222,213,0.55) 10%, rgba(196,210,200,0.9) 100%)',
-        }}
-      />
-      <div
-        style={{
-          position: 'absolute',
-          left: -20,
-          top: FLOOR_Y - 110,
-          width: 1120,
-          height: 220,
-          borderRadius: '50%',
-          background: 'radial-gradient(ellipse at center, rgba(255,255,255,0.9), rgba(255,255,255,0) 70%)',
-        }}
-      />
+    <AbsoluteFill style={{opacity: bgIn, overflow: 'hidden', background: '#FFFFFF'}}>
+      {/* verde sólido de "Beleza": entra e sai pela borda do produto que passa rente à câmera */}
+      <AbsoluteFill style={{background: COLORS.green, clipPath: greenClip}} />
+      {/* piso: linha de horizonte sutil (sem degradê radial) */}
+      <div style={{position: 'absolute', left: 0, right: 0, top: FLOOR_Y + 40, bottom: 0, background: 'rgba(0,40,18,0.05)'}} />
       {BEATS.map((b, i) => (
         <Word key={i} f={f} b={b} cx={cx} />
       ))}
@@ -222,30 +210,13 @@ export const S3Products: React.FC = () => {
           <Product key={`${bi}-${it.slot}`} f={f} b={b} it={it} cx={cx} idx={b.items.indexOf(it)} />
         ))
       )}
-      {Array.from({length: 7}, (_, i) => {
-        const x = ((((i * 520 + 180 - cx * 1.35) % 3640) + 3640) % 3640) - 600;
-        const y = 300 + ((i * 377) % 1300);
-        const r = 30 + (i % 3) * 22;
-        return (
-          <div
-            key={i}
-            style={{
-              position: 'absolute',
-              left: x,
-              top: y + Math.sin(f / 50 + i) * 20,
-              width: r * 2,
-              height: r * 2,
-              borderRadius: '50%',
-              background: 'radial-gradient(circle, rgba(0,132,61,0.07), rgba(0,132,61,0) 70%)',
-              filter: 'blur(3px)',
-            }}
-          />
-        );
-      })}
+      {BEATS.filter((b) => b.front).map((b, i) => (
+        <Word key={`fr${i}`} f={f} b={b} cx={cx} front />
+      ))}
       {/* máscara por objeto: o produto da próxima categoria passa rente à câmera e revela o novo set */}
       {[
-        {slot: 'belezaHero', a: 90, b: 124, w: 1500},
-        {slot: 'higieneApoio', a: 186, b: 220, w: 1100},
+        {slot: 'belezaHero', ...W1},
+        {slot: 'higieneApoio', ...W2},
       ].map((wp, i) => {
         const src = PRODUCT_IMAGES[wp.slot];
         if (!src || f < wp.a || f > wp.b) return null;

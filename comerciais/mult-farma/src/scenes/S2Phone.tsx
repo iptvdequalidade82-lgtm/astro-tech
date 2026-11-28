@@ -39,8 +39,9 @@ export const Bubble: React.FC<{
   h: number;
   time: string;
   read?: number;
+  vis?: number;
   children: React.ReactNode;
-}> = ({side, p, h, time, read = 0, children}) => {
+}> = ({side, p, h, time, read = 0, vis = 1, children}) => {
   const out = side === 'out';
   return (
     <div style={{height: h * Math.min(1, p), flexShrink: 0, position: 'relative'}}>
@@ -61,7 +62,7 @@ export const Bubble: React.FC<{
           color: '#111B21',
           transform: `translateY(${(1 - p) * 40}px) scale(${0.7 + 0.3 * p})`,
           transformOrigin: out ? '100% 100%' : '0% 100%',
-          opacity: Math.min(1, p * 2),
+          opacity: Math.min(1, p * 2) * vis,
         }}
       >
         {children}
@@ -120,7 +121,7 @@ const TypingDots: React.FC<{f: number; p: number}> = ({f, p}) => (
 );
 
 /* ---------- Conteúdo da tela ---------- */
-export const ChatScreen: React.FC<{f: number; extra?: React.ReactNode}> = ({f, extra}) => {
+export const ChatScreen: React.FC<{f: number; extra?: React.ReactNode; vis?: number[]}> = ({f, extra, vis = [1, 1, 1]}) => {
   const collapse = prog(f, T.coverCollapse[0], T.coverCollapse[1], EASE.inOut);
   const coverH = lerp(SCREEN.h, STATUS_H + HEADER_H, collapse);
   const avatar = f < 30 ? 1 : 1; // o símbolo já chega da abertura (continuidade)
@@ -197,20 +198,20 @@ export const ChatScreen: React.FC<{f: number; extra?: React.ReactNode}> = ({f, e
           </div>
         </div>
         {m1 > 0.001 && (
-          <Bubble side="out" p={m1} h={104} time="10:31" read={prog(f, T.msg2 - 30, T.msg2 - 20)}>
+          <Bubble side="out" p={m1} h={104} time="10:31" vis={vis[0]} read={prog(f, T.msg2 - 30, T.msg2 - 20)}>
             {INPUT_TEXT}
           </Bubble>
         )}
         {typingP > 0.001 && <TypingDots f={f} p={typingP} />}
         {m2 > 0.001 && (
-          <Bubble side="in" p={m2} h={148} time="10:31">
+          <Bubble side="in" p={m2} h={148} time="10:31" vis={vis[1]}>
             Fazemos sim!
             <br />
             Como podemos ajudar?
           </Bubble>
         )}
         {m3 > 0.001 && (
-          <Bubble side="out" p={m3} h={148} time="10:32" read={prog(f, T.msg3 + 30, T.msg3 + 36)}>
+          <Bubble side="out" p={m3} h={148} time="10:32" vis={vis[2]} read={prog(f, T.msg3 + 30, T.msg3 + 36)}>
             Preciso de um repelente
             <br />
             pro bebê e um shampoo.
@@ -388,7 +389,7 @@ export const ChatScreen: React.FC<{f: number; extra?: React.ReactNode}> = ({f, e
 const PopOut: React.FC<{f: number; at: number; out: number; side: 'in' | 'out'; x: number; y: number; children: React.ReactNode}> = ({f, at, out, side, x, y, children}) => {
   if (f < at || f > out + 14) return null;
   const p = pop(f, at, {damping: 13, stiffness: 150});
-  const o = prog(f, out, out + 14, EASE.in);
+  const o = prog(f, out, out + 14, EASE.inOut); // volta para dentro do aparelho
   const isOut = side === 'out';
   return (
     <div
@@ -396,9 +397,9 @@ const PopOut: React.FC<{f: number; at: number; out: number; side: 'in' | 'out'; 
         position: 'absolute',
         left: x,
         top: y,
-        transform: `translate(${(1 - p) * (isOut ? -160 : 160)}px, ${(1 - p) * 220 + o * -40}px) scale(${(0.45 + 0.55 * p) * (1 - o * 0.3)}) rotate(${(1 - p) * (isOut ? 8 : -8)}deg)`,
+        transform: `translate(${(1 - p) * (isOut ? -160 : 160) + o * (isOut ? -120 : 140)}px, ${(1 - p) * 220 + o * 260}px) scale(${(0.45 + 0.55 * p) * (1 - o * 0.55)}) rotate(${(1 - p) * (isOut ? 8 : -8)}deg)`,
         transformOrigin: isOut ? '100% 100%' : '0% 100%',
-        opacity: Math.min(1, p * 1.6) * (1 - o),
+        opacity: Math.min(1, p * 1.6) * (1 - prog(f, out + 8, out + 14)),
         maxWidth: 640,
         padding: '26px 34px 22px',
         borderRadius: 36,
@@ -471,7 +472,7 @@ export const S2Phone: React.FC = () => {
       <AbsoluteFill
         style={{
           opacity: bgIn,
-          background: 'radial-gradient(ellipse 75% 55% at 50% 58%, #FFFFFF 0%, #EEF3EE 55%, #DCE6DE 100%)',
+          background: '#FFFFFF',
         }}
       />
       {/* grande halo verde atrás do aparelho: separa figura e fundo */}
@@ -483,7 +484,7 @@ export const S2Phone: React.FC = () => {
           width: 1040,
           height: 1040,
           borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(0,132,61,0.16) 0%, rgba(0,132,61,0.06) 45%, rgba(0,132,61,0) 70%)',
+          background: 'transparent',
           opacity: body * (1 - exitP),
         }}
       />
@@ -555,7 +556,14 @@ export const S2Phone: React.FC = () => {
               }
               overlay={<div style={{position: 'absolute', inset: 0, background: '#F7F9F7', opacity: greenCover}} />}
             >
-              <ChatScreen f={f} />
+              <ChatScreen
+                f={f}
+                vis={[
+                  f < T.send1 + 2 || f > 152 ? 1 : 0,
+                  f < T.msg2 + 2 || f > 212 ? 1 : 0,
+                  f < T.msg3 + 2 || f > 254 ? 1 : 0,
+                ]}
+              />
             </PhoneMockup>
           </div>
         </AbsoluteFill>

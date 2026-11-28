@@ -13,7 +13,7 @@ import {EASE, lerp, pop, prog, settle} from '../lib/motion';
  * 5) a câmera avança até a marca impressa na sacola — corte por continuidade para a assinatura.
  */
 const PIN_D = 600;
-const GREEN = `linear-gradient(180deg, #0C9A4C 0%, ${COLORS.green} 55%, #00753A 100%)`;
+const GREEN = COLORS.green; // verde sólido institucional
 const BAG = {w: 470, h: 784, cy: 1030};
 const LOGO_ON_BAG = {x: 540, y: BAG.cy - BAG.h / 2 + BAG.h * 0.6}; // centro da marca na face da sacola
 
@@ -26,20 +26,21 @@ export const S5Confirm: React.FC = () => {
   const dot = 1 - prog(f, 2, 14, EASE.in);
 
   // 3) sacola pousa
-  const drop = prog(f, 56, 74, EASE.in);
-  const land = pop(f, 74, {damping: 9, stiffness: 240});
-  const sway = f >= 74 ? Math.sin((f - 74) / 6) * 5 * Math.exp(-(f - 74) / 22) : 0;
-  const squash = f >= 74 ? 1 + (1 - land) * 0.08 : 1;
-  const bagY = f < 74 ? lerp(-900, 0, drop) : 0;
+  const LAND = 44;
+  const drop = prog(f, 24, LAND, EASE.in);
+  const land = pop(f, LAND, {damping: 9, stiffness: 240});
+  const sway = f >= LAND ? Math.sin((f - LAND) / 6) * 5 * Math.exp(-(f - LAND) / 22) : 0;
+  const squash = f >= LAND ? 1 + (1 - land) * 0.08 : 1;
+  const bagY = f < LAND ? lerp(-1100, 0, drop) : 0;
 
   // selo
-  const seal = pop(f, 86, {damping: 12, stiffness: 180});
-  const check = prog(f, 96, 112, EASE.out);
-  const ring = prog(f, 92, 132, EASE.out);
+  const seal = pop(f, 58, {damping: 12, stiffness: 180});
+  const check = prog(f, 68, 84, EASE.out);
+  const ring = prog(f, 64, 104, EASE.out);
 
   // texto
-  const l1 = prog(f, 104, 130, EASE.snap);
-  const l2 = prog(f, 112, 138, EASE.snap);
+  const l1 = prog(f, 78, 104, EASE.snap);
+  const l2 = prog(f, 86, 112, EASE.snap);
 
   // 5) mergulho na marca da sacola
   const dolly = prog(f, 150, 192, EASE.in);
@@ -52,31 +53,8 @@ export const S5Confirm: React.FC = () => {
       <AbsoluteFill style={{background: GREEN, clipPath: `circle(${pinR}px at 540px 960px)`}} />
       <div style={{position: 'absolute', left: 540 - 120 * dot, top: 960 - 120 * dot, width: 240 * dot, height: 240 * dot, borderRadius: '50%', background: '#fff'}} />
 
-      {/* 2) entrega na porta */}
-      {f >= 4 && f < 60 && (
-        <div
-          style={{
-            position: 'absolute',
-            left: 0,
-            top: -8,
-            width: 1080,
-            height: 1936,
-            transformOrigin: '60% 64%',
-            transform: `translateX(${lerp(60, 0, settle(f, 4, 90))}px) scale(${lerp(1.0, 1.12, prog(f, 4, 42, EASE.soft)) * (1 + prog(f, 40, 58, EASE.in) * 2.6)})`,
-            opacity: Math.min(prog(f, 4, 14), 1 - prog(f, 48, 58)),
-            filter: f > 42 ? `blur(${prog(f, 42, 58) * 14}px)` : undefined,
-          }}
-        >
-          <Img src={staticFile('flow/entrega.png')} style={{width: '100%', height: '100%'}} />
-          <div style={{position: 'absolute', left: (345 / 768) * 1080, width: (230 / 768) * 1080, top: (800 / 1376) * 1936, display: 'flex', flexDirection: 'column', alignItems: 'center', mixBlendMode: 'multiply'}}>
-            <Img src={staticFile(ASSETS.symbol)} style={{width: 92, height: 104, objectFit: 'contain'}} />
-            <Img src={staticFile(ASSETS.logo)} style={{width: '100%', height: 64, objectFit: 'contain', marginTop: 8}} />
-          </div>
-        </div>
-      )}
-
       {/* 3–5) sacola + selo + texto, num grupo que a câmera atravessa */}
-      {f >= 54 && (
+      {f >= 22 && (
         <AbsoluteFill style={{transform: `scale(${zoom})`, transformOrigin: `${LOGO_ON_BAG.x}px ${LOGO_ON_BAG.y}px`}}>
           {/* texto */}
           <div style={{position: 'absolute', top: 250, left: 0, right: 0, textAlign: 'center', opacity: 1 - uiOut, fontFamily: FONT_DISPLAY, fontWeight: 800, letterSpacing: -4, color: '#FFFFFF'}}>
@@ -101,8 +79,8 @@ export const S5Confirm: React.FC = () => {
               borderRadius: '50%',
               background: 'radial-gradient(ellipse at center, rgba(0,30,12,0.32), rgba(0,30,12,0) 70%)',
               filter: 'blur(8px)',
-              opacity: f < 74 ? drop * 0.6 : 1,
-              transform: `scaleX(${f < 74 ? 0.5 + drop * 0.5 : 1 + (1 - land) * 0.1})`,
+              opacity: f < LAND ? drop * 0.6 : 1,
+              transform: `scaleX(${f < LAND ? 0.5 + drop * 0.5 : 1 + (1 - land) * 0.1})`,
             }}
           />
           {/* sacola */}
@@ -134,7 +112,7 @@ export const S5Confirm: React.FC = () => {
                   borderRadius: 60,
                   border: '3px solid rgba(255,255,255,0.85)',
                   transform: `scale(${1 + ring * 0.25}, ${1 + ring * 0.6})`,
-                  opacity: f >= 92 ? 1 - ring : 0,
+                  opacity: f >= 64 ? 1 - ring : 0,
                 }}
               />
               <div

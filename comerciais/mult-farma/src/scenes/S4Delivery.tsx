@@ -389,6 +389,9 @@ const rnd = (i: number) => {
   return x - Math.floor(x);
 };
 const ROAD_Y = 1390;
+const CITY_W = 1920; // largura de cada metade do tile (768 px × 2,5)
+const CITY_H = 1165;
+const CITY_TOP = ROAD_Y + 92 - 1110; // pista da imagem alinhada às rodas da moto
 const worldX = (f: number) => (f < 40 ? (22 * f * f) / 80 : 22 * (f - 20));
 
 const Building: React.FC<{x: number; w: number; h: number; tone: number; windows: boolean}> = ({x, w, h, tone, windows}) => (
@@ -444,51 +447,19 @@ const SideRide: React.FC<{f: number}> = ({f}) => {
         background: 'linear-gradient(180deg, #F4F8F5 0%, #E6EEE8 60%, #DCE6DF 100%)',
       }}
     >
-      {/* sol/luz */}
-      <div style={{position: 'absolute', left: 620, top: 520, width: 520, height: 520, borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,255,255,0.9), rgba(255,255,255,0) 70%)'}} />
-      {/* camada distante */}
-      <div style={{position: 'absolute', inset: 0, transform: `translateX(${-wx * 0.18}px)`}}>
-        {far.map((b, i) => (
-          <div key={i} style={{position: 'absolute', left: b.x, top: ROAD_Y - 90 - b.h, width: b.w, height: b.h, borderRadius: '8px 8px 0 0', background: 'hsl(140,14%,86%)'}} />
+      {/* cidade do Flow (tile espelhado = sem emenda), com parallax leve no céu */}
+      <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: 380, background: 'linear-gradient(180deg, #CFE1F2 0%, #E1E5F0 100%)'}} />
+      <div style={{position: 'absolute', top: CITY_TOP, left: 0, height: CITY_H, width: 6 * CITY_W, transform: `translateX(${-((wx * 0.9) % (2 * CITY_W))}px)`, display: 'flex'}}>
+        {[0, 1, 2].map((i) => (
+          <Img key={i} src={staticFile('flow/cidade-tile.jpg')} style={{width: 2 * CITY_W, height: CITY_H, flexShrink: 0}} />
         ))}
       </div>
-      {/* camada média: farmácia de saída + prédios */}
-      <div style={{position: 'absolute', inset: 0, transform: `translateX(${-wx * 0.55}px)`}}>
-        {/* farmácia */}
-        <div style={{position: 'absolute', left: -60, top: ROAD_Y - 90 - 560, width: 620, height: 560, background: '#FFFFFF', borderRadius: '14px 14px 0 0'}}>
-          <div style={{position: 'absolute', left: 0, right: 0, top: 150, height: 70, background: COLORS.green}} />
-          <div style={{position: 'absolute', left: 60, right: 60, top: 260, bottom: 0, background: 'linear-gradient(180deg, #DDEBE2, #C9DCCF)', borderRadius: '10px 10px 0 0'}} />
-          <div
-            style={{
-              position: 'absolute',
-              left: 270,
-              top: 30,
-              width: 90,
-              height: 90,
-              background: COLORS.red,
-              clipPath: 'polygon(35% 0,65% 0,65% 35%,100% 35%,100% 65%,65% 65%,65% 100%,35% 100%,35% 65%,0 65%,0 35%,35% 35%)',
-            }}
-          />
-        </div>
-        {mid.map((b, i) => (
-          <Building key={i} x={b.x} w={b.w} h={b.h} tone={i % 3 === 0 ? 93 : 98} windows />
-        ))}
-      </div>
-      {/* calçada + rua */}
-      <div style={{position: 'absolute', left: 0, right: 0, top: ROAD_Y - 90, height: 90, background: '#EDF2EE'}} />
-      <div style={{position: 'absolute', left: 0, right: 0, top: ROAD_Y, height: 300, background: 'linear-gradient(180deg, #C4CEC7, #B6C1BA)'}} />
-      <div style={{position: 'absolute', left: 0, right: 0, top: ROAD_Y + 140, height: 10, transform: `translateX(${-(wx % 180)}px)`, width: 1400}}>
+      {/* continuação da pista abaixo da imagem + faixa central em movimento */}
+      <div style={{position: 'absolute', left: 0, right: 0, top: CITY_TOP + CITY_H - 2, height: 200, background: 'rgb(138,131,125)'}} />
+      <div style={{position: 'absolute', left: 0, right: 0, top: CITY_TOP + CITY_H + 198, bottom: 0, background: '#D9D2CA'}} />
+      <div style={{position: 'absolute', left: 0, top: CITY_TOP + CITY_H + 80, height: 10, width: 1500, transform: `translateX(${-(wx % 180)}px)`}}>
         {Array.from({length: 9}, (_, i) => (
-          <div key={i} style={{position: 'absolute', left: i * 180, width: 90, height: 10, borderRadius: 5, background: 'rgba(255,255,255,0.9)'}} />
-        ))}
-      </div>
-      {/* árvores (perto) */}
-      <div style={{position: 'absolute', inset: 0, transform: `translateX(${-wx * 0.85}px)`}}>
-        {trees.map((tr, i) => (
-          <div key={i}>
-            <div style={{position: 'absolute', left: tr.x - 6, top: ROAD_Y - 90 - 70, width: 12, height: 80, background: '#7C8F82', borderRadius: 4}} />
-            <div style={{position: 'absolute', left: tr.x - tr.r, top: ROAD_Y - 90 - 70 - tr.r * 1.7, width: tr.r * 2, height: tr.r * 2, borderRadius: '50%', background: i % 2 ? '#3FA866' : '#2E8E52'}} />
-          </div>
+          <div key={i} style={{position: 'absolute', left: i * 180, width: 90, height: 10, borderRadius: 5, background: 'rgba(255,255,255,0.85)'}} />
         ))}
       </div>
       {/* linhas de velocidade */}
