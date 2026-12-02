@@ -17,11 +17,19 @@ const BAG = {w: 777, h: 1292};
 // sacola na tela: frente da sacola (sem a lateral) centrada em x=540
 const BAG_W = 450;
 const BAG_H = (BAG_W * BAG.h) / BAG.w;
-const FACE = {x0: 0.21, x1: 0.98, top: 0.22}; // frações da imagem (medidas no recorte)
+const FACE = {x0: 0.32, x1: 0.985, top: 0.22}; // face frontal real (a lateral/sanfona fica à esquerda) // frações da imagem (medidas no recorte)
 const BAG_X = 540 - ((FACE.x0 + FACE.x1) / 2) * BAG_W;
 const BAG_BOTTOM = 1545;
 const BAG_TOP = BAG_BOTTOM - BAG_H;
 const OPENING = BAG_TOP + FACE.top * BAG_H;
+// pegada da sacola no chão (px no espaço da sacola), medida no recorte: canto lateral, canto frontal, canto direito, canto de trás
+const FOOT: [number, number][] = (() => {
+  const L: [number, number] = [0.247 * BAG_W, 0.862 * BAG_H];
+  const C: [number, number] = [0.31 * BAG_W, 0.991 * BAG_H];
+  const R: [number, number] = [0.985 * BAG_W, 0.913 * BAG_H];
+  const B: [number, number] = [R[0] + (L[0] - C[0]), R[1] + (L[1] - C[1])];
+  return [L, C, R, B];
+})();
 
 const Coupon: React.FC<{w: number; label?: boolean}> = ({w, label = true}) => {
   const h = (w * CUP.h) / CUP.w;
@@ -68,7 +76,28 @@ const BagLayer: React.FC<{f: number; part: 'back' | 'front'; bagIn: number; bagL
         clipPath: part === 'front' ? `inset(${FACE.top * 100}% 0 0 0)` : undefined,
       }}
     >
-      <Img src={staticFile('flow/sacola-produtos.png')} style={{width: '100%', height: '100%'}} />
+      {part === 'back' && (
+        // sombra no chão seguindo a base da sacola em 3/4 (pegada em paralelogramo + linha de contato)
+        <svg width={BAG_W} height={BAG_H} viewBox={`0 0 ${BAG_W} ${BAG_H}`} style={{position: 'absolute', left: 0, top: 0, overflow: 'visible', opacity: Math.pow(bagIn, 6) * (1 - bagOut)}}>
+          <defs>
+            <filter id="bagSoft" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="16" />
+            </filter>
+            <filter id="bagMid" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="6" />
+            </filter>
+            <filter id="bagTight" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="2" />
+            </filter>
+          </defs>
+          {/* ambiente: pegada projetada levemente para a direita (luz da esquerda) */}
+          <polygon points={FOOT.map(([x, y]) => `${x + 26},${y + 10}`).join(' ')} fill="rgba(0,32,96,0.20)" filter="url(#bagSoft)" />
+          <polygon points={FOOT.map(([x, y]) => `${x + 6},${y + 4}`).join(' ')} fill="rgba(0,24,70,0.30)" filter="url(#bagMid)" />
+          {/* contato: as duas arestas da base que tocam o chão */}
+          <polyline points={`${FOOT[0][0]},${FOOT[0][1]} ${FOOT[1][0]},${FOOT[1][1]} ${FOOT[2][0]},${FOOT[2][1]}`} fill="none" stroke="rgba(0,16,48,0.7)" strokeWidth={6} strokeLinejoin="round" filter="url(#bagTight)" />
+        </svg>
+      )}
+      <Img src={staticFile('flow/sacola-produtos.png')} style={{position: 'relative', width: '100%', height: '100%'}} />
       {part === 'front' && (
         <>
           {/* marca impressa: centrada na face frontal, com a textura do papel por cima (multiply) */}
@@ -83,18 +112,6 @@ const BagLayer: React.FC<{f: number; part: 'back' | 'front'; bagIn: number; bagL
           >
             <Img src={staticFile('brand/logo-ideal-farma.png')} style={{width: '100%'}} />
           </div>
-          {/* leve sombreamento de volume na face (luz vindo da esquerda) */}
-          <div
-            style={{
-              position: 'absolute',
-              left: `${FACE.x0 * 100}%`,
-              right: `${(1 - FACE.x1) * 100}%`,
-              top: `${FACE.top * 100}%`,
-              bottom: 0,
-              background: 'linear-gradient(90deg, rgba(0,32,96,0) 55%, rgba(0,32,96,0.06) 100%)',
-              mixBlendMode: 'multiply',
-            }}
-          />
         </>
       )}
     </div>
@@ -176,20 +193,6 @@ export const D_Cupom: React.FC = () => {
       {/* sacola: fundo (com produtos) → cupom → frente da sacola (oclusão real) */}
       {f >= P + 28 && bagOut < 1 && (
         <>
-          {/* sombra de contato */}
-          <div
-            style={{
-              position: 'absolute',
-              left: 540 - 230,
-              top: BAG_BOTTOM - 22,
-              width: 460,
-              height: 44,
-              borderRadius: '50%',
-              background: 'radial-gradient(ellipse at center, rgba(0,32,96,0.28), rgba(0,32,96,0) 70%)',
-              filter: 'blur(6px)',
-              opacity: bagIn * (1 - bagOut),
-            }}
-          />
           <BagLayer f={f} part="back" bagIn={bagIn} bagLand={bagLand} bagAntic={bagAntic} bagOut={bagOut} />
           {f >= CU - 2 && behindBag && (
             <div style={{position: 'absolute', left: cx - cw / 2, top: cy - (cw * CUP.h) / CUP.w / 2, transform: `rotate(${crot}deg)`}}>
