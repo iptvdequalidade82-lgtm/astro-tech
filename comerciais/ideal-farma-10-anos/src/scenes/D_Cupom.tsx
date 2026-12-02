@@ -13,7 +13,15 @@ import {EASE, lerp, pop, prog, settle} from '../lib/motion';
  *     mais cupons, mais chances. Nenhum código ou número de autorização inventado.
  */
 const CUP = {w: 665, h: 467};
-const BAG = {w: 961, h: 1306};
+const BAG = {w: 777, h: 1292};
+// sacola na tela: frente da sacola (sem a lateral) centrada em x=540
+const BAG_W = 450;
+const BAG_H = (BAG_W * BAG.h) / BAG.w;
+const FACE = {x0: 0.21, x1: 0.98, top: 0.22}; // frações da imagem (medidas no recorte)
+const BAG_X = 540 - ((FACE.x0 + FACE.x1) / 2) * BAG_W;
+const BAG_BOTTOM = 1545;
+const BAG_TOP = BAG_BOTTOM - BAG_H;
+const OPENING = BAG_TOP + FACE.top * BAG_H;
 
 const Coupon: React.FC<{w: number; label?: boolean}> = ({w, label = true}) => {
   const h = (w * CUP.h) / CUP.w;
@@ -44,6 +52,55 @@ const Coupon: React.FC<{w: number; label?: boolean}> = ({w, label = true}) => {
   );
 };
 
+const BagLayer: React.FC<{f: number; part: 'back' | 'front'; bagIn: number; bagLand: number; bagAntic: number; bagOut: number}> = ({part, bagIn, bagLand, bagAntic, bagOut}) => {
+  const y = lerp(-1300, 0, bagIn) + bagOut * 1300;
+  const sq = (1 - bagLand) * 0.06 + bagAntic * 0.04;
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: BAG_X,
+        top: BAG_TOP + y,
+        width: BAG_W,
+        height: BAG_H,
+        transformOrigin: '50% 100%',
+        transform: `scale(${1 + sq}, ${1 - sq}) rotate(${bagOut * 6}deg)`,
+        clipPath: part === 'front' ? `inset(${FACE.top * 100}% 0 0 0)` : undefined,
+      }}
+    >
+      <Img src={staticFile('flow/sacola-produtos.png')} style={{width: '100%', height: '100%'}} />
+      {part === 'front' && (
+        <>
+          {/* marca impressa: centrada na face frontal, com a textura do papel por cima (multiply) */}
+          <div
+            style={{
+              position: 'absolute',
+              left: `${(FACE.x0 + 0.13) * 100}%`,
+              width: `${(FACE.x1 - FACE.x0 - 0.26) * 100}%`,
+              top: '46%',
+              mixBlendMode: 'multiply',
+            }}
+          >
+            <Img src={staticFile('brand/logo-ideal-farma.png')} style={{width: '100%'}} />
+          </div>
+          {/* leve sombreamento de volume na face (luz vindo da esquerda) */}
+          <div
+            style={{
+              position: 'absolute',
+              left: `${FACE.x0 * 100}%`,
+              right: `${(1 - FACE.x1) * 100}%`,
+              top: `${FACE.top * 100}%`,
+              bottom: 0,
+              background: 'linear-gradient(90deg, rgba(0,32,96,0) 55%, rgba(0,32,96,0.06) 100%)',
+              mixBlendMode: 'multiply',
+            }}
+          />
+        </>
+      )}
+    </div>
+  );
+};
+
 export const D_Cupom: React.FC = () => {
   const f = useCurrentFrame();
   const t = (x: number) => s(x);
@@ -64,19 +121,21 @@ export const D_Cupom: React.FC = () => {
   const compras = prog(f, C50 + 30, C50 + 54, EASE.snap);
   const bagIn = settle(f, P + 30, 110);
   const bagLand = pop(f, P + 30, {damping: 10, stiffness: 160});
-  const bagOut = prog(f, CU + 40, CU + 70, EASE.in);
-  const rise = settle(f, CU, 80); // cupom sai da sacola
-  const toFront = prog(f, CU + 26, CU + 60, EASE.inOut);
+  // antecipação: a sacola se encolhe um instante antes de "soltar" o cupom
+  const bagAntic = prog(f, CU - 10, CU - 2, EASE.inOut) * (1 - prog(f, CU - 2, CU + 8, EASE.out));
+  const bagOut = prog(f, CU + 44, CU + 76, EASE.in);
+  const rise = settle(f, CU - 2, 110); // cupom desliza para fora da abertura, em pé
+  const toFront = prog(f, CU + 30, CU + 66, EASE.inOut); // gira para a horizontal e assume o centro
   const concorrer = prog(f, CO, CO + 26, EASE.snap);
   const topOut = prog(f, QM - 14, QM + 10, EASE.in);
 
   // posição do cupom
-  const bagTop = 1000;
+  const IN_W = 330; // lado maior do cupom enquanto está na sacola
   const cx = 540;
-  const cy = lerp(lerp(bagTop + 200, bagTop - 120, rise), 1030, toFront);
-  const cw = lerp(lerp(360, 460, rise), 900, toFront);
-  const crot = lerp(lerp(-30, -8, rise), 0, toFront);
-  const behindBag = toFront < 0.35;
+  const cy = lerp(lerp(OPENING + IN_W / 2 + 40, OPENING - IN_W * 0.18, rise), 1030, toFront);
+  const cw = lerp(IN_W, 900, toFront);
+  const crot = lerp(-90 + rise * 6, -3, toFront);
+  const behindBag = toFront <= 0;
 
   // ----- 07 -----
   const navy = prog(f, QM - 6, QM + 26, EASE.inOut);
@@ -93,12 +152,10 @@ export const D_Cupom: React.FC = () => {
 
   const Line: React.FC<{y: number; size: number; p: number; children: React.ReactNode; color?: string; w?: number; ls?: number; out?: number}> = ({y, size, p, children, color = COLORS.navy, w = 800, ls = -0.045, out = 0}) => (
     <div style={{position: 'absolute', top: y, left: 0, right: 0, textAlign: 'center', overflow: 'hidden', height: size * 1.12}}>
-      <div style={{fontFamily: FONT, fontWeight: w, fontSize: size, lineHeight: `${size * 1.12}px`, letterSpacing: size * ls, color, transform: `translateY(${(1 - p) * 100 - out * 100}%)`}}>{children}</div>
+      <div style={{fontFamily: FONT, fontWeight: w, fontSize: size, lineHeight: `${size * 1.12}px`, letterSpacing: size * ls, color, transform: `translateY(${(1 - p) * 135 - out * 135}%)`}}>{children}</div>
     </div>
   );
 
-  const bagX = 540 - (BAG.w * 0.54) / 2;
-  const bagY = lerp(-900, 0, bagIn) + lerp(0, 1100, bagOut) + 820;
 
   return (
     <AbsoluteFill style={{background: '#FFFFFF', overflow: 'hidden', opacity: 1 - prog(f, END - 14, END + 4, EASE.inOut)}}>
@@ -113,33 +170,34 @@ export const D_Cupom: React.FC = () => {
           <span style={{fontFamily: FONT, fontWeight: 800, fontSize: 130, color: COLORS.red, letterSpacing: -4, verticalAlign: 'top', lineHeight: '230px'}}>R$ </span>
           <span style={{fontFamily: FONT, fontWeight: 800, fontSize: 250, color: COLORS.navy, letterSpacing: -12, lineHeight: '250px'}}>50,00</span>
         </div>
-        <Line y={665} size={60} p={compras} w={700} ls={-0.02}>em compras</Line>
+        <Line y={688} size={58} p={compras} w={700} ls={-0.02}>em compras</Line>
       </div>
 
-      {/* cupom atrás da sacola enquanto sobe */}
-      {f >= CU && behindBag && (
-        <div style={{position: 'absolute', left: cx - cw / 2, top: cy - (cw * CUP.h) / CUP.w / 2, transform: `rotate(${crot}deg)`}}>
-          <Coupon w={cw} />
-        </div>
-      )}
-      {/* sacola */}
+      {/* sacola: fundo (com produtos) → cupom → frente da sacola (oclusão real) */}
       {f >= P + 28 && bagOut < 1 && (
-        <div
-          style={{
-            position: 'absolute',
-            left: bagX,
-            top: bagY,
-            width: BAG.w * 0.54,
-            height: BAG.h * 0.54,
-            transformOrigin: '50% 100%',
-            transform: `scale(${1 + (1 - bagLand) * 0.06}, ${1 - (1 - bagLand) * 0.06})`,
-          }}
-        >
-          <Img src={staticFile('flow/sacola-produtos.png')} style={{width: '100%', height: '100%'}} />
-          <div style={{position: 'absolute', left: '28%', top: '50%', width: '44%', mixBlendMode: 'multiply', opacity: 0.95}}>
-            <Img src={staticFile('brand/logo-ideal-farma.png')} style={{width: '100%'}} />
-          </div>
-        </div>
+        <>
+          {/* sombra de contato */}
+          <div
+            style={{
+              position: 'absolute',
+              left: 540 - 230,
+              top: BAG_BOTTOM - 22,
+              width: 460,
+              height: 44,
+              borderRadius: '50%',
+              background: 'radial-gradient(ellipse at center, rgba(0,32,96,0.28), rgba(0,32,96,0) 70%)',
+              filter: 'blur(6px)',
+              opacity: bagIn * (1 - bagOut),
+            }}
+          />
+          <BagLayer f={f} part="back" bagIn={bagIn} bagLand={bagLand} bagAntic={bagAntic} bagOut={bagOut} />
+          {f >= CU - 2 && behindBag && (
+            <div style={{position: 'absolute', left: cx - cw / 2, top: cy - (cw * CUP.h) / CUP.w / 2, transform: `rotate(${crot}deg)`}}>
+              <Coupon w={cw} />
+            </div>
+          )}
+          <BagLayer f={f} part="front" bagIn={bagIn} bagLand={bagLand} bagAntic={bagAntic} bagOut={bagOut} />
+        </>
       )}
 
       {/* ----- 07: leque de cupons atrás do principal ----- */}
@@ -171,7 +229,7 @@ export const D_Cupom: React.FC = () => {
         })}
 
       {/* cupom principal */}
-      {f >= CU && !behindBag && (
+      {f >= CU - 2 && !behindBag && (
         <div
           style={{
             position: 'absolute',

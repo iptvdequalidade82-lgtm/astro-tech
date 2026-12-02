@@ -57,7 +57,7 @@ export const A_Premio: React.FC = () => {
           lineHeight: `${size * 1.05}px`,
           letterSpacing: size * ls,
           color,
-          transform: `translateY(${(1 - p) * 100 - out * 100}%)`,
+          transform: `translateY(${(1 - p) * 135 - out * 135}%)`,
         }}
       >
         {txt}
@@ -88,11 +88,11 @@ export const A_Premio: React.FC = () => {
         {f >= t(CUES.premio) && (
           <>
             <div style={{position: 'absolute', top: 250, left: 0, right: 0, textAlign: 'center', overflow: 'hidden', height: 70, opacity: 1 - n3112out}}>
-              <div style={{fontFamily: FONT, fontWeight: 700, fontSize: 44, letterSpacing: 8, color: '#BFE3FF', transform: `translateY(${(1 - label) * 100}%)`}}>NO DIA</div>
+              <div style={{fontFamily: FONT, fontWeight: 700, fontSize: 44, letterSpacing: 8, color: '#BFE3FF', transform: `translateY(${(1 - label) * 135}%)`}}>NO DIA</div>
             </div>
             <Big txt="31/12" y={300} size={300} p={n3112} out={n3112out} />
             <div style={{position: 'absolute', top: 250, left: 0, right: 0, textAlign: 'center', overflow: 'hidden', height: 70, opacity: n2027 * (1 - out2)}}>
-              <div style={{fontFamily: FONT, fontWeight: 700, fontSize: 44, letterSpacing: 8, color: '#BFE3FF', transform: `translateY(${(1 - n2027) * 100}%)`}}>COMECE</div>
+              <div style={{fontFamily: FONT, fontWeight: 700, fontSize: 44, letterSpacing: 8, color: '#BFE3FF', transform: `translateY(${(1 - n2027) * 135}%)`}}>COMECE</div>
             </div>
             <div style={{opacity: 1 - out2}}>
               <Big txt="2027" y={300} size={340} p={n2027} />
@@ -152,7 +152,7 @@ export const A_Premio: React.FC = () => {
           </svg>
           {/* "Tá sabendo," */}
           <div style={{position: 'absolute', top: 560, left: 0, right: 0, textAlign: 'center', overflow: 'hidden', height: 90, opacity: 1 - kickOut}}>
-            <div style={{fontFamily: FONT, fontWeight: 700, fontSize: 70, letterSpacing: -1.5, color: '#FFFFFF', transform: `translateY(${(1 - kicker) * 100}%)`}}>Tá sabendo,</div>
+            <div style={{fontFamily: FONT, fontWeight: 700, fontSize: 70, letterSpacing: -1.5, color: '#FFFFFF', transform: `translateY(${(1 - kicker) * 135}%)`}}>Tá sabendo,</div>
           </div>
         </AbsoluteFill>
       )}

@@ -36,10 +36,10 @@ export const C_Surpresa: React.FC = () => {
       <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,20,63,0.75) 0%, rgba(0,20,63,0.15) 40%, rgba(0,20,63,0.1) 62%, rgba(0,20,63,0.7) 100%)'}} />
 
       <div style={{position: 'absolute', top: 300, left: 0, right: 0, textAlign: 'center', overflow: 'hidden', height: 70}}>
-        <div style={{fontFamily: FONT, fontWeight: 700, fontSize: 46, letterSpacing: 8, color: '#BFE3FF', transform: `translateY(${(1 - kick) * 100}%)`}}>PARA CELEBRAR</div>
+        <div style={{fontFamily: FONT, fontWeight: 700, fontSize: 46, letterSpacing: 8, color: '#BFE3FF', transform: `translateY(${(1 - kick) * 135}%)`}}>PARA CELEBRAR</div>
       </div>
       <div style={{position: 'absolute', top: 1260, left: 0, right: 0, textAlign: 'center', overflow: 'hidden', height: 150}}>
-        <div style={{fontFamily: FONT, fontWeight: 800, fontSize: 130, lineHeight: '150px', letterSpacing: -5, color: '#FFFFFF', transform: `translateY(${(1 - l1) * 100}%)`}}>UMA SURPRESA</div>
+        <div style={{fontFamily: FONT, fontWeight: 800, fontSize: 130, lineHeight: '150px', letterSpacing: -5, color: '#FFFFFF', transform: `translateY(${(1 - l1) * 135}%)`}}>UMA SURPRESA</div>
       </div>
       {f >= s(CUES.surpresaIncrivel) - 8 && (
         <div
