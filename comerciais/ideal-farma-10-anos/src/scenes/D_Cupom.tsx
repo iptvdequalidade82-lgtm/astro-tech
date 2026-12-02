@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
 import {COLORS, CUES, FONT, FUNDO_FARMACIA, PROMO, s, TYPE} from '../config';
-import {PharmacyBG} from '../components/PharmacyBG';
+import {Counter, GlassPanel, PharmacyBG} from '../components/PharmacyBG';
 import {EASE, lerp, pop, prog, settle} from '../lib/motion';
 
 /**
@@ -179,7 +179,9 @@ export const D_Cupom: React.FC = () => {
     <AbsoluteFill style={{background: '#FFFFFF', overflow: 'hidden', opacity: 1 - prog(f, END - 14, END + 4, EASE.inOut)}}>
       {/* azul-profundo da cena 07, abrindo a partir do cupom */}
       {/* ambiente: dentro da farmácia, desfocado e claro (mantém o clean) */}
-      <PharmacyBG src={FUNDO_FARMACIA.compra} f={f} veil="#FFFFFF" veilOpacity={0.55} blur={10} />
+      <PharmacyBG src={FUNDO_FARMACIA.compra} f={f} blur={4} />
+      <Counter top={BAG_BOTTOM - 40} />
+      <GlassPanel left={70} top={lerp(300, 215, prog(f, P, P + 26, EASE.out))} width={940} height={560} opacity={prog(f, P, P + 20) * (1 - topOut)} />
       <AbsoluteFill style={{background: COLORS.navyDeep, clipPath: `circle(${navy * 2300}px at 540px ${mainY}px)`}} />
 
       {/* ----- textos 06 ----- */}

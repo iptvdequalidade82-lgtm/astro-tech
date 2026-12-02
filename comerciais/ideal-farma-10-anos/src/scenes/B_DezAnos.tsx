@@ -4,7 +4,7 @@ import {COLORS, CUES, FONT, s, TYPE} from '../config';
 import {EASE, lerp, pop, prog, settle} from '../lib/motion';
 import {Balloons} from '../components/Balloons';
 import {BALAO_IMG, FUNDO_FARMACIA} from '../config';
-import {PharmacyBG} from '../components/PharmacyBG';
+import {GlassPanel, PharmacyBG} from '../components/PharmacyBG';
 
 /**
  * CENAS 03 + 04 — 10 anos e conexão emocional (plano contínuo em fundo claro).
@@ -56,8 +56,22 @@ export const B_DezAnos: React.FC = () => {
     <AbsoluteFill style={{background: bgSky > 0 ? `rgb(${Math.round(lerp(255, 234, bgSky))},${Math.round(lerp(255, 244, bgSky))},${Math.round(lerp(255, 251, bgSky))})` : '#FFFFFF', overflow: 'hidden'}}>
       {/* ambiente: dentro da farmácia (desfocado, clean) entra junto com a frase da história */}
       <div style={{position: 'absolute', inset: 0, opacity: bgSky * (1 - collapse)}}>
-        <PharmacyBG src={FUNDO_FARMACIA.historia} f={f} veil="#EEF5FB" veilOpacity={0.66} blur={12} />
+        <PharmacyBG src={FUNDO_FARMACIA.historia} f={f} />
       </div>
+      {/* painel de vidro atrás da frase e das palavras */}
+      {(() => {
+        // o painel abraça só o conteúdo: pequeno na frase, cresce para a lista de palavras
+        const g = prog(f, t(CUES.cuidando) - 18, t(CUES.cuidando) + 10, EASE.inOut);
+        return (
+          <GlassPanel
+            left={lerp(150, 100, g)}
+            top={lerp(745, 660, g) + (1 - prog(f, H + 8, H + 34, EASE.out)) * 60}
+            width={lerp(780, 820, g)}
+            height={lerp(240, 840, g)}
+            opacity={prog(f, H + 8, H + 30) * (1 - collapse)}
+          />
+        );
+      })()}
       {/* assinatura 10 ANOS */}
       <AbsoluteFill style={{transform: `translateY(${sigY}px) scale(${sigScale})`, transformOrigin: '50% 50%', opacity: 1 - collapse}}>
         <div style={{position: 'absolute', inset: 0, perspective: 1400}}>
