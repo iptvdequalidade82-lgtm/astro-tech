@@ -101,7 +101,7 @@ export const D_Cupom: React.FC = () => {
   const bagY = lerp(-900, 0, bagIn) + lerp(0, 1100, bagOut) + 820;
 
   return (
-    <AbsoluteFill style={{background: '#FFFFFF', overflow: 'hidden'}}>
+    <AbsoluteFill style={{background: '#FFFFFF', overflow: 'hidden', opacity: 1 - prog(f, END - 14, END + 4, EASE.inOut)}}>
       {/* azul-profundo da cena 07, abrindo a partir do cupom */}
       <AbsoluteFill style={{background: COLORS.navyDeep, clipPath: `circle(${navy * 2300}px at 540px ${mainY}px)`}} />
 
