@@ -13,8 +13,8 @@ import {EASE, lerp, pop, prog, settle} from '../lib/motion';
 const MOTO = {cy: 760}; // centro da luz atrás do herói
 const M = 70; // margem lateral do grid
 
-const MW = 590; // largura do recorte da moto na tela
-const MH = (MW * 1267) / 861;
+const MW = 520; // largura do recorte da moto na tela
+const MH = (MW * 1136) / 650;
 const Moto: React.FC<{reveal: number; push: number}> = ({reveal, push}) => (
   <div
     style={{
@@ -28,7 +28,7 @@ const Moto: React.FC<{reveal: number; push: number}> = ({reveal, push}) => (
       opacity: reveal,
     }}
   >
-    <Img src={staticFile('flow/moto-recorte.png')} style={{width: '100%', height: '100%'}} />
+    <Img src={staticFile('moto/tres-quartos-frente-b.png')} style={{width: '100%', height: '100%'}} />
   </div>
 );
 

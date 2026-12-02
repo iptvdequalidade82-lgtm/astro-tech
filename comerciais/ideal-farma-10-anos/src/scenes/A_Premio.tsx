@@ -12,8 +12,8 @@ import {EASE, lerp, pop, prog, settle} from '../lib/motion';
  *     e depois o 2027 monumentais ATRÁS dela (oclusão limpa pelo recorte) e
  *     DE MOTO NOVA? na frente. Fecha com o farol estourando em branco (→ cena 03).
  */
-const MOTO = {w: 861, h: 1267};
-const HEAD = {x: 0.67, y: 0.425}; // farol no recorte (frações)
+const MOTO = {w: 650, h: 1136}; // recorte limpo (Flow, fundo magenta)
+const HEAD = {x: 0.7, y: 0.45}; // farol no recorte (frações)
 const FS = 200;
 const FROM = [
   {x: -240, y: -380, r: -36},
@@ -81,7 +81,7 @@ export const A_Premio: React.FC = () => {
   const out2 = prog(f, t(CUES.dezAnos - 0.45), t(CUES.dezAnos - 0.15), EASE.in);
   const flash = prog(f, t(CUES.dezAnos - 0.5), t(CUES.dezAnos), EASE.in);
 
-  const mw = 760;
+  const mw = 640;
   const mh = (mw * MOTO.h) / MOTO.w;
   const mx = 540 - mw / 2 + 20;
   const my = 1290 - mh + lerp(140, 0, motoIn);
@@ -132,12 +132,12 @@ export const A_Premio: React.FC = () => {
 
           <div style={{position: 'absolute', left: mx + 40, top: 1262, width: mw - 80, height: 56, borderRadius: '50%', background: 'radial-gradient(ellipse at center, rgba(0,0,0,0.55), rgba(0,0,0,0) 70%)', filter: 'blur(8px)', opacity: motoIn}} />
           <div style={{position: 'absolute', left: mx, top: my, width: mw, height: mh, opacity: Math.min(1, motoIn * 1.4)}}>
-            <Img src={staticFile('flow/moto-recorte.png')} style={{width: '100%', height: '100%', filter: `brightness(${lerp(0.25, 1, light)})`}} />
+            <Img src={staticFile('moto/tres-quartos-frente-b.png')} style={{width: '100%', height: '100%', filter: `brightness(${lerp(0.25, 1, light)})`}} />
             <div
               style={{
                 position: 'absolute',
                 inset: 0,
-                WebkitMaskImage: `url(${staticFile('flow/moto-recorte.png')})`,
+                WebkitMaskImage: `url(${staticFile('moto/tres-quartos-frente-b.png')})`,
                 WebkitMaskSize: '100% 100%',
                 background: `linear-gradient(100deg, rgba(160,210,255,0) ${lerp(-30, 130, light) - 14}%, rgba(190,225,255,0.55) ${lerp(-30, 130, light)}%, rgba(160,210,255,0) ${lerp(-30, 130, light) + 14}%)`,
                 mixBlendMode: 'screen',
