@@ -2,6 +2,7 @@ import React from 'react';
 import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
 import {COLORS, CUES, FONT, s, TYPE} from '../config';
 import {EASE, lerp, pop, prog, settle} from '../lib/motion';
+import {StudioFloor} from '../components/StudioFloor';
 
 /**
  * CENA 05 — "preparamos uma surpresa incrível!"
@@ -40,7 +41,7 @@ export const C_Surpresa: React.FC = () => {
     <AbsoluteFill style={{clipPath: `circle(${r}px at ${DOT.x}px ${DOT.y}px)`, background: COLORS.navyDeep}}>
       <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: 1920, background: 'linear-gradient(90deg, rgba(0,96,160,0) 0%, rgba(0,96,160,0.4) 60%, rgba(0,96,160,0) 100%)'}} />
       <>
-      <div style={{position: 'absolute', left: mx + 80, top: 1138, width: mw - 160, height: 44, borderRadius: '50%', background: 'radial-gradient(ellipse at center, rgba(0,0,0,0.5), rgba(0,0,0,0) 70%)', filter: 'blur(6px)', opacity: arrive}} />
+      <StudioFloor horizon={1160 - 60} rear={{x: mx + mw * 0.12, y: 1160}} front={{x: mx + mw * 0.87, y: 1160}} wheelW={mw * 0.16} />
       <div style={{position: 'absolute', left: mx, top: my, width: mw, height: mh, filter: arrive < 0.97 ? `blur(${(1 - arrive) * 6}px)` : undefined}}>
         <Img src={staticFile('moto/perfil-dir.png')} style={{width: '100%', height: '100%'}} />
         <div

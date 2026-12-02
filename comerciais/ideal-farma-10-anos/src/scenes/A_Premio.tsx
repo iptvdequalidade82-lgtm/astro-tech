@@ -2,6 +2,7 @@ import React from 'react';
 import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
 import {COLORS, CUES, FONT, FOTO_CIDADE, s, TYPE} from '../config';
 import {EASE, lerp, pop, prog, settle} from '../lib/motion';
+import {StudioFloor} from '../components/StudioFloor';
 
 /**
  * CENAS 01 + 02 — tipografia cinética + revelação da moto (recorte limpo, sem vídeo).
@@ -100,7 +101,6 @@ export const A_Premio: React.FC = () => {
       )}
       {/* faixa de luz vertical atrás do herói */}
       <div style={{position: 'absolute', left: 540 - 380, top: 0, width: 760, height: 1920, background: 'linear-gradient(90deg, rgba(0,96,160,0) 0%, rgba(0,96,160,0.35) 50%, rgba(0,96,160,0) 100%)', opacity: motoIn}} />
-      <div style={{position: 'absolute', left: 0, right: 0, top: FLOOR, bottom: 0, background: 'radial-gradient(ellipse 60% 220px at 50% 0%, rgba(60,130,210,0.35) 0%, rgba(0,40,110,0.12) 50%, rgba(0,20,63,0) 100%)', opacity: motoIn}} />
 
       {/* ----- CENA 01 ----- */}
       {f < P + 20 && (
@@ -131,11 +131,13 @@ export const A_Premio: React.FC = () => {
           <Mono txt="31/12" p={n3112} out={n3112out} size={250} y={290} fade={out2} />
           <Mono txt="2027" p={n2027} size={270} y={280} fade={out2} />
 
-          <div style={{position: 'absolute', left: mx, top: FLOOR, width: mw, height: mh, transform: 'scaleY(-1)', transformOrigin: '50% 0%', opacity: 0.16 * motoIn, WebkitMaskImage: 'linear-gradient(0deg, rgba(0,0,0,0) 80%, rgba(0,0,0,1) 100%)', filter: 'blur(2px)'}}>
-            <Img src={staticFile('moto/tres-quartos-frente-b.png')} style={{width: '100%', height: '100%', filter: `brightness(${lerp(0.25, 1, light)})`}} />
-          </div>
-          <div style={{position: 'absolute', left: mx + mw * 0.55, top: FLOOR - 10, width: 150, height: 20, borderRadius: '50%', background: 'radial-gradient(ellipse at center, rgba(0,0,0,0.7), rgba(0,0,0,0) 70%)', filter: 'blur(3px)', opacity: motoIn}} />
-          <div style={{position: 'absolute', left: mx + 40, top: FLOOR - 28, width: mw - 80, height: 56, borderRadius: '50%', background: 'radial-gradient(ellipse at center, rgba(0,0,0,0.55), rgba(0,0,0,0) 70%)', filter: 'blur(8px)', opacity: motoIn}} />
+          <StudioFloor
+            horizon={FLOOR - mh * 0.144 - 70}
+            rear={{x: mx + mw * 0.165, y: FLOOR - mh * 0.144}}
+            front={{x: mx + mw * 0.807, y: FLOOR}}
+            wheelW={mw * 0.2}
+            opacity={motoIn}
+          />
           <div style={{position: 'absolute', left: mx, top: my, width: mw, height: mh, opacity: Math.min(1, motoIn * 1.4)}}>
             <Img src={staticFile('moto/tres-quartos-frente-b.png')} style={{width: '100%', height: '100%', filter: `brightness(${lerp(0.25, 1, light)})`}} />
             <div
