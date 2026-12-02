@@ -1,6 +1,6 @@
 import React from 'react';
-import {AbsoluteFill, OffthreadVideo, Sequence, staticFile, useCurrentFrame} from 'remotion';
-import {COLORS, CUES, FONT, s} from '../config';
+import {AbsoluteFill, Img, OffthreadVideo, Sequence, staticFile, useCurrentFrame} from 'remotion';
+import {COLORS, CUES, FONT, FOTO_CIDADE, s} from '../config';
 import {EASE, lerp, pop, prog, settle} from '../lib/motion';
 
 /**
@@ -71,7 +71,11 @@ export const A_Premio: React.FC = () => {
       <AbsoluteFill style={{transform: `scale(${camPush})`, transformOrigin: '50% 47%'}}>
         {/* cena 01: moto já iluminada vista pelas letras */}
         <Sequence from={0} durationInFrames={s(CUES.premio)}>
-          <OffthreadVideo src={staticFile('flow/moto-revelacao.mp4')} startFrom={s(4.2)} playbackRate={0.6} muted style={{width: '100%', height: '100%', objectFit: 'cover', filter: 'brightness(1.25)'}} />
+          {FOTO_CIDADE ? (
+            <Img src={staticFile(FOTO_CIDADE)} style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${1.12 - f * 0.0006})`}} />
+          ) : (
+            <OffthreadVideo src={staticFile('flow/moto-revelacao.mp4')} startFrom={s(4.2)} playbackRate={0.6} muted style={{width: '100%', height: '100%', objectFit: 'cover', filter: 'brightness(1.25)'}} />
+          )}
         </Sequence>
         {/* cena 02: revelação progressiva desde a sombra */}
         <Sequence from={s(CUES.premio)} durationInFrames={s(VIDEO_END - CUES.premio)}>

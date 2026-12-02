@@ -50,6 +50,12 @@ export const COLORS = {
 };
 export const FONT = '"Inter Tight", Inter, sans-serif';
 
+/**
+ * Foto real de Joaquim Távora (pedido do cliente para a abertura). Ela aparece através das
+ * letras de JOAQUIM TÁVORA. Coloque em public/cidade/ e preencha; enquanto null, usa a moto.
+ */
+export const FOTO_CIDADE: string | null = null; // ex.: 'cidade/joaquim-tavora.jpg'
+
 /** Regulamento — só ligar depois da confirmação oficial do cliente. */
 export const PROMO = {
   exemplosCumulativos: false, // R$ 100 = 2 cupons, R$ 150 = 3 cupons
