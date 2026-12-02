@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
-import {COLORS, CUES, FONT, s} from '../config';
+import {COLORS, CUES, FONT, s, TYPE} from '../config';
 import {EASE, lerp, pop, prog, settle} from '../lib/motion';
 
 /**
@@ -57,13 +57,13 @@ export const C_Surpresa: React.FC = () => {
       </>
 
       <div style={{position: 'absolute', top: 290, left: 0, right: 0, textAlign: 'center', overflow: 'hidden', height: 70}}>
-        <div style={{fontFamily: FONT, fontWeight: 700, fontSize: 46, letterSpacing: 10, color: '#BFE3FF', transform: `translateY(${(1 - kick) * 135}%)`}}>PARA CELEBRAR</div>
+        <div style={{...TYPE.label, fontSize: 46, letterSpacing: 10, color: '#BFE3FF', transform: `translateY(${(1 - kick) * 135}%)`}}>PARA CELEBRAR</div>
       </div>
       <div style={{position: 'absolute', top: 1240, left: 0, right: 0, textAlign: 'center', overflow: 'hidden', height: 150}}>
-        <div style={{fontFamily: FONT, fontWeight: 800, fontSize: 122, lineHeight: '150px', letterSpacing: -5, color: '#FFFFFF', transform: `translateY(${(1 - l1) * 135}%)`}}>UMA SURPRESA</div>
+        <div style={{...TYPE.display, fontSize: 144, lineHeight: '177px', letterSpacing: -1, color: '#FFFFFF', transform: `translateY(${(1 - l1) * 135}%)`}}>UMA SURPRESA</div>
       </div>
       {f >= I - 8 && (
-        <div style={{position: 'absolute', top: 1380, left: 0, right: 0, textAlign: 'center', fontFamily: FONT, fontWeight: 800, fontSize: 186, lineHeight: 1, letterSpacing: -9, color: '#FFFFFF', transform: `scale(${(1 - antic * 0.06) * (0.7 + 0.3 * big)})`, opacity: Math.min(1, big * 1.6)}}>
+        <div style={{position: 'absolute', top: 1380, left: 0, right: 0, textAlign: 'center', ...TYPE.display, fontSize: 219, lineHeight: 1, letterSpacing: -1, color: '#FFFFFF', transform: `scale(${(1 - antic * 0.06) * (0.7 + 0.3 * big)})`, opacity: Math.min(1, big * 1.6)}}>
           INCRÍVEL<span style={{color: COLORS.red}}>!</span>
         </div>
       )}

@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
-import {COLORS, CUES, FONT, PROMO, s} from '../config';
+import {COLORS, CUES, FONT, PROMO, s, TYPE} from '../config';
 import {EASE, lerp, pop, prog, settle} from '../lib/motion';
 
 /**
@@ -38,13 +38,13 @@ const Coupon: React.FC<{w: number; label?: boolean}> = ({w, label = true}) => {
             width: 300 * k,
             transform: 'rotate(-17deg) skewX(-4deg)',
             transformOrigin: '0 0',
-            fontFamily: FONT,
+            ...TYPE.text,
             color: COLORS.navy,
             textAlign: 'center',
           }}
         >
           <div style={{fontSize: 20 * k, fontWeight: 700, letterSpacing: 2 * k, color: COLORS.blue}}>IDEAL FARMA · 10 ANOS</div>
-          <div style={{fontSize: 92 * k, fontWeight: 800, letterSpacing: -3 * k, lineHeight: 1}}>1 CUPOM</div>
+          <div style={{...TYPE.display, fontSize: 104 * k, letterSpacing: -0.5 * k, lineHeight: 1}}>1 CUPOM</div>
           <div style={{fontSize: 22 * k, fontWeight: 600, marginTop: 6 * k, color: COLORS.ink}}>Sorteio 31/12</div>
         </div>
       )}
@@ -152,7 +152,7 @@ export const D_Cupom: React.FC = () => {
 
   const Line: React.FC<{y: number; size: number; p: number; children: React.ReactNode; color?: string; w?: number; ls?: number; out?: number}> = ({y, size, p, children, color = COLORS.navy, w = 800, ls = -0.045, out = 0}) => (
     <div style={{position: 'absolute', top: y, left: 0, right: 0, textAlign: 'center', overflow: 'hidden', height: size * 1.12}}>
-      <div style={{fontFamily: FONT, fontWeight: w, fontSize: size, lineHeight: `${size * 1.12}px`, letterSpacing: size * ls, color, transform: `translateY(${(1 - p) * 135 - out * 135}%)`}}>{children}</div>
+      <div style={{...(size >= 90 ? TYPE.display : TYPE.text), fontWeight: size >= 90 ? 850 : w, fontSize: size, lineHeight: `${size * 1.12}px`, letterSpacing: size >= 90 ? -size * 0.005 : size * ls, color, transform: `translateY(${(1 - p) * 135 - out * 135}%)`}}>{children}</div>
     </div>
   );
 
@@ -167,8 +167,8 @@ export const D_Cupom: React.FC = () => {
         <Line y={250} size={46} p={kick} w={700} ls={0.12} color={COLORS.blue}>PARTICIPAR É MUITO FÁCIL</Line>
         <Line y={350} size={60} p={cada} w={700} ls={-0.02}>a cada</Line>
         <div style={{position: 'absolute', top: 410, left: 0, right: 0, textAlign: 'center', transform: `scale(${valAntic * (0.6 + 0.4 * val)})`, opacity: Math.min(1, val * 1.5)}}>
-          <span style={{fontFamily: FONT, fontWeight: 800, fontSize: 130, color: COLORS.red, letterSpacing: -4, verticalAlign: 'top', lineHeight: '230px'}}>R$ </span>
-          <span style={{fontFamily: FONT, fontWeight: 800, fontSize: 250, color: COLORS.navy, letterSpacing: -12, lineHeight: '250px'}}>50,00</span>
+          <span style={{...TYPE.display, fontSize: 153, color: COLORS.red, letterSpacing: -1, verticalAlign: 'top', lineHeight: '230px'}}>R$ </span>
+          <span style={{...TYPE.display, fontSize: 295, color: COLORS.navy, letterSpacing: -1, lineHeight: '250px'}}>50,00</span>
         </div>
         <Line y={688} size={58} p={compras} w={700} ls={-0.02}>em compras</Line>
       </div>
@@ -260,7 +260,7 @@ export const D_Cupom: React.FC = () => {
             DE GANHAR!
           </Line>
           {PROMO.exemplosCumulativos && (
-            <div style={{position: 'absolute', top: 1380, left: 0, right: 0, display: 'flex', justifyContent: 'center', gap: 24, fontFamily: FONT, color: '#fff', fontWeight: 700, fontSize: 36}}>
+            <div style={{position: 'absolute', top: 1380, left: 0, right: 0, display: 'flex', justifyContent: 'center', gap: 24, ...TYPE.text, color: '#fff', fontWeight: 700, fontSize: 36}}>
               {['R$ 50 = 1 cupom', 'R$ 100 = 2 cupons', 'R$ 150 = 3 cupons'].map((x, i) => (
                 <div key={i} style={{padding: '12px 20px', borderRadius: 14, background: 'rgba(255,255,255,0.12)', opacity: prog(f, MC + i * 20, MC + i * 20 + 20)}}>{x}</div>
               ))}

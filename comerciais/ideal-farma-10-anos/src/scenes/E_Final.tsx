@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
-import {COLORS, CUES, FONT, PROMO, s} from '../config';
+import {COLORS, CUES, FONT, PROMO, s, TYPE} from '../config';
 import {EASE, lerp, pop, prog, settle} from '../lib/motion';
 
 /**
@@ -54,7 +54,7 @@ export const E_Final: React.FC = () => {
       <div style={{position: 'absolute', left: 0, right: 0, top: curtainY, height: PANEL, background: 'linear-gradient(180deg, #FFFFFF 0%, #F6F9FC 62%, #E9EFF6 100%)', overflow: 'hidden'}}>
         <div style={{position: 'absolute', inset: 0, transform: `scale(${push})`, transformOrigin: `540px ${FLOOR}px`}}>
           {/* 2027 monumental atrás da moto */}
-          <div style={{position: 'absolute', left: 0, right: 0, top: 560 + lerp(120, 0, year), textAlign: 'center', fontFamily: FONT, fontWeight: 800, fontSize: 380, lineHeight: 1, letterSpacing: -22, color: yearColor, opacity: year}}>2027</div>
+          <div style={{position: 'absolute', left: 0, right: 0, top: 560 + lerp(120, 0, year), textAlign: 'center', ...TYPE.display, fontSize: 448, lineHeight: 1, letterSpacing: -1, color: yearColor, opacity: year}}>2027</div>
 
           {/* reflexo no chão */}
           <div
@@ -100,12 +100,12 @@ export const E_Final: React.FC = () => {
           <Img src={staticFile('brand/logo-ideal-farma.png')} style={{width: '100%', height: '100%', objectFit: 'contain'}} />
         </div>
         <div style={{position: 'absolute', top: 478, left: 0, right: 0, textAlign: 'center', overflow: 'hidden', height: 52}}>
-          <div style={{fontFamily: FONT, fontWeight: 700, fontSize: 36, lineHeight: '52px', letterSpacing: 3, color: COLORS.navy, transform: `translateY(${(1 - k1) * 135 - k2 * 135}%)`}}>
+          <div style={{...TYPE.label, fontSize: 30, lineHeight: '52px', letterSpacing: 4, color: COLORS.navy, transform: `translateY(${(1 - k1) * 135 - k2 * 135}%)`}}>
             <span style={{color: COLORS.blue}}>10 ANOS</span> DE HISTÓRIA COM VOCÊ
           </div>
         </div>
         <div style={{position: 'absolute', top: 478, left: 0, right: 0, textAlign: 'center', overflow: 'hidden', height: 52}}>
-          <div style={{fontFamily: FONT, fontWeight: 700, fontSize: 33, lineHeight: '52px', letterSpacing: 2, color: COLORS.navy, transform: `translateY(${(1 - k2) * 135}%)`}}>
+          <div style={{...TYPE.text, fontWeight: 750, fontSize: 34, lineHeight: '52px', letterSpacing: 0.5, color: COLORS.navy, transform: `translateY(${(1 - k2) * 135}%)`}}>
             E SE O PRÓXIMO ANO COMEÇAR DE <span style={{color: COLORS.red}}>MOTO NOVA?</span>
           </div>
         </div>
@@ -113,9 +113,9 @@ export const E_Final: React.FC = () => {
 
       {/* painel azul: sorteio + CTA + mecânica */}
       <div style={{position: 'absolute', left: 70, top: PANEL + 46, overflow: 'hidden', height: 130}}>
-        <div style={{transform: `translateY(${(1 - date) * 135}%)`, fontFamily: FONT}}>
+        <div style={{transform: `translateY(${(1 - date) * 135}%)`, ...TYPE.text}}>
           <div style={{fontWeight: 800, fontSize: 26, letterSpacing: 7, color: COLORS.gold, lineHeight: '34px'}}>SORTEIO</div>
-          <div style={{fontWeight: 800, fontSize: 104, letterSpacing: -4, color: '#FFFFFF', lineHeight: '96px'}}>31/12</div>
+          <div style={{...TYPE.display, fontSize: 124, letterSpacing: -1, color: '#FFFFFF', lineHeight: '104px'}}>31/12</div>
         </div>
       </div>
       <div
@@ -129,7 +129,7 @@ export const E_Final: React.FC = () => {
           background: COLORS.red,
           display: 'flex',
           alignItems: 'center',
-          fontFamily: FONT,
+          ...TYPE.text,
           fontWeight: 800,
           fontSize: 46,
           letterSpacing: 1,
@@ -144,12 +144,12 @@ export const E_Final: React.FC = () => {
       </div>
       <div style={{position: 'absolute', left: 70, right: 70, top: PANEL + 196, height: 2, background: 'rgba(255,255,255,0.18)', transform: `scaleX(${mec})`, transformOrigin: 'left'}} />
       <div style={{position: 'absolute', left: 70, right: 70, top: PANEL + 212, overflow: 'hidden', height: 48}}>
-        <div style={{fontFamily: FONT, fontWeight: 600, fontSize: 34, lineHeight: '48px', color: '#D6E8FA', transform: `translateY(${(1 - mec) * 135}%)`}}>
+        <div style={{...TYPE.text, fontWeight: 600, fontSize: 34, lineHeight: '48px', color: '#D6E8FA', transform: `translateY(${(1 - mec) * 135}%)`}}>
           A cada <b style={{fontWeight: 800, color: '#FFFFFF'}}>R$ 50</b> em compras, ganhe <b style={{fontWeight: 800, color: '#FFFFFF'}}>1 cupom</b>.
         </div>
       </div>
       {PROMO.textoLegal && (
-        <div style={{position: 'absolute', top: PANEL + 270, left: 70, right: 70, fontFamily: FONT, fontSize: 18, color: 'rgba(255,255,255,0.6)'}}>{PROMO.textoLegal}</div>
+        <div style={{position: 'absolute', top: PANEL + 270, left: 70, right: 70, ...TYPE.text, fontSize: 18, color: 'rgba(255,255,255,0.6)'}}>{PROMO.textoLegal}</div>
       )}
     </AbsoluteFill>
   );

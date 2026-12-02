@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
-import {COLORS, CUES, FONT, s} from '../config';
+import {COLORS, CUES, FONT, s, TYPE} from '../config';
 import {EASE, lerp, pop, prog, settle} from '../lib/motion';
 
 /**
@@ -82,7 +82,7 @@ export const B_DezAnos: React.FC = () => {
         </div>
         {/* ANOS */}
         <div style={{position: 'absolute', top: 1230, left: 0, right: 0, textAlign: 'center', overflow: 'hidden', height: 170}}>
-          <div style={{fontFamily: FONT, fontWeight: 800, fontSize: 170, lineHeight: '170px', letterSpacing: 30, paddingLeft: 30, color: COLORS.navy, transform: `translateY(${(1 - anos) * 135}%)`}}>ANOS</div>
+          <div style={{...TYPE.display, fontSize: 201, lineHeight: '201px', letterSpacing: 30, paddingLeft: 30, color: COLORS.navy, transform: `translateY(${(1 - anos) * 135}%)`}}>ANOS</div>
         </div>
         <div style={{position: 'absolute', top: 1420, left: 540 - 180 * goldLine, width: 360 * goldLine, height: 4, borderRadius: 2, background: COLORS.gold}} />
         <div style={{position: 'absolute', top: 1450, left: 540 - 170, width: 340, height: 340, opacity: logo * (1 - up), transform: `translateY(${(1 - logo) * 40}px)`}}>
@@ -92,7 +92,7 @@ export const B_DezAnos: React.FC = () => {
 
       {/* cena 04: frase */}
       {f >= H && (
-        <div style={{position: 'absolute', top: 760, left: 0, right: 0, textAlign: 'center', fontFamily: FONT, fontWeight: 700, color: COLORS.navy, letterSpacing: -2, opacity: 1 - phraseOut}}>
+        <div style={{position: 'absolute', top: 760, left: 0, right: 0, textAlign: 'center', ...TYPE.text, fontWeight: 700, color: COLORS.navy, letterSpacing: -2, opacity: 1 - phraseOut}}>
           <div style={{overflow: 'hidden', height: 100}}>
             <div style={{fontSize: 84, lineHeight: '100px', transform: `translateY(${(1 - phrase1) * 135}%)`}}>fazendo parte</div>
           </div>
@@ -129,11 +129,10 @@ export const B_DezAnos: React.FC = () => {
                 <div style={{position: 'absolute', left: 220, top: y, overflow: 'hidden', height: 140}}>
                   <div
                     style={{
-                      fontFamily: FONT,
-                      fontWeight: 800,
-                      fontSize: 124,
-                      lineHeight: '140px',
-                      letterSpacing: -5,
+                      ...TYPE.display,
+                      fontSize: 146,
+                      lineHeight: '165px',
+                      letterSpacing: -1,
                       color: active > 0.5 ? COLORS.blue : COLORS.navy,
                       transform: `translateY(${(1 - p) * 135}%)`,
                     }}
@@ -146,7 +145,7 @@ export const B_DezAnos: React.FC = () => {
           })}
           {/* "juntos." */}
           <div style={{position: 'absolute', left: 224, top: 700 + 3 * 210 + 10, overflow: 'hidden', height: 80, opacity: 1 - collapse}}>
-            <div style={{fontFamily: FONT, fontWeight: 600, fontSize: 60, lineHeight: '80px', color: COLORS.ink, transform: `translateY(${(1 - prog(f, t(CUES.construindo) + 70, t(CUES.construindo) + 94, EASE.snap)) * 135}%)`}}>
+            <div style={{...TYPE.text, fontWeight: 600, fontSize: 60, lineHeight: '80px', color: COLORS.ink, transform: `translateY(${(1 - prog(f, t(CUES.construindo) + 70, t(CUES.construindo) + 94, EASE.snap)) * 135}%)`}}>
               juntos.
             </div>
           </div>

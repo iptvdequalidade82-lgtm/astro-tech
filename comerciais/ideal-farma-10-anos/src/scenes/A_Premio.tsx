@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
-import {COLORS, CUES, FONT, FOTO_CIDADE, s} from '../config';
+import {COLORS, CUES, FONT, FOTO_CIDADE, s, TYPE} from '../config';
 import {EASE, lerp, pop, prog, settle} from '../lib/motion';
 
 /**
@@ -15,7 +15,7 @@ import {EASE, lerp, pop, prog, settle} from '../lib/motion';
 const MOTO = {w: 667, h: 1153};
 const FLOOR = 1240; // contato dos pneus // recorte limpo (Flow, fundo magenta)
 const HEAD = {x: 0.7, y: 0.45}; // farol no recorte (frações)
-const FS = 200;
+const FS = 250;
 const FROM = [
   {x: -240, y: -380, r: -36},
   {x: 140, y: 460, r: 28},
@@ -27,7 +27,7 @@ const FROM = [
 ];
 
 const Word: React.FC<{f: number; txt: string; y: number; delay: number; exit: number; extra?: React.ReactNode}> = ({f, txt, y, delay, exit, extra}) => (
-  <div style={{position: 'absolute', top: y, left: 0, right: 0, display: 'flex', justifyContent: 'center', fontFamily: FONT, fontWeight: 800, fontSize: FS, letterSpacing: -9, lineHeight: 1, color: '#FFFFFF'}}>
+  <div style={{position: 'absolute', top: y, left: 0, right: 0, display: 'flex', justifyContent: 'center', ...TYPE.display, fontSize: FS, letterSpacing: -1, lineHeight: 1, color: '#FFFFFF'}}>
     {txt.split('').map((ch, i) => {
       const p = settle(f, delay + i * 2, 150);
       const fr = FROM[i % FROM.length];
@@ -52,7 +52,7 @@ const Word: React.FC<{f: number; txt: string; y: number; delay: number; exit: nu
 
 const Mono: React.FC<{txt: string; p: number; out?: number; size: number; y: number; fade: number}> = ({txt, p, out = 0, size, y, fade}) => (
   <div style={{position: 'absolute', top: y, left: 0, right: 0, textAlign: 'center', overflow: 'hidden', height: size * 1.05, opacity: 1 - fade}}>
-    <div style={{fontFamily: FONT, fontWeight: 800, fontSize: size, lineHeight: `${size * 1.05}px`, letterSpacing: -size * 0.05, color: '#FFFFFF', transform: `translateY(${(1 - p) * 135 - out * 135}%)`}}>{txt}</div>
+    <div style={{...(size >= 90 ? TYPE.display : TYPE.text), fontWeight: size >= 90 ? 850 : 800, fontSize: size, lineHeight: `${size * 1.05}px`, letterSpacing: -size * 0.005, color: '#FFFFFF', transform: `translateY(${(1 - p) * 135 - out * 135}%)`}}>{txt}</div>
   </div>
 );
 
@@ -106,13 +106,13 @@ export const A_Premio: React.FC = () => {
       {f < P + 20 && (
         <>
           <div style={{position: 'absolute', top: 560, left: 0, right: 0, textAlign: 'center', overflow: 'hidden', height: 96}}>
-            <div style={{fontFamily: FONT, fontWeight: 700, fontSize: 72, letterSpacing: -2, color: '#BFE3FF', transform: `translateY(${(1 - kicker) * 135 - prog(f, exit1, exit1 + 16, EASE.in) * 135}%)`}}>Tá sabendo,</div>
+            <div style={{...TYPE.text, fontWeight: 700, fontSize: 72, letterSpacing: -2, color: '#BFE3FF', transform: `translateY(${(1 - kicker) * 135 - prog(f, exit1, exit1 + 16, EASE.in) * 135}%)`}}>Tá sabendo,</div>
           </div>
-          <Word f={f} txt="JOAQUIM" y={700} delay={-8} exit={exit1} />
+          <Word f={f} txt="JOAQUIM" y={640} delay={-8} exit={exit1} />
           <Word
             f={f}
             txt="TÁVORA"
-            y={910}
+            y={895}
             delay={2}
             exit={exit1 + 4}
             extra={<span style={{display: 'inline-block', color: COLORS.red, marginLeft: 4, transform: `scale(${q}) rotate(${(1 - q) * -30}deg) translateY(${qEx * -900}px)`, transformOrigin: '30% 90%', opacity: 1 - qEx}}>?</span>}
@@ -124,7 +124,7 @@ export const A_Premio: React.FC = () => {
       {f >= P - 8 && (
         <AbsoluteFill style={{transform: `scale(${push})`, transformOrigin: `${headX}px ${headY}px`}}>
           <div style={{position: 'absolute', top: 228, left: 0, right: 0, textAlign: 'center', overflow: 'hidden', height: 60, opacity: 1 - out2}}>
-            <div style={{fontFamily: FONT, fontWeight: 700, fontSize: 40, letterSpacing: 10, color: '#BFE3FF', transform: `translateY(${(1 - lab) * 135}%)`}}>
+            <div style={{...TYPE.label, fontSize: 40, letterSpacing: 10, color: '#BFE3FF', transform: `translateY(${(1 - lab) * 135}%)`}}>
               {f < t(CUES.premio2027) - 8 ? 'NO DIA' : 'COMECE'}
             </div>
           </div>
@@ -153,7 +153,7 @@ export const A_Premio: React.FC = () => {
           <Mono txt="DE MOTO" p={motoTxt} size={140} y={1345} fade={out2} />
           <Mono txt="NOVA?" p={motoTxt2} size={140} y={1485} fade={out2} />
           <div style={{position: 'absolute', left: 0, right: 0, top: 1268, display: 'flex', justifyContent: 'center', transform: `scale(${isso}) rotate(${(1 - isso) * -8}deg)`, opacity: Math.min(1, isso * 1.4) * (1 - out2)}}>
-            <div style={{background: COLORS.red, color: '#fff', fontFamily: FONT, fontWeight: 800, fontSize: 40, padding: '12px 26px', borderRadius: 14, letterSpacing: 0.5}}>É ISSO MESMO!</div>
+            <div style={{background: COLORS.red, color: '#fff', ...TYPE.text, fontWeight: 800, fontSize: 40, padding: '12px 26px', borderRadius: 14, letterSpacing: 0.5}}>É ISSO MESMO!</div>
           </div>
         </AbsoluteFill>
       )}

@@ -47,7 +47,14 @@ export const COLORS = {
   ink: '#0B1B3A',
   gold: '#C9A55A', // uso pontual (10 anos)
 };
-export const FONT = '"Inter Tight", Inter, sans-serif';
+export const FONT = '"Archivo Variable", Archivo, sans-serif';
+/** Sistema tipográfico: uma família (Archivo) variando largura e peso.
+ *  display = condensada e pesada (números e títulos); text = largura normal; label = expandida e espaçada. */
+export const TYPE = {
+  display: {fontFamily: '"Archivo Variable", sans-serif', fontStretch: '70%', fontWeight: 850},
+  text: {fontFamily: '"Archivo Variable", sans-serif', fontStretch: '100%'},
+  label: {fontFamily: '"Archivo Variable", sans-serif', fontStretch: '118%', fontWeight: 700},
+} as const;
 
 /**
  * Foto real de Joaquim Távora (pedido do cliente para a abertura). Ela aparece através das

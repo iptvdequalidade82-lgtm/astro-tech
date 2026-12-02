@@ -1,8 +1,8 @@
 import React from 'react';
 import {Composition, registerRoot} from 'remotion';
-import '@fontsource/inter-tight/600.css';
-import '@fontsource/inter-tight/700.css';
-import '@fontsource/inter-tight/800.css';
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
 import {DURATION, FPS, HEIGHT, WIDTH} from './config';
 import {Main} from './Main';
 
