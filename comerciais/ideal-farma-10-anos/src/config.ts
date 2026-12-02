@@ -63,7 +63,10 @@ export const TYPE = {
 /** Render de balão do Flow (PNG transparente). Enquanto null, usa o balão vetorial. */
 export const BALAO_IMG: string | null = null;
 /** Fundo de interior de farmácia (desfocado) para a cena 'Participar é muito fácil'. */
-export const FUNDO_FARMACIA: string | null = null;
+export const FUNDO_FARMACIA = {
+  historia: 'fundo/farmacia-prateleiras.jpg', // cena 04 (cuidado/confiança/história)
+  compra: 'fundo/farmacia-frascos.jpg', // cena 06 (R$ 50 / sacola)
+};
 
 export const FOTO_CIDADE: string | null = null; // ex.: 'cidade/joaquim-tavora.jpg'
 

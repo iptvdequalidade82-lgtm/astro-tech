@@ -3,7 +3,8 @@ import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
 import {COLORS, CUES, FONT, s, TYPE} from '../config';
 import {EASE, lerp, pop, prog, settle} from '../lib/motion';
 import {Balloons} from '../components/Balloons';
-import {BALAO_IMG} from '../config';
+import {BALAO_IMG, FUNDO_FARMACIA} from '../config';
+import {PharmacyBG} from '../components/PharmacyBG';
 
 /**
  * CENAS 03 + 04 — 10 anos e conexão emocional (plano contínuo em fundo claro).
@@ -53,6 +54,10 @@ export const B_DezAnos: React.FC = () => {
 
   return (
     <AbsoluteFill style={{background: bgSky > 0 ? `rgb(${Math.round(lerp(255, 234, bgSky))},${Math.round(lerp(255, 244, bgSky))},${Math.round(lerp(255, 251, bgSky))})` : '#FFFFFF', overflow: 'hidden'}}>
+      {/* ambiente: dentro da farmácia (desfocado, clean) entra junto com a frase da história */}
+      <div style={{position: 'absolute', inset: 0, opacity: bgSky * (1 - collapse)}}>
+        <PharmacyBG src={FUNDO_FARMACIA.historia} f={f} veil="#EEF5FB" veilOpacity={0.66} blur={12} />
+      </div>
       {/* assinatura 10 ANOS */}
       <AbsoluteFill style={{transform: `translateY(${sigY}px) scale(${sigScale})`, transformOrigin: '50% 50%', opacity: 1 - collapse}}>
         <div style={{position: 'absolute', inset: 0, perspective: 1400}}>

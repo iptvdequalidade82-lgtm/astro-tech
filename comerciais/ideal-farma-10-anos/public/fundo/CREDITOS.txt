@@ -1,0 +1,4 @@
+Fundos de farmácia (Unsplash License — uso comercial livre):
+- farmacia-prateleiras.jpg — Jeff Trierweiler — https://unsplash.com/photos/sWdaAZ5fXU8
+- farmacia-frascos.jpg — freestocks — https://unsplash.com/photos/0-HAIyTj7Xw
+Usadas desfocadas como ambiente. Substituir por fotos reais da Ideal Farma quando disponíveis (FUNDO_FARMACIA em src/config.ts).
