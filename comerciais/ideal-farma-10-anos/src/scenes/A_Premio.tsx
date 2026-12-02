@@ -12,7 +12,8 @@ import {EASE, lerp, pop, prog, settle} from '../lib/motion';
  *     e depois o 2027 monumentais ATRÁS dela (oclusão limpa pelo recorte) e
  *     DE MOTO NOVA? na frente. Fecha com o farol estourando em branco (→ cena 03).
  */
-const MOTO = {w: 650, h: 1136}; // recorte limpo (Flow, fundo magenta)
+const MOTO = {w: 667, h: 1153};
+const FLOOR = 1240; // contato dos pneus // recorte limpo (Flow, fundo magenta)
 const HEAD = {x: 0.7, y: 0.45}; // farol no recorte (frações)
 const FS = 200;
 const FROM = [
@@ -81,10 +82,10 @@ export const A_Premio: React.FC = () => {
   const out2 = prog(f, t(CUES.dezAnos - 0.45), t(CUES.dezAnos - 0.15), EASE.in);
   const flash = prog(f, t(CUES.dezAnos - 0.5), t(CUES.dezAnos), EASE.in);
 
-  const mw = 640;
+  const mw = 470;
   const mh = (mw * MOTO.h) / MOTO.w;
   const mx = 540 - mw / 2 + 20;
-  const my = 1290 - mh + lerp(140, 0, motoIn);
+  const my = FLOOR - mh; // apoiada no chão (sem flutuar)
   const headX = mx + HEAD.x * mw;
   const headY = my + HEAD.y * mh;
 
@@ -99,7 +100,7 @@ export const A_Premio: React.FC = () => {
       )}
       {/* faixa de luz vertical atrás do herói */}
       <div style={{position: 'absolute', left: 540 - 380, top: 0, width: 760, height: 1920, background: 'linear-gradient(90deg, rgba(0,96,160,0) 0%, rgba(0,96,160,0.35) 50%, rgba(0,96,160,0) 100%)', opacity: motoIn}} />
-      <div style={{position: 'absolute', left: 0, right: 0, top: 1290, bottom: 0, background: 'linear-gradient(180deg, rgba(0,64,140,0) 0%, rgba(0,64,140,0.28) 10%, rgba(0,20,63,0) 60%)', opacity: motoIn}} />
+      <div style={{position: 'absolute', left: 0, right: 0, top: FLOOR, bottom: 0, background: 'radial-gradient(ellipse 60% 220px at 50% 0%, rgba(60,130,210,0.35) 0%, rgba(0,40,110,0.12) 50%, rgba(0,20,63,0) 100%)', opacity: motoIn}} />
 
       {/* ----- CENA 01 ----- */}
       {f < P + 20 && (
@@ -122,15 +123,19 @@ export const A_Premio: React.FC = () => {
       {/* ----- CENA 02 ----- */}
       {f >= P - 8 && (
         <AbsoluteFill style={{transform: `scale(${push})`, transformOrigin: `${headX}px ${headY}px`}}>
-          <div style={{position: 'absolute', top: 250, left: 0, right: 0, textAlign: 'center', overflow: 'hidden', height: 60, opacity: 1 - out2}}>
+          <div style={{position: 'absolute', top: 228, left: 0, right: 0, textAlign: 'center', overflow: 'hidden', height: 60, opacity: 1 - out2}}>
             <div style={{fontFamily: FONT, fontWeight: 700, fontSize: 40, letterSpacing: 10, color: '#BFE3FF', transform: `translateY(${(1 - lab) * 135}%)`}}>
               {f < t(CUES.premio2027) - 8 ? 'NO DIA' : 'COMECE'}
             </div>
           </div>
-          <Mono txt="31/12" p={n3112} out={n3112out} size={330} y={300} fade={out2} />
-          <Mono txt="2027" p={n2027} size={360} y={290} fade={out2} />
+          <Mono txt="31/12" p={n3112} out={n3112out} size={250} y={290} fade={out2} />
+          <Mono txt="2027" p={n2027} size={270} y={280} fade={out2} />
 
-          <div style={{position: 'absolute', left: mx + 40, top: 1262, width: mw - 80, height: 56, borderRadius: '50%', background: 'radial-gradient(ellipse at center, rgba(0,0,0,0.55), rgba(0,0,0,0) 70%)', filter: 'blur(8px)', opacity: motoIn}} />
+          <div style={{position: 'absolute', left: mx, top: FLOOR, width: mw, height: mh, transform: 'scaleY(-1)', transformOrigin: '50% 0%', opacity: 0.16 * motoIn, WebkitMaskImage: 'linear-gradient(0deg, rgba(0,0,0,0) 80%, rgba(0,0,0,1) 100%)', filter: 'blur(2px)'}}>
+            <Img src={staticFile('moto/tres-quartos-frente-b.png')} style={{width: '100%', height: '100%', filter: `brightness(${lerp(0.25, 1, light)})`}} />
+          </div>
+          <div style={{position: 'absolute', left: mx + mw * 0.55, top: FLOOR - 10, width: 150, height: 20, borderRadius: '50%', background: 'radial-gradient(ellipse at center, rgba(0,0,0,0.7), rgba(0,0,0,0) 70%)', filter: 'blur(3px)', opacity: motoIn}} />
+          <div style={{position: 'absolute', left: mx + 40, top: FLOOR - 28, width: mw - 80, height: 56, borderRadius: '50%', background: 'radial-gradient(ellipse at center, rgba(0,0,0,0.55), rgba(0,0,0,0) 70%)', filter: 'blur(8px)', opacity: motoIn}} />
           <div style={{position: 'absolute', left: mx, top: my, width: mw, height: mh, opacity: Math.min(1, motoIn * 1.4)}}>
             <Img src={staticFile('moto/tres-quartos-frente-b.png')} style={{width: '100%', height: '100%', filter: `brightness(${lerp(0.25, 1, light)})`}} />
             <div
@@ -145,9 +150,9 @@ export const A_Premio: React.FC = () => {
             />
           </div>
 
-          <Mono txt="DE MOTO" p={motoTxt} size={140} y={1330} fade={out2} />
-          <Mono txt="NOVA?" p={motoTxt2} size={140} y={1470} fade={out2} />
-          <div style={{position: 'absolute', left: 0, right: 0, top: 1255, display: 'flex', justifyContent: 'center', transform: `scale(${isso}) rotate(${(1 - isso) * -8}deg)`, opacity: Math.min(1, isso * 1.4) * (1 - out2)}}>
+          <Mono txt="DE MOTO" p={motoTxt} size={140} y={1345} fade={out2} />
+          <Mono txt="NOVA?" p={motoTxt2} size={140} y={1485} fade={out2} />
+          <div style={{position: 'absolute', left: 0, right: 0, top: 1268, display: 'flex', justifyContent: 'center', transform: `scale(${isso}) rotate(${(1 - isso) * -8}deg)`, opacity: Math.min(1, isso * 1.4) * (1 - out2)}}>
             <div style={{background: COLORS.red, color: '#fff', fontFamily: FONT, fontWeight: 800, fontSize: 40, padding: '12px 26px', borderRadius: 14, letterSpacing: 0.5}}>É ISSO MESMO!</div>
           </div>
         </AbsoluteFill>

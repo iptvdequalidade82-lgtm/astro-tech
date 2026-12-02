@@ -11,7 +11,7 @@ import {EASE, lerp, pop, prog, settle} from '../lib/motion';
  * Sem vídeo e sem o letreiro gerado pela IA. Tipografia em camadas, com antecipação.
  */
 const DOT = {x: 153, y: 1270};
-const MOTO = {w: 1372, h: 1132}; // perfil lateral (frente à direita)
+const MOTO = {w: 1383, h: 1146}; // perfil lateral (frente à direita)
 
 export const C_Surpresa: React.FC = () => {
   const f = useCurrentFrame();
@@ -32,7 +32,7 @@ export const C_Surpresa: React.FC = () => {
   const travel = prog(f, S, E, (x) => x);
   const arrive = settle(f, S + 6, 60);
   const mx = lerp(-1100, 40, arrive) + travel * 60; // entra pela esquerda e desliza devagar
-  const my = 1150 - mh;
+  const my = 1160 - mh; // pneus no chão
   const light = lerp(-30, 130, prog(f, S + 20, S + 110, EASE.inOut));
   
 
@@ -40,7 +40,7 @@ export const C_Surpresa: React.FC = () => {
     <AbsoluteFill style={{clipPath: `circle(${r}px at ${DOT.x}px ${DOT.y}px)`, background: COLORS.navyDeep}}>
       <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: 1920, background: 'linear-gradient(90deg, rgba(0,96,160,0) 0%, rgba(0,96,160,0.4) 60%, rgba(0,96,160,0) 100%)'}} />
       <>
-      <div style={{position: 'absolute', left: mx + 80, top: 1130, width: mw - 160, height: 44, borderRadius: '50%', background: 'radial-gradient(ellipse at center, rgba(0,0,0,0.5), rgba(0,0,0,0) 70%)', filter: 'blur(6px)', opacity: arrive}} />
+      <div style={{position: 'absolute', left: mx + 80, top: 1138, width: mw - 160, height: 44, borderRadius: '50%', background: 'radial-gradient(ellipse at center, rgba(0,0,0,0.5), rgba(0,0,0,0) 70%)', filter: 'blur(6px)', opacity: arrive}} />
       <div style={{position: 'absolute', left: mx, top: my, width: mw, height: mh, filter: arrive < 0.97 ? `blur(${(1 - arrive) * 6}px)` : undefined}}>
         <Img src={staticFile('moto/perfil-dir.png')} style={{width: '100%', height: '100%'}} />
         <div

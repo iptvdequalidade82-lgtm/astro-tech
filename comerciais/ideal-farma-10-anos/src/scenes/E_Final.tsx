@@ -4,171 +4,152 @@ import {COLORS, CUES, FONT, PROMO, s} from '../config';
 import {EASE, lerp, pop, prog, settle} from '../lib/motion';
 
 /**
- * CENA 08 — Encerramento (key visual da campanha; também funciona como peça estática).
- * Profundidade em 3 planos com oclusão real: o "10" de vidro fica ATRÁS da moto
- * (camada da moto com alfa por cima dele). A informação promocional vive num cartão
- * branco ancorado na base, com grid único (margens de 70 px) — nada solto sobre a moto.
- * Hierarquia: marca → 10 anos → moto (herói) → chamada → sorteio + CTA → mecânica.
+ * CENA 08 — Encerramento: "showroom".
+ * Uma cortina branca desce sobre o azul e para na linha do chão: em cima, estúdio
+ * branco (o logotipo aparece em seu fundo original, sem placa); embaixo, o painel azul
+ * institucional com o sorteio. A moto entra de lado, desacelera e "assenta" na
+ * suspensão (antecipação + follow-through) sobre o chão espelhado, na frente de um
+ * "2027" monumental que acende em azul quando a narração diz "próximo ano".
  */
-const MOTO = {cy: 760}; // centro da luz atrás do herói
-const M = 70; // margem lateral do grid
-
-const MW = 520; // largura do recorte da moto na tela
-const MH = (MW * 1136) / 650;
-const Moto: React.FC<{reveal: number; push: number}> = ({reveal, push}) => (
-  <div
-    style={{
-      position: 'absolute',
-      left: 1080 - 70 - MW + 30,
-      top: 1170 - MH + lerp(90, 0, reveal),
-      width: MW,
-      height: MH,
-      transform: `scale(${push})`,
-      transformOrigin: '50% 100%',
-      opacity: reveal,
-    }}
-  >
-    <Img src={staticFile('moto/tres-quartos-frente-b.png')} style={{width: '100%', height: '100%'}} />
-  </div>
-);
+const FLOOR = 1196; // chão do estúdio (contato dos pneus)
+const PANEL = 1282; // topo do painel azul
+const MW = 800; // moto de perfil (frente para a esquerda)
+const MH = (MW * 1243) / 1544;
+const MX = 540 - MW / 2 + 10;
 
 export const E_Final: React.FC = () => {
   const f = useCurrentFrame();
   const E = s(CUES.encerramento);
   const PA = s(CUES.proximoAno);
 
-  const reveal = settle(f, E - 22, 70);
-  const push = 1 + prog(f, E - 22, s(CUES.fim), (x) => x) * 0.035;
-  const ten = settle(f, E + 4, 80);
-  const tenTilt = (1 - pop(f, E + 4, {damping: 14, stiffness: 110})) * 30;
-  const shine10 = lerp(-40, 140, prog(f, E + 40, E + 90, EASE.inOut));
-  const logo = pop(f, E - 6, {damping: 13, stiffness: 150});
-  const kicker = prog(f, E + 20, E + 46, EASE.snap);
+  // cortina branca
+  const curtain = prog(f, E - 26, E + 4, EASE.inOut);
+  const curtainY = lerp(-1920, 0, curtain);
 
-  const head = prog(f, PA - 4, PA + 22, EASE.snap);
-  const card = settle(f, PA + 26, 120);
-  const date = prog(f, PA + 40, PA + 64, EASE.snap);
-  const mec = prog(f, PA + 58, PA + 84, EASE.snap);
-  const cta = pop(f, PA + 70, {damping: 12, stiffness: 170});
-  const breathe = f > PA + 140 ? 1 + Math.sin((f - PA - 140) / 14) * 0.015 : 1;
-  const shine = lerp(-30, 130, prog(f, PA + 110, PA + 150, EASE.inOut));
+  // moto entra da direita, freia e assenta
+  const drive = settle(f, E + 2, 75);
+  const mx = lerp(MX + 1250, MX, drive);
+  const speed = Math.abs(lerp(MX + 1250, MX, settle(f - 1, E + 2, 75)) - mx);
+  const brake = f > E + 22 ? (1 - pop(f, E + 22, {damping: 9, stiffness: 160})) : 0; // mergulho de frente ao frear
+  const pitch = -brake * 1.6;
+
+  const logo = pop(f, E + 8, {damping: 13, stiffness: 150});
+  const k1 = prog(f, E + 22, E + 46, EASE.snap);
+  const year = settle(f, E + 30, 100);
+  const yearLit = prog(f, PA - 4, PA + 26, EASE.inOut);
+  const k2 = prog(f, PA + 6, PA + 30, EASE.snap);
+
+  const date = prog(f, E + 46, E + 72, EASE.snap);
+  const cta = pop(f, PA + 30, {damping: 12, stiffness: 170});
+  const mec = prog(f, E + 64, E + 90, EASE.snap);
+  const pulse = f > PA + 120 ? 1 + Math.sin((f - PA - 120) / 13) * 0.018 : 1;
+  const shine = lerp(-30, 130, prog(f, PA + 96, PA + 136, EASE.inOut));
+  const push = 1 + prog(f, E, s(CUES.fim), (x) => x) * 0.025;
+
+  const yearColor = `rgb(${Math.round(lerp(226, 0, yearLit))},${Math.round(lerp(236, 128, yearLit))},${Math.round(lerp(246, 192, yearLit))})`;
 
   return (
     <AbsoluteFill style={{background: COLORS.navyDeep, overflow: 'hidden'}}>
-      {/* luz de estúdio atrás do herói */}
-      <div style={{position: 'absolute', left: 540 - 620, top: MOTO.cy - 700, width: 1240, height: 1240, borderRadius: '50%', background: 'radial-gradient(circle, rgba(0,128,192,0.35) 0%, rgba(0,96,160,0.12) 45%, rgba(0,20,63,0) 70%)', opacity: reveal}} />
+      {/* estúdio branco (cortina) */}
+      <div style={{position: 'absolute', left: 0, right: 0, top: curtainY, height: PANEL, background: 'linear-gradient(180deg, #FFFFFF 0%, #F6F9FC 62%, #E9EFF6 100%)', overflow: 'hidden'}}>
+        <div style={{position: 'absolute', inset: 0, transform: `scale(${push})`, transformOrigin: `540px ${FLOOR}px`}}>
+          {/* 2027 monumental atrás da moto */}
+          <div style={{position: 'absolute', left: 0, right: 0, top: 560 + lerp(120, 0, year), textAlign: 'center', fontFamily: FONT, fontWeight: 800, fontSize: 380, lineHeight: 1, letterSpacing: -22, color: yearColor, opacity: year}}>2027</div>
 
-
-      {/* plano 2: "10" de vidro atrás da moto */}
-      <div style={{position: 'absolute', inset: 0, perspective: 1400}}>
-        <div
-          style={{
-            position: 'absolute',
-            left: 70,
-            top: 470 + lerp(260, 0, ten),
-            width: 520,
-            height: 679,
-            transform: `rotateX(${tenTilt}deg) scale(${push})`,
-            transformOrigin: '50% 100%',
-            opacity: Math.min(1, ten * 1.4) * 0.92,
-          }}
-        >
-          <Img src={staticFile('flow/numero-10.png')} style={{width: '100%', height: '100%'}} />
+          {/* reflexo no chão */}
           <div
             style={{
               position: 'absolute',
-              inset: 0,
-              WebkitMaskImage: `url(${staticFile('flow/numero-10.png')})`,
-              WebkitMaskSize: '100% 100%',
-              background: `linear-gradient(110deg, rgba(255,255,255,0) ${shine10 - 12}%, rgba(255,255,255,0.5) ${shine10}%, rgba(255,255,255,0) ${shine10 + 12}%)`,
+              left: mx,
+              top: FLOOR,
+              width: MW,
+              height: MH,
+              transform: `scaleY(-1) rotate(${-pitch}deg)`,
+              transformOrigin: '50% 0%',
+              opacity: 0.18,
+              WebkitMaskImage: 'linear-gradient(0deg, rgba(0,0,0,0) 82%, rgba(0,0,0,1) 100%)',
+              filter: `blur(${2 + Math.min(10, speed / 4)}px)`,
             }}
-          />
+          >
+            <Img src={staticFile('moto/perfil-esq.png')} style={{width: '100%', height: '100%'}} />
+          </div>
+          {/* sombra de contato (duas camadas) */}
+          <div style={{position: 'absolute', left: mx + 40, top: FLOOR - 24, width: MW - 80, height: 48, borderRadius: '50%', background: 'radial-gradient(ellipse at center, rgba(0,30,70,0.28), rgba(0,30,70,0) 70%)', filter: 'blur(8px)'}} />
+          {[0.17, 0.8].map((x, i) => (
+            <div key={i} style={{position: 'absolute', left: mx + MW * x - 90, top: FLOOR - 10, width: 180, height: 20, borderRadius: '50%', background: 'radial-gradient(ellipse at center, rgba(0,20,50,0.5), rgba(0,20,50,0) 70%)', filter: 'blur(3px)'}} />
+          ))}
+          {/* moto */}
+          <div
+            style={{
+              position: 'absolute',
+              left: mx,
+              top: FLOOR - MH,
+              width: MW,
+              height: MH,
+              transform: `rotate(${pitch}deg)`,
+              transformOrigin: '80% 100%',
+              filter: speed > 2 ? `blur(${Math.min(8, speed / 6)}px)` : undefined,
+            }}
+          >
+            <Img src={staticFile('moto/perfil-esq.png')} style={{width: '100%', height: '100%'}} />
+          </div>
+        </div>
+
+        {/* logotipo no fundo branco original */}
+        <div style={{position: 'absolute', left: 540 - 135, top: 200, width: 270, height: 270, transform: `translateY(${(1 - logo) * -50}px) scale(${0.85 + 0.15 * logo})`, opacity: Math.min(1, logo * 1.5)}}>
+          <Img src={staticFile('brand/logo-ideal-farma.png')} style={{width: '100%', height: '100%', objectFit: 'contain'}} />
+        </div>
+        <div style={{position: 'absolute', top: 478, left: 0, right: 0, textAlign: 'center', overflow: 'hidden', height: 52}}>
+          <div style={{fontFamily: FONT, fontWeight: 700, fontSize: 36, lineHeight: '52px', letterSpacing: 3, color: COLORS.navy, transform: `translateY(${(1 - k1) * 135 - k2 * 135}%)`}}>
+            <span style={{color: COLORS.blue}}>10 ANOS</span> DE HISTÓRIA COM VOCÊ
+          </div>
+        </div>
+        <div style={{position: 'absolute', top: 478, left: 0, right: 0, textAlign: 'center', overflow: 'hidden', height: 52}}>
+          <div style={{fontFamily: FONT, fontWeight: 700, fontSize: 33, lineHeight: '52px', letterSpacing: 2, color: COLORS.navy, transform: `translateY(${(1 - k2) * 135}%)`}}>
+            E SE O PRÓXIMO ANO COMEÇAR DE <span style={{color: COLORS.red}}>MOTO NOVA?</span>
+          </div>
         </div>
       </div>
 
-      {/* plano 3: parte superior da moto por cima do "10" (oclusão) */}
-      <div style={{position: 'absolute', left: 1080 - 70 - MW + 60, top: 1140, width: MW - 40, height: 56, borderRadius: '50%', background: 'radial-gradient(ellipse at center, rgba(0,0,0,0.5), rgba(0,0,0,0) 70%)', filter: 'blur(8px)', opacity: reveal}} />
-      <Moto reveal={reveal} push={push} />
-
-      {/* marca */}
-      <div style={{position: 'absolute', top: 210, left: 70, width: 170, height: 170, transform: `translateY(${(1 - logo) * -40}px) scale(${0.85 + 0.15 * logo})`, opacity: Math.min(1, logo * 1.5)}}>
-        <div style={{position: 'absolute', inset: 0, borderRadius: 36, background: '#FFFFFF', boxShadow: '0 10px 24px rgba(0,10,40,0.35)'}} />
-        <Img src={staticFile('brand/logo-ideal-farma.png')} style={{position: 'absolute', left: 12, top: 6, width: 146, height: 146, objectFit: 'contain'}} />
-      </div>
-      <div style={{position: 'absolute', top: 222, left: 270, overflow: 'hidden', height: 150}}>
-        <div style={{fontFamily: FONT, fontWeight: 800, fontSize: 30, lineHeight: '40px', letterSpacing: 6, color: COLORS.gold, transform: `translateY(${(1 - kicker) * 135}%)`}}>10 ANOS</div>
-        <div style={{fontFamily: FONT, fontWeight: 700, fontSize: 46, lineHeight: '52px', letterSpacing: -1, color: '#FFFFFF', transform: `translateY(${(1 - kicker) * 135}%)`}}>
-          de história
-          <br />
-          com você.
+      {/* painel azul: sorteio + CTA + mecânica */}
+      <div style={{position: 'absolute', left: 70, top: PANEL + 46, overflow: 'hidden', height: 130}}>
+        <div style={{transform: `translateY(${(1 - date) * 135}%)`, fontFamily: FONT}}>
+          <div style={{fontWeight: 800, fontSize: 26, letterSpacing: 7, color: COLORS.gold, lineHeight: '34px'}}>SORTEIO</div>
+          <div style={{fontWeight: 800, fontSize: 104, letterSpacing: -4, color: '#FFFFFF', lineHeight: '96px'}}>31/12</div>
         </div>
       </div>
-
-      {/* chamada */}
-      <div style={{position: 'absolute', top: 1120, left: 0, right: 0, height: 150, background: 'linear-gradient(180deg, rgba(0,20,63,0) 0%, rgba(0,20,63,0.85) 60%)'}} />
-      <div style={{position: 'absolute', top: 1150, left: 0, right: 0, textAlign: 'center', overflow: 'hidden', height: 110}}>
-        <div style={{fontFamily: FONT, fontWeight: 800, fontSize: 96, lineHeight: '110px', letterSpacing: -4, color: '#FFFFFF', transform: `translateY(${(1 - head) * 135}%)`}}>
-          De moto nova<span style={{color: COLORS.red}}>?</span>
-        </div>
-      </div>
-
-      {/* cartão de informações (grid com margens de 70 px) */}
       <div
         style={{
           position: 'absolute',
-          left: M,
-          right: M,
-          top: 1275,
-          height: 220,
-          borderRadius: 36,
-          background: '#FFFFFF',
-          boxShadow: '0 -6px 30px rgba(0,10,40,0.25)',
-          transform: `translateY(${lerp(720, 0, card)}px)`,
+          right: 70,
+          top: PANEL + 70,
+          height: 96,
+          padding: '0 50px',
+          borderRadius: 48,
+          background: COLORS.red,
+          display: 'flex',
+          alignItems: 'center',
+          fontFamily: FONT,
+          fontWeight: 800,
+          fontSize: 46,
+          letterSpacing: 1,
+          color: '#FFFFFF',
           overflow: 'hidden',
+          transform: `scale(${cta * pulse})`,
+          opacity: Math.min(1, cta * 1.5),
         }}
       >
-        {/* linha 1: data + CTA */}
-        <div style={{position: 'absolute', left: 40, top: 26, overflow: 'hidden', height: 110}}>
-          <div style={{transform: `translateY(${(1 - date) * 135}%)`, fontFamily: FONT}}>
-            <div style={{fontWeight: 800, fontSize: 24, letterSpacing: 5, color: COLORS.gold, lineHeight: '30px'}}>SORTEIO</div>
-            <div style={{fontWeight: 800, fontSize: 78, letterSpacing: -3, color: COLORS.navy, lineHeight: '80px'}}>31/12</div>
-          </div>
-        </div>
-        <div
-          style={{
-            position: 'absolute',
-            right: 36,
-            top: 40,
-            height: 84,
-            padding: '0 44px',
-            borderRadius: 42,
-            background: COLORS.red,
-            display: 'flex',
-            alignItems: 'center',
-            fontFamily: FONT,
-            fontWeight: 800,
-            fontSize: 44,
-            color: '#FFFFFF',
-            letterSpacing: 1,
-            overflow: 'hidden',
-            transform: `scale(${cta * breathe})`,
-            opacity: Math.min(1, cta * 1.5),
-          }}
-        >
-          PARTICIPE!
-          <div style={{position: 'absolute', inset: 0, background: `linear-gradient(105deg, rgba(255,255,255,0) ${shine - 12}%, rgba(255,255,255,0.45) ${shine}%, rgba(255,255,255,0) ${shine + 12}%)`}} />
-        </div>
-        {/* divisória */}
-        <div style={{position: 'absolute', left: 40, right: 40, top: 146, height: 2, background: '#E3EAF3', transform: `scaleX(${mec})`, transformOrigin: 'left'}} />
-        {/* linha 2: mecânica */}
-        <div style={{position: 'absolute', left: 40, right: 40, top: 160, overflow: 'hidden', height: 46}}>
-          <div style={{fontFamily: FONT, fontWeight: 600, fontSize: 33, lineHeight: '46px', color: COLORS.ink, letterSpacing: -0.3, transform: `translateY(${(1 - mec) * 135}%)`}}>
-            A cada <b style={{fontWeight: 800, color: COLORS.navy}}>R$ 50</b> em compras, ganhe <b style={{fontWeight: 800, color: COLORS.navy}}>1 cupom</b>.
-          </div>
+        PARTICIPE!
+        <div style={{position: 'absolute', inset: 0, background: `linear-gradient(105deg, rgba(255,255,255,0) ${shine - 12}%, rgba(255,255,255,0.45) ${shine}%, rgba(255,255,255,0) ${shine + 12}%)`}} />
+      </div>
+      <div style={{position: 'absolute', left: 70, right: 70, top: PANEL + 196, height: 2, background: 'rgba(255,255,255,0.18)', transform: `scaleX(${mec})`, transformOrigin: 'left'}} />
+      <div style={{position: 'absolute', left: 70, right: 70, top: PANEL + 212, overflow: 'hidden', height: 48}}>
+        <div style={{fontFamily: FONT, fontWeight: 600, fontSize: 34, lineHeight: '48px', color: '#D6E8FA', transform: `translateY(${(1 - mec) * 135}%)`}}>
+          A cada <b style={{fontWeight: 800, color: '#FFFFFF'}}>R$ 50</b> em compras, ganhe <b style={{fontWeight: 800, color: '#FFFFFF'}}>1 cupom</b>.
         </div>
       </div>
       {PROMO.textoLegal && (
-        <div style={{position: 'absolute', top: 1504, left: M, right: M, textAlign: 'center', fontFamily: FONT, fontSize: 18, color: 'rgba(255,255,255,0.7)'}}>{PROMO.textoLegal}</div>
+        <div style={{position: 'absolute', top: PANEL + 270, left: 70, right: 70, fontFamily: FONT, fontSize: 18, color: 'rgba(255,255,255,0.6)'}}>{PROMO.textoLegal}</div>
       )}
     </AbsoluteFill>
   );
