@@ -1,0 +1,9 @@
+{
+  "name": "ideal-farma-10-anos",
+  "private": true,
+  "description": "Comercial Ideal Farma 10 anos (Remotion). node_modules compartilhado com ../mult-farma (symlink).",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts IdealFarma10 out/ideal-farma-10-anos.mp4"
+  }
+}

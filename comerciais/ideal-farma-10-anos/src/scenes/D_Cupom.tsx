@@ -1,0 +1,215 @@
+import React from 'react';
+import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
+import {COLORS, CUES, FONT, PROMO, s} from '../config';
+import {EASE, lerp, pop, prog, settle} from '../lib/motion';
+
+/**
+ * CENAS 06 + 07 — Como participar e multiplicação dos cupons.
+ * 06: branco do farol → R$ 50,00 monumental. A sacola de compras pousa; de dentro
+ *     dela (oclusão: a frente da sacola cobre o cupom) sobe o cupom Ideal Farma,
+ *     que gira, cresce e assume o centro: 1 CUPOM. A sacola cai fora do quadro.
+ * 07: o azul-profundo se abre a partir do cupom; cópias nascem atrás dele e se
+ *     abrem em leque, uma a uma (antecipação + follow-through): mais compras,
+ *     mais cupons, mais chances. Nenhum código ou número de autorização inventado.
+ */
+const CUP = {w: 665, h: 467};
+const BAG = {w: 961, h: 1306};
+
+const Coupon: React.FC<{w: number; label?: boolean}> = ({w, label = true}) => {
+  const h = (w * CUP.h) / CUP.w;
+  const k = w / CUP.w;
+  return (
+    <div style={{position: 'relative', width: w, height: h}}>
+      <Img src={staticFile('flow/cupom-b.png')} style={{width: '100%', height: '100%'}} />
+      {label && (
+        <div
+          style={{
+            position: 'absolute',
+            left: 150 * k,
+            top: 175 * k,
+            width: 300 * k,
+            transform: 'rotate(-17deg) skewX(-4deg)',
+            transformOrigin: '0 0',
+            fontFamily: FONT,
+            color: COLORS.navy,
+            textAlign: 'center',
+          }}
+        >
+          <div style={{fontSize: 20 * k, fontWeight: 700, letterSpacing: 2 * k, color: COLORS.blue}}>IDEAL FARMA · 10 ANOS</div>
+          <div style={{fontSize: 92 * k, fontWeight: 800, letterSpacing: -3 * k, lineHeight: 1}}>1 CUPOM</div>
+          <div style={{fontSize: 22 * k, fontWeight: 600, marginTop: 6 * k, color: COLORS.ink}}>Sorteio 31/12</div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export const D_Cupom: React.FC = () => {
+  const f = useCurrentFrame();
+  const t = (x: number) => s(x);
+  const P = t(CUES.participar);
+  const C50 = t(CUES.cinquenta);
+  const CU = t(CUES.cupom);
+  const CO = t(CUES.concorrer);
+  const QM = t(CUES.quantoMais);
+  const MC = t(CUES.maisCupons);
+  const CH = t(CUES.chances);
+  const END = t(CUES.encerramento);
+
+  // ----- 06 -----
+  const kick = prog(f, P + 6, P + 30, EASE.snap);
+  const cada = prog(f, C50 - 6, C50 + 16, EASE.snap);
+  const val = settle(f, C50 + 6, 140);
+  const valAntic = 1 - prog(f, C50, C50 + 6, EASE.inOut) * 0.04;
+  const compras = prog(f, C50 + 30, C50 + 54, EASE.snap);
+  const bagIn = settle(f, P + 30, 110);
+  const bagLand = pop(f, P + 30, {damping: 10, stiffness: 160});
+  const bagOut = prog(f, CU + 40, CU + 70, EASE.in);
+  const rise = settle(f, CU, 80); // cupom sai da sacola
+  const toFront = prog(f, CU + 26, CU + 60, EASE.inOut);
+  const concorrer = prog(f, CO, CO + 26, EASE.snap);
+  const topOut = prog(f, QM - 14, QM + 10, EASE.in);
+
+  // posição do cupom
+  const bagTop = 1000;
+  const cx = 540;
+  const cy = lerp(lerp(bagTop + 200, bagTop - 120, rise), 1030, toFront);
+  const cw = lerp(lerp(360, 460, rise), 900, toFront);
+  const crot = lerp(lerp(-30, -8, rise), 0, toFront);
+  const behindBag = toFront < 0.35;
+
+  // ----- 07 -----
+  const navy = prog(f, QM - 6, QM + 26, EASE.inOut);
+  const shrink = prog(f, QM, QM + 30, EASE.inOut);
+  const mainW = lerp(cw, 720, shrink);
+  const mainY = lerp(cy, 1060, shrink);
+  const N = 7;
+  const fanT = (i: number) => MC - 20 + i * 14;
+  const outro = prog(f, END - 30, END + 4, EASE.in);
+  const l1 = prog(f, QM + 10, QM + 34, EASE.snap);
+  const l2 = prog(f, MC, MC + 26, EASE.snap);
+  const l2out = prog(f, CH - 14, CH + 2, EASE.in);
+  const l3 = prog(f, CH, CH + 26, EASE.snap);
+
+  const Line: React.FC<{y: number; size: number; p: number; children: React.ReactNode; color?: string; w?: number; ls?: number; out?: number}> = ({y, size, p, children, color = COLORS.navy, w = 800, ls = -0.045, out = 0}) => (
+    <div style={{position: 'absolute', top: y, left: 0, right: 0, textAlign: 'center', overflow: 'hidden', height: size * 1.12}}>
+      <div style={{fontFamily: FONT, fontWeight: w, fontSize: size, lineHeight: `${size * 1.12}px`, letterSpacing: size * ls, color, transform: `translateY(${(1 - p) * 100 - out * 100}%)`}}>{children}</div>
+    </div>
+  );
+
+  const bagX = 540 - (BAG.w * 0.54) / 2;
+  const bagY = lerp(-900, 0, bagIn) + lerp(0, 1100, bagOut) + 820;
+
+  return (
+    <AbsoluteFill style={{background: '#FFFFFF', overflow: 'hidden'}}>
+      {/* azul-profundo da cena 07, abrindo a partir do cupom */}
+      <AbsoluteFill style={{background: COLORS.navyDeep, clipPath: `circle(${navy * 2300}px at 540px ${mainY}px)`}} />
+
+      {/* ----- textos 06 ----- */}
+      <div style={{opacity: 1 - topOut, transform: `translateY(${topOut * -80}px)`}}>
+        <Line y={250} size={46} p={kick} w={700} ls={0.12} color={COLORS.blue}>PARTICIPAR É MUITO FÁCIL</Line>
+        <Line y={350} size={60} p={cada} w={700} ls={-0.02}>a cada</Line>
+        <div style={{position: 'absolute', top: 410, left: 0, right: 0, textAlign: 'center', transform: `scale(${valAntic * (0.6 + 0.4 * val)})`, opacity: Math.min(1, val * 1.5)}}>
+          <span style={{fontFamily: FONT, fontWeight: 800, fontSize: 130, color: COLORS.red, letterSpacing: -4, verticalAlign: 'top', lineHeight: '230px'}}>R$ </span>
+          <span style={{fontFamily: FONT, fontWeight: 800, fontSize: 250, color: COLORS.navy, letterSpacing: -12, lineHeight: '250px'}}>50,00</span>
+        </div>
+        <Line y={665} size={60} p={compras} w={700} ls={-0.02}>em compras</Line>
+      </div>
+
+      {/* cupom atrás da sacola enquanto sobe */}
+      {f >= CU && behindBag && (
+        <div style={{position: 'absolute', left: cx - cw / 2, top: cy - (cw * CUP.h) / CUP.w / 2, transform: `rotate(${crot}deg)`}}>
+          <Coupon w={cw} />
+        </div>
+      )}
+      {/* sacola */}
+      {f >= P + 28 && bagOut < 1 && (
+        <div
+          style={{
+            position: 'absolute',
+            left: bagX,
+            top: bagY,
+            width: BAG.w * 0.54,
+            height: BAG.h * 0.54,
+            transformOrigin: '50% 100%',
+            transform: `scale(${1 + (1 - bagLand) * 0.06}, ${1 - (1 - bagLand) * 0.06})`,
+          }}
+        >
+          <Img src={staticFile('flow/sacola-produtos.png')} style={{width: '100%', height: '100%'}} />
+          <div style={{position: 'absolute', left: '28%', top: '50%', width: '44%', mixBlendMode: 'multiply', opacity: 0.95}}>
+            <Img src={staticFile('brand/logo-ideal-farma.png')} style={{width: '100%'}} />
+          </div>
+        </div>
+      )}
+
+      {/* ----- 07: leque de cupons atrás do principal ----- */}
+      {f >= MC - 22 &&
+        Array.from({length: N}, (_, i) => {
+          const st = fanT(i);
+          const p = pop(f, st, {damping: 12, stiffness: 150});
+          if (f < st) return null;
+          const side = i % 2 === 0 ? 1 : -1;
+          const k = Math.floor(i / 2) + 1;
+          const ang = side * k * 9;
+          const fly = outro * (1 + i * 0.15);
+          return (
+            <div
+              key={i}
+              style={{
+                position: 'absolute',
+                left: 540 - mainW / 2,
+                top: mainY - (mainW * CUP.h) / CUP.w / 2,
+                transformOrigin: '50% 160%',
+                transform: `translateY(${-fly * 1600}px) rotate(${ang * p + fly * side * 20}deg) scale(${0.97 - k * 0.02})`,
+                opacity: Math.min(1, p * 1.5) * 0.98,
+                filter: `brightness(${1 - k * 0.06})`,
+              }}
+            >
+              <Coupon w={mainW} label={false} />
+            </div>
+          );
+        })}
+
+      {/* cupom principal */}
+      {f >= CU && !behindBag && (
+        <div
+          style={{
+            position: 'absolute',
+            left: 540 - mainW / 2,
+            top: mainY - (mainW * CUP.h) / CUP.w / 2,
+            transform: `translateY(${-outro * 1800}px) rotate(${crot + Math.sin((f - CU) / 40) * 1.2}deg)`,
+          }}
+        >
+          <Coupon w={mainW} />
+        </div>
+      )}
+
+      {/* 06: para concorrer */}
+      <div style={{opacity: 1 - topOut}}>
+        <Line y={1360} size={44} p={concorrer} w={600} ls={0}>para concorrer a uma</Line>
+        <Line y={1415} size={64} p={prog(f, CO + 8, CO + 34, EASE.snap)} w={800} color={COLORS.blue} ls={-0.03}>
+          moto elétrica novinha!
+        </Line>
+      </div>
+
+      {/* ----- 07: textos ----- */}
+      {f >= QM && (
+        <div style={{opacity: 1 - outro}}>
+          <Line y={250} size={54} p={l1} w={700} color="#BFE3FF" ls={-0.01}>Quanto mais você compra,</Line>
+          <Line y={330} size={140} p={l2} out={l2out} color="#FFFFFF">MAIS CUPONS</Line>
+          <Line y={330} size={140} p={l3} color="#FFFFFF">MAIS CHANCES</Line>
+          <Line y={480} size={86} p={prog(f, CH + 8, CH + 34, EASE.snap)} color={COLORS.gold} w={800}>
+            DE GANHAR!
+          </Line>
+          {PROMO.exemplosCumulativos && (
+            <div style={{position: 'absolute', top: 1380, left: 0, right: 0, display: 'flex', justifyContent: 'center', gap: 24, fontFamily: FONT, color: '#fff', fontWeight: 700, fontSize: 36}}>
+              {['R$ 50 = 1 cupom', 'R$ 100 = 2 cupons', 'R$ 150 = 3 cupons'].map((x, i) => (
+                <div key={i} style={{padding: '12px 20px', borderRadius: 14, background: 'rgba(255,255,255,0.12)', opacity: prog(f, MC + i * 20, MC + i * 20 + 20)}}>{x}</div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </AbsoluteFill>
+  );
+};
