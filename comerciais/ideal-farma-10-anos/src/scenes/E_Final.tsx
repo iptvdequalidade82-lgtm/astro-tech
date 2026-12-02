@@ -10,23 +10,25 @@ import {EASE, lerp, pop, prog, settle} from '../lib/motion';
  * branco ancorado na base, com grid único (margens de 70 px) — nada solto sobre a moto.
  * Hierarquia: marca → 10 anos → moto (herói) → chamada → sorteio + CTA → mecânica.
  */
-const MOTO = {k: 0.6, cy: 930}; // escala e centro do quadro da moto
+const MOTO = {cy: 760}; // centro da luz atrás do herói
 const M = 70; // margem lateral do grid
 
-const Moto: React.FC<{src: string; reveal: number; push: number}> = ({src, reveal, push}) => (
+const MW = 590; // largura do recorte da moto na tela
+const MH = (MW * 1267) / 861;
+const Moto: React.FC<{reveal: number; push: number}> = ({reveal, push}) => (
   <div
     style={{
       position: 'absolute',
-      left: 540 - (1080 * MOTO.k) / 2,
-      top: MOTO.cy - (1920 * MOTO.k) / 2 + lerp(80, 0, reveal),
-      width: 1080 * MOTO.k,
-      height: 1920 * MOTO.k,
+      left: 1080 - 70 - MW + 30,
+      top: 1170 - MH + lerp(90, 0, reveal),
+      width: MW,
+      height: MH,
       transform: `scale(${push})`,
-      WebkitMaskImage: 'radial-gradient(ellipse 58% 50% at 50% 46%, #000 70%, transparent 100%)',
+      transformOrigin: '50% 100%',
       opacity: reveal,
     }}
   >
-    <Img src={staticFile(src)} style={{width: '100%', height: '100%'}} />
+    <Img src={staticFile('flow/moto-recorte.png')} style={{width: '100%', height: '100%'}} />
   </div>
 );
 
@@ -56,18 +58,16 @@ export const E_Final: React.FC = () => {
       {/* luz de estúdio atrás do herói */}
       <div style={{position: 'absolute', left: 540 - 620, top: MOTO.cy - 700, width: 1240, height: 1240, borderRadius: '50%', background: 'radial-gradient(circle, rgba(0,128,192,0.35) 0%, rgba(0,96,160,0.12) 45%, rgba(0,20,63,0) 70%)', opacity: reveal}} />
 
-      {/* plano 1: moto (quadro completo) */}
-      <Moto src="flow/final-moto-base.png" reveal={reveal} push={push} />
 
       {/* plano 2: "10" de vidro atrás da moto */}
       <div style={{position: 'absolute', inset: 0, perspective: 1400}}>
         <div
           style={{
             position: 'absolute',
-            left: 540 - 250,
+            left: 70,
             top: 470 + lerp(260, 0, ten),
-            width: 500,
-            height: 653,
+            width: 520,
+            height: 679,
             transform: `rotateX(${tenTilt}deg) scale(${push})`,
             transformOrigin: '50% 100%',
             opacity: Math.min(1, ten * 1.4) * 0.92,
@@ -87,16 +87,20 @@ export const E_Final: React.FC = () => {
       </div>
 
       {/* plano 3: parte superior da moto por cima do "10" (oclusão) */}
-      <Moto src="flow/final-moto-frente.png" reveal={reveal} push={push} />
+      <div style={{position: 'absolute', left: 1080 - 70 - MW + 60, top: 1140, width: MW - 40, height: 56, borderRadius: '50%', background: 'radial-gradient(ellipse at center, rgba(0,0,0,0.5), rgba(0,0,0,0) 70%)', filter: 'blur(8px)', opacity: reveal}} />
+      <Moto reveal={reveal} push={push} />
 
       {/* marca */}
-      <div style={{position: 'absolute', top: 210, left: 540 - 95, width: 190, height: 190, transform: `translateY(${(1 - logo) * -40}px) scale(${0.85 + 0.15 * logo})`, opacity: Math.min(1, logo * 1.5)}}>
+      <div style={{position: 'absolute', top: 210, left: 70, width: 170, height: 170, transform: `translateY(${(1 - logo) * -40}px) scale(${0.85 + 0.15 * logo})`, opacity: Math.min(1, logo * 1.5)}}>
         <div style={{position: 'absolute', inset: 0, borderRadius: 36, background: '#FFFFFF', boxShadow: '0 10px 24px rgba(0,10,40,0.35)'}} />
-        <Img src={staticFile('brand/logo-ideal-farma.png')} style={{position: 'absolute', left: 14, top: 8, width: 162, height: 162, objectFit: 'contain'}} />
+        <Img src={staticFile('brand/logo-ideal-farma.png')} style={{position: 'absolute', left: 12, top: 6, width: 146, height: 146, objectFit: 'contain'}} />
       </div>
-      <div style={{position: 'absolute', top: 418, left: 0, right: 0, textAlign: 'center', overflow: 'hidden', height: 50}}>
-        <div style={{fontFamily: FONT, fontWeight: 700, fontSize: 34, lineHeight: '50px', letterSpacing: 5, color: '#FFFFFF', transform: `translateY(${(1 - kicker) * 135}%)`}}>
-          <span style={{color: COLORS.gold}}>10 ANOS</span> DE HISTÓRIA COM VOCÊ
+      <div style={{position: 'absolute', top: 222, left: 270, overflow: 'hidden', height: 150}}>
+        <div style={{fontFamily: FONT, fontWeight: 800, fontSize: 30, lineHeight: '40px', letterSpacing: 6, color: COLORS.gold, transform: `translateY(${(1 - kicker) * 135}%)`}}>10 ANOS</div>
+        <div style={{fontFamily: FONT, fontWeight: 700, fontSize: 46, lineHeight: '52px', letterSpacing: -1, color: '#FFFFFF', transform: `translateY(${(1 - kicker) * 135}%)`}}>
+          de história
+          <br />
+          com você.
         </div>
       </div>
 

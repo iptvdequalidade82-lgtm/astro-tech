@@ -130,11 +130,11 @@ export const D_Cupom: React.FC = () => {
   const topOut = prog(f, QM - 14, QM + 10, EASE.in);
 
   // posição do cupom
-  const IN_W = 330; // lado maior do cupom enquanto está na sacola
+  const IN_W = 300; // cabe na abertura da sacola (deitado, como se fosse puxado de dentro)
   const cx = 540;
-  const cy = lerp(lerp(OPENING + IN_W / 2 + 40, OPENING - IN_W * 0.18, rise), 1030, toFront);
+  const cy = lerp(lerp(OPENING + 150, OPENING - 70, rise) + Math.sin(Math.max(0, f - CU) / 7) * 4 * (1 - toFront), 1030, toFront);
   const cw = lerp(IN_W, 900, toFront);
-  const crot = lerp(-90 + rise * 6, -3, toFront);
+  const crot = lerp(lerp(-10, 4, rise), -3, toFront);
   const behindBag = toFront <= 0;
 
   // ----- 07 -----
