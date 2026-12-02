@@ -44,7 +44,7 @@ const BalloonSVG: React.FC<{c: BalloonSpec['color']; t: number; id: string}> = (
   );
 };
 
-export const Balloons: React.FC<{f: number; start: number; items: BalloonSpec[]; from?: number; to?: number; img?: string | null}> = ({f, start, items, from = 2100, to = -500, img = null}) => (
+export const Balloons: React.FC<{f: number; start: number; items: BalloonSpec[]; from?: number; to?: number; img?: string | null; fadeAbove?: number}> = ({f, start, items, from = 2100, to = -500, img = null, fadeAbove}) => (
   <>
     {items
       .slice()
@@ -71,7 +71,7 @@ export const Balloons: React.FC<{f: number; start: number; items: BalloonSpec[];
               transform: `rotate(${rot}deg)`,
               transformOrigin: '50% 60%',
               filter: b.depth > 1.2 ? `blur(${(b.depth - 1.2) * 6}px)` : b.depth < 0.6 ? `blur(${(0.6 - b.depth) * 5}px)` : undefined,
-              opacity: b.depth < 0.6 ? 0.85 : 1,
+              opacity: (b.depth < 0.6 ? 0.85 : 1) * (fadeAbove === undefined ? 1 : Math.max(0, Math.min(1, (y - fadeAbove) / 160))),
             }}
           >
             {img ? <Img src={staticFile(img)} style={{width: '100%', height: '100%', objectFit: 'contain'}} /> : <BalloonSVG c={b.color} t={t} id={`${i}`} />}

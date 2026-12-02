@@ -61,16 +61,15 @@ export const E_Final: React.FC = () => {
             start={E + 16}
             from={1500}
             to={-700}
+            fadeAbove={540}
             img={BALAO_IMG}
             items={[
-              {x: 120, size: 120, color: 'blue', delay: 0, depth: 0.4},
-              {x: 960, size: 130, color: 'red', delay: 10, depth: 0.45},
-              {x: 330, size: 110, color: 'gold', delay: 24, depth: 0.35},
-              {x: 760, size: 120, color: 'navy', delay: 34, depth: 0.4},
-              {x: 520, size: 100, color: 'white', delay: 60, depth: 0.3},
-              {x: 200, size: 120, color: 'red', delay: 90, depth: 0.4},
-              {x: 900, size: 110, color: 'blue', delay: 120, depth: 0.35},
-              {x: 620, size: 120, color: 'gold', delay: 150, depth: 0.4},
+              {x: 70, size: 110, color: 'blue', delay: 0, depth: 0.45, drift: 0.4},
+              {x: 1010, size: 120, color: 'red', delay: 12, depth: 0.5, drift: 0.4},
+              {x: 40, size: 90, color: 'gold', delay: 40, depth: 0.35, drift: 0.3},
+              {x: 1040, size: 95, color: 'white', delay: 64, depth: 0.35, drift: 0.3},
+              {x: 90, size: 100, color: 'red', delay: 110, depth: 0.4, drift: 0.4},
+              {x: 995, size: 105, color: 'blue', delay: 140, depth: 0.4, drift: 0.4},
             ]}
           />
           {/* 2027 monumental atrás da moto */}
@@ -116,15 +115,15 @@ export const E_Final: React.FC = () => {
         </div>
 
         {/* logotipo no fundo branco original */}
-        <div style={{position: 'absolute', left: 540 - 135, top: 200, width: 270, height: 270, transform: `translateY(${(1 - logo) * -50}px) scale(${0.85 + 0.15 * logo})`, opacity: Math.min(1, logo * 1.5)}}>
+        <div style={{position: 'absolute', left: 540 - 120, top: 196, width: 240, height: 240, transform: `translateY(${(1 - logo) * -50}px) scale(${0.85 + 0.15 * logo})`, opacity: Math.min(1, logo * 1.5)}}>
           <Img src={staticFile('brand/logo-ideal-farma.png')} style={{width: '100%', height: '100%', objectFit: 'contain'}} />
         </div>
-        <div style={{position: 'absolute', top: 478, left: 0, right: 0, textAlign: 'center', overflow: 'hidden', height: 52}}>
+        <div style={{position: 'absolute', top: 446, left: 0, right: 0, textAlign: 'center', overflow: 'hidden', height: 52}}>
           <div style={{...TYPE.label, fontSize: 30, lineHeight: '52px', letterSpacing: 4, color: COLORS.navy, transform: `translateY(${(1 - k1) * 135 - k2 * 135}%)`}}>
             <span style={{color: COLORS.blue}}>10 ANOS</span> DE HISTÓRIA COM VOCÊ
           </div>
         </div>
-        <div style={{position: 'absolute', top: 478, left: 0, right: 0, textAlign: 'center', overflow: 'hidden', height: 52}}>
+        <div style={{position: 'absolute', top: 446, left: 0, right: 0, textAlign: 'center', overflow: 'hidden', height: 52}}>
           <div style={{...TYPE.text, fontWeight: 750, fontSize: 34, lineHeight: '52px', letterSpacing: 0.5, color: COLORS.navy, transform: `translateY(${(1 - k2) * 135}%)`}}>
             E SE O PRÓXIMO ANO COMEÇAR DE <span style={{color: COLORS.red}}>MOTO NOVA?</span>
           </div>

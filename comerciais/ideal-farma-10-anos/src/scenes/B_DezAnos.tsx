@@ -53,23 +53,6 @@ export const B_DezAnos: React.FC = () => {
 
   return (
     <AbsoluteFill style={{background: bgSky > 0 ? `rgb(${Math.round(lerp(255, 234, bgSky))},${Math.round(lerp(255, 244, bgSky))},${Math.round(lerp(255, 251, bgSky))})` : '#FFFFFF', overflow: 'hidden'}}>
-      {/* balões de aniversário subindo atrás do "10" */}
-      <div style={{position: 'absolute', inset: 0, opacity: 1 - prog(f, H - 10, H + 30)}}>
-        <Balloons
-          f={f}
-          start={A + 10}
-          img={BALAO_IMG}
-          items={[
-            {x: 140, size: 150, color: 'blue', delay: 0, depth: 0.5},
-            {x: 930, size: 170, color: 'red', delay: 6, depth: 0.55},
-            {x: 250, size: 210, color: 'navy', delay: 14, depth: 0.9},
-            {x: 860, size: 200, color: 'gold', delay: 20, depth: 0.85},
-            {x: 60, size: 300, color: 'red', delay: 30, depth: 1.5},
-            {x: 1010, size: 320, color: 'blue', delay: 36, depth: 1.6},
-            {x: 560, size: 130, color: 'white', delay: 44, depth: 0.45},
-          ]}
-        />
-      </div>
       {/* assinatura 10 ANOS */}
       <AbsoluteFill style={{transform: `translateY(${sigY}px) scale(${sigScale})`, transformOrigin: '50% 50%', opacity: 1 - collapse}}>
         <div style={{position: 'absolute', inset: 0, perspective: 1400}}>
@@ -109,6 +92,22 @@ export const B_DezAnos: React.FC = () => {
         </div>
       </AbsoluteFill>
 
+      {/* balões de aniversário: sobem pelas LATERAIS, na frente (moldura), sem cruzar o "10" nem o logotipo */}
+      <div style={{position: 'absolute', inset: 0, opacity: 1 - prog(f, H - 14, H + 10)}}>
+        <Balloons
+          f={f}
+          start={A + 6}
+          img={BALAO_IMG}
+          items={[
+            {x: 95, size: 150, color: 'blue', delay: 0, depth: 0.7, drift: 0.5},
+            {x: 985, size: 160, color: 'red', delay: 8, depth: 0.75, drift: 0.5},
+            {x: 60, size: 120, color: 'gold', delay: 22, depth: 0.5, drift: 0.4},
+            {x: 1020, size: 120, color: 'white', delay: 30, depth: 0.5, drift: 0.4},
+            {x: 20, size: 280, color: 'red', delay: 40, depth: 1.5, drift: 0.3},
+            {x: 1060, size: 300, color: 'navy', delay: 50, depth: 1.6, drift: 0.3},
+          ]}
+        />
+      </div>
       {/* cena 04: frase */}
       {f >= H && (
         <div style={{position: 'absolute', top: 760, left: 0, right: 0, textAlign: 'center', ...TYPE.text, fontWeight: 700, color: COLORS.navy, letterSpacing: -2, opacity: 1 - phraseOut}}>
