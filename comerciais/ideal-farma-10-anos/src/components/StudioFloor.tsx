@@ -6,7 +6,7 @@ import React from 'react';
  * pousam sobre o mesmo plano (3/4: a roda de trás toca o chão mais alto na tela).
  */
 type P = {x: number; y: number};
-export const StudioFloor: React.FC<{horizon: number; rear: P; front: P; opacity?: number; wheelW?: number}> = ({horizon, rear, front, opacity = 1, wheelW = 110}) => {
+export const StudioFloor: React.FC<{horizon: number; rear: P; front: P; opacity?: number; wheelW?: number; frontLift?: number}> = ({horizon, rear, front, opacity = 1, wheelW = 110, frontLift = 0}) => {
   const dx = front.x - rear.x;
   const dy = front.y - rear.y;
   const len = Math.hypot(dx, dy);
@@ -32,7 +32,7 @@ export const StudioFloor: React.FC<{horizon: number; rear: P; front: P; opacity?
         }}
       />
       {[rear, front].map((p, i) => (
-        <div key={i} style={{position: 'absolute', left: p.x - wheelW * 0.7, top: p.y - 14, width: wheelW * 1.4, height: 28, borderRadius: '50%', background: 'radial-gradient(ellipse at center, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.5) 40%, rgba(0,0,0,0) 72%)', filter: 'blur(2px)'}} />
+        <div key={i} style={{opacity: i === 1 ? 1 - frontLift * 0.8 : 1, transform: i === 1 ? `scale(${1 + frontLift * 0.6})` : undefined, position: 'absolute', left: p.x - wheelW * 0.7, top: p.y - 14, width: wheelW * 1.4, height: 28, borderRadius: '50%', background: 'radial-gradient(ellipse at center, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.5) 40%, rgba(0,0,0,0) 72%)', filter: 'blur(2px)'}} />
       ))}
     </div>
   );

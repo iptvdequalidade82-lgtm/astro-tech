@@ -2,6 +2,8 @@ import React from 'react';
 import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
 import {COLORS, CUES, FONT, s, TYPE} from '../config';
 import {EASE, lerp, pop, prog, settle} from '../lib/motion';
+import {Balloons} from '../components/Balloons';
+import {BALAO_IMG} from '../config';
 
 /**
  * CENAS 03 + 04 — 10 anos e conexão emocional (plano contínuo em fundo claro).
@@ -51,6 +53,23 @@ export const B_DezAnos: React.FC = () => {
 
   return (
     <AbsoluteFill style={{background: bgSky > 0 ? `rgb(${Math.round(lerp(255, 234, bgSky))},${Math.round(lerp(255, 244, bgSky))},${Math.round(lerp(255, 251, bgSky))})` : '#FFFFFF', overflow: 'hidden'}}>
+      {/* balões de aniversário subindo atrás do "10" */}
+      <div style={{position: 'absolute', inset: 0, opacity: 1 - prog(f, H - 10, H + 30)}}>
+        <Balloons
+          f={f}
+          start={A + 10}
+          img={BALAO_IMG}
+          items={[
+            {x: 140, size: 150, color: 'blue', delay: 0, depth: 0.5},
+            {x: 930, size: 170, color: 'red', delay: 6, depth: 0.55},
+            {x: 250, size: 210, color: 'navy', delay: 14, depth: 0.9},
+            {x: 860, size: 200, color: 'gold', delay: 20, depth: 0.85},
+            {x: 60, size: 300, color: 'red', delay: 30, depth: 1.5},
+            {x: 1010, size: 320, color: 'blue', delay: 36, depth: 1.6},
+            {x: 560, size: 130, color: 'white', delay: 44, depth: 0.45},
+          ]}
+        />
+      </div>
       {/* assinatura 10 ANOS */}
       <AbsoluteFill style={{transform: `translateY(${sigY}px) scale(${sigScale})`, transformOrigin: '50% 50%', opacity: 1 - collapse}}>
         <div style={{position: 'absolute', inset: 0, perspective: 1400}}>

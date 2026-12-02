@@ -2,6 +2,8 @@ import React from 'react';
 import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
 import {COLORS, CUES, FONT, PROMO, s, TYPE} from '../config';
 import {EASE, lerp, pop, prog, settle} from '../lib/motion';
+import {Balloons} from '../components/Balloons';
+import {BALAO_IMG} from '../config';
 
 /**
  * CENA 08 — Encerramento: "showroom".
@@ -53,6 +55,24 @@ export const E_Final: React.FC = () => {
       {/* estúdio branco (cortina) */}
       <div style={{position: 'absolute', left: 0, right: 0, top: curtainY, height: PANEL, background: 'linear-gradient(180deg, #FFFFFF 0%, #F6F9FC 62%, #E9EFF6 100%)', overflow: 'hidden'}}>
         <div style={{position: 'absolute', inset: 0, transform: `scale(${push})`, transformOrigin: `540px ${FLOOR}px`}}>
+          {/* balões ao fundo (atrás de tudo, em profundidade) */}
+          <Balloons
+            f={f}
+            start={E + 16}
+            from={1500}
+            to={-700}
+            img={BALAO_IMG}
+            items={[
+              {x: 120, size: 120, color: 'blue', delay: 0, depth: 0.4},
+              {x: 960, size: 130, color: 'red', delay: 10, depth: 0.45},
+              {x: 330, size: 110, color: 'gold', delay: 24, depth: 0.35},
+              {x: 760, size: 120, color: 'navy', delay: 34, depth: 0.4},
+              {x: 520, size: 100, color: 'white', delay: 60, depth: 0.3},
+              {x: 200, size: 120, color: 'red', delay: 90, depth: 0.4},
+              {x: 900, size: 110, color: 'blue', delay: 120, depth: 0.35},
+              {x: 620, size: 120, color: 'gold', delay: 150, depth: 0.4},
+            ]}
+          />
           {/* 2027 monumental atrás da moto */}
           <div style={{position: 'absolute', left: 0, right: 0, top: 560 + lerp(120, 0, year), textAlign: 'center', ...TYPE.display, fontSize: 448, lineHeight: 1, letterSpacing: -1, color: yearColor, opacity: year}}>2027</div>
 

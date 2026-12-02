@@ -25,6 +25,13 @@ export const C_Surpresa: React.FC = () => {
   const l1 = prog(f, I - 40, I - 12, EASE.snap);
   const antic = prog(f, I - 8, I, EASE.inOut);
   const big = pop(f, I, {damping: 11, stiffness: 170});
+  // EMPINADA no "INCRÍVEL!": antecipação (afunda a frente) → empina → segura → desce e quica
+  const dipIn = prog(f, I - 12, I - 3, EASE.inOut) * (1 - prog(f, I - 3, I + 2));
+  const up = settle(f, I - 3, 150);
+  const down = settle(f, I + 52, 170);
+  const lift = Math.max(0, up - down);
+  const land = f > I + 62 ? 1 - pop(f, I + 62, {damping: 8, stiffness: 260}) : 0;
+  const wheelie = -16 * lift + 1.4 * dipIn + 1.2 * land; // graus (negativo = frente sobe)
   const flash = prog(f, E - 24, E, EASE.in);
 
   // plano de detalhe: moto grande, câmera desce do guidão até o farol
@@ -41,8 +48,8 @@ export const C_Surpresa: React.FC = () => {
     <AbsoluteFill style={{clipPath: `circle(${r}px at ${DOT.x}px ${DOT.y}px)`, background: COLORS.navyDeep}}>
       <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: 1920, background: 'linear-gradient(90deg, rgba(0,96,160,0) 0%, rgba(0,96,160,0.4) 60%, rgba(0,96,160,0) 100%)'}} />
       <>
-      <StudioFloor horizon={1160 - 60} rear={{x: mx + mw * 0.12, y: 1160}} front={{x: mx + mw * 0.87, y: 1160}} wheelW={mw * 0.16} />
-      <div style={{position: 'absolute', left: mx, top: my, width: mw, height: mh, filter: arrive < 0.97 ? `blur(${(1 - arrive) * 6}px)` : undefined}}>
+      <StudioFloor horizon={1160 - 60} rear={{x: mx + mw * 0.12, y: 1160}} front={{x: mx + mw * 0.87, y: 1160}} wheelW={mw * 0.16} frontLift={lift} />
+      <div style={{position: 'absolute', left: mx, top: my, width: mw, height: mh, transform: `rotate(${wheelie}deg)`, transformOrigin: '12% 99%', filter: arrive < 0.97 ? `blur(${(1 - arrive) * 6}px)` : undefined}}>
         <Img src={staticFile('moto/perfil-dir.png')} style={{width: '100%', height: '100%'}} />
         <div
           style={{

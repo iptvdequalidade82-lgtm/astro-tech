@@ -60,6 +60,11 @@ export const TYPE = {
  * Foto real de Joaquim Távora (pedido do cliente para a abertura). Ela aparece através das
  * letras de JOAQUIM TÁVORA. Coloque em public/cidade/ e preencha; enquanto null, usa a moto.
  */
+/** Render de balão do Flow (PNG transparente). Enquanto null, usa o balão vetorial. */
+export const BALAO_IMG: string | null = null;
+/** Fundo de interior de farmácia (desfocado) para a cena 'Participar é muito fácil'. */
+export const FUNDO_FARMACIA: string | null = null;
+
 export const FOTO_CIDADE: string | null = null; // ex.: 'cidade/joaquim-tavora.jpg'
 
 /** Regulamento — só ligar depois da confirmação oficial do cliente. */
