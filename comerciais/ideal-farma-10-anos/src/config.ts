@@ -13,26 +13,26 @@ export const s = (sec: number) => Math.round(sec * FPS);
 export const CUES = {
   hook: 0, //            "Tá sabendo, Joaquim Távora?"
   premio: 1.75, //       "No dia 30/12, você pode ser o grande sortudo e começar 2027 de moto elétrica nova! É isso mesmo!"
-  premio2027: 4.78, //    (palavra "2027")
-  premioMoto: 6.03, //    ("de moto elétrica nova")
-  premioIsso: 8.13, //    ("É isso mesmo!")
-  dezAnos: 9.55, //       "A Ideal Farma está completando 10 anos!"
-  historia: 12.6, //     "São 10 anos fazendo parte da vida de vocês,"
-  cuidando: 15.5, //     "cuidando,"
-  atendendo: 16.3, //    "atendendo"
-  construindo: 17.2, //  "e construindo essa história juntos."
-  surpresa: 19.2, //     "E, para celebrar essa data tão especial, preparamos uma surpresa incrível!"
-  surpresaIncrivel: 22.4,
-  participar: 24.1, //   "Participar é muito fácil:"
-  cinquenta: 25.75, //    "a cada R$ 50,00 em compras,"
-  cupom: 28.45, //        "você ganha um cupom"
-  concorrer: 29.6, //    "para concorrer a uma moto elétrica novinha!"
-  quantoMais: 31.45, //   "Quanto mais você compra,"
-  maisCupons: 32.7, //   "mais cupons acumula"
-  chances: 34.3, //      "e maiores são as suas chances de ganhar!"
-  encerramento: 36.25, // "Ideal Farma, 10 anos de história com você."
-  proximoAno: 39.4, //   "E quem sabe o próximo ano não começa de moto nova?"
-  fim: 44.0,
+  premio2027: 5.17, //    (palavra "2027")
+  premioMoto: 6.42, //    ("de moto elétrica nova")
+  premioIsso: 8.52, //    ("É isso mesmo!")
+  dezAnos: 9.72, //       "A Ideal Farma está completando 10 anos!"
+  historia: 12.77, //     "São 10 anos fazendo parte da vida de vocês,"
+  cuidando: 15.67, //     "cuidando,"
+  atendendo: 16.47, //    "atendendo"
+  construindo: 17.37, //  "e construindo essa história juntos."
+  surpresa: 19.37, //     "E, para celebrar essa data tão especial, preparamos uma surpresa incrível!"
+  surpresaIncrivel: 22.57,
+  participar: 24.27, //   "Participar é muito fácil:"
+  cinquenta: 25.92, //    "a cada R$ 50,00 em compras,"
+  cupom: 28.62, //        "você ganha um cupom"
+  concorrer: 29.77, //    "para concorrer a uma moto elétrica novinha!"
+  quantoMais: 31.62, //   "Quanto mais você compra,"
+  maisCupons: 32.87, //   "mais cupons acumula"
+  chances: 34.47, //      "e maiores são as suas chances de ganhar!"
+  encerramento: 36.42, // "Ideal Farma, 10 anos de história com você."
+  proximoAno: 39.57, //   "E quem sabe o próximo ano não começa de moto nova?"
+  fim: 44,
 };
 export const DURATION = s(CUES.fim);
 
