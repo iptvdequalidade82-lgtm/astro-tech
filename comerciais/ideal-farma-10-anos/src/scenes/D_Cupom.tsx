@@ -14,20 +14,20 @@ import {EASE, lerp, pop, prog, settle} from '../lib/motion';
  *     mais cupons, mais chances. Nenhum código ou número de autorização inventado.
  */
 const CUP = {w: 665, h: 467};
-const BAG = {w: 777, h: 1292};
+const BAG = {w: 793, h: 1306};
 // sacola na tela: frente da sacola (sem a lateral) centrada em x=540
 const BAG_W = 450;
 const BAG_H = (BAG_W * BAG.h) / BAG.w;
-const FACE = {x0: 0.32, x1: 0.985, top: 0.22}; // face frontal real (a lateral/sanfona fica à esquerda) // frações da imagem (medidas no recorte)
+const FACE = {x0: 0.257, x1: 0.975, top: 0.22}; // face frontal real (a lateral/sanfona fica à esquerda) // frações da imagem (medidas no recorte)
 const BAG_X = 540 - ((FACE.x0 + FACE.x1) / 2) * BAG_W;
 const BAG_BOTTOM = 1545;
 const BAG_TOP = BAG_BOTTOM - BAG_H;
 const OPENING = BAG_TOP + FACE.top * BAG_H;
 // pegada da sacola no chão (px no espaço da sacola), medida no recorte: canto lateral, canto frontal, canto direito, canto de trás
 const FOOT: [number, number][] = (() => {
-  const L: [number, number] = [0.247 * BAG_W, 0.862 * BAG_H];
-  const C: [number, number] = [0.31 * BAG_W, 0.991 * BAG_H];
-  const R: [number, number] = [0.985 * BAG_W, 0.913 * BAG_H];
+  const L: [number, number] = [0.005 * BAG_W, 0.92 * BAG_H];
+  const C: [number, number] = [0.257 * BAG_W, 0.995 * BAG_H];
+  const R: [number, number] = [0.975 * BAG_W, 0.905 * BAG_H];
   const B: [number, number] = [R[0] + (L[0] - C[0]), R[1] + (L[1] - C[1])];
   return [L, C, R, B];
 })();
@@ -98,7 +98,7 @@ const BagLayer: React.FC<{f: number; part: 'back' | 'front'; bagIn: number; bagL
           <polyline points={`${FOOT[0][0]},${FOOT[0][1]} ${FOOT[1][0]},${FOOT[1][1]} ${FOOT[2][0]},${FOOT[2][1]}`} fill="none" stroke="rgba(0,16,48,0.7)" strokeWidth={6} strokeLinejoin="round" filter="url(#bagTight)" />
         </svg>
       )}
-      <Img src={staticFile('flow/sacola-produtos.png')} style={{position: 'relative', width: '100%', height: '100%'}} />
+      <Img src={staticFile('flow/sacola-produtos.png')} style={{position: 'relative', width: '100%', height: '100%', filter: 'brightness(1.08)'}} />
       {part === 'front' && (
         <>
           {/* marca impressa: centrada na face frontal, com a textura do papel por cima (multiply) */}
@@ -252,8 +252,8 @@ export const D_Cupom: React.FC = () => {
 
       {/* 06: para concorrer */}
       <div style={{opacity: 1 - topOut}}>
-        <Line y={1360} size={44} p={concorrer} w={600} ls={0}>para concorrer a uma</Line>
-        <Line y={1415} size={64} p={prog(f, CO + 8, CO + 34, EASE.snap)} w={800} color={COLORS.blue} ls={-0.03}>
+        <Line y={1595} size={52} p={concorrer} w={600} ls={0}>para concorrer a uma</Line>
+        <Line y={1655} size={80} p={prog(f, CO + 8, CO + 34, EASE.snap)} w={800} color={COLORS.blue} ls={-0.03}>
           moto elétrica novinha!
         </Line>
       </div>
