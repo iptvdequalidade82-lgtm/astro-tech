@@ -134,7 +134,7 @@ export const E_Final: React.FC = () => {
       <div style={{position: 'absolute', left: 70, top: PANEL + 46, overflow: 'hidden', height: 130}}>
         <div style={{transform: `translateY(${(1 - date) * 135}%)`, ...TYPE.text}}>
           <div style={{fontWeight: 800, fontSize: 26, letterSpacing: 7, color: COLORS.gold, lineHeight: '34px'}}>SORTEIO</div>
-          <div style={{...TYPE.display, fontSize: 124, letterSpacing: -1, color: '#FFFFFF', lineHeight: '104px'}}>31/12</div>
+          <div style={{...TYPE.display, fontSize: 124, letterSpacing: -1, color: '#FFFFFF', lineHeight: '104px'}}>30/12</div>
         </div>
       </div>
       <div

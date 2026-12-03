@@ -54,7 +54,7 @@ const Coupon: React.FC<{w: number; label?: boolean}> = ({w, label = true}) => {
         >
           <div style={{fontSize: 20 * k, fontWeight: 700, letterSpacing: 2 * k, color: COLORS.blue}}>IDEAL FARMA · 10 ANOS</div>
           <div style={{...TYPE.display, fontSize: 104 * k, letterSpacing: -0.5 * k, lineHeight: 1}}>1 CUPOM</div>
-          <div style={{fontSize: 22 * k, fontWeight: 600, marginTop: 6 * k, color: COLORS.ink}}>Sorteio 31/12</div>
+          <div style={{fontSize: 22 * k, fontWeight: 600, marginTop: 6 * k, color: COLORS.ink}}>Sorteio 30/12</div>
         </div>
       )}
     </div>

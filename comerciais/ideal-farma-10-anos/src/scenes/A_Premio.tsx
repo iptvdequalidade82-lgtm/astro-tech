@@ -9,7 +9,7 @@ import {StudioFloor} from '../components/StudioFloor';
  * 01: "Tá sabendo," e JOAQUIM TÁVORA? letra a letra, cada uma com trajetória própria
  *     e assentamento com mola. Com FOTO_CIDADE preenchida, a foto real aparece por
  *     trás das letras. As letras sobem e abrem espaço para a moto.
- * 02: a moto nasce da sombra (luz de recorte percorre a carroceria), com o 31/12
+ * 02: a moto nasce da sombra (luz de recorte percorre a carroceria), com o 30/12
  *     e depois o 2027 monumentais ATRÁS dela (oclusão limpa pelo recorte) e
  *     DE MOTO NOVA? na frente. Fecha com o farol estourando em branco (→ cena 03).
  */
@@ -128,7 +128,7 @@ export const A_Premio: React.FC = () => {
               {f < t(CUES.premio2027) - 8 ? 'NO DIA' : 'COMECE'}
             </div>
           </div>
-          <Mono txt="31/12" p={n3112} out={n3112out} size={250} y={290} fade={out2} />
+          <Mono txt="30/12" p={n3112} out={n3112out} size={250} y={290} fade={out2} />
           <Mono txt="2027" p={n2027} size={270} y={280} fade={out2} />
 
           <StudioFloor

@@ -12,10 +12,10 @@ export const s = (sec: number) => Math.round(sec * FPS);
 /** Início de cada fala (segundos). */
 export const CUES = {
   hook: 0, //            "Tá sabendo, Joaquim Távora?"
-  premio: 1.75, //       "No dia 31/12, você pode ser o grande sortudo e começar 2027 de moto elétrica nova! É isso mesmo!"
-  premio2027: 5.0, //    (palavra "2027")
-  premioMoto: 6.25, //    ("de moto elétrica nova")
-  premioIsso: 8.35, //    ("É isso mesmo!")
+  premio: 1.75, //       "No dia 30/12, você pode ser o grande sortudo e começar 2027 de moto elétrica nova! É isso mesmo!"
+  premio2027: 4.78, //    (palavra "2027")
+  premioMoto: 6.03, //    ("de moto elétrica nova")
+  premioIsso: 8.13, //    ("É isso mesmo!")
   dezAnos: 9.55, //       "A Ideal Farma está completando 10 anos!"
   historia: 12.6, //     "São 10 anos fazendo parte da vida de vocês,"
   cuidando: 15.5, //     "cuidando,"
