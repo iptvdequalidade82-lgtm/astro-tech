@@ -1,3 +1,5 @@
 node_modules
 out/*.tmp
 out/*.log
+out/render-bruto.mp4
+out/mix.wav
