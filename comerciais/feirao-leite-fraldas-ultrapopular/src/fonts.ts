@@ -12,7 +12,7 @@ let started = false;
 export const loadFonts = () => {
   if (started || typeof document === 'undefined') return;
   started = true;
-  const h = delayRender('fontes');
+  const h = delayRender('fontes', {timeoutInMilliseconds: 180000});
   Promise.all(
     FACES.map(([family, file, weight]) => {
       const ff = new FontFace(family, `url(${staticFile(file)}) format('woff2')`, {weight});
