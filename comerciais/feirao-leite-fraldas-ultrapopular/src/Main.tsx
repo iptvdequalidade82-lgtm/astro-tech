@@ -52,8 +52,8 @@ export const Main: React.FC = () => {
       <Win from={CUT.s3 - 16} to={CUT.s4 + 2}>
         <S3_Datas a={CUT.s3 - 16} b={CUT.s4} />
       </Win>
-      <Win from={CUT.s4 - 2} to={CUT.s5}>
-        <S4_Produtos a={CUT.s4 - 2} b={CUT.s5} />
+      <Win from={CUT.s4 - 14} to={CUT.s5}>
+        <S4_Produtos a={CUT.s4 - 14} b={CUT.s5} />
       </Win>
       <Win from={CUT.s5} to={CUT.s6 + 2}>
         <S5_Economia a={CUT.s5} b={CUT.s6 + 2} />

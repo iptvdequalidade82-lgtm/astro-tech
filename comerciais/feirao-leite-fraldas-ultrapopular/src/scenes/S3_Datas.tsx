@@ -11,7 +11,7 @@ export const S3_Datas: React.FC<{a: number; b: number}> = ({a, b}) => {
   const inn = prog(f, a, a + 18);
   const MOVE = s(T.grande) - 6;
   const mv = settle(f, MOVE, 90);
-  const out = prog(f, b - 14, b);
+  const out = prog(f, b - 16, b);
   const REV = s(T.feirao) - 6;
   const dez = pop(f, s(T.dez1) - 4, {damping: 10, stiffness: 190});
   const peek = settle(f, s(T.fraldas) + 4, 80);
