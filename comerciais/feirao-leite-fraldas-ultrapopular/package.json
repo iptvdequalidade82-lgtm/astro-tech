@@ -1,0 +1,9 @@
+{
+  "name": "feirao-leite-fraldas-ultrapopular",
+  "private": true,
+  "description": "Comercial Feirão do Leite e Fraldas — Drogaria Ultra Popular (Uruana). Remotion; node_modules compartilhado com ../mult-farma (symlink).",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts FeiraoLeiteFraldas out/feirao-leite-fraldas-ultrapopular.mp4"
+  }
+}
