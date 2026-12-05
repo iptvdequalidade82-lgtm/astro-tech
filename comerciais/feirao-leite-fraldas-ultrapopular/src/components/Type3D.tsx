@@ -48,7 +48,10 @@ export const Type3D: React.FC<{
                 color: COLOR[face],
                 whiteSpace: 'pre',
                 textShadow: shadowFor(size, face === 'red' ? '#FFFFFF' : '#7A0510'),
-                transform: `translateY(${(1 - p) * 125 - ex * 125}%)`,
+                // desloca o bastante para que acentos e sombra fiquem fora da máscara,
+                // e some de vez antes de entrar / depois de sair (sem "listrinha" na borda da máscara)
+                transform: `translateY(${(1 - p) * 170 - ex * 170}%)`,
+                visibility: p <= 0.001 || ex >= 0.999 ? 'hidden' : 'visible',
               }}
             >
               {w}
