@@ -30,7 +30,7 @@ export const HangTag: React.FC<{f: number; start: number; x: number; len: number
   const swing = t < 0 ? 0 : 22 * Math.exp(-t / 50) * Math.sin(t / 9 + seed) + 3.5 * Math.sin(t / 31 + seed * 2) + tilt;
   const bg = tone === 'yellow' ? 'linear-gradient(180deg,#FFF07A,#FFD21F 50%,#FFB300)' : 'linear-gradient(180deg,#FFFFFF,#FFEFDF)';
   return (
-    <div style={{position: 'absolute', left: x - 2, top: -20, width: 4, height: len, transformOrigin: '50% 0', transform: `translateY(${(clamp01(drop) - 1) * (len + 300)}px) rotate(${swing}deg)`}}>
+    <div style={{position: 'absolute', left: x - 2, top: -20, width: 4, height: len, transformOrigin: '50% 0', opacity: clamp01(drop * 1.6), transform: `translateY(${(clamp01(drop) - 1) * 140}px) rotate(${swing}deg)`}}>
       <div style={{position: 'absolute', left: 0, top: 0, width: 4, height: len, background: 'linear-gradient(90deg,#F6E7D0,#C8A77E)'}} />
       <div style={{position: 'absolute', left: -118, top: len - 8, width: 240, height: 150, perspective: 800}}>
         <div style={{width: '100%', height: '100%', transform: `rotateY(${Math.sin(t / 23 + seed) * 18}deg)`, position: 'relative'}}>
