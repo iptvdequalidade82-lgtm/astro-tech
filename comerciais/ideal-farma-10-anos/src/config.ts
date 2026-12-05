@@ -1,40 +1,15 @@
 /**
  * IDEAL FARMA — 10 ANOS · Campanha "Moto elétrica"
  * Tudo que muda entre versões fica aqui. As durações das cenas seguem a
- * marcações da narração gerada (pausas medidas no áudio). Se a voz for trocada,
- * atualize só os valores de CUES (em segundos) — as cenas se reposicionam sozinhas.
+ * marcações da narração (src/versao.tsx, uma por cidade). Se a voz for trocada,
+ * atualize só os CUES da versão (em segundos) — as cenas se reposicionam sozinhas.
  */
 export const FPS = 60;
 export const WIDTH = 1080;
 export const HEIGHT = 1920;
 export const s = (sec: number) => Math.round(sec * FPS);
 
-/** Início de cada fala (segundos). */
-export const CUES = {
-  hook: 0, //            "Tá sabendo, Joaquim Távora?"
-  premio: 1.75, //       "No dia 30/12, você pode ser o grande sortudo e começar 2027 de moto elétrica nova! É isso mesmo!"
-  premio2027: 5.17, //    (palavra "2027")
-  premioMoto: 6.42, //    ("de moto elétrica nova")
-  premioIsso: 8.52, //    ("É isso mesmo!")
-  dezAnos: 9.72, //       "A Ideal Farma está completando 10 anos!"
-  historia: 12.77, //     "São 10 anos fazendo parte da vida de vocês,"
-  cuidando: 15.67, //     "cuidando,"
-  atendendo: 16.47, //    "atendendo"
-  construindo: 17.37, //  "e construindo essa história juntos."
-  surpresa: 19.37, //     "E, para celebrar essa data tão especial, preparamos uma surpresa incrível!"
-  surpresaIncrivel: 22.57,
-  participar: 24.27, //   "Participar é muito fácil:"
-  cinquenta: 25.92, //    "a cada R$ 50,00 em compras,"
-  cupom: 28.62, //        "você ganha um cupom"
-  concorrer: 29.77, //    "para concorrer a uma moto elétrica novinha!"
-  quantoMais: 31.62, //   "Quanto mais você compra,"
-  maisCupons: 32.87, //   "mais cupons acumula"
-  chances: 34.47, //      "e maiores são as suas chances de ganhar!"
-  encerramento: 36.42, // "Ideal Farma, 10 anos de história com você."
-  proximoAno: 39.57, //   "E quem sabe o próximo ano não começa de moto nova?"
-  fim: 44,
-};
-export const DURATION = s(CUES.fim);
+/** As marcações de tempo (CUES), a cidade e a narração de cada versão ficam em src/versao.tsx. */
 
 export const COLORS = {
   blue: '#0080C0', // azul institucional (amostrado do logotipo)
@@ -78,6 +53,6 @@ export const PROMO = {
 
 /** Áudio: nenhum arquivo autorizado ainda. Faixas prontas para inclusão. */
 export const AUDIO = {
-  narracao: 'audio/narracao.wav' as string | null, // ElevenLabs, voz Mateus (eleven_v4), -14 LUFS
+  // narração: por versão (src/versao.tsx) — ElevenLabs, voz Mateus (eleven_v4), -14 LUFS
   trilha: null as string | null,
 };

@@ -1,6 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
-import {COLORS, CUES, FONT, FUNDO_FARMACIA, PROMO, s, TYPE} from '../config';
+import {COLORS, FONT, FUNDO_FARMACIA, PROMO, s, TYPE} from '../config';
+import {useCues} from '../versao';
 import {Counter, GlassPanel, PharmacyBG} from '../components/PharmacyBG';
 import {EASE, lerp, pop, prog, settle} from '../lib/motion';
 
@@ -120,6 +121,7 @@ const BagLayer: React.FC<{f: number; part: 'back' | 'front'; bagIn: number; bagL
 };
 
 export const D_Cupom: React.FC = () => {
+  const CUES = useCues();
   const f = useCurrentFrame();
   const t = (x: number) => s(x);
   const P = t(CUES.participar);

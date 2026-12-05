@@ -1,6 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
-import {COLORS, CUES, FONT, s, TYPE} from '../config';
+import {COLORS, FONT, s, TYPE} from '../config';
+import {useCues} from '../versao';
 import {EASE, lerp, pop, prog, settle} from '../lib/motion';
 import {Balloons} from '../components/Balloons';
 import {BALAO_IMG, FUNDO_FARMACIA} from '../config';
@@ -19,6 +20,7 @@ import {GlassPanel, PharmacyBG} from '../components/PharmacyBG';
 const TEN = {w: 649, h: 848};
 
 export const B_DezAnos: React.FC = () => {
+  const CUES = useCues();
   const f = useCurrentFrame();
   const t = (x: number) => s(x);
   const A = t(CUES.dezAnos);
@@ -163,7 +165,7 @@ export const B_DezAnos: React.FC = () => {
             return (
               <div key={i} style={{opacity: 1 - collapse}}>
                 <div style={{position: 'absolute', left: 153 - 18, top: y + 62 - 18, width: 36, height: 36, borderRadius: 18, background: '#fff', border: `6px solid ${COLORS.blue}`, transform: `scale(${f >= w.at - 4 ? dot : 0})`}} />
-                <div style={{position: 'absolute', left: 220, top: y, overflow: 'hidden', height: 140}}>
+                <div style={{position: 'absolute', left: 220, top: y, overflow: 'hidden', height: 178}}>
                   <div
                     style={{
                       ...TYPE.display,

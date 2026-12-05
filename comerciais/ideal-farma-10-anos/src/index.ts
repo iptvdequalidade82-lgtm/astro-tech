@@ -3,8 +3,14 @@ import {Composition, registerRoot} from 'remotion';
 import '@fontsource-variable/archivo/wdth.css';
 import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
-import {DURATION, FPS, HEIGHT, WIDTH} from './config';
+import {FPS, HEIGHT, s, WIDTH} from './config';
+import {VERSOES} from './versao';
 import {Main} from './Main';
 
-const Root: React.FC = () => React.createElement(Composition, {id: 'IdealFarma10', component: Main, durationInFrames: DURATION, fps: FPS, width: WIDTH, height: HEIGHT});
+const Root: React.FC = () =>
+  React.createElement(
+    React.Fragment,
+    null,
+    ...VERSOES.map((v) => React.createElement(Composition, {key: v.id, id: v.id, component: Main as unknown as React.FC<Record<string, unknown>>, durationInFrames: s(v.cues.fim), fps: FPS, width: WIDTH, height: HEIGHT, defaultProps: {versao: v}})),
+  );
 registerRoot(Root);

@@ -1,6 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
-import {COLORS, CUES, FONT, PROMO, s, TYPE} from '../config';
+import {COLORS, FONT, PROMO, s, TYPE} from '../config';
+import {useCues} from '../versao';
 import {EASE, lerp, pop, prog, settle} from '../lib/motion';
 import {Balloons} from '../components/Balloons';
 import {BALAO_IMG} from '../config';
@@ -20,6 +21,7 @@ const MH = (MW * 1243) / 1544;
 const MX = 540 - MW / 2 + 10;
 
 export const E_Final: React.FC = () => {
+  const CUES = useCues();
   const f = useCurrentFrame();
   const E = s(CUES.encerramento);
   const PA = s(CUES.proximoAno);

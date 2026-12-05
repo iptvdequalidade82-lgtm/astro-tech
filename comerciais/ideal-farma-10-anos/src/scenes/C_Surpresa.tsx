@@ -1,6 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
-import {COLORS, CUES, FONT, s, TYPE} from '../config';
+import {COLORS, FONT, s, TYPE} from '../config';
+import {useCues} from '../versao';
 import {EASE, lerp, pop, prog, settle} from '../lib/motion';
 import {StudioFloor} from '../components/StudioFloor';
 
@@ -15,6 +16,7 @@ const DOT = {x: 153, y: 1270};
 const MOTO = {w: 1383, h: 1146}; // perfil lateral (frente à direita)
 
 export const C_Surpresa: React.FC = () => {
+  const CUES = useCues();
   const f = useCurrentFrame();
   const S = s(CUES.surpresa);
   const E = s(CUES.participar);

@@ -1,6 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
-import {COLORS, CUES, FONT, FOTO_CIDADE, s, TYPE} from '../config';
+import {COLORS, FONT, FOTO_CIDADE, s, TYPE} from '../config';
+import {useCues, useVersao} from '../versao';
 import {EASE, lerp, pop, prog, settle} from '../lib/motion';
 import {StudioFloor} from '../components/StudioFloor';
 
@@ -27,8 +28,8 @@ const FROM = [
   {x: 240, y: 380, r: 26},
 ];
 
-const Word: React.FC<{f: number; txt: string; y: number; delay: number; exit: number; extra?: React.ReactNode}> = ({f, txt, y, delay, exit, extra}) => (
-  <div style={{position: 'absolute', top: y, left: 0, right: 0, display: 'flex', justifyContent: 'center', ...TYPE.display, fontSize: FS, letterSpacing: -1, lineHeight: 1, color: '#FFFFFF'}}>
+const Word: React.FC<{f: number; txt: string; y: number; delay: number; exit: number; fs?: number; extra?: React.ReactNode}> = ({f, txt, y, delay, exit, fs = FS, extra}) => (
+  <div style={{position: 'absolute', top: y, left: 0, right: 0, display: 'flex', justifyContent: 'center', ...TYPE.display, fontSize: fs, letterSpacing: -1, lineHeight: 1, color: '#FFFFFF'}}>
     {txt.split('').map((ch, i) => {
       const p = settle(f, delay + i * 2, 150);
       const fr = FROM[i % FROM.length];
@@ -58,6 +59,8 @@ const Mono: React.FC<{txt: string; p: number; out?: number; size: number; y: num
 );
 
 export const A_Premio: React.FC = () => {
+  const CUES = useCues();
+  const V = useVersao();
   const f = useCurrentFrame();
   const t = (x: number) => s(x);
   const P = t(CUES.premio);
@@ -73,10 +76,10 @@ export const A_Premio: React.FC = () => {
   const motoIn = settle(f, P - 6, 60);
   const light = prog(f, P, P + 70, EASE.inOut);
   const push = 1 + prog(f, P, t(CUES.dezAnos), (x) => x) * 0.07;
-  const n3112 = settle(f, P + 30, 130);
+  const n3112 = settle(f, t(CUES.premioData) - 5, 130); // entra junto com "trinta do doze"
   const n3112out = prog(f, t(CUES.premio2027) - 16, t(CUES.premio2027) + 4, EASE.in);
   const n2027 = settle(f, t(CUES.premio2027) - 4, 130);
-  const lab = prog(f, P + 24, P + 48, EASE.snap);
+  const lab = prog(f, P + 2, P + 22, EASE.snap); // "NO DIA" junto com a fala
   const motoTxt = prog(f, t(CUES.premioMoto), t(CUES.premioMoto + 0.4), EASE.snap);
   const motoTxt2 = prog(f, t(CUES.premioMoto + 0.12), t(CUES.premioMoto + 0.52), EASE.snap);
   const isso = pop(f, t(CUES.premioIsso), {damping: 12, stiffness: 190});
@@ -108,15 +111,23 @@ export const A_Premio: React.FC = () => {
           <div style={{position: 'absolute', top: 560, left: 0, right: 0, textAlign: 'center', overflow: 'hidden', height: 96}}>
             <div style={{...TYPE.text, fontWeight: 700, fontSize: 72, letterSpacing: -2, color: '#BFE3FF', transform: `translateY(${(1 - kicker) * 135 - prog(f, exit1, exit1 + 16, EASE.in) * 135}%)`}}>Tá sabendo,</div>
           </div>
-          <Word f={f} txt="JOAQUIM" y={640} delay={-8} exit={exit1} />
-          <Word
-            f={f}
-            txt="TÁVORA"
-            y={895}
-            delay={2}
-            exit={exit1 + 4}
-            extra={<span style={{display: 'inline-block', color: COLORS.red, marginLeft: 4, transform: `scale(${q}) rotate(${(1 - q) * -30}deg) translateY(${qEx * -900}px)`, transformOrigin: '30% 90%', opacity: 1 - qEx}}>?</span>}
-          />
+          {V.cidade.map((linha, i) => {
+            const last = i === V.cidade.length - 1;
+            const lh = V.cidadeFS * 1.02;
+            const y0 = V.cidade.length === 1 ? 700 : 640;
+            return (
+              <Word
+                key={linha}
+                f={f}
+                txt={linha}
+                y={y0 + i * lh}
+                fs={V.cidadeFS}
+                delay={-8 + i * 10}
+                exit={exit1 + i * 4}
+                extra={last ? <span style={{display: 'inline-block', color: COLORS.red, marginLeft: 4, transform: `scale(${q}) rotate(${(1 - q) * -30}deg) translateY(${qEx * -900}px)`, transformOrigin: '30% 90%', opacity: 1 - qEx}}>?</span> : undefined}
+              />
+            );
+          })}
         </>
       )}
 
