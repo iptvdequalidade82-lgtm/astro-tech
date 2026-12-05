@@ -3,12 +3,13 @@ import {Img, staticFile} from 'remotion';
 import {C, FONT, INFO} from '../config';
 import {clamp01, EASE, lerp, pop, prog} from '../lib/motion';
 
-/** Frase obrigatória do Ministério da Saúde (NBCAL) — faixa fixa, legível, dentro da área segura. */
+/** Frase obrigatória do Ministério da Saúde (NBCAL) + "imagens meramente ilustrativas" — faixa fixa, legível, dentro da área segura. */
 export const AvisoMS: React.FC<{f: number; start: number; top?: number}> = ({f, start, top = 1592}) => {
   const a = prog(f, start, start + 14);
   return (
     <div style={{position: 'absolute', left: 44, right: 44, top, opacity: a, transform: `translateY(${(1 - a) * 20}px)`, padding: '10px 22px 9px', borderRadius: 18, background: 'rgba(52,0,6,0.55)', color: '#FFFFFF', fontFamily: FONT.round, fontWeight: 600, fontSize: 25, lineHeight: 1.25, textAlign: 'center', letterSpacing: 0.1}}>
       {INFO.avisoMS}
+      <div style={{fontSize: 21, fontWeight: 600, opacity: 0.8, marginTop: 4}}>Imagens dos produtos meramente ilustrativas.</div>
     </div>
   );
 };
