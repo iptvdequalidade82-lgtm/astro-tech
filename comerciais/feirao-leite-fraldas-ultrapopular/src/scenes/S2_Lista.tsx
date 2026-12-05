@@ -24,7 +24,7 @@ export const S2_Lista: React.FC<{a: number; b: number}> = ({a, b}) => {
           <Check f={f} start={ck} size={78} />
         </div>
       </div>
-      <span style={{fontFamily: FONT.round, fontWeight: 700, fontSize: 76, color: C.maroon, lineHeight: 1, position: 'relative'}}>
+      <span style={{fontFamily: FONT.round, fontWeight: 700, fontSize: 68, color: C.maroon, lineHeight: 1, position: 'relative'}}>
         {label}
         <span style={{position: 'absolute', left: -6, right: -6, top: '54%', height: 7, borderRadius: 4, background: C.red, transformOrigin: '0 50%', transform: `scaleX(${prog(f, ck + 8, ck + 22)})`, opacity: 0.85}} />
       </span>
@@ -55,7 +55,7 @@ export const S2_Lista: React.FC<{a: number; b: number}> = ({a, b}) => {
             <div style={{position: 'absolute', inset: 0, borderRadius: 26, background: '#E3CFB6', transform: 'translate3d(14px, 18px, -14px)', boxShadow: '0 40px 60px rgba(40,0,4,0.5)'}} />
             <div style={{position: 'absolute', inset: 0, borderRadius: 26, overflow: 'hidden', background: 'repeating-linear-gradient(180deg, #FFFDF7 0px, #FFFDF7 91px, #F1D3C6 91px, #F1D3C6 94px)', backgroundPositionY: 34}}>
               <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: 150, background: 'linear-gradient(180deg,#FF3B3F,#D90F18)', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-                <span style={{fontFamily: FONT.display, fontWeight: 800, fontSize: 64, color: '#fff', letterSpacing: 1, marginTop: 14}}>LISTA DE COMPRAS</span>
+                <span style={{fontFamily: FONT.round, fontWeight: 800, fontSize: 46, color: '#fff', letterSpacing: 3, marginTop: 6}}>LISTA DE COMPRAS</span>
               </div>
               <div style={{position: 'absolute', left: 30, top: 150, bottom: 0, width: 4, background: 'rgba(224,16,26,0.35)'}} />
               {item('Fraldas', c1, 222)}

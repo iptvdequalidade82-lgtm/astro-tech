@@ -6,7 +6,7 @@ import {clamp01, EASE, lerp, pop, prog} from '../lib/motion';
 export const AvisoMS: React.FC<{f: number; start: number; top?: number}> = ({f, start, top = 1592}) => {
   const a = prog(f, start, start + 14);
   return (
-    <div style={{position: 'absolute', left: 44, right: 44, top, opacity: a, transform: `translateY(${(1 - a) * 20}px)`, padding: '10px 22px 9px', borderRadius: 18, background: 'rgba(60,0,6,0.62)', border: '2px solid rgba(255,210,31,0.55)', color: '#FFFFFF', fontFamily: FONT.round, fontWeight: 600, fontSize: 27, lineHeight: 1.2, textAlign: 'center', letterSpacing: 0.1}}>
+    <div style={{position: 'absolute', left: 44, right: 44, top, opacity: a, transform: `translateY(${(1 - a) * 20}px)`, padding: '10px 22px 9px', borderRadius: 18, background: 'rgba(60,0,6,0.62)', border: '2px solid rgba(255,210,31,0.55)', color: '#FFFFFF', fontFamily: FONT.round, fontWeight: 600, fontSize: 25, lineHeight: 1.25, textAlign: 'center', letterSpacing: 0.1}}>
       {INFO.avisoMS}
     </div>
   );
@@ -37,7 +37,7 @@ export const HangTag: React.FC<{f: number; start: number; x: number; len: number
           <div style={{position: 'absolute', inset: 0, clipPath: 'polygon(22% 0,78% 0,100% 18%,100% 100%,0 100%,0 18%)', background: '#7A0510', transform: 'translate(6px, 9px)', opacity: 0.85}} />
           <div style={{position: 'absolute', inset: 0, clipPath: 'polygon(22% 0,78% 0,100% 18%,100% 100%,0 100%,0 18%)', background: C.maroon}} />
           <div style={{position: 'absolute', inset: 6, clipPath: 'polygon(21% 0,79% 0,100% 17%,100% 100%,0 100%,0 17%)', background: bg, display: 'flex', alignItems: 'center', justifyContent: 'center', paddingTop: 30}}>
-            <span style={{fontFamily: FONT.display, fontWeight: 800, fontSize: 60, color: C.red, letterSpacing: 1, lineHeight: 1}}>OFERTA</span>
+            <span style={{fontFamily: FONT.display, fontWeight: 900, fontStretch: '78%', fontSize: 66, color: C.red, letterSpacing: 1, lineHeight: 1}}>OFERTA</span>
           </div>
           <div style={{position: 'absolute', left: 104, top: 14, width: 30, height: 30, borderRadius: '50%', background: C.redNight, boxShadow: 'inset 0 3px 4px rgba(0,0,0,0.5)'}} />
         </div>
@@ -60,7 +60,7 @@ export const SealDias: React.FC<{f: number; start: number; size: number}> = ({f,
       <div style={{position: 'absolute', inset: 0, clipPath: `polygon(${pts})`, background: C.maroon, transform: `rotate(${f * 0.6}deg) translate(4px, 8px)`, opacity: 0.6}} />
       <div style={{position: 'absolute', inset: 0, clipPath: `polygon(${pts})`, background: 'linear-gradient(180deg,#FFF07A,#FFD21F 50%,#FFAE00)', transform: `rotate(${f * 0.6}deg)`}} />
       <div style={{position: 'absolute', inset: size * 0.1, borderRadius: '50%', border: `${size * 0.025}px dashed ${C.red}`}} />
-      <div style={{position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', fontFamily: FONT.display, fontWeight: 800, color: C.red, lineHeight: 0.82}}>
+      <div style={{position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', fontFamily: FONT.display, fontWeight: 900, fontStretch: '78%', color: C.red, lineHeight: 0.82}}>
         <span style={{fontSize: size * 0.5, textShadow: `0 ${size * 0.02}px 0 ${C.maroon}`}}>2</span>
         <span style={{fontSize: size * 0.2, color: C.maroon}}>DIAS</span>
       </div>
@@ -92,7 +92,7 @@ export const DeskCalendar: React.FC<{f: number; enter: number; flipFrom: number;
   const num = (n: number) => String(n).padStart(2, '0');
   const page = (n: number, style: React.CSSProperties = {}) => (
     <div style={{position: 'absolute', left: 0, right: 0, top: hd, bottom: 0, background: 'linear-gradient(180deg,#FFFFFF 0%,#FFF6EA 100%)', borderBottomLeftRadius: 26, borderBottomRightRadius: 26, display: 'flex', alignItems: 'center', justifyContent: 'center', ...style}}>
-      <span style={{fontFamily: FONT.display, fontWeight: 800, fontSize: h * 0.6, color: C.red, lineHeight: 1, marginTop: h * 0.06, textShadow: `0 ${h * 0.012}px 0 ${C.redDeep}`}}>{num(n)}</span>
+      <span style={{fontFamily: FONT.display, fontWeight: 900, fontStretch: '80%', fontSize: h * 0.62, color: C.red, lineHeight: 1, marginTop: h * 0.04, letterSpacing: -2}}>{num(n)}</span>
     </div>
   );
   return (
@@ -112,7 +112,7 @@ export const DeskCalendar: React.FC<{f: number; enter: number; flipFrom: number;
         {flipping && <div style={{position: 'absolute', left: 0, right: 0, top: hd, height: (h - hd) * (1 - frac), background: `linear-gradient(180deg, rgba(90,7,16,${0.25 * (1 - frac)}), rgba(90,7,16,0))`}} />}
         {/* cabeçalho */}
         <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: hd, borderTopLeftRadius: 26, borderTopRightRadius: 26, background: 'linear-gradient(180deg,#FF3B3F 0%,#E0101A 55%,#B00812 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: 'inset 0 -6px 0 rgba(90,7,16,0.35)'}}>
-          <span style={{fontFamily: FONT.display, fontWeight: 800, fontSize: hd * 0.5, color: '#FFFFFF', letterSpacing: 2, marginTop: hd * 0.16}}>DEZEMBRO</span>
+          <span style={{fontFamily: FONT.round, fontWeight: 800, fontSize: hd * 0.36, color: '#FFFFFF', letterSpacing: 4, marginTop: hd * 0.14}}>DEZEMBRO</span>
         </div>
         {/* argolas */}
         {[0.22, 0.4, 0.6, 0.78].map((x) => (

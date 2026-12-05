@@ -15,7 +15,7 @@ export const S7_Cuidar: React.FC<{a: number; b: number}> = ({a, b}) => {
   const out = prog(f, b - 16, b);
   const push = 1 + prog(f, a, b, (x) => x) * 0.06;
   const CU = s(T.cuidar) - 6;
-  const BW = 940;
+  const BW = 880;
   const BH = (BW * 1592) / 1349;
 
   return (

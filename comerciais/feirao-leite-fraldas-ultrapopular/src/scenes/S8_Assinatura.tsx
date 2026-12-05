@@ -50,8 +50,8 @@ export const S8_Assinatura: React.FC<{a: number}> = ({a}) => {
       </div>
 
       <div style={{position: 'absolute', left: 0, right: 0, top: 990, textAlign: 'center', opacity: loja, transform: `translateY(${(1 - loja) * 40}px)`}}>
-        <div style={{fontFamily: FONT.display, fontWeight: 800, fontSize: 66, color: C.white, lineHeight: 1.05, letterSpacing: 1, textShadow: `0 4px 0 ${C.maroon}, 0 10px 20px rgba(40,0,4,0.5)`}}>{INFO.loja.toUpperCase()}</div>
-        <div style={{display: 'inline-flex', alignItems: 'center', gap: 14, marginTop: 10, fontFamily: FONT.display, fontWeight: 800, fontSize: 60, color: C.yellow, letterSpacing: 4, textShadow: `0 4px 0 ${C.maroon}`}}>
+        <div style={{fontFamily: FONT.round, fontWeight: 900, fontSize: 54, color: C.white, lineHeight: 1.05, letterSpacing: 2, textShadow: '0 6px 16px rgba(40,0,4,0.45)'}}>{INFO.loja.toUpperCase()}</div>
+        <div style={{display: 'inline-flex', alignItems: 'center', gap: 14, marginTop: 10, fontFamily: FONT.round, fontWeight: 800, fontSize: 46, color: C.yellow, letterSpacing: 6, textShadow: '0 6px 16px rgba(40,0,4,0.45)'}}>
           <svg width={40} height={50} viewBox="0 0 24 30">
             <path d="M12 0C5.4 0 0 5.2 0 11.7 0 20.4 12 30 12 30s12-9.6 12-18.3C24 5.2 18.6 0 12 0z" fill={C.yellow} stroke={C.maroon} strokeWidth={1.6} />
             <circle cx="12" cy="11.5" r="4.6" fill={C.red} />

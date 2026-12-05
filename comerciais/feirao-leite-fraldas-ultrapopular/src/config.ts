@@ -38,9 +38,17 @@ export const C = {
 };
 
 export const FONT = {
-  display: '"Baloo 2", "Fredoka", sans-serif',
-  round: '"Fredoka", "Baloo 2", sans-serif',
+  display: '"Archivo", "Montserrat", sans-serif',
+  round: '"Montserrat", sans-serif',
 };
+/** Estilos tipográficos prontos: título condensado black e apoio em Montserrat. */
+export const TYPE = {
+  head: {fontFamily: FONT.display, fontWeight: 900, fontStretch: '72%'} as const,
+  ui: {fontFamily: FONT.round, fontWeight: 800} as const,
+};
+/** Sombra dura curta + sombra suave: volume sem cara de clip-art. */
+export const shadowFor = (size: number, color: string = '#7A0510') =>
+  `0 ${Math.max(3, size * 0.045)}px 0 ${color}, 0 ${size * 0.09}px ${size * 0.16}px rgba(50,0,6,0.38)`;
 
 export const INFO = {
   loja: 'Drogaria Ultra Popular',

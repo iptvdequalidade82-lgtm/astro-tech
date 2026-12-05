@@ -54,7 +54,7 @@ export const S4_Produtos: React.FC<{a: number; b: number}> = ({a, b}) => {
       </div>
       <div style={{position: 'absolute', left: 0, right: 0, top: 1478, display: 'flex', justifyContent: 'center', opacity: 1 - pass}}>
         <div style={{transform: `scale(${inf}) rotate(${(1 - clamp01(inf)) * -10 + 2}deg)`}}>
-          <Pill size={68} tone="white">PRODUTOS DA LINHA INFANTIL</Pill>
+          <Pill size={58} tone="white">PRODUTOS DA LINHA INFANTIL</Pill>
         </div>
       </div>
     </AbsoluteFill>

@@ -17,7 +17,7 @@ export const Capa: React.FC = () => (
         <Pill size={104} tone="yellow">7 E 8 DE DEZEMBRO</Pill>
       </div>
     </div>
-    <div style={{position: 'absolute', left: 0, right: 0, top: 1510, textAlign: 'center', fontFamily: FONT.display, fontWeight: 800, fontSize: 52, color: '#fff', letterSpacing: 1, textShadow: `0 4px 0 ${C.maroon}, 0 8px 18px rgba(40,0,4,0.6)`}}>
+    <div style={{position: 'absolute', left: 0, right: 0, top: 1510, textAlign: 'center', fontFamily: FONT.round, fontWeight: 800, fontSize: 40, color: '#fff', letterSpacing: 3, textShadow: '0 6px 16px rgba(40,0,4,0.6)'}}>
       {INFO.loja.toUpperCase()} · {INFO.cidade.toUpperCase()}
     </div>
   </AbsoluteFill>

@@ -29,7 +29,7 @@ export const Rays: React.FC<{f: number; cx: number; cy: number; opacity: number;
         width: r * 2,
         height: r * 2,
         borderRadius: '50%',
-        opacity,
+        opacity: opacity * 0.5,
         transform: `rotate(${f * speed}deg)`,
         background: `repeating-conic-gradient(from 0deg, ${color} 0deg ${step * 0.42}deg, rgba(255,255,255,0) ${step * 0.42}deg ${step}deg)`,
         WebkitMaskImage: 'radial-gradient(circle, rgba(0,0,0,1) 0%, rgba(0,0,0,0.6) 35%, rgba(0,0,0,0) 70%)',
@@ -70,31 +70,33 @@ export const Star: React.FC<{size: number; color?: 'yellow' | 'cream'}> = ({size
   );
 };
 
-/** Elementos flutuando em profundidade: estrelas e bolinhas, entram com mola e oscilam. */
+/** Partículas de luz (bokeh) em profundidade — dão ar e profundidade sem enfeite de clip-art. */
 export type Floater = {x: number; y: number; size: number; kind: 'star' | 'cream' | 'dot' | 'ring'; delay: number; depth: number};
 export const Floaters: React.FC<{f: number; start: number; items: Floater[]; out?: number; drift?: number}> = ({f, start, items, out, drift = 1}) => (
   <>
     {items.map((it, i) => {
-      const p = pop(f, start + it.delay, {damping: 9, stiffness: 140});
-      const o = out !== undefined ? prog(f, out + i, out + 14 + i, EASE.in) : 0;
-      if (f < start + it.delay - 1) return null;
+      if (f < start + it.delay) return null;
+      const a = prog(f, start + it.delay, start + it.delay + 30);
+      const o = out !== undefined ? prog(f, out, out + 14) : 0;
       const t = (f - start) / 60;
-      const bob = Math.sin(t * 1.6 + i * 1.7) * 14 * it.depth * drift;
-      const rot = Math.sin(t * 0.9 + i) * 18 + (1 - p) * 120;
-      const s = it.size * (0.5 + 0.5 * it.depth);
-      const style: React.CSSProperties = {
-        position: 'absolute',
-        left: it.x - s / 2,
-        top: it.y - s / 2 + bob - o * 300 * it.depth,
-        width: s,
-        height: s,
-        transform: `scale(${clamp01(p) * (1 - o)}) rotate(${rot}deg)`,
-        filter: it.depth < 0.5 ? `blur(${(0.5 - it.depth) * 8}px)` : undefined,
-        opacity: 0.55 + 0.45 * it.depth,
-      };
-      if (it.kind === 'star' || it.kind === 'cream') return <div key={i} style={style}><Star size={s} color={it.kind === 'star' ? 'yellow' : 'cream'} /></div>;
-      if (it.kind === 'ring') return <div key={i} style={{...style, borderRadius: '50%', border: `${s * 0.18}px solid ${C.yellow}`, boxShadow: '0 6px 12px rgba(60,0,6,0.35)'}} />;
-      return <div key={i} style={{...style, borderRadius: '50%', background: 'radial-gradient(circle at 35% 30%, #FFF6C0 0%, #FFD21F 45%, #E08E00 100%)', boxShadow: '0 6px 12px rgba(60,0,6,0.35)'}} />;
+      const s = it.size * (0.6 + 0.6 * it.depth);
+      const warm = it.kind === 'star' || it.kind === 'dot';
+      return (
+        <div
+          key={i}
+          style={{
+            position: 'absolute',
+            left: it.x - s / 2 + Math.sin(t * 0.5 + i) * 10 * drift,
+            top: it.y - s / 2 - t * 18 * it.depth * drift,
+            width: s,
+            height: s,
+            borderRadius: '50%',
+            background: warm ? 'radial-gradient(circle, rgba(255,226,120,0.55) 0%, rgba(255,210,31,0.18) 45%, rgba(255,210,31,0) 70%)' : 'radial-gradient(circle, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.12) 45%, rgba(255,255,255,0) 70%)',
+            opacity: a * (1 - o) * (0.5 + 0.5 * Math.sin(t * 1.3 + i * 2) ** 2),
+            filter: `blur(${(1 - it.depth) * 4}px)`,
+          }}
+        />
+      );
     })}
   </>
 );
@@ -135,26 +137,26 @@ export const Burst: React.FC<{f: number; start: number; cx: number; cy: number; 
   );
 };
 
-/** Selo em pílula com espessura (volume) — amarelo com contorno vinho, ou vermelho. */
+/** Tarja de encarte: retângulo chapado, cantos pouco arredondados, sombra dura curta. */
 export const Pill: React.FC<{children: React.ReactNode; tone?: 'yellow' | 'white' | 'red'; size: number; style?: React.CSSProperties}> = ({children, tone = 'yellow', size, style}) => {
-  const bg = tone === 'yellow' ? 'linear-gradient(180deg,#FFF07A 0%,#FFD21F 45%,#FFB300 100%)' : tone === 'white' ? 'linear-gradient(180deg,#FFFFFF 0%,#FFF3E4 100%)' : 'linear-gradient(180deg,#FF3B3F 0%,#D90F18 100%)';
-  const fg = tone === 'red' ? '#FFFFFF' : C.redDeep;
-  const edge = tone === 'red' ? '#7A0510' : tone === 'yellow' ? '#B86B00' : '#C9A88A';
+  const bg = tone === 'yellow' ? C.yellow : tone === 'white' ? '#FFFFFF' : C.red;
+  const fg = tone === 'red' ? '#FFFFFF' : C.red;
   return (
     <div
       style={{
         display: 'inline-flex',
         alignItems: 'center',
-        gap: size * 0.3,
-        padding: `${size * 0.16}px ${size * 0.62}px ${size * 0.1}px`,
-        borderRadius: size,
+        gap: size * 0.28,
+        padding: `${size * 0.2}px ${size * 0.45}px ${size * 0.17}px`,
+        borderRadius: size * 0.14,
         background: bg,
-        border: `${Math.max(3, size * 0.07)}px solid ${tone === 'red' ? C.yellow : C.maroon}`,
-        boxShadow: `0 ${size * 0.14}px 0 ${edge}, 0 ${size * 0.3}px ${size * 0.4}px rgba(50,0,6,0.45), inset 0 ${size * 0.08}px 0 rgba(255,255,255,0.55)`,
+        boxShadow: `0 ${size * 0.09}px 0 ${tone === 'red' ? '#5A0710' : '#7A0510'}, 0 ${size * 0.25}px ${size * 0.4}px rgba(50,0,6,0.35)`,
         fontFamily: FONT.display,
-        fontWeight: 800,
+        fontWeight: 900,
+        fontStretch: '80%',
         fontSize: size,
-        lineHeight: 1.05,
+        lineHeight: 1,
+        letterSpacing: size * 0.01,
         color: fg,
         whiteSpace: 'nowrap',
         ...style,

@@ -8,7 +8,7 @@ import {Burst, Floaters, Pill, Rays, RedStage} from '../components/Decor';
 /**
  * CENA 01 — "Alô, mamães e papais de Uruana!"
  * Papel vermelho estufa (algo empurrando por trás) e rasga: o bebê irrompe pelo buraco,
- * com as mãos POR CIMA da borda do papel (camada da frente mascarada só nas mãos).
+ * inteiro atrás do papel (o papel rasgado emoldura o bebê).
  * No fim, a câmera mergulha pelo buraco (transição para a cena 02).
  */
 const PAPER = {w: 1080, h: (1080 * 2752) / 1536}; // papel-rasgado.png
@@ -16,10 +16,6 @@ const PAPER_TOP = (1920 - PAPER.h) / 2;
 const HOLE = {x: 538, y: 945 + PAPER_TOP}; // centro do furo na tela
 const BABY = {w: 1150, h: (1150 * 1415) / 1486};
 const FACE = {x: 0.505, y: 0.318};
-const HANDS = [
-  {x: 0.105, y: 0.3, r: 0.12},
-  {x: 0.905, y: 0.36, r: 0.12},
-];
 
 export const S1_Abertura: React.FC<{noType?: boolean}> = ({noType}) => {
   const f = useCurrentFrame();
@@ -59,8 +55,7 @@ export const S1_Abertura: React.FC<{noType?: boolean}> = ({noType}) => {
     transform: `translateY(${babyY + babyGo * 900}px) scale(${babyS * (1 + breathe) * lerp(1, 1.8, babyGo)})`,
     transformOrigin: `${FACE.x * 100}% ${FACE.y * 100}%`,
   };
-  const handMask = HANDS.map((h) => `radial-gradient(ellipse ${h.r * BABY.w}px ${h.r * BABY.w * 1.05}px at ${h.x * BABY.w}px ${h.y * BABY.h}px, #000 70%, transparent 100%)`).join(',');
-
+  
   return (
     <AbsoluteFill style={{overflow: 'hidden', background: C.redDeep}}>
       <AbsoluteFill style={{transform: `scale(${camS}) translate(${shake}px, ${shake * 0.4}px)`, transformOrigin: `${HOLE.x}px ${HOLE.y - 40}px`}}>
@@ -86,12 +81,6 @@ export const S1_Abertura: React.FC<{noType?: boolean}> = ({noType}) => {
           </div>
         )}
 
-        {/* mãos do bebê na frente da borda do papel */}
-        {ripped && (
-          <div style={{...babyBox, WebkitMaskImage: handMask}}>
-            {babyImg}
-          </div>
-        )}
         <Burst f={f} start={RIP} cx={HOLE.x} cy={HOLE.y} n={34} seed={3} palette={['#E3121B', '#C80E16', '#FFFFFF', '#F4E6DA', '#FF3A3A']} size={30} life={70} />
       </AbsoluteFill>
 

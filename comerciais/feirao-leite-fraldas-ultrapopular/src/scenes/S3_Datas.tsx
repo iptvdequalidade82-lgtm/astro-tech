@@ -34,7 +34,7 @@ export const S3_Datas: React.FC<{a: number; b: number}> = ({a, b}) => {
       />
 
       {/* bebê espia pela lateral */}
-      <div style={{position: 'absolute', left: lerp(1120, 690, peek), top: 1400, width: 480, height: 457, transform: `rotate(${lerp(-50, -26, peek)}deg) translateY(${bob}px)`, opacity: clamp01(peek * 2)}}>
+      <div style={{position: 'absolute', left: lerp(1120, 730, peek), top: 1450, width: 480, height: 457, transform: `rotate(${lerp(-50, -26, peek)}deg) translateY(${bob}px)`, opacity: clamp01(peek * 2)}}>
         <Img src={staticFile('flow/bebe-principal.png')} style={{width: '100%', height: '100%'}} />
       </div>
 
