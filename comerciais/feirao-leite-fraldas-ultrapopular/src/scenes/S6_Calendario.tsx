@@ -21,11 +21,11 @@ export const S6_Calendario: React.FC<{a: number; b: number}> = ({a, b}) => {
         <Type3D text="JÁ SALVE" size={150} face="white" f={f} start={Math.max(a + 4, s(T.salve) - 6)} stagger={2.2} style={{top: 140}} rx={8} />
         <Type3D text="ESSA DATA!" size={156} face="yellow" f={f} start={s(T.data) - 10} stagger={2.2} style={{top: 304}} rx={8} />
 
-        <div style={{position: 'absolute', left: 60, top: 600}}>
-          <DeskCalendar f={f} enter={a + 6} flipFrom={a + 26} land={L7} target={7} w={450} h={600} />
+        <div style={{position: 'absolute', left: 30, top: 640}}>
+          <DeskCalendar f={f} enter={a + 6} flipFrom={a + 26} land={L7} target={7} w={580} />
         </div>
-        <div style={{position: 'absolute', left: 570, top: 600}}>
-          <DeskCalendar f={f} enter={a + 14} flipFrom={a + 34} land={L8} target={8} w={450} h={600} />
+        <div style={{position: 'absolute', left: 470, top: 1020}}>
+          <DeskCalendar f={f} enter={a + 14} flipFrom={a + 34} land={L8} target={8} w={580} />
         </div>
       </AbsoluteFill>
     </AbsoluteFill>

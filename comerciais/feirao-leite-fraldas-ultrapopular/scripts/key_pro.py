@@ -23,6 +23,7 @@ ap.add_argument('--thr', type=int, default=248)
 ap.add_argument('--close', type=int, default=6)
 ap.add_argument('--erode', type=int, default=2)
 ap.add_argument('--blur', type=float, default=1.1)
+ap.add_argument('--margin', type=int, default=0, help='ignora N px (imagem original) junto às bordas: cantos/sujeira de print')
 o = ap.parse_args()
 
 
@@ -38,6 +39,9 @@ a = np.asarray(im).astype(np.int16)
 mn, mx = a.min(2), a.max(2)
 white = (mn >= o.thr) & ((mx - mn) <= 14)
 H, W = white.shape
+if o.margin:
+    mg = o.margin * 2
+    white[:mg] = True; white[-mg:] = True; white[:, :mg] = True; white[:, -mg:] = True
 
 def hull_mask(m):
     ys, xs = np.nonzero(m)

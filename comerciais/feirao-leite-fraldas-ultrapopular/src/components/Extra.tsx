@@ -1,4 +1,5 @@
 import React from 'react';
+import {Img, staticFile} from 'remotion';
 import {C, FONT, INFO} from '../config';
 import {clamp01, EASE, lerp, pop, prog} from '../lib/motion';
 
@@ -49,44 +50,46 @@ export const Podium: React.FC<{cx: number; top: number; w: number; h: number; p:
   );
 };
 
-/** Calendário de mesa 3D: folhas viram (contando até o dia) e assentam no número. */
-export const DeskCalendar: React.FC<{f: number; enter: number; flipFrom: number; land: number; target: number; w: number; h: number}> = ({f, enter, flipFrom, land, target, w, h}) => {
-  const e = pop(f, enter, {damping: 14, stiffness: 120, mass: 1});
+/**
+ * Calendário de mesa realista (foto gerada sem texto). "DEZEMBRO" e o número são impressos por nós (multiply sobre o papel);
+ * as folhas viram contando até o dia usando a própria textura da folha.
+ */
+const CAL = {iw: 1206, ih: 967, headTop: 83, headBot: 162, pageL: 14, pageR: 1192, pageBot: 905};
+export const DeskCalendar: React.FC<{f: number; enter: number; flipFrom: number; land: number; target: number; w: number}> = ({f, enter, flipFrom, land, target, w}) => {
+  const k = w / CAL.iw;
+  const h = CAL.ih * k;
+  const e = pop(f, enter, {stiffness: 120, mass: 1});
   const raw = prog(f, flipFrom, land, EASE.out) * (target - 1);
   const cur = Math.min(target, 1 + Math.floor(raw));
   const frac = raw - Math.floor(raw);
   const flipping = cur < target && f >= flipFrom;
-  const bump = f >= land ? 1 + 0.07 * Math.sin(Math.min(1, (f - land) / 14) * Math.PI) : 1;
-  const hd = h * 0.24;
+  const bump = f >= land ? 1 + 0.04 * Math.sin(Math.min(1, (f - land) / 14) * Math.PI) : 1;
+  const src = staticFile('flow/calendario-mesa.png');
+  const page = {left: CAL.pageL * k, top: CAL.headBot * k, width: (CAL.pageR - CAL.pageL) * k, height: (CAL.pageBot - CAL.headBot) * k};
   const num = (n: number) => String(n).padStart(2, '0');
-  const page = (n: number, style: React.CSSProperties = {}) => (
-    <div style={{position: 'absolute', left: 0, right: 0, top: hd, bottom: 0, background: 'linear-gradient(180deg,#FFFFFF 0%,#FFF6EA 100%)', borderBottomLeftRadius: 26, borderBottomRightRadius: 26, display: 'flex', alignItems: 'center', justifyContent: 'center', ...style}}>
-      <span style={{fontFamily: FONT.display, fontWeight: 900, fontStretch: '80%', fontSize: h * 0.62, color: C.red, lineHeight: 1, marginTop: h * 0.04, letterSpacing: -2}}>{num(n)}</span>
+  const printed = (n: number) => (
+    <div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', mixBlendMode: 'multiply'}}>
+      <span style={{fontFamily: FONT.display, fontWeight: 900, fontStretch: '80%', fontSize: page.height * 0.86, color: '#D0101C', lineHeight: 1, letterSpacing: -2, marginTop: page.height * 0.04}}>{num(n)}</span>
     </div>
   );
+  const pageTex: React.CSSProperties = {backgroundImage: `url(${src})`, backgroundSize: `${w}px ${h}px`, backgroundPosition: `${-page.left}px ${-page.top}px`};
   return (
     <div style={{width: w, height: h, perspective: 1600, transform: `translateY(${(1 - clamp01(e)) * 900}px) scale(${bump})`}}>
-      <div style={{position: 'relative', width: w, height: h, transformStyle: 'preserve-3d', transform: `rotateX(${lerp(55, 6, clamp01(e))}deg)`, transformOrigin: '50% 100%'}}>
-        {/* bloco de folhas (espessura) */}
-        {[5, 4, 3, 2, 1].map((k) => (
-          <div key={k} style={{position: 'absolute', left: k * 1.5, right: k * 1.5, top: hd, bottom: -k * 5, background: k % 2 ? '#EAD9C4' : '#F7EDE0', borderBottomLeftRadius: 26, borderBottomRightRadius: 26, boxShadow: k === 5 ? '0 30px 40px rgba(40,0,4,0.45)' : undefined}} />
-        ))}
-        {page(cur < target ? cur + 1 : target)}
+      <div style={{position: 'relative', width: w, height: h, transformStyle: 'preserve-3d', transform: `rotateX(${lerp(55, 4, clamp01(e))}deg)`, transformOrigin: '50% 100%'}}>
+        <Img src={src} style={{position: 'absolute', inset: 0, width: '100%', height: '100%', filter: 'drop-shadow(0 28px 30px rgba(40,0,4,0.5))'}} />
+        {/* folha da frente (número impresso) */}
+        <div style={{position: 'absolute', ...page}}>{printed(cur < target ? cur + 1 : target)}</div>
+        {/* folha virando: mesma textura do papel, gira presa no topo */}
         {flipping && (
-          <div style={{position: 'absolute', inset: 0, transformOrigin: `50% ${hd}px`, transform: `rotateX(${frac * 115}deg)`, opacity: 1 - clamp01((frac - 0.75) * 4), backfaceVisibility: 'hidden'}}>
-            {page(cur, {boxShadow: '0 -10px 20px rgba(0,0,0,0.15)', backfaceVisibility: 'hidden'})}
+          <div style={{position: 'absolute', ...page, transformOrigin: '50% 0', transform: `rotateX(${frac * 115}deg)`, opacity: 1 - clamp01((frac - 0.75) * 4), backfaceVisibility: 'hidden', ...pageTex, boxShadow: '0 -8px 18px rgba(0,0,0,0.12)'}}>
+            {printed(cur)}
           </div>
         )}
-        {/* sombra da folha virando */}
-        {flipping && <div style={{position: 'absolute', left: 0, right: 0, top: hd, height: (h - hd) * (1 - frac), background: `linear-gradient(180deg, rgba(90,7,16,${0.25 * (1 - frac)}), rgba(90,7,16,0))`}} />}
-        {/* cabeçalho */}
-        <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: hd, borderTopLeftRadius: 26, borderTopRightRadius: 26, background: 'linear-gradient(180deg,#FF3B3F 0%,#E0101A 55%,#B00812 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: 'inset 0 -6px 0 rgba(90,7,16,0.35)'}}>
-          <span style={{fontFamily: FONT.round, fontWeight: 800, fontSize: hd * 0.36, color: '#FFFFFF', letterSpacing: 4, marginTop: hd * 0.14}}>DEZEMBRO</span>
+        {flipping && <div style={{position: 'absolute', left: page.left, width: page.width, top: page.top, height: page.height * (1 - frac), background: `linear-gradient(180deg, rgba(60,0,6,${0.22 * (1 - frac)}), rgba(60,0,6,0))`}} />}
+        {/* "DEZEMBRO" impresso no cabeçalho vermelho */}
+        <div style={{position: 'absolute', left: 0, right: 0, top: CAL.headTop * k + 10 * k, height: (CAL.headBot - CAL.headTop) * k, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+          <span style={{fontFamily: FONT.round, fontWeight: 800, fontSize: (CAL.headBot - CAL.headTop) * k * 0.58, color: '#FFFFFF', letterSpacing: 4, opacity: 0.95}}>DEZEMBRO</span>
         </div>
-        {/* argolas */}
-        {[0.22, 0.4, 0.6, 0.78].map((x) => (
-          <div key={x} style={{position: 'absolute', left: w * x - 11, top: -hd * 0.22, width: 22, height: hd * 0.5, borderRadius: 11, background: 'linear-gradient(90deg,#9C9C9C,#FFFFFF 45%,#8A8A8A)', boxShadow: '0 4px 4px rgba(0,0,0,0.4)'}} />
-        ))}
       </div>
     </div>
   );

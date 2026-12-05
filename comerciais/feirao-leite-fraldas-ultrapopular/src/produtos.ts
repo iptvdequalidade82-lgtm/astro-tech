@@ -16,7 +16,13 @@ export const PROD = {
   leite: P('produto-leite', 906, 1238, {h: 540}),
   colonia: P('produto-colonia-huggies', 621, 1355, {h: 480}),
   pomada: P('produto-bepantol-baby', 1460, 1047, {w: 520}),
+  // fraldas (fotos enviadas pelo cliente)
+  huggiesNatural: P('produto-fralda-huggies-natural-care', 1368, 832, {w: 520}),
+  huggiesPants: P('produto-fralda-huggies-pants', 1337, 1232, {h: 400}),
+  huggiesTripla: P('produto-fralda-huggies-tripla-protecao', 1050, 1269, {h: 420}),
+  monica: P('produto-fralda-turma-da-monica', 1035, 836, {w: 460}),
 };
 
-/** Ordem da vitrine (cena 04). */
-export const MIX = [PROD.fralda, PROD.lencos, PROD.sabonete, PROD.leite, PROD.colonia, PROD.pomada];
+/** Vitrine (cena 04): prateleira de cima só com fraldas, de baixo com o resto da linha infantil. */
+export const FRALDAS = [PROD.fralda, PROD.huggiesNatural, PROD.monica, PROD.huggiesPants, PROD.huggiesTripla];
+export const MIX = [PROD.lencos, PROD.sabonete, PROD.leite, PROD.colonia, PROD.pomada];
