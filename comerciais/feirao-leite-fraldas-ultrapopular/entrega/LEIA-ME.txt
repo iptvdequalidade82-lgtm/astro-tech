@@ -13,3 +13,5 @@ Versão final (acabamento):
 - Visual limpo: sem raios giratórios, confetes, bolinhas de luz, etiquetas penduradas e selo girando.
 - Movimentos com molas sem quique, produtos sem giro 3D falso, tarjas entram sem girar.
 - Aviso do Ministério da Saúde (NBCAL) mantido na tela sempre que o leite aparece.
+- Abertura com tarja "FEIRÃO DO LEITE E FRALDAS · 7 E 8 DE DEZEMBRO" desde o primeiro segundo.
+- Assinatura com "PEÇA PELO WHATSAPP" acima do número (confirmado pelo cliente). Ursinho removido da cena final.

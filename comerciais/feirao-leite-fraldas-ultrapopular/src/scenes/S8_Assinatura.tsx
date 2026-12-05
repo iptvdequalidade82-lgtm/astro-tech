@@ -47,11 +47,14 @@ export const S8_Assinatura: React.FC<{a: number}> = ({a}) => {
         </div>
       </div>
 
-      <div style={{position: 'absolute', left: 0, right: 0, top: 1240, display: 'flex', justifyContent: 'center'}}>
+      <div style={{position: 'absolute', left: 0, right: 0, top: 1196, textAlign: 'center', opacity: clamp01(tel * 2), transform: `translateY(${(1 - tel) * 30}px)`, fontFamily: FONT.round, fontWeight: 800, fontSize: 46, color: C.yellow, letterSpacing: 4, textShadow: '0 6px 16px rgba(40,0,4,0.45)'}}>
+        PEÇA PELO WHATSAPP
+      </div>
+      <div style={{position: 'absolute', left: 0, right: 0, top: 1276, display: 'flex', justifyContent: 'center'}}>
         <div style={{opacity: clamp01(tel * 2), transform: `translateY(${(1 - tel) * 40}px) scale(${lerp(0.85, 1, tel)})`}}>
           <Pill size={100} tone="white" style={{gap: 26, paddingLeft: 40}}>
             <svg width={92} height={92} viewBox="0 0 48 48">
-              <circle cx="24" cy="24" r="23" fill="#25B04A" stroke={C.maroon} strokeWidth={2} />
+              <path d="M24 2.5C12.1 2.5 2.5 12 2.5 23.6c0 4 1.1 7.7 3.1 10.9L3 45.5l11.4-3c3 1.6 6.3 2.4 9.6 2.4 11.9 0 21.5-9.5 21.5-21.2S35.9 2.5 24 2.5z" fill="#25B04A" />
               <path d="M17.5 13.5c.6-.6 1.6-.6 2.1.1l2.6 3.4c.4.6.4 1.4-.1 1.9l-1.7 1.8c1.2 2.6 3.2 4.6 5.8 5.8l1.8-1.7c.5-.5 1.3-.5 1.9-.1l3.4 2.6c.7.5.7 1.5.1 2.1l-1.9 1.9c-1.2 1.2-3 1.6-4.6 1C20.6 30.3 17.7 27.4 15.6 21.3c-.6-1.6-.2-3.4 1-4.6z" fill="#fff" />
             </svg>
             {INFO.telefone}

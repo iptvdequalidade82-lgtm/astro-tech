@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
-import {C, s, T} from '../config';
+import {C, s, T, TYPE} from '../config';
 import {clamp01, EASE, lerp, pop, prog, settle} from '../lib/motion';
 import {Type3D} from '../components/Type3D';
 import {Burst, Pill, RedStage} from '../components/Decor';
@@ -87,6 +87,12 @@ export const S1_Abertura: React.FC<{noType?: boolean}> = ({noType}) => {
 
       {/* tipografia (fora da câmera do papel) */}
       <AbsoluteFill style={{opacity: noType ? 0 : 1 - prog(f, OUT, OUT + 10)}}>
+        {/* o que é e quando — visível desde o começo (quem assiste sem som entende na hora) */}
+        <div style={{position: 'absolute', left: 0, right: 0, top: 1618, display: 'flex', justifyContent: 'center', opacity: prog(f, 4, 16), transform: `translateY(${(1 - prog(f, 4, 22)) * 24}px)`}}>
+          <div style={{...TYPE.head, fontSize: 42, lineHeight: 1, letterSpacing: 1.5, padding: '14px 28px 12px', borderRadius: 18, background: 'rgba(52,0,6,0.55)', color: '#FFFFFF', whiteSpace: 'nowrap'}}>
+            FEIRÃO DO LEITE E FRALDAS <span style={{color: C.yellow}}>· 7 E 8 DE DEZEMBRO</span>
+          </div>
+        </div>
         <Type3D text="ALÔ, MAMÃES" size={150} face="white" f={f} start={s(T.alo) - 4} stagger={2.2} style={{top: 118}} rx={8} />
         <Type3D text="E PAPAIS!" size={178} face="yellow" f={f} start={s(T.papais) - 8} stagger={2.6} style={{top: 285}} rx={8} />
         <div style={{position: 'absolute', left: 0, right: 0, top: 1452, display: 'flex', justifyContent: 'center'}}>

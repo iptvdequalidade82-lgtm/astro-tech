@@ -10,7 +10,6 @@ export const S7_Cuidar: React.FC<{a: number; b: number}> = ({a, b}) => {
   const f = useCurrentFrame();
   const inn = prog(f, a, a + 24);
   const baby = settle(f, a + 4, 70);
-  const ted = settle(f, s(T.vemAi) - 10, 80);
   const prods = settle(f, s(T.oportunidade) - 6, 70);
   const out = prog(f, b - 16, b);
   const push = 1 + prog(f, a, b, (x) => x) * 0.06;
@@ -30,10 +29,6 @@ export const S7_Cuidar: React.FC<{a: number; b: number}> = ({a, b}) => {
         <div style={{position: 'absolute', left: 540 - BW / 2 + 20, top: 1590 - BH, width: BW, height: BH, opacity: clamp01(baby * 2), transform: `translateY(${(1 - baby) * 120}px) scale(${lerp(0.92, 1, baby)})`, transformOrigin: '50% 100%'}}>
           <div style={{position: 'absolute', left: '8%', right: '8%', bottom: -14, height: 60, borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(60,0,6,0.55), rgba(60,0,6,0) 70%)', filter: 'blur(6px)'}} />
           <Img src={staticFile('flow/bebe-final-b.png')} style={{width: '100%', height: '100%'}} />
-        </div>
-        {/* ursinho */}
-        <div style={{position: 'absolute', left: lerp(-420, -10, ted), top: 1590 - 400, width: 347, height: 400, transform: `rotate(${lerp(-20, -6, ted)}deg)`, transformOrigin: '50% 100%'}}>
-          <Img src={staticFile('flow/ursinho.png')} style={{width: '100%', height: '100%', filter: 'drop-shadow(0 16px 18px rgba(60,0,6,0.4))'}} />
         </div>
       </AbsoluteFill>
 
