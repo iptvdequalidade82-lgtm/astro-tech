@@ -10,12 +10,12 @@ const P = (src: string, iw: number, ih: number, by: {w?: number; h?: number}) =>
 };
 
 export const PROD = {
-  fralda: P('produto-fralda', 1174, 1178, {h: 540}),
-  lencos: P('produto-lencos-johnsons', 1241, 911, {w: 500}),
+  fralda: P('produto-fralda', 1167, 1171, {h: 540}),
+  lencos: P('produto-lencos-johnsons', 1233, 902, {w: 500}),
   sabonete: P('produto-sabonete-granado-bebe', 551, 1315, {h: 520}),
-  leite: P('produto-leite', 920, 1252, {h: 540}),
+  leite: P('produto-leite', 906, 1238, {h: 540}),
   colonia: P('produto-colonia-huggies', 621, 1355, {h: 480}),
-  pomada: P('produto-bepantol-baby', 1472, 1069, {w: 520}),
+  pomada: P('produto-bepantol-baby', 1460, 1047, {w: 520}),
 };
 
 /** Ordem da vitrine (cena 04). */

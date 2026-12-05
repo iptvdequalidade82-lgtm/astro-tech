@@ -3,7 +3,7 @@ import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
 import {C, s, T} from '../config';
 import {clamp01, EASE, lerp, pop, prog, settle} from '../lib/motion';
 import {Type3D} from '../components/Type3D';
-import {Burst, Floaters, Pill, Rays, RedStage} from '../components/Decor';
+import {Burst, Pill, RedStage} from '../components/Decor';
 
 /**
  * CENA 01 — "Alô, mamães e papais de Uruana!"
@@ -34,6 +34,8 @@ export const S1_Abertura: React.FC<{noType?: boolean}> = ({noType}) => {
   const babyS = lerp(0.72, 1, clamp01(baby));
   const breathe = Math.sin(f / 22) * 0.008;
 
+  const uru = pop(f, s(T.uruana) - 4, {stiffness: 200});
+
   // mergulho final
   const dive = prog(f, OUT, OUT + 22, EASE.in);
   const camS = (1 + prog(f, RIP, OUT, (x) => x) * 0.05) * lerp(1, 7, dive);
@@ -61,7 +63,6 @@ export const S1_Abertura: React.FC<{noType?: boolean}> = ({noType}) => {
       <AbsoluteFill style={{transform: `scale(${camS}) translate(${shake}px, ${shake * 0.4}px)`, transformOrigin: `${HOLE.x}px ${HOLE.y - 40}px`}}>
         {/* atrás do papel: palco vermelho com raios (é o mesmo mundo da cena 02) */}
         <RedStage cy={HOLE.y} glow={1.3} />
-        <Rays f={f} cx={HOLE.x} cy={HOLE.y} opacity={ripped ? 0.9 : 0} />
         <div style={{position: 'absolute', left: HOLE.x - 420, top: HOLE.y - 420, width: 840, height: 840, borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,226,90,0.75) 0%, rgba(255,160,40,0.25) 45%, rgba(255,120,0,0) 70%)'}} />
 
         {/* bebê (atrás do papel) */}
@@ -86,23 +87,10 @@ export const S1_Abertura: React.FC<{noType?: boolean}> = ({noType}) => {
 
       {/* tipografia (fora da câmera do papel) */}
       <AbsoluteFill style={{opacity: noType ? 0 : 1 - prog(f, OUT, OUT + 10)}}>
-        <Floaters
-          f={f}
-          start={RIP + 6}
-          drift={1}
-          items={[
-            {x: 110, y: 560, size: 90, kind: 'star', delay: 0, depth: 1},
-            {x: 975, y: 520, size: 70, kind: 'cream', delay: 6, depth: 0.8},
-            {x: 960, y: 1240, size: 110, kind: 'star', delay: 10, depth: 1},
-            {x: 120, y: 1290, size: 46, kind: 'dot', delay: 14, depth: 0.7},
-            {x: 1000, y: 880, size: 36, kind: 'dot', delay: 18, depth: 0.5},
-            {x: 70, y: 980, size: 54, kind: 'ring', delay: 8, depth: 0.6},
-          ]}
-        />
         <Type3D text="ALÔ, MAMÃES" size={150} face="white" f={f} start={s(T.alo) - 4} stagger={2.2} style={{top: 118}} rx={8} />
         <Type3D text="E PAPAIS!" size={178} face="yellow" f={f} start={s(T.papais) - 8} stagger={2.6} style={{top: 285}} rx={8} />
         <div style={{position: 'absolute', left: 0, right: 0, top: 1452, display: 'flex', justifyContent: 'center'}}>
-          <div style={{transform: `scale(${pop(f, s(T.uruana) - 4, {damping: 10, stiffness: 200})}) rotate(${(1 - clamp01(pop(f, s(T.uruana) - 4))) * -10 - 3}deg)`}}>
+          <div style={{opacity: clamp01(uru * 2), transform: `translateY(${(1 - uru) * 40}px) scale(${lerp(0.85, 1, uru)})`}}>
             <Pill size={96} tone="yellow">
               <svg width={62} height={78} viewBox="0 0 24 30">
                 <path d="M12 0C5.4 0 0 5.2 0 11.7 0 20.4 12 30 12 30s12-9.6 12-18.3C24 5.2 18.6 0 12 0z" fill={C.red} stroke={C.maroon} strokeWidth={1.6} />

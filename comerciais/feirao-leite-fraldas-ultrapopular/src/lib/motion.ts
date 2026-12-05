@@ -23,12 +23,12 @@ export const tw = (f: number, a: number, b: number, from: number, to: number, ea
 /** Progresso 0→1 entre a e b. */
 export const prog = (f: number, a: number, b: number, ease: E = EASE.out) => tw(f, a, b, 0, 1, ease);
 
-/** Spring com overshoot controlado (impacto de marca). */
+/** Spring de entrada: assenta rápido, com no máximo ~2% de overshoot (nada de quique de desenho animado). */
 export const pop = (f: number, start: number, cfg: {damping?: number; stiffness?: number; mass?: number} = {}) =>
   spring({
     frame: f - start,
     fps: FPS,
-    config: {damping: cfg.damping ?? 13, stiffness: cfg.stiffness ?? 170, mass: cfg.mass ?? 0.9},
+    config: {damping: Math.max(19, cfg.damping ?? 19), stiffness: cfg.stiffness ?? 170, mass: cfg.mass ?? 0.9},
   });
 
 /** Spring sem overshoot visível (assentamento suave). */

@@ -6,7 +6,7 @@ import {clamp01, EASE, lerp, pop, prog} from '../lib/motion';
 export const AvisoMS: React.FC<{f: number; start: number; top?: number}> = ({f, start, top = 1592}) => {
   const a = prog(f, start, start + 14);
   return (
-    <div style={{position: 'absolute', left: 44, right: 44, top, opacity: a, transform: `translateY(${(1 - a) * 20}px)`, padding: '10px 22px 9px', borderRadius: 18, background: 'rgba(60,0,6,0.62)', border: '2px solid rgba(255,210,31,0.55)', color: '#FFFFFF', fontFamily: FONT.round, fontWeight: 600, fontSize: 25, lineHeight: 1.25, textAlign: 'center', letterSpacing: 0.1}}>
+    <div style={{position: 'absolute', left: 44, right: 44, top, opacity: a, transform: `translateY(${(1 - a) * 20}px)`, padding: '10px 22px 9px', borderRadius: 18, background: 'rgba(52,0,6,0.55)', color: '#FFFFFF', fontFamily: FONT.round, fontWeight: 600, fontSize: 25, lineHeight: 1.25, textAlign: 'center', letterSpacing: 0.1}}>
       {INFO.avisoMS}
     </div>
   );
@@ -23,46 +23,15 @@ export const Check: React.FC<{f: number; start: number; size: number}> = ({f, st
   );
 };
 
-/** Etiqueta promocional pendurada por cordão (sem preço: só "OFERTA"). Balança como pêndulo amortecido. */
-export const HangTag: React.FC<{f: number; start: number; x: number; len: number; tone: 'yellow' | 'white'; tilt?: number; seed?: number}> = ({f, start, x, len, tone, tilt = 0, seed = 0}) => {
-  const t = f - start;
-  const drop = pop(f, start, {damping: 9, stiffness: 120, mass: 1});
-  const swing = t < 0 ? 0 : 22 * Math.exp(-t / 50) * Math.sin(t / 9 + seed) + 3.5 * Math.sin(t / 31 + seed * 2) + tilt;
-  const bg = tone === 'yellow' ? 'linear-gradient(180deg,#FFF07A,#FFD21F 50%,#FFB300)' : 'linear-gradient(180deg,#FFFFFF,#FFEFDF)';
-  return (
-    <div style={{position: 'absolute', left: x - 2, top: -20, width: 4, height: len, transformOrigin: '50% 0', opacity: clamp01(drop * 1.6), transform: `translateY(${(clamp01(drop) - 1) * 140}px) rotate(${swing}deg)`}}>
-      <div style={{position: 'absolute', left: 0, top: 0, width: 4, height: len, background: 'linear-gradient(90deg,#F6E7D0,#C8A77E)'}} />
-      <div style={{position: 'absolute', left: -118, top: len - 8, width: 240, height: 150, perspective: 800}}>
-        <div style={{width: '100%', height: '100%', transform: `rotateY(${Math.sin(t / 23 + seed) * 18}deg)`, position: 'relative'}}>
-          <div style={{position: 'absolute', inset: 0, clipPath: 'polygon(22% 0,78% 0,100% 18%,100% 100%,0 100%,0 18%)', background: '#7A0510', transform: 'translate(6px, 9px)', opacity: 0.85}} />
-          <div style={{position: 'absolute', inset: 0, clipPath: 'polygon(22% 0,78% 0,100% 18%,100% 100%,0 100%,0 18%)', background: C.maroon}} />
-          <div style={{position: 'absolute', inset: 6, clipPath: 'polygon(21% 0,79% 0,100% 17%,100% 100%,0 100%,0 17%)', background: bg, display: 'flex', alignItems: 'center', justifyContent: 'center', paddingTop: 30}}>
-            <span style={{fontFamily: FONT.display, fontWeight: 900, fontStretch: '78%', fontSize: 66, color: C.red, letterSpacing: 1, lineHeight: 1}}>OFERTA</span>
-          </div>
-          <div style={{position: 'absolute', left: 104, top: 14, width: 30, height: 30, borderRadius: '50%', background: C.redNight, boxShadow: 'inset 0 3px 4px rgba(0,0,0,0.5)'}} />
-        </div>
-      </div>
-    </div>
-  );
-};
-
-/** Selo redondo "2 DIAS" com borda serrilhada girando. */
+/** Selo "2 DIAS": círculo chapado amarelo, entra com escala suave (sem girar). */
 export const SealDias: React.FC<{f: number; start: number; size: number}> = ({f, start, size}) => {
-  const p = pop(f, start, {damping: 9, stiffness: 180});
-  const teeth = 28;
-  const pts = Array.from({length: teeth * 2}, (_, i) => {
-    const a = (i / (teeth * 2)) * Math.PI * 2;
-    const r = i % 2 ? 46 : 50;
-    return `${50 + r * Math.cos(a)}% ${50 + r * Math.sin(a)}%`;
-  }).join(',');
+  const p = pop(f, start, {stiffness: 160});
   return (
-    <div style={{width: size, height: size, position: 'relative', transform: `scale(${p}) rotate(${(1 - clamp01(p)) * -120 - 8}deg)`}}>
-      <div style={{position: 'absolute', inset: 0, clipPath: `polygon(${pts})`, background: C.maroon, transform: `rotate(${f * 0.6}deg) translate(4px, 8px)`, opacity: 0.6}} />
-      <div style={{position: 'absolute', inset: 0, clipPath: `polygon(${pts})`, background: 'linear-gradient(180deg,#FFF07A,#FFD21F 50%,#FFAE00)', transform: `rotate(${f * 0.6}deg)`}} />
-      <div style={{position: 'absolute', inset: size * 0.1, borderRadius: '50%', border: `${size * 0.025}px dashed ${C.red}`}} />
-      <div style={{position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', fontFamily: FONT.display, fontWeight: 900, fontStretch: '78%', color: C.red, lineHeight: 0.82}}>
-        <span style={{fontSize: size * 0.5, textShadow: `0 ${size * 0.02}px 0 ${C.maroon}`}}>2</span>
-        <span style={{fontSize: size * 0.2, color: C.maroon}}>DIAS</span>
+    <div style={{width: size, height: size, position: 'relative', opacity: clamp01(p * 2), transform: `scale(${lerp(0.6, 1, p)})`}}>
+      <div style={{position: 'absolute', inset: 0, borderRadius: '50%', background: C.yellow, boxShadow: `0 ${size * 0.035}px 0 #7A0510, 0 ${size * 0.1}px ${size * 0.16}px rgba(50,0,6,0.35)`}} />
+      <div style={{position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', fontFamily: FONT.display, fontWeight: 900, fontStretch: '78%', color: C.red, lineHeight: 0.8}}>
+        <span style={{fontSize: size * 0.52}}>2</span>
+        <span style={{fontSize: size * 0.19, marginTop: size * 0.02, letterSpacing: size * 0.01}}>DIAS</span>
       </div>
     </div>
   );

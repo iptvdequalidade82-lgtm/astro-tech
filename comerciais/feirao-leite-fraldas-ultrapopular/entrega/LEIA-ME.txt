@@ -7,3 +7,9 @@ capa-reel-feirao-leite-fraldas.png/.jpg Capa do Reel 1080x1920 (conteúdo dentro
 Projeto editável (Remotion): ../src  — tempos da locução em src/config.ts, cenas em src/scenes/.
 Render: npx remotion render src/index.ts FeiraoLeiteFraldas out/feirao.mp4 --audio-codec=aac
 Capa:   COMP=Capa SCALE=1 node scripts/stills.mjs entrega 150
+
+Versão final (acabamento):
+- Recortes dos produtos refeitos (scripts/key_pro.py): bordas limpas, sem halo branco, sem serrilhado.
+- Visual limpo: sem raios giratórios, confetes, bolinhas de luz, etiquetas penduradas e selo girando.
+- Movimentos com molas sem quique, produtos sem giro 3D falso, tarjas entram sem girar.
+- Aviso do Ministério da Saúde (NBCAL) mantido na tela sempre que o leite aparece.
