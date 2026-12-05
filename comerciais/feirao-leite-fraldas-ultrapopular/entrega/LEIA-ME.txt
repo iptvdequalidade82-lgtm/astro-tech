@@ -1,0 +1,9 @@
+FEIRÃO DO LEITE E FRALDAS — Drogaria Ultra Popular (Uruana-GO)
+
+feirao-leite-fraldas-ultrapopular.mp4   Final: 1080x1920, 60 fps, H.264 + AAC 256k, 34 s, -14.6 LUFS (pico -1,2 dBTP)
+previa-baixa-feirao-leite-fraldas.mp4   Prévia leve: 540x960, 30 fps (para aprovação no WhatsApp)
+capa-reel-feirao-leite-fraldas.png/.jpg Capa do Reel 1080x1920 (conteúdo dentro do recorte 3:4 do perfil)
+
+Projeto editável (Remotion): ../src  — tempos da locução em src/config.ts, cenas em src/scenes/.
+Render: npx remotion render src/index.ts FeiraoLeiteFraldas out/feirao.mp4 --audio-codec=aac
+Capa:   COMP=Capa SCALE=1 node scripts/stills.mjs entrega 150
