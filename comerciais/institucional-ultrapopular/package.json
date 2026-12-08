@@ -1,0 +1,9 @@
+{
+  "name": "institucional-ultrapopular",
+  "private": true,
+  "description": "Comercial institucional — Drogaria Ultra Popular (Uruana). Remotion; node_modules compartilhado com ../mult-farma (symlink).",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts UltraPopular out/ultra-popular-institucional.mp4"
+  }
+}

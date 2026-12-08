@@ -1,0 +1,16 @@
+/* Fontes locais (OFL), empacotadas pelo bundler.
+   Archivo (variável: largura 62–125, peso 100–900) para títulos condensados; Montserrat para apoio. */
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: block;
+  src: url('../public/fonts/archivo-latin-wdth-normal.woff2') format('woff2-variations');
+}
+@font-face { font-family: 'Montserrat'; font-style: normal; font-weight: 600; font-display: block; src: url('../public/fonts/montserrat-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Montserrat'; font-style: normal; font-weight: 700; font-display: block; src: url('../public/fonts/montserrat-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Montserrat'; font-style: normal; font-weight: 800; font-display: block; src: url('../public/fonts/montserrat-latin-800-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Montserrat'; font-style: normal; font-weight: 900; font-display: block; src: url('../public/fonts/montserrat-latin-900-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Montserrat'; font-style: italic; font-weight: 900; font-display: block; src: url('../public/fonts/montserrat-latin-900-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Caveat'; font-style: normal; font-weight: 700; font-display: block; src: url('../public/fonts/caveat-latin-700-normal.woff2') format('woff2'); }
