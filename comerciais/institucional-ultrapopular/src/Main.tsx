@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, Audio, interpolate, Sequence, staticFile, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {C, DURATION, s, T, VOZ} from './config';
 import {S1_Atencao} from './scenes/S1_Atencao';
 import {S2_Categorias} from './scenes/S2_Categorias';
@@ -28,10 +28,6 @@ const Win: React.FC<{from: number; to?: number; children: React.ReactNode}> = ({
 
 export const Main: React.FC = () => {
   const vozIn = s(VOZ);
-  const vozOut = s(T.fimVoz);
-  // trilha animada: presente sob a voz, sobe na assinatura e no fechamento
-  const musicVol = (fr: number) =>
-    interpolate(fr, [0, vozIn, vozIn + 10, vozOut, vozOut + 24, DURATION - 30, DURATION - 1], [0.5, 0.5, 0.24, 0.24, 0.5, 0.5, 0.0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   return (
     <AbsoluteFill style={{background: C.redNight}}>
       <Win from={0} to={CUT.s2 + 14}>
@@ -60,8 +56,7 @@ export const Main: React.FC = () => {
         <AvisoLayer start={s(T.medicamentos) - 16} end={CUT.s3 + 4} />
       </Win>
 
-      {/* áudio: locução + trilha (sem efeitos sonoros) */}
-      <Audio src={staticFile('audio/trilha.wav')} volume={musicVol} />
+      {/* áudio: só a locução (sem trilha e sem efeitos sonoros, a pedido do cliente) */}
       <Sequence from={vozIn} layout="none">
         <Audio src={staticFile('audio/locucao.wav')} volume={1} />
       </Sequence>

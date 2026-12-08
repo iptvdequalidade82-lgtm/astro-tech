@@ -1,7 +1,7 @@
 ULTRA POPULAR — COMERCIAL INSTITUCIONAL (Reels 9:16)
 ====================================================
 Arquivos
-- ultra-popular-institucional.mp4 ...... FINAL (1080x1920, 60 fps, H.264 + AAC 256k, -14 LUFS) — para postar
+- ultra-popular-institucional.mp4 ...... FINAL (1080x1920, 60 fps, H.264 + AAC 256k, -14 LUFS) — para postar (só voz)
 - previa-baixa-ultra-popular.mp4 ........ prévia leve (540x960, 30 fps) para mandar no WhatsApp
 - capa-reel-ultra-popular.png/.jpg ...... capa do Reel (conteúdo-chave dentro do recorte 3:4 do perfil)
 
@@ -22,4 +22,4 @@ Roteiro visual (≈29,5 s)
 
 Imagens: produtos, moto, casa e cofrinho gerados por IA, SEM marca — "Imagens meramente ilustrativas." aparece
 nas cenas de produto e na assinatura. Para trocar por fotos reais da loja/produtos, basta enviar as fotos.
-Sem efeitos sonoros; trilha instrumental original (ElevenLabs Music, licença comercial do plano).
+Áudio: só a locução (sem trilha de fundo e sem efeitos sonoros, a pedido do cliente). -14 LUFS.
