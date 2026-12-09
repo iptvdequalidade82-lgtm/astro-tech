@@ -7,7 +7,7 @@ import {Aviso, PinIcon, WhatsIcon} from '../components/Extra';
 
 /**
  * CENA 07 — Assinatura: selo, loja, cidade e o WhatsApp.
- * Os dígitos do telefone aparecem exatamente quando a locutora fala cada um (largura fixa: nada pula).
+ * O telefone entra inteiro, de uma vez, quando a locutora começa a falar o número (pedido do cliente: sem efeito de digitação).
  * Depois, o selo "ENTREGAMOS EM CASA" fecha a ideia da peça.
  */
 const LOGO = 'brand/logo-ultra-popular-uruana.png';
@@ -22,10 +22,6 @@ export const S7_Contato: React.FC<{a: number}> = ({a}) => {
   const ent = pop(f, s(T.d9) + 12, {stiffness: 170});
   const push = prog(f, a, a + 600, (x) => x);
   const pulse = f > s(T.fimVoz) ? 1 + 0.018 * Math.sin((f - s(T.fimVoz)) / 9) : 1;
-
-  // telefone: cada caractere com o seu instante de fala
-  const chars = INFO.telefone.split('');
-  const at = [T.ddd, T.ddd, T.ddd, T.ddd, T.ddd, T.d1, T.d2, T.d3, T.d4, T.d5, T.d6, T.d6, T.d7, T.d8, T.d9].map((t) => s(t) - 3);
 
   return (
     <AbsoluteFill style={{opacity: inn}}>
@@ -53,17 +49,7 @@ export const S7_Contato: React.FC<{a: number}> = ({a}) => {
           <div style={{opacity: clamp01(zap * 2), transform: `translateY(${(1 - zap) * 40}px) scale(${lerp(0.85, 1, zap) * pulse})`}}>
             <Pill size={104} tone="white" style={{gap: 26, paddingLeft: 40}}>
               <WhatsIcon size={94} />
-              <span style={{display: 'inline-flex'}}>
-                {chars.map((ch, i) => {
-                  const p = pop(f, at[i], {stiffness: 260, mass: 0.7});
-                  const hot = 1 - prog(f, at[i] + 2, at[i] + 16);
-                  return (
-                    <span key={i} style={{display: 'inline-block', whiteSpace: 'pre', opacity: clamp01(p * 3), transform: `translateY(${(1 - p) * -34}px) scale(${lerp(1.5, 1, p)})`, color: hot > 0.5 && f >= at[i] ? C.redHot : C.red}}>
-                      {ch}
-                    </span>
-                  );
-                })}
-              </span>
+              <span style={{color: C.red}}>{INFO.telefone}</span>
             </Pill>
           </div>
         </div>
