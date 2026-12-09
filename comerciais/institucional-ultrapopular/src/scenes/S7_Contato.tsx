@@ -7,7 +7,8 @@ import {Aviso, PinIcon, WhatsIcon} from '../components/Extra';
 
 /**
  * CENA 07 — Assinatura: selo, loja, cidade e o WhatsApp.
- * O telefone NÃO é narrado (pedido do cliente): ele entra inteiro, logo depois do selo, e fica em destaque até o fim.
+ * O telefone NÃO é narrado (pedido do cliente). A locutora chama "Compre pelo nosso WhatsApp!" e o telefone
+ * entra inteiro na palavra "WhatsApp", ficando em destaque até o fim.
  * Depois, o selo "ENTREGAMOS EM CASA" fecha a ideia da peça.
  */
 const LOGO = 'brand/logo-ultra-popular-uruana.png';
@@ -18,10 +19,11 @@ export const S7_Contato: React.FC<{a: number}> = ({a}) => {
   const logo = pop(f, a + 2, {stiffness: 130, mass: 1});
   const sheen = (prog(f, a + 24, a + 70) + prog(f, a + 150, a + 196)) % 1.0001;
   const loja = settle(f, a + 8, 140);
-  const zap = pop(f, a + 14, {stiffness: 170});
-  const ent = pop(f, a + 44, {stiffness: 170});
+  const zapTxt = pop(f, s(T.whats) + 2, {stiffness: 170}); // "Compre pelo nosso WhatsApp"
+  const zap = pop(f, s(T.whats + 0.96) - 6, {stiffness: 170}); // telefone, na palavra "WhatsApp"
+  const ent = pop(f, s(T.whats + 1.9) + 6, {stiffness: 170});
   const push = prog(f, a, a + 600, (x) => x);
-  const pulse = f > a + 70 ? 1 + 0.018 * Math.sin((f - a - 70) / 9) : 1;
+  const pulse = f > s(T.whats + 2) ? 1 + 0.018 * Math.sin((f - s(T.whats + 2)) / 9) : 1;
 
   return (
     <AbsoluteFill style={{opacity: inn}}>
@@ -42,8 +44,8 @@ export const S7_Contato: React.FC<{a: number}> = ({a}) => {
           </div>
         </div>
 
-        <div style={{position: 'absolute', left: 0, right: 0, top: 960, textAlign: 'center', opacity: clamp01(zap * 2), transform: `translateY(${(1 - zap) * 30}px)`, fontFamily: FONT.round, fontWeight: 800, fontSize: 46, color: C.yellow, letterSpacing: 4, textShadow: '0 6px 16px rgba(40,0,4,0.45)'}}>
-          PEÇA PELO WHATSAPP
+        <div style={{position: 'absolute', left: 0, right: 0, top: 960, textAlign: 'center', opacity: clamp01(zapTxt * 2), transform: `translateY(${(1 - zapTxt) * 30}px)`, fontFamily: FONT.round, fontWeight: 800, fontSize: 46, color: C.yellow, letterSpacing: 4, textShadow: '0 6px 16px rgba(40,0,4,0.45)'}}>
+          COMPRE PELO NOSSO WHATSAPP
         </div>
         <div style={{position: 'absolute', left: 0, right: 0, top: 1040, display: 'flex', justifyContent: 'center'}}>
           <div style={{opacity: clamp01(zap * 2), transform: `translateY(${(1 - zap) * 40}px) scale(${lerp(0.85, 1, zap) * pulse})`}}>

@@ -60,6 +60,10 @@ export const Main: React.FC = () => {
       <Sequence from={vozIn} layout="none">
         <Audio src={staticFile('audio/locucao-sem-numero.wav')} volume={1} />
       </Sequence>
+      {/* chamada final (o telefone não é narrado; aparece escrito) */}
+      <Sequence from={s(T.whats)} layout="none">
+        <Audio src={staticFile('audio/whats.wav')} volume={1} />
+      </Sequence>
     </AbsoluteFill>
   );
 };

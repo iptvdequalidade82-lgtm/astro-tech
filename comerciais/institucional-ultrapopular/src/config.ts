@@ -22,10 +22,13 @@ const W = {
   // ddd marca só o instante em que a assinatura entra (onde começaria o número).
   ddd: 19.68,
   fimVoz: 19.22,
+  // chamada final gravada à parte (audio/whats.wav, mesma voz): "Compre pelo nosso WhatsApp!"
+  // início do clipe; dentro dele: "Compre" +0.08 s, "WhatsApp" +0.96 s, fim ≈ +1.9 s
+  whats: 19.8,
 };
 export const T = Object.fromEntries(Object.entries(W).map(([k, v]) => [k, v + VOZ])) as Record<keyof typeof W, number>;
 /** Assinatura fica ~4 s na tela (tempo de ler loja e telefone); sem trilha, mais que isso vira silêncio morto. */
-export const DUR = 23.7;
+export const DUR = 24.4;
 export const DURATION = s(DUR);
 
 export const C = {

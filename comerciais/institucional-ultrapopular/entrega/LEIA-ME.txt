@@ -10,10 +10,11 @@ Locução (voz Betina, ElevenLabs), texto do cliente na íntegra:
 "Atenção, moradores de Uruana! Se você precisa comprar medicamentos, perfumaria ou produtos para a saúde,
 venha para a Ultra Popular! O melhor preço da cidade é aqui! E, se precisar, entregamos no conforto da sua casa.
 Quem comparou, economizou! Venha SER Ultra Popular você também, vem!"
-O telefone NÃO é narrado, a pedido do cliente: aparece só escrito na assinatura.
+O telefone NÃO é narrado, a pedido do cliente: no fim a locutora diz "Compre pelo nosso WhatsApp!"
+(gravado à parte, mesma voz) e o telefone aparece escrito na assinatura.
 Obs.: no texto recebido estava "venha SEM Ultra Popular" — gravado como "venha SER" (provável erro de digitação).
 
-Roteiro visual (23,7 s)
+Roteiro visual (24,4 s)
 1. ATENÇÃO! — fitas de sinalização + "MORADORES DE URUANA!"
 2. Medicamentos / Perfumaria / Produtos para a saúde — trilho com a câmera correndo no ritmo da fala;
    em perfumaria e saúde os produtos enviados pelo cliente entram um a um
@@ -21,7 +22,7 @@ Roteiro visual (23,7 s)
 4. Entrega: moto chega freando e a câmera acompanha até a casa, onde ela estaciona — "NO CONFORTO DA SUA CASA"
 5. Cofrinho recebendo moedas — "QUEM COMPAROU, ECONOMIZOU!"
 6. "VENHA SER ULTRA POPULAR VOCÊ TAMBÉM, VEM!" com confete
-7. Assinatura: selo, loja, Uruana, "PEÇA PELO WHATSAPP" e o telefone inteiro (sem efeito de digitação, a pedido do cliente)
+7. Assinatura: selo, loja, Uruana, "COMPRE PELO NOSSO WHATSAPP" e o telefone escrito (não narrado)
 
 Imagens:
 - Perfumaria (perfumes Le Male, 1 Million e frasco azul; Nivea Milk, Johnson's Baby óleo, Principia) e
