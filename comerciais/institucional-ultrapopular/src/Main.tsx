@@ -53,7 +53,7 @@ export const Main: React.FC = () => {
       </Win>
       {/* aviso enquanto os produtos aparecem */}
       <Win from={s(T.medicamentos) - 16} to={CUT.s3 + 4}>
-        <AvisoLayer start={s(T.medicamentos) - 16} end={CUT.s3 + 4} />
+        <AvisoLayer start={s(T.medicamentos) - 16} end={CUT.s3 + 4} med />
       </Win>
 
       {/* áudio: só a locução (sem trilha e sem efeitos sonoros, a pedido do cliente) */}
@@ -64,7 +64,7 @@ export const Main: React.FC = () => {
   );
 };
 
-const AvisoLayer: React.FC<{start: number; end: number}> = ({start, end}) => {
+const AvisoLayer: React.FC<{start: number; end: number; med?: boolean}> = ({start, end, med}) => {
   const f = useCurrentFrame();
-  return <Aviso f={f} start={start} end={end} />;
+  return <Aviso f={f} start={start} end={end} med={med} />;
 };

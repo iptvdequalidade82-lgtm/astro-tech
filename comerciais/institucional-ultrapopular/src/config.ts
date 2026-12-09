@@ -55,4 +55,6 @@ export const INFO = {
   cidade: 'Uruana',
   telefone: '(62) 99647-8459',
   ilustrativas: 'Imagens meramente ilustrativas.',
+  // advertência obrigatória (ANVISA, RDC 96/2008) quando aparece medicamento isento de prescrição
+  advertencia: 'SE PERSISTIREM OS SINTOMAS, O MÉDICO DEVERÁ SER CONSULTADO.',
 };

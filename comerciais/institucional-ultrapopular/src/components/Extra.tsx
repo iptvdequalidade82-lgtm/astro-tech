@@ -2,12 +2,18 @@ import React from 'react';
 import {C, FONT, INFO, TYPE} from '../config';
 import {prog} from '../lib/motion';
 
-/** Faixa discreta "Imagens meramente ilustrativas." — dentro da área segura do Reels. */
-export const Aviso: React.FC<{f: number; start: number; end?: number; top?: number}> = ({f, start, end = 1e9, top = 1626}) => {
+/** Faixa discreta "Imagens meramente ilustrativas." — dentro da área segura do Reels.
+ *  med: acrescenta acima a advertência obrigatória de medicamento (legível, em destaque). */
+export const Aviso: React.FC<{f: number; start: number; end?: number; top?: number; med?: boolean}> = ({f, start, end = 1e9, top = 1626, med}) => {
   const a = prog(f, start, start + 12) * (1 - prog(f, end - 10, end));
   if (a <= 0) return null;
   return (
-    <div style={{position: 'absolute', left: 0, right: 0, top, display: 'flex', justifyContent: 'center', opacity: a}}>
+    <div style={{position: 'absolute', left: 0, right: 0, top: med ? top - 108 : top, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, opacity: a}}>
+      {med && (
+        <div style={{padding: '12px 26px 11px', borderRadius: 16, background: 'rgba(52,0,6,0.82)', color: '#FFFFFF', fontFamily: FONT.round, fontWeight: 800, fontSize: 30, lineHeight: 1.25, letterSpacing: 0.3, textAlign: 'center'}}>
+          {INFO.advertencia.split(', ').map((l, i, arr) => (<div key={i}>{l}{i < arr.length - 1 ? ',' : ''}</div>))}
+        </div>
+      )}
       <div style={{padding: '8px 20px 7px', borderRadius: 14, background: 'rgba(52,0,6,0.5)', color: '#FFFFFF', fontFamily: FONT.round, fontWeight: 600, fontSize: 23, letterSpacing: 0.2}}>{INFO.ilustrativas}</div>
     </div>
   );

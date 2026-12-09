@@ -77,7 +77,7 @@ export const S7_Contato: React.FC<{a: number}> = ({a}) => {
           </div>
         </div>
       </AbsoluteFill>
-      <Aviso f={f} start={a + 16} />
+      <Aviso f={f} start={a + 16} med />
     </AbsoluteFill>
   );
 };

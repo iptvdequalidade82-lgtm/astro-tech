@@ -16,13 +16,18 @@ const DISC = 700;
 const CY = 930; // centro dos discos
 
 /** Produto do grupo: altura em px, deslocamento x do centro do disco, base (y do pé), rotação. Ordem = de trás pra frente. */
-type Prod = {img: keyof typeof IMG; h: number; dx: number; base: number; rot?: number};
+type Prod = {img: keyof typeof IMG; h: number; dx: number; base: number; rot?: number; ry?: number};
 type Item = {key: string; group: Prod[]; cue: number; label: string; sup?: string; size: number};
 
 export const S2_Categorias: React.FC<{a: number; out: number}> = ({a, out}) => {
   const f = useCurrentFrame();
   const ITEMS: Item[] = [
-    {key: 'med', group: [{img: 'remedios', h: 520, dx: 0, base: CY + 260}], cue: s(T.medicamentos), label: 'MEDICAMENTOS', size: 150},
+    {
+      key: 'med',
+      group: [
+        {img: 'doralgina', h: 280, dx: 10, base: CY + 60, rot: -6, ry: 16},
+        {img: 'ibupril', h: 280, dx: 40, base: CY + 285, rot: 4, ry: -14},
+      ], cue: s(T.medicamentos), label: 'MEDICAMENTOS', size: 150},
     {
       key: 'perf',
       group: [
@@ -90,7 +95,7 @@ export const S2_Categorias: React.FC<{a: number; out: number}> = ({a, out}) => {
                 const e = pop(f, t0 + k * (it.group.length > 4 ? 3 : 4));
                 const bob = Math.sin((f - it.cue) / 24 + k * 1.3) * 6;
                 return (
-                  <div key={p.img} style={{position: 'absolute', left: px + p.dx - w / 2, top: p.base - p.h + float * 0.4 + bob + (1 - e) * 90, width: w, height: p.h, opacity: Math.min(1, e * 4), transform: `rotate(${(p.rot ?? 0) + (1 - e) * 8}deg) scale(${lerp(0.55, 1, e)})`, transformOrigin: '50% 100%'}}>
+                  <div key={p.img} style={{position: 'absolute', left: px + p.dx - w / 2, top: p.base - p.h + float * 0.4 + bob + (1 - e) * 90, width: w, height: p.h, opacity: Math.min(1, e * 4), transform: `perspective(1400px) rotateY(${p.ry ?? 0}deg) rotate(${(p.rot ?? 0) + (1 - e) * 8}deg) scale(${lerp(0.55, 1, e)})`, transformOrigin: '50% 100%'}}>
                     <Img src={staticFile(`img/${p.img}.png`)} style={{width: '100%', height: '100%', filter: 'drop-shadow(0 22px 22px rgba(60,10,0,0.38))'}} />
                   </div>
                 );

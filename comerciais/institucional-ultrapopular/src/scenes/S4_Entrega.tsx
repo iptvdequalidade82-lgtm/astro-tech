@@ -9,13 +9,13 @@ import {IMG} from '../produtos';
 
 /**
  * CENA 04 — "E, se precisar, entregamos no conforto da sua casa."
- * Cortina diagonal amarela. A moto de entrega chega freando (inclina e acomoda), sai acelerando;
- * a câmera acompanha pela rua e chega na casa. Sem giro falso de roda: o movimento vem do corpo, das faixas e do rastro.
+ * Cortina diagonal amarela. A moto de entrega chega freando (inclina e acomoda); na fala "no conforto"
+ * a câmera acompanha a moto pela rua até a casa, e ela estaciona na frente (casa em cima da calçada). Sem giro falso de roda: o movimento vem do corpo, das faixas e do rastro.
  */
 const ROAD = 1330;
 const MW = 800;
 const MH = (MW * IMG.moto.h) / IMG.moto.w;
-const HW = 860;
+const HW = 900;
 const HH = (HW * IMG.casa.h) / IMG.casa.w;
 
 export const S4_Entrega: React.FC<{a: number}> = ({a}) => {
@@ -25,18 +25,19 @@ export const S4_Entrega: React.FC<{a: number}> = ({a}) => {
 
   const tIn0 = s(T.entregamos) - 22;
   const arrive = prog(f, tIn0, tIn0 + 34, EASE.out);
-  const tOut0 = s(T.conforto) - 16;
-  const leave = prog(f, tOut0, tOut0 + 22, EASE.in);
-  const mx = lerp(-760, 540, arrive) + leave * 1300;
+  // câmera acompanha a moto até a casa
+  const pan = prog(f, s(T.conforto) - 6, s(T.conforto) + 22, EASE.inOut);
+  const mx = lerp(-760, 540, arrive) + lerp(0, -285, pan);
+  const ms = lerp(1, 0.64, pan); // a moto "afasta" para dar lugar à casa
   const sinceStop = f - (tIn0 + 30);
-  const rock = sinceStop > 0 ? 3 * Math.exp(-sinceStop / 9) * Math.sin(sinceStop * 0.45) : 0;
-  const tilt = -2.5 * Math.sin(arrive * Math.PI) * (1 - arrive) + rock - leave * 4;
+  const sinceStop2 = f - (s(T.conforto) + 20);
+  const rock = (sinceStop > 0 ? 3 * Math.exp(-sinceStop / 9) * Math.sin(sinceStop * 0.45) : 0) + (sinceStop2 > 0 ? 2.4 * Math.exp(-sinceStop2 / 9) * Math.sin(sinceStop2 * 0.45) : 0);
+  const tilt = -2.5 * Math.sin(arrive * Math.PI) * (1 - arrive) + rock - Math.sin(pan * Math.PI) * 1.5;
   const idle = Math.sin(f * 1.6) * 1.2;
-  const speed = Math.max(1 - arrive, leave) * (arrive > 0 ? 1 : 0);
+  const speed = Math.max((1 - arrive) * (arrive > 0 ? 1 : 0), Math.sin(pan * Math.PI) * 0.8);
 
-  const pan = prog(f, s(T.conforto) - 6, s(T.conforto) + 20, EASE.out);
-  const hx = lerp(1560, 540, pan);
-  const dashOff = -pan * 1080 - arrive * 0;
+  const hx = lerp(1620, 600, pan);
+  const dashOff = -pan * 1500;
 
   const txt1Exit = s(T.conforto) - 14;
   const casa = pop(f, s(T.casa) - 10, {stiffness: 190});
@@ -53,22 +54,26 @@ export const S4_Entrega: React.FC<{a: number}> = ({a}) => {
         })}
       </div>
 
-      {/* casa (chega com a câmera) */}
+      {/* calçada */}
+      <div style={{position: 'absolute', left: 0, right: 0, top: ROAD - 34, height: 36, background: 'linear-gradient(180deg, #FFF3D6 0%, #EBD9AE 70%, #C9AF78 100%)', boxShadow: '0 4px 8px rgba(90,30,0,0.25)'}} />
+
+      {/* casa (chega com a câmera e fica em cima da calçada) */}
       {pan > 0 && (
-        <div style={{position: 'absolute', left: hx - HW / 2, top: ROAD + 46 - HH, width: HW, height: HH}}>
-          <div style={{position: 'absolute', left: -120, right: -120, top: -260, bottom: -40, background: 'radial-gradient(ellipse at 50% 60%, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0) 62%)'}} />
-          <Img src={staticFile('img/casa.png')} style={{position: 'relative', width: '100%', height: '100%', filter: 'drop-shadow(0 18px 18px rgba(90,30,0,0.35))'}} />
+        <div style={{position: 'absolute', left: hx - HW / 2, top: ROAD - 22 - HH, width: HW, height: HH}}>
+          <div style={{position: 'absolute', left: -140, right: -140, top: -280, bottom: -20, background: 'radial-gradient(ellipse at 50% 62%, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0) 62%)'}} />
+          <div style={{position: 'absolute', left: '4%', right: '4%', bottom: -8, height: 26, borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(90,30,0,0.35), rgba(90,30,0,0) 70%)', filter: 'blur(3px)'}} />
+          <Img src={staticFile('img/casa.png')} style={{position: 'relative', width: '100%', height: '100%'}} />
         </div>
       )}
 
       {/* rastro de velocidade */}
-      {speed > 0.05 && leave < 0.9 &&
+      {speed > 0.05 &&
         [0, 1, 2, 3].map((i) => (
-          <div key={i} style={{position: 'absolute', left: mx - MW / 2 - 260 - i * 40, top: ROAD - MH * (0.25 + i * 0.17), width: 240 + i * 50, height: 10, borderRadius: 5, background: 'rgba(255,255,255,0.9)', opacity: speed * 0.85}} />
+          <div key={i} style={{position: 'absolute', left: mx - (MW * ms) / 2 - 260 - i * 40, top: ROAD - MH * ms * (0.25 + i * 0.17), width: 240 + i * 50, height: 10, borderRadius: 5, background: 'rgba(255,255,255,0.9)', opacity: speed * 0.85}} />
         ))}
 
       {/* moto */}
-      <div style={{position: 'absolute', left: mx - MW / 2, top: ROAD + 40 - MH + idle, width: MW, height: MH, transform: `rotate(${tilt}deg)`, transformOrigin: '72% 100%', filter: speed > 0.15 ? `blur(${speed * 3}px)` : undefined}}>
+      <div style={{position: 'absolute', left: mx - MW / 2, top: ROAD + 40 - MH + idle, width: MW, height: MH, transform: `scale(${ms}) rotate(${tilt}deg)`, transformOrigin: '50% 100%', filter: speed > 0.15 ? `blur(${speed * 3}px)` : undefined}}>
         <div style={{position: 'absolute', left: '8%', right: '6%', bottom: -14, height: 34, borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(40,0,4,0.55), rgba(40,0,4,0) 70%)', filter: 'blur(4px)'}} />
         <Img src={staticFile('img/moto.png')} style={{position: 'relative', width: '100%', height: '100%'}} />
       </div>
