@@ -13,13 +13,19 @@ Obs.: no texto recebido estava "venha SEM Ultra Popular" — gravado como "venha
 
 Roteiro visual (≈29,5 s)
 1. ATENÇÃO! — fitas de sinalização + "MORADORES DE URUANA!"
-2. Medicamentos / Perfumaria / Produtos para a saúde — trilho com a câmera correndo no ritmo da fala
+2. Medicamentos / Perfumaria / Produtos para a saúde — trilho com a câmera correndo no ritmo da fala;
+   em perfumaria e saúde os produtos enviados pelo cliente entram um a um
 3. Selo da loja → "O MELHOR PREÇO DA CIDADE — É AQUI!" (etiqueta pendurada)
 4. Entrega: moto chega freando, sai, câmera chega na casa — "NO CONFORTO DA SUA CASA"
 5. Cofrinho recebendo moedas — "QUEM COMPAROU, ECONOMIZOU!"
 6. "VENHA SER ULTRA POPULAR VOCÊ TAMBÉM, VEM!" com confete
 7. Assinatura: selo, loja, Uruana, "PEÇA PELO WHATSAPP" e o telefone aparecendo dígito a dígito junto com a voz
 
-Imagens: produtos, moto, casa e cofrinho gerados por IA, SEM marca — "Imagens meramente ilustrativas." aparece
-nas cenas de produto e na assinatura. Para trocar por fotos reais da loja/produtos, basta enviar as fotos.
+Imagens:
+- Perfumaria (Listerine, Nivea Milk, Johnson's Baby óleo, Principia) e Saúde (Band-Aid, termômetro digital G-Tech,
+  termômetro infravermelho): fotos enviadas pelo cliente, com o fundo removido.
+- Medicamentos, moto, casa e cofrinho: gerados por IA, sem marca.
+- "Imagens meramente ilustrativas." aparece nas cenas de produto e na assinatura.
+- Nenhum medicamento de marca aparece, por isso não é preciso o aviso da ANVISA ("Se persistirem os sintomas...").
+  Se for incluir um, o aviso tem que entrar.
 Áudio: só a locução (sem trilha de fundo e sem efeitos sonoros, a pedido do cliente). -14 LUFS.

@@ -1,4 +1,5 @@
-/** Recortes em public/img (tamanho em px do PNG). Imagens geradas por IA, sem marca — meramente ilustrativas. */
+/** Recortes em public/img (tamanho em px do PNG).
+ * remedios/cofrinho/casa/moto: gerados por IA, sem marca. Os demais: fotos de produto enviadas pelo cliente (recorte nosso). */
 export const IMG = {
   remedios: {w: 702, h: 609},
   perfumes: {w: 885, h: 920},
@@ -6,4 +7,11 @@ export const IMG = {
   cofrinho: {w: 893, h: 740},
   casa: {w: 1161, h: 526},
   moto: {w: 970, h: 697},
+  enxaguante: {w: 583, h: 1361},
+  hidratante: {w: 736, h: 2054},
+  'oleo-bebe': {w: 395, h: 951},
+  serum: {w: 296, h: 918},
+  curativo: {w: 663, h: 714},
+  'termometro-digital': {w: 692, h: 760},
+  'termometro-infravermelho': {w: 454, h: 830},
 } as const;

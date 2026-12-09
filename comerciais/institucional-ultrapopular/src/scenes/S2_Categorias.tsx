@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
 import {C, s, T} from '../config';
-import {EASE, lerp, prog} from '../lib/motion';
+import {EASE, lerp, pop, prog} from '../lib/motion';
 import {Type3D} from '../components/Type3D';
 import {RedStage} from '../components/Decor';
 import {IMG} from '../produtos';
@@ -9,20 +9,44 @@ import {IMG} from '../produtos';
 /**
  * CENA 02 — "Se você precisa comprar medicamentos, perfumaria ou produtos para a saúde"
  * Trilho horizontal: cada categoria num disco amarelo; a câmera corre para a próxima no exato da fala
- * (produto com paralaxe à frente do disco). Saída: o disco da saúde cresce e vira o fundo amarelo da cena 03.
+ * (produtos com paralaxe à frente do disco, entrando um a um). Perfumaria e saúde usam as fotos do cliente. Saída: o disco da saúde cresce e vira o fundo amarelo da cena 03.
  */
 const SLOT = 1080;
 const DISC = 700;
 const CY = 930; // centro dos discos
 
-type Item = {img: keyof typeof IMG; w: number; cue: number; label: string; sup?: string; size: number};
+/** Produto do grupo: altura em px, deslocamento x do centro do disco, base (y do pé), rotação. Ordem = de trás pra frente. */
+type Prod = {img: keyof typeof IMG; h: number; dx: number; base: number; rot?: number};
+type Item = {key: string; group: Prod[]; cue: number; label: string; sup?: string; size: number};
 
 export const S2_Categorias: React.FC<{a: number; out: number}> = ({a, out}) => {
   const f = useCurrentFrame();
   const ITEMS: Item[] = [
-    {img: 'remedios', w: 600, cue: s(T.medicamentos), label: 'MEDICAMENTOS', size: 150},
-    {img: 'perfumes', w: 560, cue: s(T.perfumaria), label: 'PERFUMARIA', size: 170},
-    {img: 'saude', w: 720, cue: s(T.saude), label: 'SAÚDE', sup: 'PRODUTOS PARA A', size: 200},
+    {key: 'med', group: [{img: 'remedios', h: 520, dx: 0, base: CY + 260}], cue: s(T.medicamentos), label: 'MEDICAMENTOS', size: 150},
+    {
+      key: 'perf',
+      group: [
+        {img: 'enxaguante', h: 540, dx: -255, base: CY + 300, rot: -4},
+        {img: 'serum', h: 410, dx: 335, base: CY + 300, rot: 5},
+        {img: 'oleo-bebe', h: 470, dx: 180, base: CY + 305, rot: 3},
+        {img: 'hidratante', h: 640, dx: -20, base: CY + 315},
+      ],
+      cue: s(T.perfumaria),
+      label: 'PERFUMARIA',
+      size: 170,
+    },
+    {
+      key: 'saude',
+      group: [
+        {img: 'curativo', h: 430, dx: -210, base: CY + 290, rot: -6},
+        {img: 'termometro-infravermelho', h: 600, dx: 195, base: CY + 305, rot: 4},
+        {img: 'termometro-digital', h: 470, dx: -45, base: CY + 335},
+      ],
+      cue: s(T.saude),
+      label: 'SAÚDE',
+      sup: 'PRODUTOS PARA A',
+      size: 200,
+    },
   ];
   // entrada em chicote (vem da direita)
   const inn = prog(f, a, a + 14, EASE.out);
@@ -43,19 +67,30 @@ export const S2_Categorias: React.FC<{a: number; out: number}> = ({a, out}) => {
 
       {ITEMS.map((it, i) => {
         const x = 540 + i * SLOT - cam;
-        const meta = (IMG as Record<string, {w: number; h: number}>)[it.img];
-        const h = (it.w * meta.h) / meta.w;
         const enter = prog(f, i === 0 ? a + 8 : it.cue - 16, i === 0 ? a + 30 : it.cue + 6, EASE.out);
+        const t0 = i === 0 ? a + 8 : it.cue - 14;
         const float = Math.sin((f - it.cue) / 24) * 8;
         const last = i === ITEMS.length - 1;
         const discS = last ? lerp(1, 6.5, z) : 1;
+        const fadeOut = 1 - (last ? prog(f, out, out + 6) : 0);
+        const px = x - (cam - i * SLOT) * 0.18; // paralaxe: corre 18% mais que o disco
         return (
-          <React.Fragment key={it.img}>
+          <React.Fragment key={it.key}>
             {/* disco */}
             <div style={{position: 'absolute', left: x - DISC / 2, top: CY - DISC / 2, width: DISC, height: DISC, borderRadius: '50%', background: `radial-gradient(circle at 42% 36%, ${C.yellowHot} 0%, ${C.yellow} 45%, #F2B90F 100%)`, boxShadow: '0 30px 60px rgba(40,0,4,0.45)', transform: `scale(${lerp(0.7, 1, enter) * discS})`}} />
-            {/* produto (paralaxe: corre 18% mais que o disco) */}
-            <div style={{position: 'absolute', left: x - it.w / 2 - (cam - i * SLOT) * 0.18, top: CY - h / 2 + float + (1 - enter) * 60, width: it.w, height: h, opacity: Math.min(1, enter * 4) * (1 - (last ? prog(f, out, out + 6) : 0)), filter: vel > 0.2 ? `blur(${vel * 6}px)` : undefined}}>
-              <Img src={staticFile(`img/${it.img}.png`)} style={{width: '100%', height: '100%', filter: 'drop-shadow(0 24px 26px rgba(60,10,0,0.35))'}} />
+            {/* produtos (entram um a um, de trás pra frente) */}
+            <div style={{position: 'absolute', inset: 0, opacity: fadeOut, filter: vel > 0.2 ? `blur(${vel * 6}px)` : undefined}}>
+              {it.group.map((p, k) => {
+                const meta = (IMG as Record<string, {w: number; h: number}>)[p.img];
+                const w = (p.h * meta.w) / meta.h;
+                const e = pop(f, t0 + k * 4);
+                const bob = Math.sin((f - it.cue) / 24 + k * 1.3) * 6;
+                return (
+                  <div key={p.img} style={{position: 'absolute', left: px + p.dx - w / 2, top: p.base - p.h + float * 0.4 + bob + (1 - e) * 90, width: w, height: p.h, opacity: Math.min(1, e * 4), transform: `rotate(${(p.rot ?? 0) + (1 - e) * 8}deg) scale(${lerp(0.55, 1, e)})`, transformOrigin: '50% 100%'}}>
+                    <Img src={staticFile(`img/${p.img}.png`)} style={{width: '100%', height: '100%', filter: 'drop-shadow(0 22px 22px rgba(60,10,0,0.38))'}} />
+                  </div>
+                );
+              })}
             </div>
             {/* rótulo */}
             <div style={{position: 'absolute', left: x - 540, width: 1080, top: 0, height: 1920, opacity: 1 - prog(f, out, out + 5)}}>
