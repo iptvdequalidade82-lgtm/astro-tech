@@ -7,7 +7,7 @@ import {Aviso, PinIcon, WhatsIcon} from '../components/Extra';
 
 /**
  * CENA 07 — Assinatura: selo, loja, cidade e o WhatsApp.
- * O telefone entra inteiro, de uma vez, quando a locutora começa a falar o número (pedido do cliente: sem efeito de digitação).
+ * O telefone NÃO é narrado (pedido do cliente): ele entra inteiro, logo depois do selo, e fica em destaque até o fim.
  * Depois, o selo "ENTREGAMOS EM CASA" fecha a ideia da peça.
  */
 const LOGO = 'brand/logo-ultra-popular-uruana.png';
@@ -16,12 +16,12 @@ export const S7_Contato: React.FC<{a: number}> = ({a}) => {
   const f = useCurrentFrame();
   const inn = prog(f, a, a + 12);
   const logo = pop(f, a + 2, {stiffness: 130, mass: 1});
-  const sheen = (prog(f, a + 24, a + 70) + prog(f, s(T.fimVoz) + 30, s(T.fimVoz) + 76)) % 1.0001;
+  const sheen = (prog(f, a + 24, a + 70) + prog(f, a + 150, a + 196)) % 1.0001;
   const loja = settle(f, a + 8, 140);
-  const zap = pop(f, s(T.ddd) - 14, {stiffness: 170});
-  const ent = pop(f, s(T.d9) + 12, {stiffness: 170});
+  const zap = pop(f, a + 14, {stiffness: 170});
+  const ent = pop(f, a + 44, {stiffness: 170});
   const push = prog(f, a, a + 600, (x) => x);
-  const pulse = f > s(T.fimVoz) ? 1 + 0.018 * Math.sin((f - s(T.fimVoz)) / 9) : 1;
+  const pulse = f > a + 70 ? 1 + 0.018 * Math.sin((f - a - 70) / 9) : 1;
 
   return (
     <AbsoluteFill style={{opacity: inn}}>

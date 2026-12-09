@@ -18,13 +18,14 @@ const W = {
   e: 10.96, precisar: 11.48, entregamos: 12.16, conforto: 12.96, casa: 14.05,
   quem: 14.69, comparou: 14.92, economizou: 15.6,
   venha2: 16.72, ser: 16.96, ultra2: 17.24, popular2: 17.44, voce: 17.92, tambem: 18.32, vem: 18.88,
-  // telefone: "sessenta e dois / nove nove seis quatro sete / oito quatro cinco nove"
-  ddd: 19.68, d1: 20.92, d2: 21.24, d3: 21.56, d4: 21.92, d5: 22.4, d6: 22.96, d7: 23.32, d8: 23.84, d9: 24.2,
-  fimVoz: 24.6,
+  // a pedido do cliente o telefone NÃO é narrado: a locução é cortada logo após "vem!" (audio/locucao-sem-numero.wav).
+  // ddd marca só o instante em que a assinatura entra (onde começaria o número).
+  ddd: 19.68,
+  fimVoz: 19.22,
 };
 export const T = Object.fromEntries(Object.entries(W).map(([k, v]) => [k, v + VOZ])) as Record<keyof typeof W, number>;
-/** Termina 2,4 s depois do fim da voz: sem trilha, segurar a assinatura parada por mais tempo vira silêncio morto. */
-export const DUR = 27.2;
+/** Assinatura fica ~4 s na tela (tempo de ler loja e telefone); sem trilha, mais que isso vira silêncio morto. */
+export const DUR = 23.7;
 export const DURATION = s(DUR);
 
 export const C = {

@@ -58,7 +58,7 @@ export const Main: React.FC = () => {
 
       {/* áudio: só a locução (sem trilha e sem efeitos sonoros, a pedido do cliente) */}
       <Sequence from={vozIn} layout="none">
-        <Audio src={staticFile('audio/locucao.wav')} volume={1} />
+        <Audio src={staticFile('audio/locucao-sem-numero.wav')} volume={1} />
       </Sequence>
     </AbsoluteFill>
   );
