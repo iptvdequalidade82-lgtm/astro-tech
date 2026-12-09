@@ -1,7 +1,8 @@
 ULTRA POPULAR — COMERCIAL INSTITUCIONAL (Reels 9:16)
 ====================================================
 Arquivos
-- ultra-popular-institucional.mp4 ...... FINAL (1080x1920, 60 fps, H.264 + AAC 256k, -14 LUFS) — para postar (só voz)
+- ultra-popular-institucional.mp4 ...... FINAL (1080x1920 9:16, 60 fps, H.264 + AAC 256k, -14 LUFS) — Reels, Stories e
+  Facebook (só voz)
 - previa-baixa-ultra-popular.mp4 ........ prévia leve (540x960, 30 fps) para mandar no WhatsApp
 - capa-reel-ultra-popular.png/.jpg ...... capa do Reel (conteúdo-chave dentro do recorte 3:4 do perfil)
 
@@ -11,7 +12,7 @@ venha para a Ultra Popular! O melhor preço da cidade é aqui! E, se precisar, e
 Quem comparou, economizou! Venha SER Ultra Popular você também, vem! (62) 99647-8459"
 Obs.: no texto recebido estava "venha SEM Ultra Popular" — gravado como "venha SER" (provável erro de digitação).
 
-Roteiro visual (≈29,5 s)
+Roteiro visual (27,2 s)
 1. ATENÇÃO! — fitas de sinalização + "MORADORES DE URUANA!"
 2. Medicamentos / Perfumaria / Produtos para a saúde — trilho com a câmera correndo no ritmo da fala;
    em perfumaria e saúde os produtos enviados pelo cliente entram um a um
@@ -25,11 +26,14 @@ Imagens:
 - Perfumaria (perfumes Le Male, 1 Million e frasco azul; Nivea Milk, Johnson's Baby óleo, Principia) e
   Saúde (Listerine, Band-Aid, termômetro digital G-Tech, termômetro infravermelho): fotos enviadas pelo cliente,
   com o fundo removido.
-- Medicamentos: Doralgina e Ibupril (isentos de prescrição), fotos do cliente.
+- Medicamentos: Doralgina, Ibupril e Cimegripe (isentos de prescrição), fotos do cliente.
 - Moto, casa e cofrinho: gerados por IA, sem marca.
 - "Imagens meramente ilustrativas." aparece nas cenas de produto e na assinatura.
 - Advertência "SE PERSISTIREM OS SINTOMAS, O MÉDICO DEVERÁ SER CONSULTADO." na cena dos medicamentos e na assinatura.
-- Neosoro NÃO foi usado: é "venda sob prescrição médica" e não pode aparecer em propaganda (RDC 96/2008).
+- Neosoro e Nimesulida NÃO foram usados: são "venda sob prescrição médica" e não podem aparecer em propaganda
+  (RDC 96/2008).
 - Recomendação: o farmacêutico responsável deve revisar a peça antes de publicar (a RDC 96/2008 tem outras exigências
   para propaganda de medicamento, e a locução não lê a advertência).
 Áudio: só a locução (sem trilha de fundo e sem efeitos sonoros, a pedido do cliente). -14 LUFS.
+
+Versão anterior à auditoria: versoes/v-antes-auditoria.mp4 (e a tag git antes-auditoria-ultrapopular).

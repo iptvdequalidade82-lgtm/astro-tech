@@ -8,7 +8,7 @@ export const WIDTH = 1080;
 export const HEIGHT = 1920;
 export const s = (sec: number) => Math.round(sec * FPS);
 
-export const VOZ = 0.35;
+export const VOZ = 0.2;
 /** Início das palavras na locução crua. */
 const W = {
   atencao: 0.08, moradores: 0.8, uruana: 1.4,
@@ -23,7 +23,8 @@ const W = {
   fimVoz: 24.6,
 };
 export const T = Object.fromEntries(Object.entries(W).map(([k, v]) => [k, v + VOZ])) as Record<keyof typeof W, number>;
-export const DUR = 29.5;
+/** Termina 2,4 s depois do fim da voz: sem trilha, segurar a assinatura parada por mais tempo vira silêncio morto. */
+export const DUR = 27.2;
 export const DURATION = s(DUR);
 
 export const C = {

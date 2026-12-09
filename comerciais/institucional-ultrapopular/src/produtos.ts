@@ -19,4 +19,5 @@ export const IMG = {
   'perfume-azul': {w: 1124, h: 1510},
   ibupril: {w: 1199, h: 572},
   doralgina: {w: 1108, h: 553},
+  cimegripe: {w: 714, h: 1194},
 } as const;

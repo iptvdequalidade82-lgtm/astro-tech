@@ -23,7 +23,7 @@ export const S4_Entrega: React.FC<{a: number}> = ({a}) => {
   const wipe = prog(f, a, a + 16, EASE.inOut);
   const X = lerp(1500, -20, wipe);
 
-  const tIn0 = s(T.entregamos) - 22;
+  const tIn0 = s(T.precisar) - 22; // a moto já entra no "se precisar" (sem tela vazia no começo da cena)
   const arrive = prog(f, tIn0, tIn0 + 34, EASE.out);
   // câmera acompanha a moto até a casa
   const pan = prog(f, s(T.conforto) - 6, s(T.conforto) + 22, EASE.inOut);

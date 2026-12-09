@@ -13,7 +13,7 @@ import {IMG} from '../produtos';
  */
 const SLOT = 1080;
 const DISC = 700;
-const CY = 930; // centro dos discos
+const CY = 850; // centro dos discos
 
 /** Produto do grupo: altura em px, deslocamento x do centro do disco, base (y do pé), rotação. Ordem = de trás pra frente. */
 type Prod = {img: keyof typeof IMG; h: number; dx: number; base: number; rot?: number; ry?: number};
@@ -25,8 +25,9 @@ export const S2_Categorias: React.FC<{a: number; out: number}> = ({a, out}) => {
     {
       key: 'med',
       group: [
-        {img: 'doralgina', h: 280, dx: 10, base: CY + 60, rot: -6, ry: 16},
-        {img: 'ibupril', h: 280, dx: 40, base: CY + 285, rot: 4, ry: -14},
+        {img: 'doralgina', h: 250, dx: -95, base: CY + 70, rot: -6, ry: 14},
+        {img: 'ibupril', h: 250, dx: -75, base: CY + 280, rot: 4, ry: -12},
+        {img: 'cimegripe', h: 470, dx: 250, base: CY + 300, rot: 3},
       ], cue: s(T.medicamentos), label: 'MEDICAMENTOS', size: 150},
     {
       key: 'perf',
@@ -54,7 +55,7 @@ export const S2_Categorias: React.FC<{a: number; out: number}> = ({a, out}) => {
       cue: s(T.saude),
       label: 'SAÚDE',
       sup: 'PRODUTOS PARA A',
-      size: 200,
+      size: 180,
     },
   ];
   // entrada em chicote (vem da direita)
@@ -77,25 +78,26 @@ export const S2_Categorias: React.FC<{a: number; out: number}> = ({a, out}) => {
       {ITEMS.map((it, i) => {
         const x = 540 + i * SLOT - cam;
         const enter = prog(f, i === 0 ? a + 8 : it.cue - 16, i === 0 ? a + 30 : it.cue + 6, EASE.out);
-        const t0 = i === 0 ? a + 8 : it.cue - 14;
+        // cada grupo começa a entrar quando a câmera chega nele (nada de disco vazio)
+        const t0 = i === 0 ? a + 8 : i === 1 ? it.cue - 14 : s(T.produtos) + 2;
         const float = Math.sin((f - it.cue) / 24) * 8;
         const last = i === ITEMS.length - 1;
         const discS = last ? lerp(1, 6.5, z) : 1;
-        const fadeOut = 1 - (last ? prog(f, out, out + 6) : 0);
+        const exitP = last ? prog(f, out - 8, out + 4, EASE.in) : 0; // produtos saem antes do disco engolir a tela
         const px = x - (cam - i * SLOT) * 0.18; // paralaxe: corre 18% mais que o disco
         return (
           <React.Fragment key={it.key}>
             {/* disco */}
             <div style={{position: 'absolute', left: x - DISC / 2, top: CY - DISC / 2, width: DISC, height: DISC, borderRadius: '50%', background: `radial-gradient(circle at 42% 36%, ${C.yellowHot} 0%, ${C.yellow} 45%, #F2B90F 100%)`, boxShadow: '0 30px 60px rgba(40,0,4,0.45)', transform: `scale(${lerp(0.7, 1, enter) * discS})`}} />
             {/* produtos (entram um a um, de trás pra frente) */}
-            <div style={{position: 'absolute', inset: 0, opacity: fadeOut, filter: vel > 0.2 ? `blur(${vel * 6}px)` : undefined}}>
+            <div style={{position: 'absolute', inset: 0, filter: vel > 0.2 ? `blur(${vel * 6}px)` : undefined}}>
               {it.group.map((p, k) => {
                 const meta = (IMG as Record<string, {w: number; h: number}>)[p.img];
                 const w = (p.h * meta.w) / meta.h;
                 const e = pop(f, t0 + k * (it.group.length > 4 ? 3 : 4));
                 const bob = Math.sin((f - it.cue) / 24 + k * 1.3) * 6;
                 return (
-                  <div key={p.img} style={{position: 'absolute', left: px + p.dx - w / 2, top: p.base - p.h + float * 0.4 + bob + (1 - e) * 90, width: w, height: p.h, opacity: Math.min(1, e * 4), transform: `perspective(1400px) rotateY(${p.ry ?? 0}deg) rotate(${(p.rot ?? 0) + (1 - e) * 8}deg) scale(${lerp(0.55, 1, e)})`, transformOrigin: '50% 100%'}}>
+                  <div key={p.img} style={{position: 'absolute', left: px + p.dx - w / 2, top: p.base - p.h + float * 0.4 + bob + (1 - e) * 90, width: w, height: p.h, opacity: Math.min(1, e * 4) * (1 - exitP), transform: `perspective(1400px) rotateY(${p.ry ?? 0}deg) rotate(${(p.rot ?? 0) + (1 - e) * 8}deg) scale(${lerp(0.55, 1, e) * lerp(1, 0.4, exitP)})`, transformOrigin: '50% 70%'}}>
                     <Img src={staticFile(`img/${p.img}.png`)} style={{width: '100%', height: '100%', filter: 'drop-shadow(0 22px 22px rgba(60,10,0,0.38))'}} />
                   </div>
                 );
@@ -103,8 +105,8 @@ export const S2_Categorias: React.FC<{a: number; out: number}> = ({a, out}) => {
             </div>
             {/* rótulo */}
             <div style={{position: 'absolute', left: x - 540, width: 1080, top: 0, height: 1920, opacity: 1 - prog(f, out, out + 5)}}>
-              {it.sup && <Type3D text={it.sup} size={78} face="white" f={f} start={s(T.produtos) - 2} stagger={1.4} style={{top: 1300}} />}
-              <Type3D text={it.label} size={it.size} face="yellow" f={f} start={it.cue - 6} stagger={1.5} style={{top: it.sup ? 1386 : 1330}} />
+              {it.sup && <Type3D text={it.sup} size={78} face="white" f={f} start={s(T.produtos) - 2} stagger={1.4} style={{top: 1218}} />}
+              <Type3D text={it.label} size={it.size} face="yellow" f={f} start={it.cue - 6} stagger={1.5} style={{top: it.sup ? 1300 : 1250}} />
             </div>
           </React.Fragment>
         );
