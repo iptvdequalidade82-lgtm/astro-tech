@@ -36,4 +36,4 @@ Imagens:
   para propaganda de medicamento, e a locução não lê a advertência).
 Áudio: só a locução (sem trilha de fundo e sem efeitos sonoros, a pedido do cliente). -14 LUFS.
 
-Versão anterior à auditoria: versoes/v-antes-auditoria.mp4 (e a tag git antes-auditoria-ultrapopular).
+Versão anterior à auditoria: versoes/v-antes-auditoria.mp4.
