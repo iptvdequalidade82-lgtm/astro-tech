@@ -9,10 +9,11 @@ Arquivos
 Locução (voz Betina, ElevenLabs), texto do cliente na íntegra:
 "Atenção, moradores de Uruana! Se você precisa comprar medicamentos, perfumaria ou produtos para a saúde,
 venha para a Ultra Popular! O melhor preço da cidade é aqui! E, se precisar, entregamos no conforto da sua casa.
-Quem comparou, economizou! Venha SER Ultra Popular você também, vem! (62) 99647-8459"
+Quem comparou, economizou! Venha SER Ultra Popular você também, vem!"
+O telefone NÃO é narrado, a pedido do cliente: aparece só escrito na assinatura.
 Obs.: no texto recebido estava "venha SEM Ultra Popular" — gravado como "venha SER" (provável erro de digitação).
 
-Roteiro visual (27,2 s)
+Roteiro visual (23,7 s)
 1. ATENÇÃO! — fitas de sinalização + "MORADORES DE URUANA!"
 2. Medicamentos / Perfumaria / Produtos para a saúde — trilho com a câmera correndo no ritmo da fala;
    em perfumaria e saúde os produtos enviados pelo cliente entram um a um
