@@ -14,4 +14,7 @@ export const IMG = {
   curativo: {w: 663, h: 714},
   'termometro-digital': {w: 692, h: 760},
   'termometro-infravermelho': {w: 454, h: 830},
+  'perfume-preto': {w: 665, h: 1492},
+  'perfume-dourado': {w: 524, h: 1373},
+  'perfume-azul': {w: 1124, h: 1510},
 } as const;

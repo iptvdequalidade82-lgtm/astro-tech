@@ -22,8 +22,9 @@ Roteiro visual (≈29,5 s)
 7. Assinatura: selo, loja, Uruana, "PEÇA PELO WHATSAPP" e o telefone aparecendo dígito a dígito junto com a voz
 
 Imagens:
-- Perfumaria (Listerine, Nivea Milk, Johnson's Baby óleo, Principia) e Saúde (Band-Aid, termômetro digital G-Tech,
-  termômetro infravermelho): fotos enviadas pelo cliente, com o fundo removido.
+- Perfumaria (perfumes Le Male, 1 Million e frasco azul; Nivea Milk, Johnson's Baby óleo, Principia) e
+  Saúde (Listerine, Band-Aid, termômetro digital G-Tech, termômetro infravermelho): fotos enviadas pelo cliente,
+  com o fundo removido.
 - Medicamentos, moto, casa e cofrinho: gerados por IA, sem marca.
 - "Imagens meramente ilustrativas." aparece nas cenas de produto e na assinatura.
 - Nenhum medicamento de marca aparece, por isso não é preciso o aviso da ANVISA ("Se persistirem os sintomas...").

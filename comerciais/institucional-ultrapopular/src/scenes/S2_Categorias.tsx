@@ -26,10 +26,13 @@ export const S2_Categorias: React.FC<{a: number; out: number}> = ({a, out}) => {
     {
       key: 'perf',
       group: [
-        {img: 'enxaguante', h: 540, dx: -255, base: CY + 300, rot: -4},
-        {img: 'serum', h: 410, dx: 335, base: CY + 300, rot: 5},
-        {img: 'oleo-bebe', h: 470, dx: 180, base: CY + 305, rot: 3},
-        {img: 'hidratante', h: 640, dx: -20, base: CY + 315},
+        // fundo (mais alto e menor) → frente
+        {img: 'serum', h: 300, dx: -400, base: CY + 250, rot: -4},
+        {img: 'hidratante', h: 470, dx: -120, base: CY + 260},
+        {img: 'oleo-bebe', h: 360, dx: 175, base: CY + 260, rot: 3},
+        {img: 'perfume-preto', h: 430, dx: -285, base: CY + 320, rot: -3},
+        {img: 'perfume-dourado', h: 450, dx: 35, base: CY + 330},
+        {img: 'perfume-azul', h: 330, dx: 340, base: CY + 320, rot: 3},
       ],
       cue: s(T.perfumaria),
       label: 'PERFUMARIA',
@@ -38,9 +41,10 @@ export const S2_Categorias: React.FC<{a: number; out: number}> = ({a, out}) => {
     {
       key: 'saude',
       group: [
-        {img: 'curativo', h: 430, dx: -210, base: CY + 290, rot: -6},
-        {img: 'termometro-infravermelho', h: 600, dx: 195, base: CY + 305, rot: 4},
-        {img: 'termometro-digital', h: 470, dx: -45, base: CY + 335},
+        {img: 'enxaguante', h: 520, dx: -325, base: CY + 275, rot: -3},
+        {img: 'curativo', h: 370, dx: -35, base: CY + 290, rot: -2},
+        {img: 'termometro-infravermelho', h: 540, dx: 280, base: CY + 300, rot: 4},
+        {img: 'termometro-digital', h: 450, dx: 10, base: CY + 340},
       ],
       cue: s(T.saude),
       label: 'SAÚDE',
@@ -83,7 +87,7 @@ export const S2_Categorias: React.FC<{a: number; out: number}> = ({a, out}) => {
               {it.group.map((p, k) => {
                 const meta = (IMG as Record<string, {w: number; h: number}>)[p.img];
                 const w = (p.h * meta.w) / meta.h;
-                const e = pop(f, t0 + k * 4);
+                const e = pop(f, t0 + k * (it.group.length > 4 ? 3 : 4));
                 const bob = Math.sin((f - it.cue) / 24 + k * 1.3) * 6;
                 return (
                   <div key={p.img} style={{position: 'absolute', left: px + p.dx - w / 2, top: p.base - p.h + float * 0.4 + bob + (1 - e) * 90, width: w, height: p.h, opacity: Math.min(1, e * 4), transform: `rotate(${(p.rot ?? 0) + (1 - e) * 8}deg) scale(${lerp(0.55, 1, e)})`, transformOrigin: '50% 100%'}}>
