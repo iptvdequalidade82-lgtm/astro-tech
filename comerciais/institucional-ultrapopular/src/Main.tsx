@@ -8,7 +8,6 @@ import {S4_Entrega} from './scenes/S4_Entrega';
 import {S5_Economia} from './scenes/S5_Economia';
 import {S6_VenhaSer} from './scenes/S6_VenhaSer';
 import {S7_Contato} from './scenes/S7_Contato';
-import {Aviso} from './components/Extra';
 
 /** Cortes (frames globais). Cada cena recebe o frame global (cues absolutos). */
 export const CUT = {
@@ -52,9 +51,6 @@ export const Main: React.FC = () => {
         <S7_Contato a={CUT.s7 + 4} />
       </Win>
       {/* aviso enquanto os produtos aparecem */}
-      <Win from={s(T.medicamentos) - 16} to={CUT.s3 + 4}>
-        <AvisoLayer start={s(T.medicamentos) - 16} end={CUT.s3 + 4} med />
-      </Win>
 
       {/* áudio: só a locução (sem trilha e sem efeitos sonoros, a pedido do cliente) */}
       <Sequence from={vozIn} layout="none">
@@ -66,9 +62,4 @@ export const Main: React.FC = () => {
       </Sequence>
     </AbsoluteFill>
   );
-};
-
-const AvisoLayer: React.FC<{start: number; end: number; med?: boolean}> = ({start, end, med}) => {
-  const f = useCurrentFrame();
-  return <Aviso f={f} start={start} end={end} med={med} />;
 };

@@ -3,13 +3,13 @@ import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
 import {C, FONT, INFO, s, T} from '../config';
 import {clamp01, EASE, lerp, pop, prog, settle} from '../lib/motion';
 import {Pill, RedStage} from '../components/Decor';
-import {Aviso, PinIcon, WhatsIcon} from '../components/Extra';
+import {PinIcon, WhatsIcon} from '../components/Extra';
 
 /**
  * CENA 07 — Assinatura: selo, loja, cidade e o WhatsApp.
- * O telefone NÃO é narrado (pedido do cliente). A locutora chama "Compre pelo nosso WhatsApp!" e o telefone
- * entra inteiro na palavra "WhatsApp", ficando em destaque até o fim.
- * Depois, o selo "ENTREGAMOS EM CASA" fecha a ideia da peça.
+ * O telefone NÃO é narrado (pedido do cliente). A locutora chama "Compre pelo nosso WhatsApp! Entregamos na sua casa!":
+ * o telefone entra na palavra "WhatsApp" e o selo "ENTREGAMOS NA SUA CASA" na palavra "Entregamos".
+ * Sem textos legais no rodapé (pedido do cliente).
  */
 const LOGO = 'brand/logo-ultra-popular-uruana.png';
 
@@ -21,9 +21,9 @@ export const S7_Contato: React.FC<{a: number}> = ({a}) => {
   const loja = settle(f, a + 8, 140);
   const zapTxt = pop(f, s(T.whats) + 2, {stiffness: 170}); // "Compre pelo nosso WhatsApp"
   const zap = pop(f, s(T.whats + 0.96) - 6, {stiffness: 170}); // telefone, na palavra "WhatsApp"
-  const ent = pop(f, s(T.whats + 1.9) + 6, {stiffness: 170});
+  const ent = pop(f, s(T.whats + 1.84) - 6, {stiffness: 170}); // na palavra "Entregamos"
   const push = prog(f, a, a + 600, (x) => x);
-  const pulse = f > s(T.whats + 2) ? 1 + 0.018 * Math.sin((f - s(T.whats + 2)) / 9) : 1;
+  const pulse = f > s(T.whats + 3.8) ? 1 + 0.018 * Math.sin((f - s(T.whats + 3.8)) / 9) : 1;
 
   return (
     <AbsoluteFill style={{opacity: inn}}>
@@ -60,12 +60,11 @@ export const S7_Contato: React.FC<{a: number}> = ({a}) => {
           <div style={{opacity: clamp01(ent * 2), transform: `translateY(${(1 - ent) * 30}px) scale(${lerp(0.85, 1, ent)}) rotate(-2deg)`}}>
             <Pill size={70} tone="yellow" style={{gap: 22, paddingLeft: 26}}>
               <Img src={staticFile('img/moto.png')} style={{height: 80, width: 80 * (970 / 697), filter: 'drop-shadow(0 4px 4px rgba(90,20,0,0.35))'}} />
-              ENTREGAMOS EM CASA
+              ENTREGAMOS NA SUA CASA
             </Pill>
           </div>
         </div>
       </AbsoluteFill>
-      <Aviso f={f} start={a + 16} med />
     </AbsoluteFill>
   );
 };
