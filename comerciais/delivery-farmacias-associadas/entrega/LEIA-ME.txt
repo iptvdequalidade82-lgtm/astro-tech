@@ -1,0 +1,31 @@
+FARMÁCIAS ASSOCIADAS — Reel de delivery "Guarda a chave"
+=========================================================
+Arquivo: farmacias-associadas-delivery.mp4
+1080×1920 (9:16), 60 fps, H.264 + AAC 48 kHz, 19,2 s, áudio a -15 LUFS integrado / pico -1,2 dBFS.
+preview-leve.mp4 = mesma peça em 540×960 para mandar no WhatsApp.
+
+Locução: voz Márcio (escolhida), texto oficial na íntegra:
+"Precisou de farmácia? Pode guardar a chave, amigo! Nas Farmácias Associadas, você pede sem sair de casa
+e, em 15 minutinhos, seu pedido já tá na sua porta. Peça agora e conte com a entrega mais rápida da cidade.
+Farmácias Associadas. Aqui você tem amigos."
+
+Roteiro visual
+ 0,0–3,7 s  Chaveiro cai e balança no laranja → painel verde, a chave voa para o gancho, mascote aponta.
+ 3,7–7,2 s  Íris abre do gancho; logo se monta; celular 3D com a conversa (envia em "pede"); "SEM SAIR DE CASA."
+ 7,2–8,2 s  A tela vira o cronômetro com o símbolo no eixo; conta até 15 no "quinze"; "MINUTINHOS".
+ 8,2–10,3 s Mascote de moto atravessa a cidade (parallax); chicote até a porta; "NA SUA PORTA."
+10,3–13,6 s "PEÇA AGORA" + botão WhatsApp (66) 9607-1878; "A ENTREGA MAIS RÁPIDA DA CIDADE."
+13,6–19,2 s Assinatura no verde institucional: logo oficial em vetor (versão branca + símbolo laranja),
+            slogan original do manual, os dois mascotes e o WhatsApp.
+
+Marca: logo e slogan extraídos em vetor do Guia de Uso da Marca (p. 19), sem redesenho.
+Fonte Museo não disponível: títulos em Archivo itálico (OFL), interface do celular em Inter.
+Trilha: música institucional "Validade FEV 2027", em versão de fundo (canal lateral, que tira
+a maior parte da voz cantada), baixa sob a locução e subindo no fechamento.
+Sem efeitos sonoros (nenhum pacote de SFX enviado para este projeto).
+
+PONTOS PARA O CLIENTE CONFIRMAR
+- WhatsApp: no print veio 55 66 9607-1878 (8 dígitos). Celular normalmente tem o 9 na frente:
+  (66) 99607-1878. Confirmar qual aparece no vídeo.
+- "15 minutinhos" e "a entrega mais rápida da cidade" são promessas do roteiro oficial. A segunda é
+  comparativa (CONAR pede comprovação). Mantidas como enviadas.

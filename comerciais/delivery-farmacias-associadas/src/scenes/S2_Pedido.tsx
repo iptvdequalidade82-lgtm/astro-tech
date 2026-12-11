@@ -181,6 +181,6 @@ export const S2_Pedido: React.FC<{f: number}> = ({f}) => {
   );
 };
 
-const HOOKX = 780;
-const HOOKY = 900;
+const HOOKX = 810;
+const HOOKY = 980;
 void SCREEN;

@@ -12,7 +12,7 @@ import {FlowImg, Line, Mascote} from '../components/Kit';
  */
 
 const KEY = {w: 380, h: 747, px: 0.426}; // chaveiro-a.png (731×1437); pivô = topo da argola
-const HOOK = {x: 780, y: 900, w: 300, h: 424, cx: 0.68, cy: 0.84}; // gancho.png (529×747); (cx,cy) = fundo da curva do gancho
+const HOOK = {x: 810, y: 980, w: 300, h: 424, cx: 0.68, cy: 0.84}; // gancho.png (529×747); (cx,cy) = fundo da curva do gancho
 
 export const S1_Chave: React.FC<{f: number}> = ({f}) => {
   const tPode = W('Pode');
@@ -46,16 +46,6 @@ export const S1_Chave: React.FC<{f: number}> = ({f}) => {
     <AbsoluteFill style={{background: C.orange, overflow: 'hidden'}}>
       {/* textura sutil: halo claro atrás do chaveiro */}
       <div style={{position: 'absolute', left: -200, top: 260, width: 1200, height: 1200, borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,190,140,0.45) 0%, rgba(242,92,25,0) 65%)'}} />
-
-      {/* --- texto da pergunta --- */}
-      <div style={{position: 'absolute', left: 84, top: 250}}>
-        <Line f={f} at={2} out={tPode - 8} size={150} align="left" stretch={112}>
-          PRECISOU
-        </Line>
-        <Line f={f} at={W('farmacia') - 12} out={tPode - 6} size={120} align="left" stretch={96} color={C.white}>
-          DE FARMÁCIA?
-        </Line>
-      </div>
 
       {/* --- painel verde (entra em "Pode") --- */}
       <div style={{position: 'absolute', top: 0, bottom: 0, left: `${(1 - prog(f, tPode - 9, tPode + 12, EASE.inOut)) * 110}%`, width: '110%', background: C.orangeDeep}} />
@@ -109,6 +99,16 @@ export const S1_Chave: React.FC<{f: number}> = ({f}) => {
         }}
       >
         <FlowImg file={FLOW.chaveiro} label="FLOW 1 · chaveiro" />
+      </div>
+
+      {/* --- texto da pergunta (por cima do chaveiro que cai) --- */}
+      <div style={{position: 'absolute', left: 84, top: 250, opacity: f < W('Pode') + 6 ? 1 : 0}}>
+        <Line f={f} at={2} out={tPode - 8} size={150} align="left" stretch={112}>
+          PRECISOU
+        </Line>
+        <Line f={f} at={W('farmacia') - 12} out={tPode - 6} size={120} align="left" stretch={96} color={C.white}>
+          DE FARMÁCIA?
+        </Line>
       </div>
 
       {/* --- mascote aponta para o gancho --- */}
