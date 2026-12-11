@@ -3,13 +3,15 @@ SAUDFARMA PRIME / FARMÁCIA DO RODRIGO — Reel "Doze do doze" (Ibaiti)
 saudfarma-doze-do-doze.mp4  -> arquivo para postar (1080x1920, 60 fps, H.264 + AAC, 20,3 s, -14 LUFS)
 preview-leve.mp4             -> versão leve só para aprovar no celular
 
-Versão 2 (motion refeito após o retorno "motion muito comum"). A v1 está em v1-saudfarma-doze-do-doze.mp4 e o código em versoes/v1.
-Linguagem v2: tudo "vira" como folha de calendário ou placa de painel (letras e números), câmera 3D virtual,
-motion blur real nos movimentos rápidos, rebobinar de verdade (a cena toca de trás pra frente),
-roleta 3D com as fotos que trava no perfume, a foto vira e o verso é a folha do dia 12, a tinta da caneta vira o fundo final.
+Versão 3 — no modelo da Mult Farma (o comercial feito em cima da referência do iFood), como pedido.
+Estúdio limpo branco/vermelho, letras chegando cada uma por uma trajetória, produtos recortados das fotos da loja
+flutuando com sombra e reflexo, palavra gigante em duas camadas, ponto vermelho que quica e explode virando o fundo,
+troca de cenário com o produto passando rente à câmera.
+Versões anteriores guardadas: v1-saudfarma-doze-do-doze.mp4 e v2-saudfarma-doze-do-doze.mp4 (código em versoes/v1 e versoes/v2).
+Recortes dos produtos (fundo removido): assets/recortes/.
 
-Conceito: "Rebobina pro dia 12". O calendário passa do dia 12, cai no 13 ("já é tarde"),
-a fita rebobina e volta para o 12.
+Conceito: o calendário vira para o 13 ("já é tarde"); o ponto da exclamação cai, quica,
+bate no calendário e a folha volta para o 12.
 Locução: Gabriel, com o texto do roteiro sem alteração. Na tela entram só frases do roteiro.
 
 O que NÃO entrou, e por quê:
@@ -19,5 +21,6 @@ O que NÃO entrou, e por quê:
 - Preço, desconto e condição: não aparecem (não estão no roteiro).
 - Endereço: retirado, como pedido.
 - Fotos: o batom/labial Nivea saiu porque as embalagens têm etiqueta de preço (17,99 / 16,99).
-  A Fino saiu porque o fundo da foto é um escritório. A imagem da Intimus (foto de catálogo) não foi usada.
-  Nas demais fotos o fundo da gôndola foi desfocado para nenhuma etiqueta de preço ficar legível.
+  A imagem da Intimus (foto de catálogo) não foi usada.
+  Os produtos foram recortados das fotos (fundo removido), então nenhuma etiqueta de gôndola aparece.
+  A Fino voltou: o recorte separou o pote do fundo de escritório.
