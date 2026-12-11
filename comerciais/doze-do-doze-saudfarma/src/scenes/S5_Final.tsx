@@ -1,91 +1,132 @@
 import React from 'react';
 import {AbsoluteFill} from 'remotion';
-import {C, SANS, SERIF, W} from '../config';
-import {EASE, lerp, pop, prog} from '../lib/motion';
-import {CalPage, Txt} from '../components/Kit';
+import {C, N0, s, SANS, SERIF, W} from '../config';
+import {EASE, lerp, prog} from '../lib/motion';
+import {FlapTile, FlipText} from '../components/Kit2';
 
 /**
- * CENA 5 — "passe na Farmácia do Rodrigo e aproveite. É só nesse dia!"
- * Vermelho cheio. Nome da farmácia em serifa grande. No "É só nesse dia!" a frase bate na tela,
- * uma folha 13 tenta entrar pela direita e é jogada para fora. Fecha com 12.12 e as duas marcas por escrito.
+ * CENA 5 (v2) — "passe na Farmácia do Rodrigo e aproveite. É só nesse dia!"
+ * Layout editorial alinhado à esquerda sobre o vermelho que veio da tinta.
+ * "É / SÓ / NESSE / DIA!": uma palavra por tela, batendo no tempo de cada sílaba, fundo alternando.
+ * Fecha no painel 12.12: a última placa tenta virar para 3 e volta para o 2.
  */
+const BG_A = `radial-gradient(110% 70% at 50% 42%, ${C.red} 0%, ${C.redDeep} 78%, #4E0613 100%)`;
+const BG_B = `radial-gradient(110% 70% at 50% 42%, ${C.wine2} 0%, ${C.wine} 70%, #1E0207 100%)`;
+
+const TW = 168;
+const TH = 248;
+const FS = 212;
+const GAP = 10;
+const DOT = 70;
+const TOTAL = TW * 4 + GAP * 2 + DOT;
+const X0 = (1080 - TOTAL) / 2;
+const BY = 760;
+const TX = [X0, X0 + TW + GAP, X0 + TW * 2 + GAP + DOT, X0 + TW * 3 + GAP * 2 + DOT];
+
 export const S5_Final: React.FC<{f: number}> = ({f}) => {
   const tP = W('passe');
   const tF = W('Farmacia');
   const tR = W('Rodrigo');
   const tAp = W('aproveite');
   const tE = W('E');
+  const tSo = W('so');
+  const tNe = s(N0 + 17.82);
   const tDia = W('dia');
   const tFim = W('fim');
+  const tLock = tFim - 6;
 
-  const out1 = prog(f, tE - 8, tE + 6, EASE.in);
-  const slam = f >= tE - 2 ? pop(f, tE - 2, {damping: 15, stiffness: 320}) : 0;
-  const slam2 = f >= W('so') ? pop(f, W('so'), {damping: 15, stiffness: 300}) : 0;
-  const shake = f >= W('so') && f < W('so') + 10 ? Math.sin((f - W('so')) * 3) * (10 - (f - W('so'))) * 1.5 : 0;
+  const words = [
+    {t: tE - 3, txt: 'É', font: SERIF, size: 860, w: 900, italic: false, stretch: 100, color: C.cream, bg: BG_A},
+    {t: tSo - 3, txt: 'SÓ', font: SANS, size: 700, w: 800, italic: false, stretch: 75, color: C.goldLight, bg: BG_B},
+    {t: tNe - 3, txt: 'NESSE', font: SANS, size: 330, w: 800, italic: false, stretch: 75, color: C.cream, bg: BG_A},
+    {t: tDia - 3, txt: 'DIA!', font: SERIF, size: 450, w: 900, italic: true, stretch: 100, color: C.goldLight, bg: BG_B},
+  ];
+  let wi = -1;
+  for (let i = 0; i < words.length; i++) if (f >= words[i].t) wi = i;
+  const inSlam = wi >= 0 && f < tLock + 10;
+  const cur = wi >= 0 ? words[wi] : null;
+  const sk = cur ? prog(f, cur.t, cur.t + 8, EASE.out) : 0;
+  const shake = cur && f < cur.t + 10 ? Math.sin((f - cur.t) * 3.3) * (10 - (f - cur.t)) * 2 : 0;
+  const shrink = prog(f, tLock, tLock + 12, EASE.in);
 
-  // folha 13 espiando e sendo jogada fora
-  const peek = prog(f, tE + 10, tE + 30, EASE.out);
-  const kick = prog(f, tDia - 2, tDia + 26, EASE.in);
-  const p13x = lerp(1180, 870, peek) + kick * 700;
-  const p13r = lerp(18, 8, peek) + kick * 120;
-  const p13y = 1460 - kick * 500;
+  const cam = prog(f, tP - 10, tE, EASE.soft);
+  const lock = f >= tLock;
+  const bg = lock ? BG_A : inSlam && cur ? cur.bg : BG_A;
 
-  const sig = prog(f, tFim - 6, tFim + 20, EASE.out);
-  const num = f >= tDia + 6 ? pop(f, tDia + 6, {damping: 12, stiffness: 200}) : 0;
+  // painel final
+  const rif = (start: number, end: number, final: string, from: number) => {
+    const seq: string[] = [''];
+    const times: number[] = [];
+    for (let i = 0; i < 4; i++) {
+      seq.push(String((from + i * 3) % 10));
+      times.push(start + i * 3);
+    }
+    seq.push(final);
+    times.push(end);
+    return {seq, times};
+  };
+  const A = rif(tLock + 2, tLock + 14, '1', 2);
+  const B = rif(tLock + 4, tLock + 17, '2', 5);
+  const Cc = rif(tLock + 6, tLock + 20, '1', 8);
+  const D = rif(tLock + 8, tLock + 23, '2', 4);
+  const gag0 = tFim + 34;
+  const gk = prog(f, gag0, gag0 + 26, (x) => x);
+  const qFake = 0.42 * Math.sin(Math.min(1, gk) * Math.PI);
+  const gagShake = gk > 0.5 && gk < 1 ? Math.sin(f * 2.4) * 3 : 0;
+  const dot = prog(f, tLock + 22, tLock + 32, EASE.out);
+  const sig = prog(f, tLock + 18, tLock + 40, EASE.out);
 
   return (
-    <AbsoluteFill style={{overflow: 'hidden', background: `radial-gradient(110% 70% at 50% 40%, ${C.red} 0%, ${C.redDeep} 80%, #5A0716 100%)`}}>
-      <div style={{position: 'absolute', left: 540, top: 960, width: 2600, height: 2600, marginLeft: -1300, marginTop: -1300, opacity: 0.1, transform: `rotate(${-f * 0.12}deg)`, background: `repeating-conic-gradient(${C.goldLight} 0deg 4deg, transparent 4deg 18deg)`, maskImage: 'radial-gradient(circle, #000 0%, transparent 55%)', WebkitMaskImage: 'radial-gradient(circle, #000 0%, transparent 55%)'}} />
-
-      {/* bloco 1: passe na Farmácia do Rodrigo e aproveite */}
-      <div style={{position: 'absolute', left: 0, right: 0, top: 560, transform: `translateY(${-out1 * 260}px)`, opacity: 1 - out1}}>
-        <Txt f={f} at={tP - 4} size={64} font="sans" weight={700} track={0.24} color={C.goldLight}>
-          PASSE NA
-        </Txt>
-        <div style={{height: 26}} />
-        <Txt f={f} at={tF - 6} size={168} weight={900}>
-          Farmácia
-        </Txt>
-        <div style={{height: 6}} />
-        <Txt f={f} at={tR - 8} size={150} italic weight={700}>
-          do Rodrigo
-        </Txt>
-        <div style={{height: 70}} />
-        <Txt f={f} at={tAp - 6} size={92} italic weight={600} color={C.goldLight}>
-          e aproveite.
-        </Txt>
-      </div>
-
-      {/* bloco 2: É só nesse dia! */}
-      {slam > 0 && (
-        <div style={{position: 'absolute', left: 0, right: 0, top: 420, transform: `translateX(${shake}px)`}}>
-          <div style={{textAlign: 'center', fontFamily: SANS, fontWeight: 800, fontStretch: '80%', fontSize: 120, letterSpacing: '0.04em', color: C.goldLight, transform: `scale(${lerp(2.2, 1, slam)})`, opacity: Math.min(1, slam * 2)}}>É SÓ</div>
-          <div style={{textAlign: 'center', fontFamily: SERIF, fontStyle: 'italic', fontWeight: 900, fontSize: 176, letterSpacing: '-0.03em', lineHeight: 1.05, color: C.cream, fontVariationSettings: '"SOFT" 100, "WONK" 1, "opsz" 144', transform: `scale(${lerp(2.4, 1, slam2)})`, opacity: Math.min(1, slam2 * 2), marginTop: 6, whiteSpace: 'nowrap'}}>
-            nesse dia!
+    <AbsoluteFill style={{overflow: 'hidden', background: bg}}>
+      {/* bloco editorial */}
+      {f < tE && (
+        <div style={{position: 'absolute', inset: 0, transformOrigin: '300px 900px', transform: `rotate(${lerp(-2.5, 0, cam)}deg) scale(${lerp(1.06, 1, cam)})`}}>
+          <div style={{position: 'absolute', left: 92, top: 470}}>
+            <FlipText f={f} at={tP - 6} text="PASSE NA" size={64} font="sans" weight={700} track={0.26} color={C.goldLight} align="left" stagger={2} />
+          </div>
+          <div style={{position: 'absolute', left: 78, top: 560}}>
+            <FlipText f={f} at={tF - 8} text="Farmácia" size={212} weight={900} align="left" stagger={1.6} />
+          </div>
+          <div style={{position: 'absolute', left: 150, top: 790}}>
+            <FlipText f={f} at={tR - 10} text="do Rodrigo" size={168} italic weight={700} align="left" stagger={1.5} />
+          </div>
+          <div style={{position: 'absolute', left: 150, top: 1050}}>
+            <FlipText f={f} at={tAp - 8} text="e aproveite." size={100} italic weight={600} color={C.goldLight} align="left" stagger={1.5} />
           </div>
         </div>
       )}
 
-      {/* 12.12 */}
-      {num > 0 && (
-        <div style={{position: 'absolute', left: 0, right: 0, top: 850, textAlign: 'center', fontFamily: SERIF, fontWeight: 900, fontStyle: 'italic', fontSize: 300, letterSpacing: '-0.055em', lineHeight: 1, color: C.goldLight, fontVariationSettings: '"SOFT" 100, "WONK" 1, "opsz" 144', transform: `scale(${num})`, textShadow: '0 14px 30px rgba(40,0,8,0.45)'}}>
-          12.12
+      {/* uma palavra por tela */}
+      {inSlam && cur && (
+        <div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `translate(${shake}px, ${lerp(0, -560, shrink)}px) scale(${lerp(1.9, 1, sk) * lerp(1, 0.2, shrink)})`, opacity: 1 - shrink}}>
+          <div style={{fontFamily: cur.font, fontWeight: cur.w, fontStyle: cur.italic ? 'italic' : 'normal', fontStretch: `${cur.stretch}%`, fontSize: cur.size, lineHeight: 1, letterSpacing: cur.font === SANS ? '0.01em' : '-0.04em', color: cur.color, whiteSpace: 'nowrap', fontVariationSettings: cur.font === SERIF ? '"SOFT" 100, "WONK" 1, "opsz" 144' : undefined, marginTop: -60}}>
+            {cur.txt}
+          </div>
         </div>
       )}
 
-      {/* folha 13 */}
-      {peek > 0 && kick < 1 && (
-        <div style={{position: 'absolute', left: p13x, top: p13y, width: 700, height: 820, transform: `scale(0.42) rotate(${p13r}deg)`, transformOrigin: '0 0'}}>
-          <CalPage n={13} style={{left: 0, top: 0, boxShadow: '0 30px 50px rgba(0,0,0,0.4)'}} />
+      {/* fechamento */}
+      {lock && (
+        <div style={{position: 'absolute', inset: 0, transform: `translateX(${gagShake}px)`}}>
+          <div style={{position: 'absolute', left: 0, right: 0, top: 470}}>
+            <FlipText f={f} at={tLock + 4} text="É só nesse dia!" size={118} italic weight={900} stagger={1.3} />
+          </div>
+          <FlapTile f={f} {...A} w={TW} h={TH} size={FS} style={{left: TX[0], top: BY}} />
+          <FlapTile f={f} {...B} w={TW} h={TH} size={FS} style={{left: TX[1], top: BY}} />
+          <FlapTile f={f} {...Cc} w={TW} h={TH} size={FS} style={{left: TX[2], top: BY}} />
+          {f < gag0 ? (
+            <FlapTile f={f} {...D} w={TW} h={TH} size={FS} style={{left: TX[3], top: BY}} />
+          ) : (
+            <FlapTile f={1000 + 7 * qFake} seq={['2', '3']} times={[1000]} d={7} w={TW} h={TH} size={FS} style={{left: TX[3], top: BY}} />
+          )}
+          <div style={{position: 'absolute', left: X0 + TW * 2 + GAP + DOT / 2 - 21, top: BY + TH - 58, width: 42, height: 42, borderRadius: 21, background: `radial-gradient(circle at 35% 30%, ${C.goldLight}, ${C.gold} 60%, #8C6A2A)`, transform: `scale(${dot})`, boxShadow: '0 8px 14px rgba(0,0,0,0.45)'}} />
+          <div style={{position: 'absolute', left: 0, right: 0, top: BY + TH + 110, textAlign: 'center', opacity: sig, transform: `translateY(${(1 - sig) * 30}px)`}}>
+            <div style={{margin: '0 auto', width: 440 * sig, height: 4, borderRadius: 2, background: C.gold}} />
+            <div style={{marginTop: 40, fontFamily: SANS, fontWeight: 700, fontSize: 58, letterSpacing: '0.16em', marginRight: '-0.16em', color: C.cream}}>FARMÁCIA DO RODRIGO</div>
+            <div style={{marginTop: 18, fontFamily: SANS, fontWeight: 600, fontSize: 44, letterSpacing: '0.3em', marginRight: '-0.3em', color: C.goldLight}}>SAUDFARMA PRIME</div>
+          </div>
         </div>
       )}
-
-      {/* assinatura */}
-      <div style={{position: 'absolute', left: 0, right: 0, top: 1270, textAlign: 'center', opacity: sig, transform: `translateY(${(1 - sig) * 40}px)`}}>
-        <div style={{margin: '0 auto', width: 420 * sig, height: 4, borderRadius: 2, background: C.gold}} />
-        <div style={{marginTop: 40, fontFamily: SANS, fontWeight: 700, fontSize: 58, letterSpacing: '0.16em', marginRight: '-0.16em', color: C.cream}}>FARMÁCIA DO RODRIGO</div>
-        <div style={{marginTop: 18, fontFamily: SANS, fontWeight: 600, fontSize: 44, letterSpacing: '0.3em', marginRight: '-0.3em', color: C.goldLight}}>SAUDFARMA PRIME</div>
-      </div>
     </AbsoluteFill>
   );
 };
