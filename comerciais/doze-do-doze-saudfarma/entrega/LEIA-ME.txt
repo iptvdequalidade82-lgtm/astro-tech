@@ -1,0 +1,18 @@
+SAUDFARMA PRIME / FARMÁCIA DO RODRIGO — Reel "Doze do doze" (Ibaiti)
+
+saudfarma-doze-do-doze.mp4  -> arquivo para postar (1080x1920, 60 fps, H.264 + AAC, 20,3 s, -14 LUFS)
+preview-leve.mp4             -> versão leve só para aprovar no celular
+
+Conceito: "Rebobina pro dia 12". O calendário passa do dia 12, cai no 13 ("já é tarde"),
+a fita rebobina e volta para o 12.
+Locução: Gabriel, com o texto do roteiro sem alteração. Na tela entram só frases do roteiro.
+
+O que NÃO entrou, e por quê:
+- Logo: nenhum arquivo foi enviado. Os nomes "SaudFarma Prime" e "Farmácia do Rodrigo" estão escritos na tipografia da peça.
+  Se mandar o logo (PNG transparente ou PDF/SVG), entra no fechamento.
+- Trilha e efeitos sonoros: nenhum pacote foi enviado para este vídeo. Vai só com a voz.
+- Preço, desconto e condição: não aparecem (não estão no roteiro).
+- Endereço: retirado, como pedido.
+- Fotos: o batom/labial Nivea saiu porque as embalagens têm etiqueta de preço (17,99 / 16,99).
+  A Fino saiu porque o fundo da foto é um escritório. A imagem da Intimus (foto de catálogo) não foi usada.
+  Nas demais fotos o fundo da gôndola foi desfocado para nenhuma etiqueta de preço ficar legível.
