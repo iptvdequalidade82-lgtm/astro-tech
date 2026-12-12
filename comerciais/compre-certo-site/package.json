@@ -1,0 +1,6 @@
+{
+  "name": "compre-certo-site",
+  "private": true,
+  "description": "Reel 'Vem aí o site' — Compre Certo Santa Mônica (Uberlândia). Remotion; node_modules compartilhado com ../mult-farma (symlink).",
+  "scripts": {"studio": "remotion studio src/index.ts", "render": "remotion render src/index.ts SiteCompreCerto out/render-bruto.mp4"}
+}

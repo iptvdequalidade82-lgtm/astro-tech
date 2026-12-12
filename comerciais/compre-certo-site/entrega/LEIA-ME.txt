@@ -1,0 +1,15 @@
+COMPRE CERTO SANTA MÔNICA — Reel "Vem aí o site"
+================================================
+Arquivo final: compre-certo-site.mp4 (1080x1920, 60 fps, H.264 + AAC, ~29 s)
+Prévia leve:   preview-leve.mp4
+
+Locução: voz Márcio (escolhida), texto do roteiro na íntegra.
+Conceito: o "C" do logo é um ícone de carregamento. Ele gira em volta do bairro,
+vira o "carregando" do site, entra no avatar dos Stories e fecha como o logo.
+
+Na tela: só frases do roteiro (nada de preço, endereço ou telefone).
+O "C" foi redesenhado em vetor a partir do logo enviado; o letreiro
+"COMPRE CERTO / SANTA MÔNICA" foi recortado do próprio logo.
+
+Não entrou (não foi enviado): trilha, efeitos sonoros, fotos de produtos,
+endereço/print do site. Com o logo em PNG/vetor, o letreiro fica ainda mais nítido.
