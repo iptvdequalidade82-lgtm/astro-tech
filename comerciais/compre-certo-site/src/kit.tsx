@@ -199,3 +199,54 @@ export const Logotipo: React.FC<{width: number; reveal: number}> = ({width, reve
     <Img src={staticFile('img/logotipo.png')} style={{width, display: 'block'}} />
   </div>
 );
+
+/* ---------- bloco de linhas com ritmo vertical calculado ----------
+ * Todas as linhas centralizadas; espaço entre linhas sempre o mesmo. */
+export type Linha = {
+  text: string;
+  at: number | number[];
+  size: number;
+  heavy?: boolean;
+  color?: string;
+  colors?: Record<number, string>;
+};
+export const GAP_LINHA = 18;
+const alturaLinha = (l: Linha) => (l.heavy === false ? l.size * 1.06 : l.size * 0.96);
+export const alturaBloco = (ls: Linha[]) => ls.reduce((a, l) => a + alturaLinha(l), 0) + GAP_LINHA * (ls.length - 1);
+
+export const Bloco: React.FC<{f: number; linhas: Linha[]; top?: number; cy?: number; out?: number; opacity?: number}> = ({
+  f,
+  linhas,
+  top,
+  cy,
+  out,
+  opacity = 1,
+}) => {
+  const H = alturaBloco(linhas);
+  let y = top ?? (cy ?? 960) - H / 2;
+  return (
+    <div style={{opacity}}>
+      {linhas.map((l, i) => {
+        const h = alturaLinha(l);
+        const t = y;
+        y += h + GAP_LINHA;
+        const heavy = l.heavy !== false;
+        return (
+          <div
+            key={i}
+            style={{
+              position: 'absolute',
+              left: 0,
+              width: 1080,
+              top: t - (heavy ? l.size * 0.02 : l.size * 0.0),
+              // itálico pesado: compensa a inclinação para o centro ótico
+              transform: heavy ? `translateX(${-l.size * 0.025}px)` : undefined,
+            }}
+          >
+            <Words f={f} text={l.text} at={l.at} size={l.size} heavy={heavy} color={l.color ?? C.white} colors={l.colors} out={out} />
+          </div>
+        );
+      })}
+    </div>
+  );
+};

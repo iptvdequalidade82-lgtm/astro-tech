@@ -2,10 +2,9 @@ import React from 'react';
 import {AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {CameraMotionBlur} from '@remotion/motion-blur';
 import {C, HEAVY, N0, s, VOZ_FILE, W} from './config';
-import {CMark, Fundo, Grao, Icone, Logotipo, Words} from './kit';
+import {Bloco, CMark, Fundo, Grao, Icone, Logotipo, Words} from './kit';
 import {EASE, lerp, pop, prog} from './lib/motion';
 
-const abs = (top: number, extra: React.CSSProperties = {}): React.CSSProperties => ({position: 'absolute', left: 0, width: 1080, top, ...extra});
 
 /* =====================================================================
  * O "C" herói: atravessa o vídeo inteiro. Começa como fundo, vira o
@@ -16,17 +15,17 @@ const heroKeys = (): KF[] => [
   [W('sabe') - 12, 1010, 980, 1720, 0],
   [W('sabe') + 22, 990, 960, 1660, 0.17],
   [W('No') - 26, 960, 940, 1600, 0.17],
-  [W('No') + 10, 540, 740, 560, 1],
-  [W('Vem') - 12, 540, 740, 560, 1],
-  [W('Vem') + 16, 540, 410, 330, 1],
-  [W('Voce') - 10, 540, 410, 330, 1],
-  [W('Voce') + 18, 540, 300, 190, 1],
-  [W('Fique') - 14, 540, 300, 190, 1],
-  [W('Fique') + 16, 540, 690, 290, 1],
-  [W('Voce3') - 10, 540, 690, 290, 1],
-  [W('Voce3') + 18, 540, 470, 200, 1],
-  [W('fim') - 6, 540, 470, 200, 1],
-  [W('fim') + 26, 540, 760, 500, 1],
+  [W('No') + 10, 540, 747, 520, 1],
+  [W('Vem') - 12, 540, 747, 520, 1],
+  [W('Vem') + 16, 540, 636, 300, 1],
+  [W('Voce') - 10, 540, 636, 300, 1],
+  [W('Voce') + 18, 540, 320, 170, 1],
+  [W('Fique') - 14, 540, 320, 170, 1],
+  [W('Fique') + 16, 540, 655, 280, 1],
+  [W('Voce3') - 10, 540, 655, 280, 1],
+  [W('Voce3') + 18, 540, 598, 200, 1],
+  [W('fim') - 6, 540, 598, 200, 1],
+  [W('fim') + 26, 540, 720, 500, 1],
 ];
 
 const hero = (f: number) => {
@@ -146,7 +145,7 @@ const Avatar: React.FC<{f: number}> = ({f}) => {
 /* =====================================================================
  * A — "Ô, vizinho de Santa Mônica": o anel verde orbita o nome do bairro
  * ===================================================================== */
-const CY = 1075;
+const CY = 1110;
 const Orbita: React.FC<{f: number; half: 'back' | 'front'}> = ({f, half}) => {
   const tX = W('sabe') - 16;
   if (f > tX + 26) return null;
@@ -177,15 +176,15 @@ const CenaA: React.FC<{f: number}> = ({f}) => {
   const k = prog(f, tX, tX + 22, EASE.in);
   return (
     <AbsoluteFill style={{transform: `translateY(${-k * 260}px) scale(${1 + k * 0.15})`, opacity: 1 - k, filter: k > 0.02 ? `blur(${k * 14}px)` : undefined}}>
-      <div style={abs(560)}>
-        <Words f={f} text="Ô, vizinho de" at={[W('O'), W('vizinho'), W('de')]} size={112} />
-      </div>
-      <div style={abs(690)}>
-        <Words f={f} text="Santa" at={W('Santa')} size={240} color={C.lime} />
-      </div>
-      <div style={abs(975)}>
-        <Words f={f} text="Mônica," at={W('Monica')} size={196} />
-      </div>
+      <Bloco
+        f={f}
+        cy={930}
+        linhas={[
+          {text: 'Ô, vizinho de', at: [W('O'), W('vizinho'), W('de')], size: 112},
+          {text: 'Santa', at: W('Santa'), size: 240, color: C.lime},
+          {text: 'Mônica,', at: W('Monica'), size: 196},
+        ]}
+      />
     </AbsoluteFill>
   );
 };
@@ -197,28 +196,32 @@ const CenaB: React.FC<{f: number}> = ({f}) => {
   const a = W('sabe') - 4;
   const z = W('No') - 22;
   if (f < a || f > z + 30) return null;
-  const scroll = 430 * prog(f, W('que') - 12, W('que') + 20, EASE.inOut) + 140 * prog(f, z, z + 26, EASE.in);
+  const k = prog(f, W('que') - 12, W('que') + 20, EASE.inOut);
+  const scroll = 456 * k + 140 * prog(f, z, z + 26, EASE.in);
   return (
-    <div style={{position: 'absolute', left: 92, top: 560 - scroll, width: 960}}>
-      <div style={{position: 'absolute', top: 0}}>
-        <Words f={f} align="left" heavy={false} text="sabe onde vão" at={[W('sabe'), W('onde'), W('vao')]} size={76} out={z} />
-      </div>
-      <div style={{position: 'absolute', top: 100}}>
-        <Words f={f} align="left" text="aparecer" at={W('aparecer')} size={172} out={z} />
-      </div>
-      <div style={{position: 'absolute', top: 300}}>
-        <Words f={f} align="left" text="as ofertas" at={[W('as'), W('ofertas1')]} size={156} color={C.lime} out={z} />
-      </div>
-      <div style={{position: 'absolute', top: 535}}>
-        <Words f={f} align="left" heavy={false} text="que você só encontra" at={[W('que'), W('voce'), W('so'), W('encontra')]} size={76} out={z} />
-      </div>
-      <div style={{position: 'absolute', top: 635}}>
-        <Words f={f} align="left" text="no delivery" at={[W('no'), W('delivery1')]} size={142} out={z} />
-      </div>
-      <div style={{position: 'absolute', top: 825}}>
-        <Words f={f} align="left" text="da Compre Certo?" at={[W('da'), W('Compre1'), W('Certo1')]} size={92} color={C.lime} out={z} />
-      </div>
-    </div>
+    <AbsoluteFill style={{transform: `translateY(${-scroll}px)`}}>
+      <Bloco
+        f={f}
+        top={694}
+        out={z}
+        opacity={1 - k * 0.6}
+        linhas={[
+          {text: 'sabe onde vão', at: [W('sabe'), W('onde'), W('vao')], size: 76, heavy: false},
+          {text: 'aparecer', at: W('aparecer'), size: 172},
+          {text: 'as ofertas', at: [W('as'), W('ofertas1')], size: 156, color: C.lime},
+        ]}
+      />
+      <Bloco
+        f={f}
+        top={1196}
+        out={z}
+        linhas={[
+          {text: 'que você só encontra', at: [W('que'), W('voce'), W('so'), W('encontra')], size: 76, heavy: false},
+          {text: 'no delivery', at: [W('no'), W('delivery1')], size: 142},
+          {text: 'da Compre Certo?', at: [W('da'), W('Compre1'), W('Certo1')], size: 92, color: C.lime},
+        ]}
+      />
+    </AbsoluteFill>
   );
 };
 
@@ -230,14 +233,15 @@ const CenaC: React.FC<{f: number}> = ({f}) => {
   const z = W('Vem') - 16;
   if (f < a || f > z + 30) return null;
   return (
-    <>
-      <div style={abs(1100)}>
-        <Words f={f} heavy={false} text="No nosso" at={[W('No'), W('nosso')]} size={80} out={z} />
-      </div>
-      <div style={abs(1196)}>
-        <Words f={f} text="novo site!" at={[W('novo'), W('site1')]} size={160} colors={{1: C.lime}} out={z} />
-      </div>
-    </>
+    <Bloco
+      f={f}
+      top={1077}
+      out={z}
+      linhas={[
+        {text: 'No nosso', at: [W('No'), W('nosso')], size: 80, heavy: false},
+        {text: 'novo site!', at: [W('novo'), W('site1')], size: 160, colors: {1: C.lime}},
+      ]}
+    />
   );
 };
 
@@ -248,45 +252,45 @@ const CenaD: React.FC<{f: number}> = ({f}) => {
   const a = W('Vem') - 2;
   const z = W('Voce') - 16;
   if (f < a || f > z + 30) return null;
-  const o1 = W('com') - 20;
-  const o2 = W('para') - 18;
+  const o1 = W('com') - 14;
+  const o2 = W('para') - 14;
+  const TOPD = 856;
   return (
     <>
       {f < o1 + 30 && (
-        <>
-          <div style={abs(660)}>
-            <Words f={f} text="Vem aí" at={[W('Vem'), W('ai')]} size={228} out={o1} />
-          </div>
-          <div style={abs(925)}>
-            <Words f={f} heavy={false} text="o site da" at={[W('o'), W('site2'), W('da2')]} size={84} out={o1} />
-          </div>
-          <div style={abs(1030)}>
-            <Words f={f} text="Compre Certo" at={[W('Compre2'), W('Certo2')]} size={114} color={C.lime} out={o1} />
-          </div>
-        </>
+        <Bloco
+          f={f}
+          top={TOPD}
+          out={o1}
+          linhas={[
+            {text: 'Vem aí', at: [W('Vem'), W('ai')], size: 228},
+            {text: 'o site da', at: [W('o'), W('site2'), W('da2')], size: 84, heavy: false},
+            {text: 'Compre Certo', at: [W('Compre2'), W('Certo2')], size: 114, color: C.lime},
+          ]}
+        />
       )}
       {f >= W('com') - 2 && f < o2 + 30 && (
-        <>
-          <div style={abs(670)}>
-            <Words f={f} heavy={false} text="com" at={W('com')} size={84} out={o2} />
-          </div>
-          <div style={abs(770)}>
-            <Words f={f} text="ofertas" at={W('ofertas2')} size={218} out={o2} />
-          </div>
-          <div style={abs(1010)}>
-            <Words f={f} text="exclusivas" at={W('exclusivas')} size={150} color={C.lime} out={o2} />
-          </div>
-        </>
+        <Bloco
+          f={f}
+          top={TOPD}
+          out={o2}
+          linhas={[
+            {text: 'com', at: W('com'), size: 84, heavy: false},
+            {text: 'ofertas', at: W('ofertas2'), size: 218},
+            {text: 'exclusivas', at: W('exclusivas'), size: 150, color: C.lime},
+          ]}
+        />
       )}
       {f >= W('para') - 2 && (
-        <>
-          <div style={abs(720)}>
-            <Words f={f} heavy={false} text="para todos os nossos" at={[W('para'), W('todos'), W('os'), W('nossos')]} size={78} out={z} />
-          </div>
-          <div style={abs(822)}>
-            <Words f={f} text="clientes." at={W('clientes')} size={188} out={z} />
-          </div>
-        </>
+        <Bloco
+          f={f}
+          top={TOPD}
+          out={z}
+          linhas={[
+            {text: 'para todos os nossos', at: [W('para'), W('todos'), W('os'), W('nossos')], size: 78, heavy: false},
+            {text: 'clientes.', at: W('clientes'), size: 188},
+          ]}
+        />
       )}
     </>
   );
@@ -303,62 +307,65 @@ const CenaE: React.FC<{f: number}> = ({f}) => {
   const s2 = W('pedir') - 14;
   const pg = prog(f, s1, s1 + 20, EASE.inOut) + prog(f, s2, s2 + 20, EASE.inOut);
   const sair = prog(f, z, z + 22, EASE.in);
-  const pag = (i: number, children: React.ReactNode, top = 0) => (
-    <div style={{position: 'absolute', left: i * 1080, top, width: 1080, height: 1920}}>{children}</div>
+  const CYE = 1118;
+  const pag = (i: number, children: React.ReactNode) => (
+    <div style={{position: 'absolute', left: i * 1080, top: 0, width: 1080, height: 1920}}>{children}</div>
   );
   const iconeEm = (nome: 'tag' | 'check' | 'casa', at: number) => (
-    <div style={{position: 'absolute', left: 540 - 150, top: 640, width: 300, height: 300, borderRadius: '50%', background: 'rgba(255,255,255,0.06)', boxShadow: 'inset 0 0 0 3px rgba(141,198,63,0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-      <Icone f={f} at={at} nome={nome} size={170} />
+    <div style={{position: 'absolute', left: 540 - 120, top: 560, width: 240, height: 240, borderRadius: '50%', background: 'rgba(255,255,255,0.06)', boxShadow: 'inset 0 0 0 3px rgba(141,198,63,0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+      <Icone f={f} at={at} nome={nome} size={136} />
     </div>
   );
   return (
     <AbsoluteFill style={{opacity: 1 - sair, transform: `translateY(${-sair * 120}px)`}}>
-      <div style={abs(470)}>
-        <Words f={f} heavy={false} text="Você vai poder" at={[W('Voce'), W('vai'), W('poder')]} size={74} out={z} />
-      </div>
+      <Bloco f={f} top={445} out={z} linhas={[{text: 'Você vai poder', at: [W('Voce'), W('vai'), W('poder')], size: 74, heavy: false}]} />
       <div style={{position: 'absolute', left: -pg * 1080, top: 0, width: 3240, height: 1920}}>
         {pag(
           0,
           <>
             {iconeEm('tag', W('conferir') - 4)}
-            <div style={abs(1010)}>
-              <Words f={f} heavy={false} text="conferir os" at={[W('conferir'), W('os2')]} size={70} />
-            </div>
-            <div style={abs(1100)}>
-              <Words f={f} text="preços especiais" at={[W('precos'), W('especiais')]} size={94} />
-            </div>
-            <div style={abs(1215)}>
-              <Words f={f} text="do delivery" at={[W('do'), W('delivery2')]} size={94} color={C.lime} />
-            </div>
+            <Bloco
+              f={f}
+              cy={CYE}
+              linhas={[
+                {text: 'conferir os', at: [W('conferir'), W('os2')], size: 70, heavy: false},
+                {text: 'preços', at: W('precos'), size: 140},
+                {text: 'especiais', at: W('especiais'), size: 140},
+                {text: 'do delivery', at: [W('do'), W('delivery2')], size: 104, color: C.lime},
+              ]}
+            />
           </>,
         )}
         {pag(
           1,
           <>
             {iconeEm('check', W('escolher') + 2)}
-            <div style={abs(1010)}>
-              <Words f={f} text="escolher" at={W('escolher')} size={176} />
-            </div>
-            <div style={abs(1200)}>
-              <Words f={f} text="o que precisa" at={[W('o2'), W('que2'), W('precisa')]} size={112} color={C.lime} />
-            </div>
+            <Bloco
+              f={f}
+              cy={CYE}
+              linhas={[
+                {text: 'escolher', at: W('escolher'), size: 176},
+                {text: 'o que precisa', at: [W('o2'), W('que2'), W('precisa')], size: 112, color: C.lime},
+              ]}
+            />
           </>,
         )}
         {pag(
           2,
           <>
             {iconeEm('casa', W('pedir') + 2)}
-            <div style={abs(1010)}>
-              <Words f={f} text="pedir sem" at={[W('pedir'), W('sem')]} size={150} />
-            </div>
-            <div style={abs(1185)}>
-              <Words f={f} text="sair de casa." at={[W('sair'), W('de2'), W('casa')]} size={124} color={C.lime} />
-            </div>
+            <Bloco
+              f={f}
+              cy={CYE}
+              linhas={[
+                {text: 'pedir sem', at: [W('pedir'), W('sem')], size: 150},
+                {text: 'sair de casa.', at: [W('sair'), W('de2'), W('casa')], size: 124, color: C.lime},
+              ]}
+            />
           </>,
         )}
       </div>
-      {/* paginação */}
-      <div style={{position: 'absolute', top: 1440, left: 0, width: 1080, display: 'flex', justifyContent: 'center', gap: 16, opacity: prog(f, W('conferir'), W('conferir') + 20)}}>
+      <div style={{position: 'absolute', top: 1430, left: 0, width: 1080, display: 'flex', justifyContent: 'center', gap: 16, opacity: prog(f, W('conferir'), W('conferir') + 20)}}>
         {[0, 1, 2].map((i) => {
           const on = Math.max(0, 1 - Math.abs(pg - i));
           return <div key={i} style={{height: 16, width: 16 + on * 44, borderRadius: 8, background: on > 0.5 ? C.lime : 'rgba(255,255,255,0.3)'}} />;
@@ -376,30 +383,31 @@ const CenaF: React.FC<{f: number}> = ({f}) => {
   const z = W('Voce3') - 14;
   if (f < a || f > z + 30) return null;
   const o1 = W('quando') - 14;
+  const TOPF = 964;
   return (
     <>
       {f < o1 + 30 && (
-        <>
-          <div style={abs(1000)}>
-            <Words f={f} text="Fique de olho" at={[W('Fique'), W('de3'), W('olho')]} size={118} out={o1} />
-          </div>
-          <div style={abs(1150)}>
-            <Words f={f} heavy={false} text="nos nossos" at={[W('nos'), W('nossos2')]} size={78} out={o1} />
-          </div>
-          <div style={abs(1240)}>
-            <Words f={f} text="Stories" at={W('Stories')} size={226} color={C.lime} out={o1} />
-          </div>
-        </>
+        <Bloco
+          f={f}
+          top={TOPF}
+          out={o1}
+          linhas={[
+            {text: 'Fique de olho', at: [W('Fique'), W('de3'), W('olho')], size: 118},
+            {text: 'nos nossos', at: [W('nos'), W('nossos2')], size: 78, heavy: false},
+            {text: 'Stories', at: W('Stories'), size: 226, color: C.lime},
+          ]}
+        />
       )}
       {f >= W('quando') - 2 && (
-        <>
-          <div style={abs(1040)}>
-            <Words f={f} heavy={false} text="quando o site" at={[W('quando'), W('o3'), W('site3')]} size={84} out={z} />
-          </div>
-          <div style={abs(1140)}>
-            <Words f={f} text="entrar no ar." at={[W('entrar'), W('no2'), W('ar')]} size={126} out={z} />
-          </div>
-        </>
+        <Bloco
+          f={f}
+          top={TOPF}
+          out={z}
+          linhas={[
+            {text: 'quando o site', at: [W('quando'), W('o3'), W('site3')], size: 84, heavy: false},
+            {text: 'entrar no ar.', at: [W('entrar'), W('no2'), W('ar')], size: 126},
+          ]}
+        />
       )}
     </>
   );
@@ -417,27 +425,24 @@ const CenaG: React.FC<{f: number}> = ({f}) => {
   return (
     <>
       {f < z + 30 && (
-        <>
-          <div style={abs(745)}>
-            <Words f={f} heavy={false} text="Você não vai" at={[W('Voce3'), W('nao'), W('vai2')]} size={80} out={z} />
-          </div>
-          <div style={abs(840)}>
-            <Words f={f} text="querer perder" at={[W('querer'), W('perder')]} size={116} out={z} />
-          </div>
-          <div style={abs(990)}>
-            <Words f={f} text="as primeiras" at={[W('as2'), W('primeiras')]} size={124} color={C.lime} out={z} />
-          </div>
-          <div style={abs(1125)}>
-            <Words f={f} text="ofertas!" at={W('ofertas3')} size={204} out={z} />
-          </div>
-        </>
+        <Bloco
+          f={f}
+          cy={1119}
+          out={z}
+          linhas={[
+            {text: 'Você não vai', at: [W('Voce3'), W('nao'), W('vai2')], size: 80, heavy: false},
+            {text: 'querer perder', at: [W('querer'), W('perder')], size: 116},
+            {text: 'as primeiras', at: [W('as2'), W('primeiras')], size: 124, color: C.lime},
+            {text: 'ofertas!', at: W('ofertas3'), size: 204},
+          ]}
+        />
       )}
       {f >= tL && (
         <>
-          <div style={{position: 'absolute', left: 540 - 360, top: 1060, opacity: prog(f, tL, tL + 10)}}>
+          <div style={{position: 'absolute', left: 540 - 360, top: 1030, opacity: prog(f, tL, tL + 10)}}>
             <Logotipo width={720} reveal={prog(f, tL, tL + 30, EASE.inOut)} />
           </div>
-          <div style={{position: 'absolute', left: 0, width: 1080, top: 1330, display: 'flex', justifyContent: 'center'}}>
+          <div style={{position: 'absolute', left: 0, width: 1080, top: 1290, display: 'flex', justifyContent: 'center'}}>
             <div
               style={{
                 transform: `scale(${Math.min(1.04, pill)})`,
