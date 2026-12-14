@@ -1,0 +1,6 @@
+{
+  "name": "total-drogarias-sorteio-moto",
+  "private": true,
+  "description": "Reel 'Sorteio da moto 0 km' — Total Drogarias (Acre). Remotion; node_modules compartilhado com ../mult-farma (symlink).",
+  "scripts": {"studio": "remotion studio src/index.ts", "render": "remotion render src/index.ts SorteioMoto out/render-bruto.mp4"}
+}
