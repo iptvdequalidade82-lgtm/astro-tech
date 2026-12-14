@@ -1,7 +1,12 @@
 TOTAL DROGARIAS — Reel "Sorteio da moto 0 km"
 ================================================
+VERSÃO 2 (atual) — revisão visual completa. A v1 está em v1-total-drogarias-sorteio-moto.mp4.
 Arquivo: total-drogarias-sorteio-moto.mp4 — 1080x1920, 60 fps, H.264 + AAC, ~46,7 s
 Locução: Márcio (texto do cliente na íntegra). Sem trilha/SFX (nenhum pacote enviado).
+
+v2: grid editorial alinhado à esquerda (margem fixa), escala tipográfica curta,
+números gigantes atrás da moto (160 / 2026 / 2027) dando profundidade, transições em
+cortina com filete ciano, lista de passos e cidades com réguas finas, fundos limpos.
 
 Conceito "0 km": números que rolam como hodômetro (2026 → 2027, R$ 50, 31 de dezembro de 2026),
 cupom e moto como peças centrais. Todo texto na tela sai do roteiro.
