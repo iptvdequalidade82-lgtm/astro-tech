@@ -1,12 +1,17 @@
+/**
+ * v2 — direção editorial: grid à esquerda (margem 96), escala tipográfica curta,
+ * número gigante atrás da moto (profundidade), transições em cortina com parallax.
+ * Marca (logo) sempre centralizada; informação sempre à esquerda.
+ */
 import React from 'react';
 import {AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {CameraMotionBlur} from '@remotion/motion-blur';
 import {C, DURATION, HEAVY, N0, s, UI, VOZ_FILE, W} from './config';
-import {Bloco, Cupom, FundoChapado, FundoVermelho, Grao, Icone, Legal, Moto, Peca, Rolo, Words} from './kit';
+import {Bloco, Cupom, Fantasma, FundoChapado, FundoVermelho, Grao, Icone, M, Moto, Peca, Rolo, Words} from './kit';
 import {EASE, lerp, pop, prog, settle} from './lib/motion';
 
-/* ---------------- cortes entre cenas ---------------- */
-type Tipo = 'x' | 'y' | 'circ' | 'corte';
+/* ---------------- cortes ---------------- */
+type Tipo = 'up' | 'left' | 'corte';
 const T = {
   c2: W('Na') - 8,
   c3: W('A') - 6,
@@ -18,8 +23,9 @@ const T = {
   c9: W('Corra') - 6,
   c10: W('Seu') - 6,
 };
-const HALF = 9;
+const DUR_T = 18; // duração da cortina (termina no corte)
 
+/** Cortina: a cena nova é revelada por uma borda com filete ciano; a antiga recua com parallax. */
 const Cena: React.FC<{
   f: number;
   ini: number;
@@ -28,35 +34,48 @@ const Cena: React.FC<{
   tout?: Tipo;
   fundo: React.ReactNode;
   children: React.ReactNode;
-}> = ({f, ini, fim, tin = 'x', tout = 'x', fundo, children}) => {
-  if (f < ini - HALF || f > fim + HALF) return null;
+}> = ({f, ini, fim, tin = 'up', tout = 'up', fundo, children}) => {
+  const a = ini - DUR_T;
+  if (f < (tin === 'corte' ? ini : a) || f >= fim + (tout === 'corte' ? 0 : 1)) return null;
+  let clip: string | undefined;
   let tx = 0;
   let ty = 0;
-  let clip: string | undefined;
-  let esc = 1 + 0.025 * prog(f, ini, fim, EASE.soft);
-  if (ini > 0) {
-    const p = prog(f, ini - HALF, ini + HALF, EASE.inOut);
-    if (tin === 'x') tx = (1 - p) * 1080;
-    if (tin === 'y') ty = (1 - p) * 1920;
-    if (tin === 'circ') clip = `circle(${p * 1150}px at 540px 960px)`;
-    if (tin === 'corte' && f < ini) return null;
+  let dim = 0;
+  let borda: React.ReactNode = null;
+  if (ini > 0 && tin !== 'corte' && f < ini) {
+    const p = prog(f, a, ini, EASE.inOut);
+    if (tin === 'up') {
+      const y = (1 - p) * 1920;
+      clip = `inset(${y}px 0 0 0)`;
+      borda = <div style={{position: 'absolute', left: 0, width: 1080, top: y - 10, height: 10, background: C.cyan}} />;
+    } else {
+      const x = (1 - p) * 1080;
+      clip = `inset(0 0 0 ${x}px)`;
+      borda = <div style={{position: 'absolute', top: 0, height: 1920, left: x - 10, width: 10, background: C.cyan}} />;
+    }
   }
-  if (fim < DURATION) {
-    const q = prog(f, fim - HALF, fim + HALF, EASE.inOut);
-    if (tout === 'x') tx -= q * 1080;
-    if (tout === 'y') ty -= q * 1920;
-    if (tout === 'circ') esc *= 1 - 0.08 * q;
-    if (tout === 'corte' && f >= fim) return null;
+  if (fim < DURATION && tout !== 'corte') {
+    const q = prog(f, fim - DUR_T, fim, EASE.inOut);
+    if (tout === 'up') ty = -q * 420;
+    else tx = -q * 300;
+    dim = q * 0.45;
   }
+  const esc = 1 + 0.02 * prog(f, ini, fim, EASE.soft);
   return (
-    <AbsoluteFill style={{transform: `translate(${tx}px, ${ty}px)`, clipPath: clip, overflow: 'hidden'}}>
-      {fundo}
-      <AbsoluteFill style={{transform: `scale(${esc})`}}>{children}</AbsoluteFill>
-    </AbsoluteFill>
+    <>
+      <AbsoluteFill style={{clipPath: clip, overflow: 'hidden'}}>
+        <AbsoluteFill style={{transform: `translate(${tx}px, ${ty}px)`}}>
+          {fundo}
+          <AbsoluteFill style={{transform: `scale(${esc})`, transformOrigin: '30% 50%'}}>{children}</AbsoluteFill>
+        </AbsoluteFill>
+        {dim > 0 && <AbsoluteFill style={{background: `rgba(30,0,2,${dim})`}} />}
+      </AbsoluteFill>
+      {borda}
+    </>
   );
 };
 
-const abs = (top: number, extra: React.CSSProperties = {}): React.CSSProperties => ({position: 'absolute', left: 0, width: 1080, top, ...extra});
+const esq = (top: number, extra: React.CSSProperties = {}): React.CSSProperties => ({position: 'absolute', left: M, width: 1080 - 2 * M, top, ...extra});
 const centro = (top: number, extra: React.CSSProperties = {}): React.CSSProperties => ({
   position: 'absolute',
   left: 0,
@@ -67,33 +86,45 @@ const centro = (top: number, extra: React.CSSProperties = {}): React.CSSProperti
   ...extra,
 });
 
+const Legal: React.FC<{top: number; opacity: number; color?: string}> = ({top, opacity, color = 'rgba(255,255,255,0.7)'}) => (
+  <div style={{...esq(top), fontFamily: UI, fontWeight: 500, fontSize: 24, color, opacity, letterSpacing: '0.01em'}}>Imagem meramente ilustrativa.</div>
+);
+
+/** filete fino que se desenha da esquerda (régua do grid) */
+const Regua: React.FC<{f: number; at: number; top: number; cor?: string; w?: number}> = ({f, at, top, cor = C.rule, w = 1080 - 2 * M}) => (
+  <div style={{position: 'absolute', left: M, top, width: w * prog(f, at, at + 26, EASE.inOut), height: 2, background: cor}} />
+);
+
 /* =====================================================================
  * 1 · "Já imaginou começar 2027 de moto zero-quilômetro?"
  * ===================================================================== */
 const Cena1: React.FC<{f: number}> = ({f}) => {
   const tm = W('moto');
-  const sobe = prog(f, tm - 6, tm + 22, EASE.inOut);
-  const moto = prog(f, tm - 4, tm + 24, EASE.out);
-  const km = pop(f, W('zero') + 2, {damping: 12});
+  const moto = prog(f, tm - 4, tm + 26, EASE.out);
+  const km = settle(f, W('zero') - 2, 220);
   return (
-    <Cena f={f} ini={0} fim={T.c2} tout="x" fundo={<FundoVermelho f={f} />}>
-      <div style={abs(lerp(560, 420, sobe), {opacity: 1 - sobe})}>
-        <Words f={f} text="Já imaginou começar" at={[W('Ja'), W('imaginou'), W('comecar')]} size={66} heavy={false} />
+    <Cena f={f} ini={0} fim={T.c2} tout="up" fundo={<FundoVermelho f={f} />}>
+      <div style={esq(380)}>
+        <Words f={f} text="Já imaginou começar" at={[W('Ja'), W('imaginou'), W('comecar')]} size={54} heavy={false} align="left" />
       </div>
-      <div style={abs(lerp(680, 330, sobe), {transform: `scale(${lerp(1, 0.6, sobe)})`, transformOrigin: '50% 0%'})}>
-        <Rolo f={f} text="2026" at={W('dois') - 8} dur={44} size={340} troca={[[W('sete') - 2, 3, 7]]} />
+      <div style={esq(470)}>
+        <Rolo f={f} text="2026" at={W('dois') - 8} dur={44} size={350} troca={[[W('sete') - 2, 3, 7]]} align="left" />
       </div>
-      <div style={centro(640, {transform: `translateX(${(1 - moto) * 1250}px)`})}>
-        <Moto width={900} />
+      {/* a moto passa NA FRENTE do ano */}
+      <div style={centro(700, {transform: `translateX(${(1 - moto) * 1300}px)`})}>
+        <Moto width={960} />
       </div>
-      {f >= W('zero') && (
-        <div style={abs(1290, {transform: `scale(${km})`, transformOrigin: '50% 50%'})}>
-          <div style={{textAlign: 'center', fontFamily: HEAVY, fontWeight: 900, fontSize: 210, lineHeight: 1, color: C.cyan, letterSpacing: '-0.035em'}}>
+      <div style={esq(1370)}>
+        <Words f={f} text="de moto" at={[W('de'), W('moto')]} size={54} heavy={false} align="left" />
+      </div>
+      {f >= W('zero') - 3 && (
+        <div style={esq(1440, {overflow: 'hidden', height: 200})}>
+          <div style={{fontFamily: HEAVY, fontWeight: 900, fontSize: 190, lineHeight: 1, color: C.cyan, letterSpacing: '-0.04em', transform: `translateY(${(1 - km) * 105}%)`}}>
             0 KM
           </div>
         </div>
       )}
-      <Legal text="Imagem meramente ilustrativa." top={1530} opacity={prog(f, tm + 10, tm + 30)} />
+      <Legal top={1650} opacity={prog(f, tm + 10, tm + 30)} />
     </Cena>
   );
 };
@@ -103,23 +134,26 @@ const Cena1: React.FC<{f: number}> = ({f}) => {
  * ===================================================================== */
 const Cena2: React.FC<{f: number}> = ({f}) => {
   const cai = settle(f, W('Na') - 2, 150);
-  const sobe = prog(f, W('esse') - 8, W('esse') + 18, EASE.inOut);
-  const dy = -250 * sobe;
+  const sai = prog(f, W('esse') - 10, W('esse') + 8, EASE.in);
   return (
-    <Cena f={f} ini={T.c2} fim={T.c3} tin="x" tout="y" fundo={<FundoVermelho f={f} />}>
-      <div style={centro(590 + dy - (1 - cai) * 420, {opacity: Math.min(1, cai * 2)})}>
-        <Peca nome="capsulas" width={300} />
-      </div>
-      <div style={centro(840 + dy)}>
-        <Peca nome="wordmark" width={900} reveal={prog(f, W('Total') - 4, W('Drogarias') + 14, EASE.inOut)} />
-      </div>
+    <Cena f={f} ini={T.c2} fim={T.c3} tin="up" tout="left" fundo={<FundoVermelho f={f} />}>
+      {sai < 1 && (
+        <div style={{opacity: 1 - sai, transform: `translateY(${-sai * 140}px) scale(${1 - 0.06 * sai})`}}>
+          <div style={centro(660 - (1 - cai) * 380, {opacity: Math.min(1, cai * 2)})}>
+            <Peca nome="capsulas" width={300} />
+          </div>
+          <div style={centro(910)}>
+            <Peca nome="wordmark" width={900} reveal={prog(f, W('Total') - 4, W('Drogarias') + 14, EASE.inOut)} />
+          </div>
+        </div>
+      )}
       <Bloco
         f={f}
-        top={890}
+        top={700}
         linhas={[
-          {text: 'esse sonho', at: [W('esse'), W('sonho')], size: 120},
-          {text: 'pode se tornar', at: [W('pode'), W('se'), W('tornar')], size: 70, heavy: false},
-          {text: 'realidade!', at: W('realidade'), size: 166, color: C.cyan},
+          {text: 'esse sonho', at: [W('esse'), W('sonho')], size: 140},
+          {text: 'pode se tornar', at: [W('pode'), W('se'), W('tornar')], size: 104},
+          {text: 'realidade!', at: W('realidade'), size: 160, color: C.cyan},
         ]}
       />
     </Cena>
@@ -127,23 +161,24 @@ const Cena2: React.FC<{f: number}> = ({f}) => {
 };
 
 /* =====================================================================
- * 3 · "A cada 50 reais em compras de produtos não medicamentosos"
+ * 3 · "A cada 50 reais em compras de produtos não medicamentosos"  (fundo branco)
  * ===================================================================== */
 const Cena3: React.FC<{f: number}> = ({f}) => (
-  <Cena f={f} ini={T.c3} fim={T.c4} tin="y" tout="x" fundo={<FundoVermelho f={f} deep />}>
-    <div style={abs(520)}>
-      <Words f={f} text="A cada" at={[W('A'), W('cada')]} size={70} heavy={false} />
+  <Cena f={f} ini={T.c3} fim={T.c4} tin="left" tout="up" fundo={<FundoChapado cor={C.off} />}>
+    <div style={esq(470)}>
+      <Words f={f} text="A cada" at={[W('A'), W('cada')]} size={54} heavy={false} color={C.ink} align="left" />
     </div>
-    <div style={abs(620)}>
-      <Rolo f={f} text="R$ 50" at={W('cinquenta') - 6} dur={40} size={300} />
+    <div style={esq(550)}>
+      <Rolo f={f} text="R$ 50" at={W('cinquenta') - 6} dur={40} size={300} color={C.red} align="left" />
     </div>
+    <Regua f={f} at={W('reais')} top={900} cor={C.ruleInk} />
     <Bloco
       f={f}
-      top={1000}
+      top={950}
       linhas={[
-        {text: 'em compras de', at: [W('em'), W('compras'), W('de2')], size: 62, heavy: false},
-        {text: 'produtos não', at: [W('produtos'), W('nao')], size: 104},
-        {text: 'medicamentosos', at: W('medicamentosos'), size: 104, color: C.cyan},
+        {text: 'em compras de', at: [W('em'), W('compras'), W('de2')], size: 96, color: C.ink},
+        {text: 'produtos não', at: [W('produtos'), W('nao')], size: 96, color: C.ink},
+        {text: 'medicamentosos', at: W('medicamentosos'), size: 92, color: C.red},
       ]}
     />
   </Cena>
@@ -154,70 +189,67 @@ const Cena3: React.FC<{f: number}> = ({f}) => (
  * ===================================================================== */
 const Cena4: React.FC<{f: number}> = ({f}) => {
   const th = W('Honda');
-  const troca = prog(f, th - 10, th + 16, EASE.inOut);
-  const cup = pop(f, W('cupom') - 4, {damping: 13});
-  const moto = prog(f, th - 8, th + 22, EASE.out);
-  const pill = pop(f, W('novinha'), {damping: 11});
-  const sai = prog(f, th - 12, th + 2, EASE.in);
+  const sai = prog(f, th - 14, th, EASE.in);
+  const cup = settle(f, W('cupom') - 6, 170);
+  const moto = prog(f, th - 6, th + 24, EASE.out);
+  const fant = prog(f, th - 4, th + 30, EASE.out);
+  const pill = pop(f, W('novinha'), {damping: 13});
   return (
-    <Cena f={f} ini={T.c4} fim={T.c5} tin="x" tout="circ" fundo={<FundoVermelho f={f} />}>
-      {f < th + 4 && (
-        <div style={{opacity: 1 - sai, transform: `translateY(${-sai * 80}px)`}}>
-          <div style={abs(500)}>
-            <Words f={f} text="você ganha um cupom" at={[W('voce'), W('ganha'), W('um'), W('cupom')]} size={66} heavy={false} />
-          </div>
-          <div style={abs(1110)}>
-            <Words f={f} text="para concorrer a uma" at={[W('para'), W('concorrer'), W('a'), W('uma')]} size={62} heavy={false} />
+    <Cena f={f} ini={T.c4} fim={T.c5} tin="up" tout="left" fundo={<FundoVermelho f={f} />}>
+      {sai < 1 && (
+        <div style={{opacity: 1 - sai, transform: `translateY(${-sai * 120}px)`}}>
+          <Bloco
+            f={f}
+            top={430}
+            linhas={[
+              {text: 'você ganha', at: [W('voce'), W('ganha')], size: 140},
+              {text: 'um cupom', at: [W('um'), W('cupom')], size: 140, color: C.cyan},
+            ]}
+          />
+          {f >= W('cupom') - 6 && (
+            <div style={esq(790, {transform: `translateX(${(1 - cup) * 700}px) rotate(${-5 + (1 - cup) * 12}deg)`, transformOrigin: '0% 50%'})}>
+              <Cupom w={760}>
+                <div style={{fontFamily: HEAVY, fontWeight: 900, fontSize: 92, color: C.red, letterSpacing: '-0.04em', lineHeight: 1, marginLeft: -10}}>
+                  1 CUPOM
+                </div>
+              </Cupom>
+            </div>
+          )}
+          <div style={esq(1220)}>
+            <Words f={f} text="para concorrer a uma" at={[W('para'), W('concorrer'), W('a'), W('uma')]} size={54} heavy={false} align="left" />
           </div>
         </div>
       )}
-      {f >= W('cupom') - 5 && (
-        <div
-          style={centro(lerp(640, 300, troca), {
-            transform: `scale(${cup * lerp(1, 0.46, troca)}) rotate(${lerp(-4, -6, troca)}deg)`,
-            transformOrigin: '50% 0%',
-          })}
-        >
-          <Cupom w={820}>
-            <div style={{fontFamily: HEAVY, fontWeight: 900, fontSize: 96, color: C.red, letterSpacing: '-0.035em', lineHeight: 1, marginLeft: -10}}>1 CUPOM</div>
-          </Cupom>
-        </div>
-      )}
-      <div style={centro(560, {transform: `translateX(${(moto - 1) * 1250}px)`})}>
-        <Moto width={980} />
+      {/* 160 gigante atrás da moto */}
+      <Fantasma text="160" size={640} top={430} opacity={0.13 * fant} dx={(1 - fant) * -160} />
+      <div style={centro(560, {transform: `translateX(${(moto - 1) * 1300}px)`})}>
+        <Moto width={1000} />
       </div>
-      <div style={abs(1250)}>
-        <Words f={f} text="HONDA CG 160 FAN" at={[W('Honda'), W('CG'), W('cento'), W('Fan')]} size={84} colors={{3: C.cyan}} />
-      </div>
+      <Bloco
+        f={f}
+        top={1250}
+        linhas={[
+          {text: 'Honda', at: W('Honda'), size: 64, heavy: false},
+          {text: 'CG 160 FAN', at: [W('CG'), W('cento'), W('Fan')], size: 124, colors: {2: C.cyan}},
+        ]}
+      />
       {f >= W('novinha') && (
-        <div style={centro(1370, {transform: `scale(${pill}) rotate(-4deg)`})}>
-          <div
-            style={{
-              background: C.cyan,
-              color: C.redInk,
-              fontFamily: HEAVY,
-              fontWeight: 900,
-              fontSize: 70,
-              letterSpacing: '-0.03em',
-              lineHeight: 1,
-              padding: '16px 40px 20px',
-              borderRadius: 999,
-            }}
-          >
+        <div style={{position: 'absolute', left: M, top: 1490, transform: `scale(${pill}) rotate(-3deg)`, transformOrigin: '0% 50%'}}>
+          <div style={{background: C.white, color: C.red, fontFamily: HEAVY, fontWeight: 900, fontSize: 64, letterSpacing: '-0.03em', lineHeight: 1, padding: '14px 34px 18px', borderRadius: 999}}>
             novinha!
           </div>
         </div>
       )}
-      <Legal text="Imagem meramente ilustrativa." top={1530} opacity={prog(f, th + 10, th + 30)} />
+      <Legal top={1650} opacity={prog(f, th + 10, th + 30)} />
     </Cena>
   );
 };
 
 /* =====================================================================
  * 5 · "Participar é muito fácil! Faça suas compras, preencha seu cupom
- *      e deposite na urna da loja."
+ *      e deposite na urna da loja."  (fundo branco, lista editorial)
  * ===================================================================== */
-const Passo: React.FC<{f: number; at: number; n: number; icone: 'sacola' | 'caneta' | 'urna'; linhas: string[]; top: number}> = ({
+const Passo: React.FC<{f: number; at: number; n: string; icone: 'sacola' | 'caneta' | 'urna'; linhas: [string, string]; top: number}> = ({
   f,
   at,
   n,
@@ -225,58 +257,40 @@ const Passo: React.FC<{f: number; at: number; n: number; icone: 'sacola' | 'cane
   linhas,
   top,
 }) => {
-  const p = pop(f, at - 6, {damping: 14});
-  if (f < at - 7) return null;
+  if (f < at - 12) return null;
+  const p = settle(f, at - 6, 220);
   return (
-    <div style={{position: 'absolute', left: 180, top, display: 'flex', alignItems: 'center', gap: 44}}>
-      <div style={{position: 'relative', width: 190, height: 190, transform: `scale(${p})`}}>
-        <div style={{position: 'absolute', inset: 0, borderRadius: '50%', background: C.red}} />
-        <div style={{position: 'absolute', left: 37, top: 35}}>
-          <Icone f={f} at={at - 2} nome={icone} size={116} cor={C.white} stroke={9} />
+    <>
+      <Regua f={f} at={at - 10} top={top - 34} cor={C.ruleInk} />
+      <div style={{position: 'absolute', left: M, top, display: 'flex', alignItems: 'flex-start', gap: 36}}>
+        <div style={{overflow: 'hidden', height: 104, width: 150}}>
+          <div style={{fontFamily: HEAVY, fontWeight: 900, fontSize: 104, lineHeight: 1, color: C.red, letterSpacing: '-0.05em', transform: `translateY(${(1 - p) * 105}%)`}}>{n}</div>
         </div>
-        <div
-          style={{
-            position: 'absolute',
-            right: -10,
-            top: -10,
-            width: 58,
-            height: 58,
-            borderRadius: '50%',
-            background: C.cyan,
-            color: C.redInk,
-            fontFamily: HEAVY,
-            fontWeight: 900,
-            fontSize: 34,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          {n}
+        <div style={{display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 2}}>
+          <Words f={f} text={linhas[0]} at={at} size={72} color={C.ink} align="left" />
+          <Words f={f} text={linhas[1]} at={at + 8} size={46} heavy={false} color="rgba(42,3,6,0.72)" align="left" />
         </div>
       </div>
-      <div style={{display: 'flex', flexDirection: 'column', gap: 12}}>
-        {linhas.map((l, i) => (
-          <Words key={i} f={f} text={l} at={at + i * 8} size={i === 0 ? 82 : 60} heavy={i === 0} color={i === 0 ? C.redInk : '#5A1A1A'} align="left" />
-        ))}
+      <div style={{position: 'absolute', left: 1080 - M - 96, top: top + 4}}>
+        <Icone f={f} at={at + 4} nome={icone} size={96} cor={C.red} stroke={7} />
       </div>
-    </div>
+    </>
   );
 };
 
 const Cena5: React.FC<{f: number}> = ({f}) => (
-  <Cena f={f} ini={T.c5} fim={T.c6} tin="circ" tout="y" fundo={<FundoChapado cor={C.off} />}>
+  <Cena f={f} ini={T.c5} fim={T.c6} tin="left" tout="up" fundo={<FundoChapado cor={C.off} />}>
     <Bloco
       f={f}
-      top={400}
+      top={380}
       linhas={[
-        {text: 'Participar é', at: [W('Participar'), W('e4')], size: 96, color: C.redInk},
-        {text: 'muito fácil!', at: [W('muito'), W('facil')], size: 128, color: C.red},
+        {text: 'Participar é', at: [W('Participar'), W('e4')], size: 120, color: C.ink},
+        {text: 'muito fácil!', at: [W('muito'), W('facil')], size: 120, color: C.red},
       ]}
     />
-    <Passo f={f} at={W('Faca')} n={1} icone="sacola" linhas={['Faça suas', 'compras']} top={790} />
-    <Passo f={f} at={W('preencha')} n={2} icone="caneta" linhas={['Preencha', 'seu cupom']} top={1040} />
-    <Passo f={f} at={W('deposite')} n={3} icone="urna" linhas={['Deposite', 'na urna da loja']} top={1290} />
+    <Passo f={f} at={W('Faca')} n="01" icone="sacola" linhas={['Faça suas', 'compras']} top={810} />
+    <Passo f={f} at={W('preencha')} n="02" icone="caneta" linhas={['Preencha', 'seu cupom']} top={1060} />
+    <Passo f={f} at={W('deposite')} n="03" icone="urna" linhas={['Deposite', 'na urna da loja']} top={1310} />
   </Cena>
 );
 
@@ -286,57 +300,51 @@ const Cena5: React.FC<{f: number}> = ({f}) => (
  * ===================================================================== */
 const Cena6: React.FC<{f: number}> = ({f}) => {
   const tO = W('O');
-  const fora = tO - 10;
-  const barra = 1 - prog(f, W('Mas'), tO, EASE.soft);
+  const fora = tO - 12;
+  const barra = 1 - prog(f, W('Mas'), tO - 6, EASE.soft);
   const sai = prog(f, fora, fora + 14, EASE.in);
+  const fant = prog(f, W('trinta') - 6, W('trinta') + 40, EASE.out);
   return (
-    <Cena f={f} ini={T.c6} fim={T.c7} tin="y" tout="x" fundo={<FundoVermelho f={f} deep />}>
+    <Cena f={f} ini={T.c6} fim={T.c7} tin="up" tout="left" fundo={<FundoVermelho f={f} deep />}>
       {f < fora + 16 && (
         <>
-          <div style={centro(440, {opacity: 1 - sai})}>
-            <Icone f={f} at={W('Mas')} nome="relogio" size={150} cor={C.white} stroke={9} />
-          </div>
           <Bloco
             f={f}
-            top={660}
+            top={600}
             out={fora}
             linhas={[
-              {text: 'Mas não deixe para', at: [W('Mas'), W('nao2'), W('deixe'), W('para2')], size: 64, heavy: false},
-              {text: 'a última', at: [W('a2'), W('ultima')], size: 150},
-              {text: 'hora!', at: W('hora'), size: 230, color: C.cyan},
+              {text: 'Mas não deixe', at: [W('Mas'), W('nao2'), W('deixe')], size: 110},
+              {text: 'para a', at: [W('para2'), W('a2')], size: 110},
+              {text: 'última hora!', at: [W('ultima'), W('hora')], size: 130, color: C.cyan},
             ]}
           />
-          <div style={centro(1230, {opacity: 1 - sai})}>
-            <div style={{width: 640, height: 14, borderRadius: 7, background: 'rgba(255,255,255,0.18)', overflow: 'hidden'}}>
-              <div style={{width: `${barra * 100}%`, height: '100%', background: C.white, borderRadius: 7}} />
-            </div>
+          <div style={{position: 'absolute', left: M, top: 1040, width: 1080 - 2 * M, height: 8, background: 'rgba(255,255,255,0.16)', opacity: 1 - sai}}>
+            <div style={{width: `${barra * 100}%`, height: '100%', background: C.white}} />
           </div>
         </>
       )}
+      <Fantasma text="2026" size={560} top={1260} opacity={0.08 * fant} dx={(1 - fant) * 140} />
       <Bloco
         f={f}
-        top={410}
+        top={380}
         linhas={[
-          {text: 'O grande sorteio', at: [W('O'), W('grande'), W('sorteio')], size: 104},
-          {text: 'acontece no dia', at: [W('acontece'), W('no'), W('dia')], size: 58, heavy: false},
+          {text: 'O grande sorteio', at: [W('O'), W('grande'), W('sorteio')], size: 96},
+          {text: 'acontece no dia', at: [W('acontece'), W('no'), W('dia')], size: 54, heavy: false},
         ]}
       />
-      <div style={abs(640)}>
-        <Rolo f={f} text="31" at={W('trinta') - 6} dur={36} size={400} color={C.cyan} />
+      <div style={esq(560, {marginLeft: -18})}>
+        <Rolo f={f} text="31" at={W('trinta') - 6} dur={36} size={560} color={C.cyan} align="left" track={-0.06} />
       </div>
-      <div style={abs(1060)}>
-        <Words f={f} text="de dezembro" at={[W('de3'), W('dezembro')]} size={124} />
-      </div>
-      <div style={abs(1200)}>
-        <Rolo f={f} text="de 2026" at={W('de4') - 4} dur={36} size={124} stagger={4} />
+      <Bloco f={f} top={1130} linhas={[{text: 'de dezembro', at: [W('de3'), W('dezembro')], size: 120}]} />
+      <div style={esq(1260)}>
+        <Rolo f={f} text="de 2026" at={W('de4') - 4} dur={36} size={120} stagger={4} align="left" />
       </div>
     </Cena>
   );
 };
 
 /* =====================================================================
- * 7 · "Promoção válida nas unidades de Sena Madureira, Manoel Urbano,
- *      Bujari e Plácido de Castro."
+ * 7 · cidades — lista editorial com réguas
  * ===================================================================== */
 const CIDADES: [string, number][] = [
   ['Sena Madureira', W('Sena')],
@@ -345,49 +353,38 @@ const CIDADES: [string, number][] = [
   ['Plácido de Castro', W('Placido')],
 ];
 const Cena7: React.FC<{f: number}> = ({f}) => {
-  const Y0 = 790;
-  const DY = 175;
-  const linha = prog(f, W('Sena') - 6, W('Placido') + 6, EASE.soft);
+  const Y0 = 800;
+  const DY = 170;
   return (
-    <Cena f={f} ini={T.c7} fim={T.c8} tin="x" tout="y" fundo={<FundoVermelho f={f} />}>
+    <Cena f={f} ini={T.c7} fim={T.c8} tin="left" tout="up" fundo={<FundoVermelho f={f} />}>
       <Bloco
         f={f}
-        top={430}
+        top={420}
         linhas={[
-          {text: 'Promoção válida', at: [W('Promocao'), W('valida')], size: 100},
-          {text: 'nas unidades de', at: [W('nas'), W('unidades'), W('de5')], size: 58, heavy: false},
+          {text: 'Promoção válida', at: [W('Promocao'), W('valida')], size: 104},
+          {text: 'nas unidades de', at: [W('nas'), W('unidades'), W('de5')], size: 54, heavy: false},
         ]}
       />
-      <svg width={1080} height={1920} style={{position: 'absolute', inset: 0}}>
-        <line x1={150} y1={Y0 + 45} x2={150} y2={Y0 + 45 + 3 * DY} stroke="rgba(255,255,255,0.35)" strokeWidth={6} strokeDasharray="2 18" strokeLinecap="round" pathLength={1} />
-        <line
-          x1={150}
-          y1={Y0 + 45}
-          x2={150}
-          y2={Y0 + 45 + 3 * DY * linha}
-          stroke={C.cyan}
-          strokeWidth={6}
-          strokeLinecap="round"
-          opacity={linha > 0.001 ? 1 : 0}
-        />
-      </svg>
       {CIDADES.map(([nome, at], i) => {
-        const p = pop(f, at - 6, {damping: 12});
-        if (f < at - 7) return null;
+        if (f < at - 12) return null;
+        const p = pop(f, at - 6, {damping: 14});
+        const top = Y0 + i * DY;
         return (
           <React.Fragment key={nome}>
-            <div style={{position: 'absolute', left: 150 - 48, top: Y0 + i * DY - 10, transform: `translateY(${(1 - p) * -60}px) scale(${p})`, transformOrigin: '50% 100%'}}>
-              <svg width={96} height={96} viewBox="0 0 120 120">
+            <Regua f={f} at={at - 12} top={top - 40} />
+            <div style={{position: 'absolute', left: M - 6, top: top + 6, transform: `translateY(${(1 - p) * -40}px) scale(${p})`, transformOrigin: '50% 100%'}}>
+              <svg width={64} height={64} viewBox="0 0 120 120">
                 <path d="M60 112 C 60 112 20 72 20 46 A 40 40 0 0 1 100 46 C 100 72 60 112 60 112 Z" fill={C.cyan} />
-                <circle cx={60} cy={46} r={15} fill={C.redDeep} />
+                <circle cx={60} cy={46} r={15} fill="#C2040C" />
               </svg>
             </div>
-            <div style={{position: 'absolute', left: 240, top: Y0 + i * DY + 6}}>
-              <Words f={f} text={nome} at={at} size={76} align="left" />
+            <div style={{position: 'absolute', left: M + 84, top}}>
+              <Words f={f} text={nome} at={at} size={80} align="left" />
             </div>
           </React.Fragment>
         );
       })}
+      {f >= W('Placido') - 12 && <Regua f={f} at={W('Placido') + 4} top={Y0 + 4 * DY - 40} />}
     </Cena>
   );
 };
@@ -400,24 +397,27 @@ const Cena8: React.FC<{f: number}> = ({f}) => {
   const b = W('ganhar');
   const N = 5;
   return (
-    <Cena f={f} ini={T.c8} fim={T.c9} tin="y" tout="corte" fundo={<FundoVermelho f={f} deep />}>
+    <Cena f={f} ini={T.c8} fim={T.c9} tin="up" tout="corte" fundo={<FundoVermelho f={f} deep />}>
       <Bloco
         f={f}
-        top={380}
+        top={360}
         linhas={[
-          {text: 'Quanto mais', at: [W('Quanto'), W('mais')], size: 124},
-          {text: 'você compra,', at: [W('voce2'), W('compra')], size: 72, heavy: false},
+          {text: 'Quanto mais', at: [W('Quanto'), W('mais')], size: 130},
+          {text: 'você compra,', at: [W('voce2'), W('compra')], size: 120},
         ]}
       />
       {Array.from({length: N}, (_, i) => {
         const at = Math.round(lerp(a - 10, b, i / (N - 1)));
-        const p = pop(f, at, {damping: 13});
+        const p = settle(f, at, 200);
         if (f < at) return null;
-        const ang = (i - (N - 1) / 2) * 9;
+        const ang = -14 + i * 7;
         return (
-          <div key={i} style={centro(840, {transform: `translateY(${(1 - p) * 220}px) rotate(${ang * p}deg) scale(${0.6 + 0.4 * p})`, transformOrigin: '50% 140%'})}>
-            <Cupom w={520} style={{filter: 'drop-shadow(0 18px 30px rgba(60,0,0,0.35))'}}>
-              <div style={{fontFamily: HEAVY, fontWeight: 900, fontSize: 70, color: C.red, letterSpacing: '-0.035em', lineHeight: 1}}>CUPOM</div>
+          <div
+            key={i}
+            style={{position: 'absolute', left: 300 + i * 26, top: 830 - i * 22, transform: `translateX(${(1 - p) * 900}px) rotate(${ang}deg)`, transformOrigin: '50% 50%'}}
+          >
+            <Cupom w={560} style={{filter: 'drop-shadow(0 16px 26px rgba(40,0,0,0.35))'}}>
+              <div style={{fontFamily: HEAVY, fontWeight: 900, fontSize: 74, color: C.red, letterSpacing: '-0.04em', lineHeight: 1}}>CUPOM</div>
             </Cupom>
           </div>
         );
@@ -426,8 +426,8 @@ const Cena8: React.FC<{f: number}> = ({f}) => {
         f={f}
         top={1250}
         linhas={[
-          {text: 'mais chances', at: [W('mais2'), W('chances')], size: 112, color: C.cyan},
-          {text: 'tem de ganhar!', at: [W('tem'), W('de7'), W('ganhar')], size: 100},
+          {text: 'mais chances', at: [W('mais2'), W('chances')], size: 120, color: C.cyan},
+          {text: 'tem de ganhar!', at: [W('tem'), W('de7'), W('ganhar')], size: 104},
         ]}
       />
     </Cena>
@@ -436,38 +436,45 @@ const Cena8: React.FC<{f: number}> = ({f}) => {
 
 /* =====================================================================
  * 9 · "Corra para a Total Drogarias, aproveite, economize e concorra!"
+ *     As três palavras se empilham; a atual acende, as anteriores apagam.
  * ===================================================================== */
-const Punch: React.FC<{f: number; at: number; texto: string; size: number; cor: string}> = ({f, at, texto, size, cor}) => {
-  const p = settle(f, at, 240);
-  return (
-    <div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${lerp(1.18, 1, p)})`}}>
-      <div style={{fontFamily: HEAVY, fontWeight: 900, fontSize: size, color: cor, letterSpacing: '-0.04em', lineHeight: 1, transform: 'translateY(-20px)'}}>{texto}</div>
-    </div>
-  );
-};
-
 const Cena9: React.FC<{f: number}> = ({f}) => {
   const tA = W('aproveite') - 2;
   const tE = W('economize') - 2;
   const tC = W('e10') - 2;
-  let fundo: React.ReactNode = <FundoVermelho f={f} />;
-  if (f >= tA && f < tE) fundo = <FundoChapado cor={C.off} />;
-  else if (f >= tE && f < tC) fundo = <FundoChapado cor={C.cyan} />;
+  const PALAVRAS: [string, number][] = [
+    ['aproveite,', tA],
+    ['economize', tE],
+    ['e concorra!', tC],
+  ];
+  const sai = prog(f, tA - 12, tA + 2, EASE.in);
+  const fundo = f >= tC ? <FundoChapado cor={C.cyan} /> : <FundoVermelho f={f} deep />;
   return (
-    <Cena f={f} ini={T.c9} fim={T.c10} tin="corte" tout="circ" fundo={fundo}>
-      {f < tA && (
-        <>
-          <div style={abs(780)}>
-            <Words f={f} text="Corra para a" at={[W('Corra'), W('para3'), W('a3')]} size={100} />
+    <Cena f={f} ini={T.c9} fim={T.c10} tin="corte" tout="up" fundo={fundo}>
+      {sai < 1 && (
+        <div style={{opacity: 1 - sai, transform: `translateY(${-sai * 100}px)`}}>
+          <div style={esq(800)}>
+            <Words f={f} text="Corra para a" at={[W('Corra'), W('para3'), W('a3')]} size={130} align="left" />
           </div>
-          <div style={centro(930)}>
-            <Peca nome="wordmark" width={900} reveal={prog(f, W('Total2') - 4, W('Drogarias2') + 12, EASE.inOut)} />
+          <div style={esq(960)}>
+            <Peca nome="wordmark" width={888} reveal={prog(f, W('Total2') - 4, W('Drogarias2') + 12, EASE.inOut)} />
           </div>
-        </>
+        </div>
       )}
-      {f >= tA && f < tE && <Punch f={f} at={tA} texto="aproveite," size={150} cor={C.red} />}
-      {f >= tE && f < tC && <Punch f={f} at={tE} texto="economize" size={140} cor={C.redInk} />}
-      {f >= tC && <Punch f={f} at={tC} texto="e concorra!" size={128} cor={C.white} />}
+      {PALAVRAS.map(([txt, at], i) => {
+        if (f < at) return null;
+        const p = settle(f, at, 260);
+        const ativa = i === PALAVRAS.length - 1 || f < PALAVRAS[i + 1][1];
+        const naCiano = f >= tC;
+        const cor = ativa ? (naCiano ? C.redInk : C.white) : naCiano ? 'rgba(255,255,255,0.6)' : 'rgba(255,255,255,0.28)';
+        return (
+          <div key={txt} style={esq(690 + i * 175, {overflow: 'hidden', height: 175})}>
+            <div style={{fontFamily: HEAVY, fontWeight: 900, fontSize: 150, lineHeight: 1.1, color: cor, letterSpacing: '-0.045em', transform: `translateY(${(1 - p) * 105}%)`}}>
+              {txt}
+            </div>
+          </div>
+        );
+      })}
     </Cena>
   );
 };
@@ -477,46 +484,53 @@ const Cena9: React.FC<{f: number}> = ({f}) => {
  * ===================================================================== */
 const Cena10: React.FC<{f: number}> = ({f}) => {
   const moto = prog(f, W('Seu') + 6, W('Seu') + 40, EASE.out);
-  const assina = W('duas');
+  const fant = prog(f, W('Seu'), W('Seu') + 60, EASE.out);
+  const fecha = W('rodas') + 14;
+  const sai = prog(f, fecha - 6, fecha + 10, EASE.in);
+  const sobeMoto = prog(f, fecha - 6, fecha + 26, EASE.inOut);
   return (
-    <Cena f={f} ini={T.c10} fim={DURATION + 100} tin="circ" fundo={<FundoVermelho f={f} />}>
-      <Bloco
-        f={f}
-        top={300}
-        linhas={[
-          {text: 'Seu próximo ano', at: [W('Seu'), W('proximo'), W('ano')], size: 66, heavy: false},
-          {text: 'pode começar', at: [W('pode2'), W('comecar2')], size: 110},
-          {text: 'sobre duas rodas!', at: [W('sobre'), W('duas'), W('rodas')], size: 92, color: C.cyan},
-        ]}
-      />
-      <div style={centro(660, {transform: `translateX(${(moto - 1) * 1250}px)`})}>
-        <Moto width={860} />
+    <Cena f={f} ini={T.c10} fim={DURATION + 100} tin="up" fundo={<FundoVermelho f={f} />}>
+      <Fantasma text="2027" size={560} top={lerp(700, 500, sobeMoto)} opacity={0.12 * fant * (1 - 0.4 * sobeMoto)} dx={(1 - fant) * -160} />
+      {sai < 1 && (
+        <div style={{opacity: 1 - sai, transform: `translateY(${-sai * 80}px)`}}>
+          <Bloco
+            f={f}
+            top={340}
+            linhas={[
+              {text: 'Seu próximo ano', at: [W('Seu'), W('proximo'), W('ano')], size: 54, heavy: false},
+              {text: 'pode começar', at: [W('pode2'), W('comecar2')], size: 116},
+              {text: 'sobre duas rodas!', at: [W('sobre'), W('duas'), W('rodas')], size: 92, color: C.cyan},
+            ]}
+          />
+        </div>
+      )}
+      <div style={centro(lerp(760, 470, sobeMoto), {transform: `translateX(${(moto - 1) * 1300}px) scale(${lerp(1, 0.86, sobeMoto)})`})}>
+        <Moto width={940} />
       </div>
-      <div style={centro(1268, {opacity: prog(f, assina, assina + 14), transform: `translateY(${(1 - settle(f, assina, 150)) * 40}px)`})}>
-        <Peca nome="capsulas" width={140} />
+      {/* assinatura centralizada */}
+      <div style={centro(1080, {opacity: prog(f, fecha + 6, fecha + 20), transform: `translateY(${(1 - settle(f, fecha + 6, 150)) * 40}px)`})}>
+        <Peca nome="capsulas" width={150} />
       </div>
-      <div style={centro(1380)}>
-        <Peca nome="wordmark" width={640} reveal={prog(f, assina + 6, assina + 34, EASE.inOut)} />
+      <div style={centro(1210)}>
+        <Peca nome="wordmark" width={760} reveal={prog(f, fecha + 12, fecha + 40, EASE.inOut)} />
       </div>
-      <div style={centro(1496, {opacity: prog(f, assina + 26, assina + 46)})}>
-        <Peca nome="slogan" width={600} />
+      <div style={centro(1350, {opacity: prog(f, fecha + 30, fecha + 50)})}>
+        <Peca nome="slogan" width={700} />
       </div>
-      <Legal text="Imagem meramente ilustrativa." top={1560} opacity={prog(f, W('Seu') + 30, W('Seu') + 50) * 0.9} />
+      <div style={{position: 'absolute', left: 0, width: 1080, top: 1650, textAlign: 'center', fontFamily: UI, fontWeight: 500, fontSize: 24, color: 'rgba(255,255,255,0.7)', opacity: prog(f, W('Seu') + 30, W('Seu') + 50)}}>
+        Imagem meramente ilustrativa.
+      </div>
     </Cena>
   );
 };
 
-/* ---------------- trechos rápidos com motion blur ---------------- */
+/* ---------------- motion blur só nos trechos rápidos ---------------- */
 const BLUR: [number, number][] = [
-  [T.c2 - 11, T.c2 + 11],
-  [T.c3 - 11, T.c3 + 11],
-  [T.c4 - 11, T.c4 + 11],
-  [T.c6 - 11, T.c6 + 11],
-  [T.c7 - 11, T.c7 + 11],
-  [T.c8 - 11, T.c8 + 11],
+  ...Object.values(T).map((t) => [t - DUR_T - 1, t + 1] as [number, number]),
   [W('moto') - 4, W('moto') + 22],
-  [W('Honda') - 8, W('Honda') + 18],
+  [W('Honda') - 8, W('Honda') + 20],
   [W('Seu') + 6, W('Seu') + 34],
+  [W('cupom') - 6, W('cupom') + 16],
 ];
 
 const Quadro: React.FC = () => {

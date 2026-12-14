@@ -26,7 +26,10 @@ export const C = {
   cyanDeep: '#0EA5D6',
   capsula: '#3D8FD6',
   white: '#FFFFFF',
-  off: '#FFF4F2',
+  off: '#FFFFFF',
+  ink: '#2A0306',
+  rule: 'rgba(255,255,255,0.22)',
+  ruleInk: 'rgba(42,3,6,0.12)',
 } as const;
 
 export const HEAVY = '"Montserrat", sans-serif';

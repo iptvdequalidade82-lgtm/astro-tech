@@ -5,19 +5,50 @@ import {EASE, lerp, prog, settle} from './lib/motion';
 
 /* ---------- fundos chapados da marca, com luz que deriva devagar ---------- */
 export const FundoVermelho: React.FC<{f: number; deep?: boolean}> = ({f, deep}) => {
-  const d = Math.sin(f / 150) * 5;
+  const d = Math.sin(f / 170) * 4;
+  const base = deep ? '#A80008' : '#DC0710';
   return (
     <AbsoluteFill
       style={{
         background: [
-          `radial-gradient(circle at ${18 + d}% ${10 - d / 2}%, rgba(255,70,60,${deep ? 0.45 : 0.75}) 0%, rgba(255,70,60,0) 42%)`,
-          `radial-gradient(circle at ${84 - d}% ${92 + d / 2}%, rgba(255,40,40,${deep ? 0.3 : 0.55}) 0%, rgba(255,40,40,0) 40%)`,
-          `linear-gradient(160deg, ${deep ? '#C80610' : C.red} 0%, ${deep ? '#6E0006' : C.redDeep} 100%)`,
+          `radial-gradient(ellipse 90% 60% at ${30 + d}% ${12 - d / 2}%, rgba(255,60,50,${deep ? 0.35 : 0.45}) 0%, rgba(255,60,50,0) 70%)`,
+          `linear-gradient(180deg, ${base} 0%, ${deep ? '#8A0006' : '#C2040C'} 100%)`,
         ].join(','),
       }}
     />
   );
 };
+
+/* tipografia-fantasma: número gigante atrás do produto (camada de profundidade) */
+export const Fantasma: React.FC<{text: string; size: number; top: number; opacity: number; dx?: number; color?: string}> = ({
+  text,
+  size,
+  top,
+  opacity,
+  dx = 0,
+  color = C.white,
+}) => (
+  <div
+    style={{
+      position: 'absolute',
+      left: -600,
+      width: 2280,
+      top,
+      textAlign: 'center',
+      fontFamily: HEAVY,
+      fontWeight: 900,
+      fontSize: size,
+      lineHeight: 1,
+      letterSpacing: '-0.05em',
+      color,
+      opacity,
+      transform: `translateX(${dx}px)`,
+      whiteSpace: 'nowrap',
+    }}
+  >
+    {text}
+  </div>
+);
 
 export const FundoChapado: React.FC<{cor: string}> = ({cor}) => <AbsoluteFill style={{background: cor}} />;
 
@@ -26,7 +57,7 @@ export const Grao: React.FC<{f: number}> = ({f}) => (
     style={{
       backgroundImage: `url(${staticFile('img/grain.png')})`,
       backgroundPosition: `${(f * 37) % 300}px ${(f * 53) % 300}px`,
-      opacity: 0.06,
+      opacity: 0.035,
       mixBlendMode: 'overlay',
       pointerEvents: 'none',
     }}
@@ -65,7 +96,7 @@ export const Words: React.FC<{
     >
       {words.map((w, i) => {
         const a = Array.isArray(at) ? at[Math.min(i, at.length - 1)] : at + i * 3;
-        const p = settle(f, a, 200);
+        const p = settle(f, a, 230);
         const ex = out === undefined ? 0 : prog(f, out + i * 2, out + 14 + i * 2, EASE.in);
         if (f < a - 1) return <span key={i} style={{display: 'inline-block', opacity: 0}}>{w}</span>;
         return (
@@ -88,11 +119,12 @@ export type Linha = {
   colors?: Record<number, string>;
   weight?: number;
 };
-export const GAP_LINHA = 16;
-const alturaLinha = (l: Linha) => (l.heavy === false ? l.size * 1.08 : l.size * 0.98);
+export const GAP_LINHA = 10;
+const alturaLinha = (l: Linha) => (l.heavy === false ? l.size * 1.2 : l.size * 0.96);
 export const alturaBloco = (ls: Linha[]) => ls.reduce((a, l) => a + alturaLinha(l), 0) + GAP_LINHA * (ls.length - 1);
 
-export const Bloco: React.FC<{f: number; linhas: Linha[]; top?: number; cy?: number; out?: number}> = ({f, linhas, top, cy, out}) => {
+export const M = 96;
+export const Bloco: React.FC<{f: number; linhas: Linha[]; top?: number; cy?: number; out?: number; align?: 'left' | 'center'}> = ({f, linhas, top, cy, out, align = 'left'}) => {
   const H = alturaBloco(linhas);
   let y = top ?? (cy ?? 960) - H / 2;
   return (
@@ -102,8 +134,8 @@ export const Bloco: React.FC<{f: number; linhas: Linha[]; top?: number; cy?: num
         const t = y;
         y += h + GAP_LINHA;
         return (
-          <div key={i} style={{position: 'absolute', left: 0, width: 1080, top: t}}>
-            <Words f={f} text={l.text} at={l.at} size={l.size} heavy={l.heavy !== false} color={l.color ?? C.white} colors={l.colors} out={out} weight={l.weight} />
+          <div key={i} style={{position: 'absolute', left: align === 'left' ? M : 0, width: align === 'left' ? 1080 - 2 * M : 1080, top: t}}>
+            <Words f={f} text={l.text} at={l.at} size={l.size} heavy={l.heavy !== false} color={l.color ?? C.white} colors={l.colors} out={out} weight={l.weight} align={align} />
           </div>
         );
       })}
@@ -124,11 +156,12 @@ export const Rolo: React.FC<{
   stagger?: number;
   troca?: [number, number, number][];
   track?: number;
-}> = ({f, text, at, dur = 46, size, color = C.white, stagger = 5, troca = [], track = -0.03}) => {
+  align?: 'left' | 'center';
+}> = ({f, text, at, dur = 46, size, color = C.white, stagger = 5, troca = [], track = -0.03, align = 'center'}) => {
   const h = size * 1.0;
   let di = 0;
   return (
-    <div style={{display: 'flex', justifyContent: 'center', fontFamily: HEAVY, fontWeight: 900, fontSize: size, lineHeight: 1, color, letterSpacing: `${track}em`}}>
+    <div style={{display: 'flex', justifyContent: align === 'center' ? 'center' : 'flex-start', fontFamily: HEAVY, fontWeight: 900, fontSize: size, lineHeight: 1, color, letterSpacing: `${track}em`}}>
       {text.split('').map((ch, i) => {
         if (!/[0-9]/.test(ch)) {
           const p = settle(f, at + 8, 160);
