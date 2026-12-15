@@ -33,3 +33,13 @@ Endereço não entrou porque não aparece no perfil. Confirmar os dados com o cl
   saúde"), sofá ("do sofá"), casinha ("da sua casa").
 - WhatsApp com pulso e balão "digitando" (só os três pontinhos, sem texto inventado).
 - Versão anterior guardada em versoes/v2.
+
+--- v4 (conversa de WhatsApp, no padrão da peça Mult Farma) ---
+- Em "pelo WhatsApp! Faça seu pedido" o celular 3D sobe e mostra a conversa com a Farmácia do Romildo:
+  cabeçalho com o "FR", "online"/"digitando…", HOJE, aviso de criptografia de ponta a ponta,
+  cliente digitando, ticks azuis de lida e resposta da farmácia; os balões saltam para fora do celular.
+- Mensagens da conversa (confirmar com o cliente):
+    cliente: "Oi! Quero fazer um pedido."
+    farmácia: "Pode mandar! Entregamos no conforto da sua casa."  (vem do roteiro)
+- "E receba no conforto da sua casa" agora abre direto com o motoboy na pista, maior.
+- Versão anterior guardada em versoes/v3.

@@ -4,6 +4,7 @@ import {CameraMotionBlur} from '@remotion/motion-blur';
 import {C, DURATION, INFO, N0, s, TYPE, VOZ_FILE, W} from './config';
 import {EASE, clamp01, lerp, pop, prog, settle} from './lib/motion';
 import {Motoboy, PAL_AZUL, PAL_CLARO, PAL_VERMELHO} from './Motoboy';
+import {Aparelho, CEL_H, CEL_W, Conversa, Salta} from './Celular';
 import {Capsula, Casa, Cruz, Loja, Perfume, Pin, Sofa} from './Icones';
 
 /* Conceito "Na pista": a câmera corre de lado, como quem vai entregar.
@@ -193,72 +194,131 @@ const C2: Cena = ({f}) => {
   );
 };
 
-/* balão de conversa "digitando…" (só os três pontos, sem texto) */
-const Digitando: React.FC<{f: number; at: number}> = ({f, at}) => {
-  const k = pop(f, at, {damping: 12});
-  return (
-    <div
-      style={{
-        position: 'absolute',
-        left: M + 40,
-        top: 1320,
-        display: 'flex',
-        gap: 18,
-        padding: '30px 40px',
-        background: C.navy2,
-        borderRadius: '44px 44px 44px 8px',
-        transform: `scale(${k})`,
-        transformOrigin: '0 100%',
-        opacity: f < at ? 0 : 1,
-      }}
-    >
-      {[0, 1, 2].map((i) => (
-        <div key={i} style={{width: 26, height: 26, borderRadius: 99, background: C.white, transform: `translateY(${Math.min(0, Math.sin((f - at) * 0.22 - i * 0.9)) * 14}px)`}} />
-      ))}
-    </div>
-  );
+/* C3: "É só chamar… pelo WhatsApp! Faça seu pedido" — o celular sobe e a conversa acontece */
+const ROT = {
+  entra: W('Romildo'),
+  aviso: W('Romildo') + 10,
+  digita: [W('pelo') - 4, W('WhatsApp') + 8] as [number, number],
+  envia: W('WhatsApp') + 14,
+  lido: W('Faca') + 4,
+  respDigita: W('Faca') + 10,
+  resposta: W('seu') + 10,
+  msgCliente: 'Oi! Quero fazer um pedido.',
+  msgFarmacia: (
+    <>
+      Pode mandar!
+      <br />
+      Entregamos no conforto da sua casa.
+    </>
+  ),
+  hora: '10:30',
 };
 
 const C3: Cena = ({f}) => {
   const lg = settle(f, W('Farmacia') - 4, 160);
   const pill = pop(f, W('pelo') - 4, {damping: 14});
+  const troca = prog(f, W('Faca') - 8, W('Faca') + 6, EASE.in); // bloco de cima sai, entra "Faça seu pedido"
+  const sobe = settle(f, W('do2') - 12, 75);
+  const push = prog(f, W('Faca') - 4, W('pedido') + 10, EASE.inOut);
+  const S = lerp(0.74, 0.8, push);
+  const topo = lerp(770, 720, push) + (1 - sobe) * 1300;
+  const rotY = lerp(-22, 0, sobe) + Math.sin(f / 70) * 3 - push * 6;
+  const rotX = 7 - push * 3 + Math.cos(f / 85) * 1.2;
+  const rotZ = lerp(6, -1.5, sobe);
   return (
     <AbsoluteFill style={{background: C.navy}}>
       <Riscos f={f} cor="rgba(255,255,255,0.07)" />
-      <Linha f={f} text="É SÓ CHAMAR A" at={[W('E'), W('so'), W('chamar'), W('a2')]} size={150} top={600} />
-      <div style={{position: 'absolute', left: M, top: 800, opacity: Math.min(1, lg * 1.5), transform: `translateX(${(1 - lg) * 220}px)`}}>
-        <Img src={staticFile('img/logo-branco.png')} style={{width: 920}} />
-      </div>
+      {/* halo atrás do aparelho */}
       <div
         style={{
           position: 'absolute',
-          left: M,
-          top: 1120,
-          display: 'flex',
-          alignItems: 'center',
-          gap: 24,
-          background: C.white,
-          borderRadius: 999,
-          padding: '18px 46px 18px 20px',
-          transform: `scale(${pill})`,
-          transformOrigin: '0 50%',
+          left: 540 - 560,
+          top: topo + 120,
+          width: 1120,
+          height: 1120,
+          borderRadius: '50%',
+          background: 'radial-gradient(circle, rgba(37,211,102,0.22), rgba(37,211,102,0) 62%)',
+          opacity: sobe,
         }}
-      >
-        <div style={{position: 'relative', width: 92, height: 92}}>
-          {[0, 1].map((i) => {
-            const t = (((f - W('pelo') - i * 22) / 44) % 1 + 1) % 1;
-            return f > W('pelo') + i * 22 ? (
-              <div key={i} style={{position: 'absolute', inset: 0, borderRadius: 99, border: `6px solid ${C.green}`, transform: `scale(${1 + t * 1.4})`, opacity: 1 - t}} />
-            ) : null;
-          })}
-          <WaIcone size={92} />
-        </div>
-        <div style={{fontFamily: TYPE, fontStyle: 'italic', fontWeight: 900, fontSize: 96, color: C.navy, lineHeight: 1}}>
-          {'PELO '}
-          <span style={{color: '#14A84A', opacity: prog(f, W('WhatsApp') - 2, W('WhatsApp') + 6)}}>WHATSAPP!</span>
-        </div>
-      </div>
-      <Digitando f={f} at={W('WhatsApp') + 8} />
+      />
+      {/* bloco "É só chamar a … pelo WhatsApp!" */}
+      {troca < 1 && (
+        <AbsoluteFill style={{transform: `translateX(${-troca * 1150}px)`}}>
+          <Linha f={f} text="É SÓ CHAMAR A" at={[W('E'), W('so'), W('chamar'), W('a2')]} size={130} top={230} />
+          <div style={{position: 'absolute', left: M, top: 380, opacity: Math.min(1, lg * 1.5), transform: `translateX(${(1 - lg) * 220}px)`}}>
+            <Img src={staticFile('img/logo-branco.png')} style={{width: 720}} />
+          </div>
+          <div
+            style={{
+              position: 'absolute',
+              left: M,
+              top: 560,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 20,
+              background: C.white,
+              borderRadius: 999,
+              padding: '14px 40px 14px 16px',
+              transform: `scale(${pill})`,
+              transformOrigin: '0 50%',
+            }}
+          >
+            <div style={{position: 'relative', width: 80, height: 80}}>
+              {[0, 1].map((i) => {
+                const t = (((f - W('pelo') - i * 22) / 44) % 1 + 1) % 1;
+                return f > W('pelo') + i * 22 ? (
+                  <div key={i} style={{position: 'absolute', inset: 0, borderRadius: 99, border: `6px solid ${C.green}`, transform: `scale(${1 + t * 1.4})`, opacity: 1 - t}} />
+                ) : null;
+              })}
+              <WaIcone size={80} />
+            </div>
+            <div style={{fontFamily: TYPE, fontStyle: 'italic', fontWeight: 900, fontSize: 84, color: C.navy, lineHeight: 1}}>
+              {'PELO '}
+              <span style={{color: '#14A84A', opacity: prog(f, W('WhatsApp') - 2, W('WhatsApp') + 6)}}>WHATSAPP!</span>
+            </div>
+          </div>
+        </AbsoluteFill>
+      )}
+      <Linha f={f} text="FAÇA SEU PEDIDO" at={[W('Faca'), W('seu'), W('pedido')]} size={150} top={300} slab={{2: C.red}} />
+      {/* celular */}
+      {sobe > 0.001 && (
+        <AbsoluteFill style={{perspective: 2400, perspectiveOrigin: '50% 45%'}}>
+          {/* sombra */}
+          <div
+            style={{
+              position: 'absolute',
+              left: 540 - CEL_W * S * 0.55,
+              top: topo + CEL_H * S - 40,
+              width: CEL_W * S * 1.1,
+              height: 90,
+              borderRadius: '50%',
+              background: 'radial-gradient(ellipse at center, rgba(0,0,0,0.45), rgba(0,0,0,0) 70%)',
+              filter: 'blur(18px)',
+            }}
+          />
+          <div
+            style={{
+              position: 'absolute',
+              left: 540 - CEL_W / 2,
+              top: topo - (CEL_H * (1 - S)) / 2,
+              width: CEL_W,
+              height: CEL_H,
+              transformStyle: 'preserve-3d',
+              transform: `scale(${S})`,
+            }}
+          >
+            <Aparelho rotX={rotX} rotY={rotY} rotZ={rotZ}>
+              <Conversa f={f} r={ROT} />
+            </Aparelho>
+          </div>
+        </AbsoluteFill>
+      )}
+      <Salta f={f} at={ROT.envia + 2} ate={ROT.resposta - 4} lado="out" x={300} y={900}>
+        {ROT.msgCliente}
+      </Salta>
+      <Salta f={f} at={ROT.resposta + 2} ate={W('receba') + 30} lado="in" x={70} y={1010}>
+        {ROT.msgFarmacia}
+      </Salta>
     </AbsoluteFill>
   );
 };
@@ -296,29 +356,30 @@ const Rastro: React.FC<{x: number; y: number; forca: number; cores?: string[]}> 
 );
 
 const C4: Cena = ({f}) => {
-  // o pedido sai: o motoboy entra, segura no meio da pista e arranca pra casa do cliente
-  const ROAD = 870;
-  const MW = 560;
+  // "e receba no conforto da sua casa": o motoboy entra, segura no meio da pista e arranca
+  const ROAD = 760;
+  const MW = 640;
   const MH = (MW * 420) / 600;
-  const pista = prog(f, W('Faca') - 6, W('Faca') + 14, EASE.out);
-  const entra = prog(f, W('seu') - 4, W('pedido') + 10, EASE.out);
-  const sai = prog(f, W('receba'), W('conforto') + 4, EASE.in);
-  const x = lerp(-MW - 60, 250, entra) + sai * 1200;
-  const forca = Math.max(1 - entra, sai) * (entra > 0 && f < W('conforto') + 4 ? 1 : 0);
+  const ini = W('receba') - 8;
+  const pista = prog(f, ini - 6, ini + 12, EASE.out);
+  const entra = prog(f, ini - 4, W('no') + 8, EASE.out);
+  const sai = prog(f, W('conforto') + 6, W('da') + 10, EASE.in);
+  const x = lerp(-MW - 60, 220, entra) + sai * 1250;
+  const forca = Math.max(1 - entra, sai) * (f < W('da') + 10 ? 1 : 0);
   return (
     <AbsoluteFill style={{background: C.paper}}>
-      <Linha f={f} text="FAÇA SEU PEDIDO" at={[W('Faca'), W('seu'), W('pedido')]} size={140} top={380} color={C.navy} />
-      <div style={{position: 'absolute', left: 0, top: ROAD, width: 1080 * pista, height: 120, background: C.navy, overflow: 'hidden'}}>
-        <Pista f={f} top={0} h={120} />
+      <Riscos f={f} cor="rgba(13,27,61,0.05)" />
+      <div style={{position: 'absolute', left: 0, top: ROAD, width: 1080 * pista, height: 130, overflow: 'hidden'}}>
+        <Pista f={f} top={0} h={130} />
       </div>
-      <Rastro x={x} y={ROAD - 250} forca={forca} />
-      <div style={{position: 'absolute', left: x, top: ROAD + 70 - MH * (402 / 420), transform: `rotate(${-3 * forca}deg)`, transformOrigin: '30% 100%'}}>
+      <Rastro x={x} y={ROAD - 300} forca={forca} />
+      <div style={{position: 'absolute', left: x, top: ROAD + 76 - MH * (402 / 420), transform: `rotate(${-3 * forca}deg)`, transformOrigin: '30% 100%'}}>
         <Motoboy f={f} width={MW} pal={PAL_CLARO} />
       </div>
-      <Linha f={f} text="E RECEBA NO" at={[W('e'), W('receba'), W('no')]} size={130} peso={800} top={1060} color={C.navy} />
-      <Linha f={f} text="CONFORTO" at={W('conforto')} size={236} top={1185} color={C.red} />
-      <Linha f={f} text="DA SUA CASA." at={[W('da'), W('sua'), W('casa')]} size={150} top={1400} color={C.navy} />
-      <div style={{position: 'absolute', left: 840, top: 1410, transform: `scale(${pop(f, W('casa') - 2, {damping: 11})})`, transformOrigin: '50% 100%'}}>
+      <Linha f={f} text="E RECEBA NO" at={[W('e'), W('receba'), W('no')]} size={130} peso={800} top={970} color={C.navy} />
+      <Linha f={f} text="CONFORTO" at={W('conforto')} size={236} top={1095} color={C.red} />
+      <Linha f={f} text="DA SUA CASA." at={[W('da'), W('sua'), W('casa')]} size={150} top={1310} color={C.navy} />
+      <div style={{position: 'absolute', left: 840, top: 1320, transform: `scale(${pop(f, W('casa') - 2, {damping: 11})})`, transformOrigin: '50% 100%'}}>
         <Casa size={160} cor={C.navy} />
       </div>
     </AbsoluteFill>
@@ -524,7 +585,7 @@ const C7: Cena = ({f}) => {
 };
 
 /* ---------- montagem: chicote horizontal ---------- */
-const CORTES = [W('Calma') - 8, W('E') - 6, W('Faca') - 6, W('Precisou2') - 6, W('Nosso') - 6, W('Farmacia3') - 6];
+const CORTES = [W('Calma') - 8, W('E') - 6, W('receba') - 8, W('Precisou2') - 6, W('Nosso') - 6, W('Farmacia3') - 6];
 const CENAS: Cena[] = [C1, C2, C3, C4, C5, C6, C7];
 const MEIA = 9; // meia-duração do chicote
 
