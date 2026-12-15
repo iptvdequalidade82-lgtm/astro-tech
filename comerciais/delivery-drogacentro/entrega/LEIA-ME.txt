@@ -11,3 +11,10 @@ Trilha/efeitos: não tem música nem efeitos sonoros (não foram enviados pacote
 Assinatura final: os dados (WhatsApp (44) 99928-7169, Av. Gentil Geraldi, 2908 · Cidade Gaúcha,
 @farmaciadrogacentro) foram tirados do perfil do Instagram da loja. Confirmar com o cliente antes de postar.
 Cores e logo extraídos da logo enviada.
+
+--- v2 (revisão) ---
+- Mais cara da loja: cenas em vermelho e amarelo como os posts deles, faixa curva amarela/vermelha no canto.
+- Balão branco com a logo sobre vermelho; WhatsApp com o ícone oficial.
+- Empurrão lento de câmera em cada cena; linhas de velocidade na motinha; cruz girando ao fundo do "Precisou?".
+- Assinatura com transição própria, logo revelada em varredura e "Tele-entrega rápida" (frase da bio deles).
+- Versão anterior guardada em versoes/v1.

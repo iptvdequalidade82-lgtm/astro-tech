@@ -15,3 +15,10 @@ horizontal, e o "FR" da logo atravessa uma pista como se fosse a entrega.
 Assinatura final: WhatsApp (43) 99803-0901 (link wa.me do perfil) e @farmaciadoromildo.
 Endereço não entrou porque não aparece no perfil. Confirmar os dados com o cliente.
 "Melhor preço de Santo Antônio" é afirmação do próprio cliente no roteiro.
+
+--- v2 (revisão) ---
+- Vermelho igualado ao da logo (#F90102).
+- Ângulos: títulos inclinados junto com o "FR"; tarjas, pista e traços no mesmo ângulo do "FR" (29°).
+- "FR" gigante de fundo nas cenas vermelha e azul; câmera desliza de lado o tempo todo (sensação de estrada).
+- WhatsApp com o ícone oficial; logo revelada em varredura no final; cidade "Santo Antônio da Platina - PR".
+- Versão anterior guardada em versoes/v1.

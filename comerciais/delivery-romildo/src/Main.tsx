@@ -41,6 +41,8 @@ const Linha: React.FC<{
         lineHeight: 0.92,
         color,
         whiteSpace: 'nowrap',
+        transform: 'skewX(-6deg)',
+        transformOrigin: '0 100%',
       }}
     >
       {words.map((w, i) => {
@@ -59,7 +61,7 @@ const Linha: React.FC<{
                   top: '0.1em',
                   bottom: '0.02em',
                   background: slab[i],
-                  transform: `skewX(-10deg) scaleX(${ps})`,
+                  transform: `skewX(-17deg) scaleX(${ps})`,
                   transformOrigin: '0 50%',
                 }}
               />
@@ -86,7 +88,7 @@ const Olho: React.FC<{f: number; at: number; text: string; top: number; color?: 
   const p = prog(f, at - 2, at + 14);
   return (
     <div style={{position: 'absolute', left: M, top, display: 'flex', alignItems: 'center', gap: 18, opacity: p, transform: `translateX(${(1 - p) * 40}px)`}}>
-      <div style={{width: 56 * p, height: 8, background: C.red, transform: 'skewX(-20deg)'}} />
+      <div style={{width: 56 * p, height: 10, background: C.red, transform: 'skewX(-29deg)'}} />
       <div style={{fontFamily: TYPE, fontWeight: 600, fontSize: 52, letterSpacing: '0.1em', color}}>{text}</div>
     </div>
   );
@@ -106,10 +108,12 @@ const Riscos: React.FC<{f: number; cor: string; n?: number}> = ({f, cor, n = 14}
   </AbsoluteFill>
 );
 
-const WaIcone: React.FC<{size: number}> = ({size}) => (
-  <svg width={size} height={size} viewBox="0 0 100 100">
-    <circle cx={50} cy={50} r={48} fill={C.green} />
-    <path d="M30 70 L34 58 A22 22 0 1 1 42 66 Z" fill="none" stroke="#fff" strokeWidth={6} strokeLinejoin="round" />
+/* Glifo oficial do WhatsApp (Simple Icons, CC0). */
+export const WA_PATH =
+  'M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z';
+const WaIcone: React.FC<{size: number; cor?: string}> = ({size, cor = C.green}) => (
+  <svg width={size} height={size} viewBox="0 0 24 24">
+    <path d={WA_PATH} fill={cor} />
   </svg>
 );
 
@@ -133,7 +137,7 @@ const C2: Cena = ({f}) => {
     <AbsoluteFill style={{background: C.paper}}>
       <Riscos f={f} cor="rgba(13,27,61,0.05)" />
       <Linha f={f} text="CALMA!" at={W('Calma')} size={320} top={470} color={C.navy} />
-      <div style={{position: 'absolute', left: M + 10, top: 778, width: 760 * bar, height: 22, background: C.red, transform: 'skewX(-20deg)'}} />
+      <div style={{position: 'absolute', left: M + 10, top: 778, width: 760 * bar, height: 22, background: C.red, transform: 'skewX(-29deg)'}} />
       <Linha f={f} text="VOCÊ NÃO PRECISA" at={[W('Voce'), W('nao'), W('precisa')]} size={118} peso={800} top={880} color={C.navy} />
       <Linha f={f} text="NEM SAIR" at={[W('nem'), W('sair')]} size={230} top={1010} color={C.navy} />
       <Linha f={f} text="DO SOFÁ!" at={[W('do'), W('sofa')]} size={230} top={1220} color={C.navy} slab={{1: C.red}} />
@@ -166,7 +170,7 @@ const C3: Cena = ({f}) => {
           transformOrigin: '0 50%',
         }}
       >
-        <WaIcone size={100} />
+        <WaIcone size={92} />
         <div style={{fontFamily: TYPE, fontStyle: 'italic', fontWeight: 900, fontSize: 96, color: C.navy, lineHeight: 1}}>
           {'PELO '}
           <span style={{color: '#14A84A', opacity: prog(f, W('WhatsApp') - 2, W('WhatsApp') + 6)}}>WHATSAPP!</span>
@@ -189,7 +193,7 @@ const C4: Cena = ({f}) => {
       <Linha f={f} text="FAÇA SEU PEDIDO" at={[W('Faca'), W('seu'), W('pedido')]} size={140} top={560} color={C.navy} />
       <div style={{position: 'absolute', left: 0, top: ROAD, width: 1080 * pista, height: 230, background: C.navy, overflow: 'hidden'}}>
         {Array.from({length: 8}).map((_, i) => (
-          <div key={i} style={{position: 'absolute', top: 107, left: i * 200 - dash, width: 110, height: 16, background: C.white, transform: 'skewX(-20deg)'}} />
+          <div key={i} style={{position: 'absolute', top: 107, left: i * 200 - dash, width: 110, height: 16, background: C.white, transform: 'skewX(-29deg)'}} />
         ))}
         {/* rastro */}
         {Array.from({length: 5}).map((_, i) => (
@@ -216,8 +220,16 @@ const C4: Cena = ({f}) => {
   );
 };
 
+const Fantasma: React.FC<{f: number; de: number; op: number}> = ({f, de, op}) => (
+  <Img
+    src={staticFile('img/fr.png')}
+    style={{position: 'absolute', height: 1100, left: 260 - (f - de) * 0.6, top: 420, opacity: op, filter: 'brightness(0) invert(1)'}}
+  />
+);
+
 const C5: Cena = ({f}) => (
   <AbsoluteFill style={{background: C.red}}>
+    <Fantasma f={f} de={W('Precisou2')} op={0.1} />
     <Riscos f={f} cor="rgba(255,255,255,0.12)" />
     <Linha f={f} text="PRECISOU?" at={W('Precisou2')} size={240} top={520} />
     <Linha f={f} text="CHAMA A" at={[W('Chama'), W('a3')]} size={170} top={790} color={C.navy} />
@@ -228,6 +240,7 @@ const C5: Cena = ({f}) => (
 
 const C6: Cena = ({f}) => (
   <AbsoluteFill style={{background: C.navy}}>
+    <Fantasma f={f} de={W('Nosso')} op={0.05} />
     <Riscos f={f} cor="rgba(255,255,255,0.07)" />
     <Linha f={f} text="NOSSO DELIVERY" at={[W('Nosso'), W('delivery')]} size={146} top={600} />
     <Linha f={f} text="FACILITA" at={W('facilita')} size={276} top={760} color={C.navy} slab={{0: C.red}} />
@@ -258,7 +271,10 @@ const C7: Cena = ({f}) => {
       {f >= fecha && (
         <>
           <div style={{position: 'absolute', left: 0, width: 1080, top: 640, display: 'flex', justifyContent: 'center', opacity: Math.min(1, lgFim * 1.5)}}>
-            <Img src={staticFile('img/logo.png')} style={{width: 900, transform: `translateX(${(1 - lgFim) * 300}px)`}} />
+            <Img
+              src={staticFile('img/logo.png')}
+              style={{width: 900, clipPath: `inset(0 ${(1 - prog(f, fecha + 2, fecha + 26, EASE.inOut)) * 100}% 0 0)`, transform: `translateX(${(1 - lgFim) * 60}px)`}}
+            />
           </div>
           <div style={{position: 'absolute', left: 0, width: 1080, top: 940, display: 'flex', justifyContent: 'center'}}>
             <div
@@ -272,7 +288,9 @@ const C7: Cena = ({f}) => {
                 transform: `scale(${zap})`,
               }}
             >
-              <WaIcone size={96} />
+              <div style={{width: 96, height: 96, borderRadius: 99, background: C.white, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+                <WaIcone size={64} />
+              </div>
               <div style={{fontFamily: TYPE, fontStyle: 'italic', fontWeight: 900, fontSize: 104, color: C.white, lineHeight: 1}}>{INFO.whats}</div>
             </div>
           </div>
@@ -293,6 +311,29 @@ const C7: Cena = ({f}) => {
             }}
           >
             {INFO.insta}
+          </div>
+          <div
+            style={{
+              position: 'absolute',
+              left: 0,
+              width: 1080,
+              top: 1196,
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              gap: 16,
+              fontFamily: TYPE,
+              fontStyle: 'italic',
+              fontWeight: 800,
+              fontSize: 46,
+              letterSpacing: '0.03em',
+              color: C.red,
+              opacity: prog(f, fecha + 40, fecha + 56),
+            }}
+          >
+            <div style={{width: 40, height: 8, background: C.red, transform: 'skewX(-29deg)'}} />
+            {INFO.cidade}
+            <div style={{width: 40, height: 8, background: C.red, transform: 'skewX(-29deg)'}} />
           </div>
         </>
       )}
@@ -318,8 +359,10 @@ const Palco: React.FC = () => {
         if (i > 0 && f < de + MEIA) x = 1080 * (1 - prog(f, de - MEIA, de + MEIA, EASE.inOut));
         if (i < CENAS.length - 1 && f >= ate - MEIA) x = -1080 * prog(f, ate - MEIA, ate + MEIA, EASE.inOut);
         return (
-          <AbsoluteFill key={i} style={{transform: `translateX(${x}px)`}}>
-            <Comp f={f} />
+          <AbsoluteFill key={i} style={{transform: `translateX(${x}px)`, overflow: 'hidden'}}>
+            <AbsoluteFill style={{transform: `translateX(${lerp(22, -22, (f - de) / (ate - de))}px) scale(1.05)`}}>
+              <Comp f={f} />
+            </AbsoluteFill>
           </AbsoluteFill>
         );
       })}

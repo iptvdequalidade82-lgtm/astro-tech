@@ -33,5 +33,5 @@ export const HEAVY = '"Montserrat", sans-serif';
 export const INFO = {
   whats: '(44) 99928-7169',
   endereco: 'Av. Gentil Geraldi, 2908 · Cidade Gaúcha',
-  insta: '@farmaciadrogacentro',
+  insta: '@farmaciadrogacentro', entrega: 'Tele-entrega rápida',
 };

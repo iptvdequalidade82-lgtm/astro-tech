@@ -140,7 +140,7 @@ const MOTO: Traco[] = [
 ];
 
 /* ================= transição: o risco do símbolo ================= */
-const CORTES = [W('Calma') - 6, W('E') - 4, W('Faca') - 4, W('Precisou2') - 4, W('Nosso') - 4];
+const CORTES = [W('Calma') - 6, W('E') - 4, W('Faca') - 4, W('Precisou2') - 4, W('Nosso') - 4, W('vida') + 30];
 const RISCO = 'M -500 2500 C 100 1700, 700 600, 1700 -500';
 const Risco: React.FC<{f: number}> = ({f}) => {
   const T = CORTES.find((t) => f >= t - 11 && f <= t + 12);
@@ -161,8 +161,35 @@ const Risco: React.FC<{f: number}> = ({f}) => {
 };
 
 /* ================= cenas ================= */
+/** Cena com empurrão lento de câmera (1 → 1,04). */
 const Cena: React.FC<{f: number; de: number; ate: number; children: React.ReactNode}> = ({f, de, ate, children}) =>
-  f >= de && f < ate ? <AbsoluteFill style={{transform: 'translateY(90px)'}}>{children}</AbsoluteFill> : null;
+  f >= de && f < ate ? (
+    <AbsoluteFill style={{transform: `translateY(90px) scale(${lerp(1, 1.04, (f - de) / (ate - de))})`}}>{children}</AbsoluteFill>
+  ) : null;
+
+/** Faixa curva do canto, a mesma assinatura dos posts da loja. */
+const Canto: React.FC<{f: number; de: number}> = ({f, de}) => {
+  const p = prog(f, de + 4, de + 34, EASE.inOut);
+  return (
+    <AbsoluteFill style={{pointerEvents: 'none'}}>
+      <svg width={1080} height={1920} style={{position: 'absolute', inset: 0}}>
+        <path d="M 1200 1400 Q 930 1760 600 2040" fill="none" stroke={C.yellow} strokeWidth={96} pathLength={1} strokeDasharray={`${p} 1`} />
+        <path d="M 1200 1240 Q 880 1680 450 2030" fill="none" stroke={C.red} strokeWidth={34} pathLength={1} strokeDasharray={`${prog(f, de + 10, de + 40, EASE.inOut)} 1`} />
+      </svg>
+    </AbsoluteFill>
+  );
+};
+
+/* Glifo oficial do WhatsApp (Simple Icons, CC0). */
+const WA_PATH =
+  'M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z';
+const Zap: React.FC<{size: number}> = ({size}) => (
+  <div style={{width: size, height: size, borderRadius: 999, background: C.paper, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+    <svg width={size * 0.66} height={size * 0.66} viewBox="0 0 24 24">
+      <path d={WA_PATH} fill={C.green} />
+    </svg>
+  </div>
+);
 
 // 1 · Precisou de medicamento, perfumaria ou produtos para a saúde?
 const C1: React.FC<{f: number}> = ({f}) => {
@@ -218,30 +245,32 @@ const C2: React.FC<{f: number}> = ({f}) => (
   </>
 );
 
-// 3 · É só chamar a Drogacentro pelo WhatsApp!
+// 3 · É só chamar a Drogacentro pelo WhatsApp!  (fundo vermelho, balão branco)
 const C3: React.FC<{f: number}> = ({f}) => {
+  const bal = pop(f, W('E') + 4, {damping: 15, stiffness: 150});
   const lg = settle(f, W('Drogacentro') - 4, 170);
   const zap = pop(f, W('WhatsApp') - 6, {damping: 12});
   return (
     <>
       <L top={400}>
-        <Linha f={f} text="É só chamar a" at={[W('E'), W('so'), W('chamar'), W('a2')]} size={110} />
+        <Linha f={f} text="É só chamar a" at={[W('E'), W('so'), W('chamar'), W('a2')]} size={110} color={C.paper} />
       </L>
-      <Centro top={600}>
-        <Desenho f={f} at={W('E')} tracos={BALAO} vb="0 0 380 240" w={860} stroke={4} dur={30} />
+      <Centro top={590}>
+        <svg width={860} height={543} viewBox="0 0 380 240" style={{overflow: 'visible', transform: `scale(${bal})`, transformOrigin: '18% 95%'}}>
+          <path d={BALAO[0].d} fill={C.paper} transform="translate(5 6)" opacity={0} />
+          <path d={BALAO[0].d} fill={C.yellow} transform="translate(8 9)" />
+          <path d={BALAO[0].d} fill={C.paper} />
+        </svg>
       </Centro>
-      <Centro top={770} style={{opacity: Math.min(1, lg * 1.4)}}>
+      <Centro top={765} style={{opacity: Math.min(1, lg * 1.4)}}>
         <Img src={staticFile('img/logo.png')} style={{width: 700, transform: `translateY(${(1 - lg) * 50}px) scale(${lerp(0.9, 1, lg)})`}} />
       </Centro>
-      <Centro top={1250}>
+      <Centro top={1240}>
         <div style={{display: 'flex', alignItems: 'center', gap: 26}}>
-          {f >= W('WhatsApp') - 6 && (
-            <svg width={96} height={96} viewBox="0 0 100 100" style={{transform: `scale(${zap})`}}>
-              <circle cx={50} cy={50} r={46} fill={C.green} />
-              <path d="M30 70 L34 58 A22 22 0 1 1 42 66 Z" fill="none" stroke="#fff" strokeWidth={6} strokeLinejoin="round" />
-            </svg>
-          )}
-          <Linha f={f} text="pelo WhatsApp!" at={[W('pelo'), W('WhatsApp')]} size={96} />
+          <div style={{transform: `scale(${f < W('WhatsApp') - 6 ? 0 : zap})`}}>
+            <Zap size={104} />
+          </div>
+          <Linha f={f} text="pelo WhatsApp!" at={[W('pelo'), W('WhatsApp')]} size={96} color={C.paper} colors={{1: C.yellow}} />
         </div>
       </Centro>
     </>
@@ -253,12 +282,12 @@ const ROTA = 'M 250 960 Q 540 780 830 960';
 const C4: React.FC<{f: number}> = ({f}) => {
   const lin = prog(f, W('pedido'), W('receba') + 10, EASE.inOut);
   const viaj = prog(f, W('receba'), W('casa'), EASE.inOut);
-  // posição da moto sobre a curva quadrática
   const t = lerp(0.28, 0.62, viaj);
   const x = (1 - t) * (1 - t) * 250 + 2 * (1 - t) * t * 540 + t * t * 830;
   const y = (1 - t) * (1 - t) * 960 + 2 * (1 - t) * t * 780 + t * t * 960;
   const ang = Math.atan2(2 * (1 - t) * (780 - 960) + 2 * t * (960 - 780), 2 * (1 - t) * (540 - 250) + 2 * t * (830 - 540)) * (180 / Math.PI);
   const loja = pop(f, W('Faca') - 2, {damping: 14});
+  const vel = Math.sin(viaj * Math.PI); // linhas de velocidade só enquanto anda
   return (
     <>
       <L top={400}>
@@ -276,6 +305,9 @@ const C4: React.FC<{f: number}> = ({f}) => {
       </div>
       {f >= W('receba') - 8 && (
         <div style={{position: 'absolute', left: x - 90, top: y - 150, transform: `rotate(${ang * 0.6}deg) translateY(${Math.sin(f / 3) * 2}px)`, opacity: prog(f, W('receba') - 8, W('receba'))}}>
+          {[0, 1, 2].map((k) => (
+            <div key={k} style={{position: 'absolute', left: -70 - k * 18, top: 58 + k * 22, width: 90 * vel, height: 7, borderRadius: 4, background: k === 1 ? C.yellow : C.ink, opacity: 0.8 * vel}} />
+          ))}
           <Desenho f={f} at={W('receba') - 30} tracos={MOTO} vb="0 0 200 140" w={180} stroke={7} dur={20} />
         </div>
       )}
@@ -293,72 +325,102 @@ const C4: React.FC<{f: number}> = ({f}) => {
   );
 };
 
-// 5 · Precisou? Chama a Drogacentro!  (fundo amarelo)
-const C5: React.FC<{f: number}> = ({f}) => (
+// 5 · Precisou? Chama a Drogacentro!  (fundo amarelo, cruz gigante girando ao fundo)
+const C5: React.FC<{f: number}> = ({f}) => {
+  const de = W('Precisou2') - 4;
+  return (
+    <>
+      <div style={{position: 'absolute', left: 140, top: 380, width: 800, height: 800, transform: `rotate(${(f - de) * 0.25 - 8}deg) scale(${lerp(0.8, 1, prog(f, de, de + 30))})`}}>
+        <svg width={800} height={800} viewBox="0 0 120 120">
+          <path d={CRUZ[0].d} fill={C.red} opacity={0.1} />
+        </svg>
+      </div>
+      <L top={650}>
+        <Linha f={f} text="Precisou?" at={W('Precisou2')} size={170} />
+      </L>
+      <L top={860}>
+        <Linha f={f} text="Chama a" at={[W('Chama'), W('a3')]} size={120} peso={800} />
+      </L>
+      <L top={1010}>
+        <Linha f={f} text="Drogacentro!" at={W('Drogacentro2')} size={124} color={C.red} />
+      </L>
+    </>
+  );
+};
+
+// 6 · Nosso delivery facilita a sua vida!  (fundo vermelho, como os posts da loja)
+const C6: React.FC<{f: number}> = ({f}) => (
   <>
-    <L top={650}>
-      <Linha f={f} text="Precisou?" at={W('Precisou2')} size={170} />
+    <L top={560}>
+      <Linha f={f} text="Nosso delivery" at={[W('Nosso'), W('delivery')]} size={104} color={C.paper} />
     </L>
-    <L top={860}>
-      <Linha f={f} text="Chama a" at={[W('Chama'), W('a3')]} size={120} peso={800} />
+    <Marca f={f} at={W('facilita') + 4} top={740} w={860} h={170} />
+    <L top={700}>
+      <Linha f={f} text="facilita" at={W('facilita')} size={230} color={C.red} />
     </L>
-    <L top={1010}>
-      <Linha f={f} text="Drogacentro!" at={W('Drogacentro2')} size={124} color={C.red} />
+    <L top={960}>
+      <Linha f={f} text="a sua vida!" at={[W('a4'), W('sua2'), W('vida')]} size={150} color={C.paper} />
     </L>
   </>
 );
 
-// 6 · Nosso delivery facilita a sua vida!  + assinatura
-const C6: React.FC<{f: number}> = ({f}) => {
-  const fecha = W('vida') + 40;
-  const sobe = prog(f, fecha - 10, fecha + 10, EASE.in);
-  const lg = settle(f, fecha + 10, 150);
-  const zap = pop(f, fecha + 24, {damping: 14});
-  const info = prog(f, fecha + 36, fecha + 52);
+// 7 · Assinatura
+const C7: React.FC<{f: number}> = ({f}) => {
+  const de = W('vida') + 30;
+  const wipe = prog(f, de + 6, de + 30, EASE.inOut);
+  const lg = settle(f, de + 6, 150);
+  const tag = pop(f, de + 22, {damping: 14});
+  const zap = pop(f, de + 32, {damping: 14});
+  const info = prog(f, de + 44, de + 60);
   return (
     <>
-      <div style={{transform: `translateY(${-sobe * 260}px)`, opacity: 1 - sobe}}>
-        <L top={560}>
-          <Linha f={f} text="Nosso delivery" at={[W('Nosso'), W('delivery')]} size={104} />
-        </L>
-        <Marca f={f} at={W('facilita') + 4} top={740} w={860} h={170} />
-        <L top={700}>
-          <Linha f={f} text="facilita" at={W('facilita')} size={230} color={C.red} />
-        </L>
-        <L top={960}>
-          <Linha f={f} text="a sua vida!" at={[W('a4'), W('sua2'), W('vida')]} size={150} />
-        </L>
+      <Centro top={470}>
+        <Img src={staticFile('img/logo.png')} style={{width: 820, clipPath: `inset(0 ${(1 - wipe) * 100}% 0 0)`, transform: `translateY(${(1 - lg) * 30}px)`}} />
+      </Centro>
+      <Centro top={780}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 14,
+            background: C.yellow,
+            padding: '12px 28px',
+            transform: `skewX(-10deg) scale(${tag})`,
+            fontFamily: HEAVY,
+            fontWeight: 900,
+            fontSize: 46,
+            color: C.red,
+            letterSpacing: '0.01em',
+          }}
+        >
+          <svg width={58} height={41} viewBox="0 0 200 140" style={{overflow: 'visible'}}>
+            {MOTO.map((t, i) => (
+              <path key={i} d={t.d} fill={t.fill ? C.red : 'none'} stroke={C.red} strokeWidth={12} strokeLinecap="round" strokeLinejoin="round" />
+            ))}
+          </svg>
+          {INFO.entrega}
+        </div>
+      </Centro>
+      <Centro top={890}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 22,
+            background: C.red,
+            borderRadius: 999,
+            padding: '20px 46px 20px 22px',
+            transform: `scale(${zap})`,
+          }}
+        >
+          <Zap size={92} />
+          <div style={{fontFamily: HEAVY, fontWeight: 900, fontSize: 72, color: C.paper, letterSpacing: '-0.02em', lineHeight: 1}}>{INFO.whats}</div>
+        </div>
+      </Centro>
+      <div style={{position: 'absolute', left: 0, width: 1080, top: 1080, textAlign: 'center', fontFamily: HEAVY, opacity: info, transform: `translateY(${(1 - info) * 20}px)`}}>
+        <div style={{fontWeight: 800, fontSize: 40, color: C.ink}}>{INFO.endereco}</div>
+        <div style={{fontWeight: 800, fontSize: 38, color: C.red, marginTop: 16}}>{INFO.insta}</div>
       </div>
-      {f >= fecha + 10 && (
-        <>
-          <Centro top={560} style={{opacity: Math.min(1, lg * 1.5)}}>
-            <Img src={staticFile('img/logo.png')} style={{width: 820, transform: `translateY(${(1 - lg) * 60}px)`}} />
-          </Centro>
-          <Centro top={900}>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 22,
-                background: C.red,
-                borderRadius: 999,
-                padding: '22px 44px 22px 26px',
-                transform: `scale(${zap})`,
-              }}
-            >
-              <svg width={84} height={84} viewBox="0 0 100 100">
-                <circle cx={50} cy={50} r={48} fill={C.green} />
-                <path d="M30 70 L34 58 A22 22 0 1 1 42 66 Z" fill="none" stroke="#fff" strokeWidth={6} strokeLinejoin="round" />
-              </svg>
-              <div style={{fontFamily: HEAVY, fontWeight: 900, fontSize: 72, color: C.paper, letterSpacing: '-0.02em', lineHeight: 1}}>{INFO.whats}</div>
-            </div>
-          </Centro>
-          <div style={{position: 'absolute', left: 0, width: 1080, top: 1090, textAlign: 'center', fontFamily: HEAVY, opacity: info, transform: `translateY(${(1 - info) * 20}px)`}}>
-            <div style={{fontWeight: 800, fontSize: 40, color: C.ink}}>{INFO.endereco}</div>
-            <div style={{fontWeight: 700, fontSize: 36, color: C.red, marginTop: 18}}>{INFO.insta}</div>
-          </div>
-        </>
-      )}
     </>
   );
 };
@@ -366,9 +428,12 @@ const C6: React.FC<{f: number}> = ({f}) => {
 /* ================= montagem ================= */
 export const Main: React.FC = () => {
   const f = useCurrentFrame();
-  const [c2, c3, c4, c5, c6] = CORTES;
+  const [c2, c3, c4, c5, c6, c7] = CORTES;
+  const fundo = f < c3 ? C.paper : f < c4 ? C.red : f < c5 ? C.paper : f < c6 ? C.yellow : f < c7 ? C.red : C.paper;
+  const cantoDe = f < c2 ? -30 : f < c3 ? c2 : f >= c4 && f < c5 ? c4 : f >= c7 ? c7 : null;
   return (
-    <AbsoluteFill style={{background: C.paper}}>
+    <AbsoluteFill style={{background: fundo}}>
+      {cantoDe !== null && <Canto f={f} de={cantoDe} />}
       <Cena f={f} de={0} ate={c2}>
         <C1 f={f} />
       </Cena>
@@ -381,12 +446,14 @@ export const Main: React.FC = () => {
       <Cena f={f} de={c4} ate={c5}>
         <C4 f={f} />
       </Cena>
-      {f >= c5 && f < c6 && <AbsoluteFill style={{background: C.yellow}} />}
       <Cena f={f} de={c5} ate={c6}>
         <C5 f={f} />
       </Cena>
-      <Cena f={f} de={c6} ate={DURATION + 1}>
+      <Cena f={f} de={c6} ate={c7}>
         <C6 f={f} />
+      </Cena>
+      <Cena f={f} de={c7} ate={DURATION + 1}>
+        <C7 f={f} />
       </Cena>
       <Risco f={f} />
       <AbsoluteFill

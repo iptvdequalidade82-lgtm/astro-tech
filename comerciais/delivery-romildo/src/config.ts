@@ -9,7 +9,7 @@ export type Palavra = keyof typeof tempos;
 export const W = (p: Palavra) => s(N0 + tempos[p]);
 export const DURATION = W('fim') + s(3.6);
 export const C = {
-  red: '#F20F14',
+  red: '#F90102',
   redDeep: '#B5060A',
   navy: '#0D1B3D',
   navy2: '#172B5C',
@@ -19,4 +19,4 @@ export const C = {
   green: '#25D366',
 } as const;
 export const TYPE = '"Barlow Condensed", sans-serif';
-export const INFO = {whats: '(43) 99803-0901', insta: '@farmaciadoromildo'};
+export const INFO = {whats: '(43) 99803-0901', insta: '@farmaciadoromildo', cidade: 'SANTO ANTÔNIO DA PLATINA - PR'};
