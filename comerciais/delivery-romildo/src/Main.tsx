@@ -2,7 +2,9 @@ import React from 'react';
 import {AbsoluteFill, Audio, Img, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {CameraMotionBlur} from '@remotion/motion-blur';
 import {C, DURATION, INFO, N0, s, TYPE, VOZ_FILE, W} from './config';
-import {EASE, lerp, pop, prog, settle} from './lib/motion';
+import {EASE, clamp01, lerp, pop, prog, settle} from './lib/motion';
+import {Motoboy, PAL_AZUL, PAL_CLARO, PAL_VERMELHO} from './Motoboy';
+import {Capsula, Casa, Cruz, Loja, Perfume, Pin, Sofa} from './Icones';
 
 /* Conceito "Na pista": a câmera corre de lado, como quem vai entregar.
    Tipografia condensada itálica (o mesmo ângulo do "FR"), alinhada à esquerda,
@@ -120,14 +122,49 @@ const WaIcone: React.FC<{size: number; cor?: string}> = ({size, cor = C.green}) 
 /* ---------- cenas ---------- */
 type Cena = React.FC<{f: number}>;
 
+const Bolha: React.FC<{f: number; at: number; x: number; top: number; children: React.ReactNode}> = ({f, at, x, top, children}) => {
+  const k = pop(f, at - 2, {damping: 11, stiffness: 170});
+  const flut = Math.sin((f - at) * 0.08 + x) * 6 * clamp01((f - at) / 20);
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: x,
+        top: top + flut,
+        width: 200,
+        height: 200,
+        borderRadius: 999,
+        background: C.white,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        transform: `scale(${k}) rotate(${(1 - k) * -30}deg)`,
+        opacity: f < at - 2 ? 0 : 1,
+        boxShadow: '0 18px 0 rgba(0,0,0,0.18)',
+      }}
+    >
+      {children}
+    </div>
+  );
+};
+
 const C1: Cena = ({f}) => (
   <AbsoluteFill style={{background: C.navy}}>
     <Riscos f={f} cor="rgba(255,255,255,0.07)" />
-    <Olho f={f} at={W('Precisou')} text="PRECISOU DE" top={560} />
-    <Linha f={f} text="MEDICAMENTO," at={W('medicamento')} size={166} top={650} />
-    <Linha f={f} text="PERFUMARIA" at={W('perfumaria')} size={196} top={810} color={C.red} />
-    <Linha f={f} text="OU PRODUTOS" at={[W('ou'), W('produtos')]} size={150} top={1000} />
-    <Linha f={f} text="PARA A SAÚDE?" at={[W('para'), W('a'), W('saude')]} size={156} top={1150} />
+    <Olho f={f} at={W('Precisou')} text="PRECISOU DE" top={480} />
+    <Linha f={f} text="MEDICAMENTO," at={W('medicamento')} size={166} top={570} />
+    <Linha f={f} text="PERFUMARIA" at={W('perfumaria')} size={196} top={730} color={C.red} />
+    <Linha f={f} text="OU PRODUTOS" at={[W('ou'), W('produtos')]} size={150} top={920} />
+    <Linha f={f} text="PARA A SAÚDE?" at={[W('para'), W('a'), W('saude')]} size={156} top={1070} />
+    <Bolha f={f} at={W('medicamento')} x={M} top={1310}>
+      <Capsula size={140} />
+    </Bolha>
+    <Bolha f={f} at={W('perfumaria')} x={M + 250} top={1310}>
+      <Perfume size={130} />
+    </Bolha>
+    <Bolha f={f} at={W('saude')} x={M + 500} top={1310}>
+      <Cruz size={120} />
+    </Bolha>
   </AbsoluteFill>
 );
 
@@ -141,7 +178,44 @@ const C2: Cena = ({f}) => {
       <Linha f={f} text="VOCÊ NÃO PRECISA" at={[W('Voce'), W('nao'), W('precisa')]} size={118} peso={800} top={880} color={C.navy} />
       <Linha f={f} text="NEM SAIR" at={[W('nem'), W('sair')]} size={230} top={1010} color={C.navy} />
       <Linha f={f} text="DO SOFÁ!" at={[W('do'), W('sofa')]} size={230} top={1220} color={C.navy} slab={{1: C.red}} />
+      <div
+        style={{
+          position: 'absolute',
+          left: M,
+          top: 1500,
+          transform: `scale(${pop(f, W('sofa') + 2, {damping: 10, stiffness: 180})})`,
+          transformOrigin: '50% 100%',
+        }}
+      >
+        <Sofa width={380} afunda={4 * Math.max(0, Math.sin(clamp01((f - W('sofa') - 14) / 16) * Math.PI))} />
+      </div>
     </AbsoluteFill>
+  );
+};
+
+/* balão de conversa "digitando…" (só os três pontos, sem texto) */
+const Digitando: React.FC<{f: number; at: number}> = ({f, at}) => {
+  const k = pop(f, at, {damping: 12});
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: M + 40,
+        top: 1320,
+        display: 'flex',
+        gap: 18,
+        padding: '30px 40px',
+        background: C.navy2,
+        borderRadius: '44px 44px 44px 8px',
+        transform: `scale(${k})`,
+        transformOrigin: '0 100%',
+        opacity: f < at ? 0 : 1,
+      }}
+    >
+      {[0, 1, 2].map((i) => (
+        <div key={i} style={{width: 26, height: 26, borderRadius: 99, background: C.white, transform: `translateY(${Math.min(0, Math.sin((f - at) * 0.22 - i * 0.9)) * 14}px)`}} />
+      ))}
+    </div>
   );
 };
 
@@ -170,52 +244,83 @@ const C3: Cena = ({f}) => {
           transformOrigin: '0 50%',
         }}
       >
-        <WaIcone size={92} />
+        <div style={{position: 'relative', width: 92, height: 92}}>
+          {[0, 1].map((i) => {
+            const t = (((f - W('pelo') - i * 22) / 44) % 1 + 1) % 1;
+            return f > W('pelo') + i * 22 ? (
+              <div key={i} style={{position: 'absolute', inset: 0, borderRadius: 99, border: `6px solid ${C.green}`, transform: `scale(${1 + t * 1.4})`, opacity: 1 - t}} />
+            ) : null;
+          })}
+          <WaIcone size={92} />
+        </div>
         <div style={{fontFamily: TYPE, fontStyle: 'italic', fontWeight: 900, fontSize: 96, color: C.navy, lineHeight: 1}}>
           {'PELO '}
           <span style={{color: '#14A84A', opacity: prog(f, W('WhatsApp') - 2, W('WhatsApp') + 6)}}>WHATSAPP!</span>
         </div>
       </div>
+      <Digitando f={f} at={W('WhatsApp') + 8} />
     </AbsoluteFill>
   );
 };
 
-const C4: Cena = ({f}) => {
-  // pista: faixa azul com tracejado correndo; o "FR" da marca atravessa como a entrega
-  const ROAD = 820;
+const Pista: React.FC<{f: number; top: number; h: number; larg?: number; cor?: string; traco?: string}> = ({f, top, h, larg = 1, cor = C.navy, traco = C.white}) => {
   const dash = (f * 26) % 200;
-  const corre = prog(f, W('receba') - 4, W('casa') + 10, EASE.inOut);
-  const xFr = lerp(-520, 1180, corre);
-  const rastro = Math.sin(corre * Math.PI);
+  return (
+    <div style={{position: 'absolute', left: 0, top, width: 1080 * larg, height: h, background: cor, overflow: 'hidden'}}>
+      {Array.from({length: 8}).map((_, i) => (
+        <div key={i} style={{position: 'absolute', top: h / 2 - 7, left: i * 200 - dash, width: 110, height: 14, background: traco, transform: 'skewX(-29deg)'}} />
+      ))}
+    </div>
+  );
+};
+
+/* rastro de velocidade atrás do motoboy */
+const Rastro: React.FC<{x: number; y: number; forca: number; cores?: string[]}> = ({x, y, forca, cores = [C.red, C.navy]}) => (
+  <>
+    {Array.from({length: 4}).map((_, i) => (
+      <div
+        key={i}
+        style={{
+          position: 'absolute',
+          left: x - 40 - 340 * forca - i * 26,
+          top: y + i * 44,
+          width: 340 * forca,
+          height: 9,
+          background: cores[i % cores.length],
+          opacity: 0.85 * forca,
+          borderRadius: 5,
+        }}
+      />
+    ))}
+  </>
+);
+
+const C4: Cena = ({f}) => {
+  // o pedido sai: o motoboy entra, segura no meio da pista e arranca pra casa do cliente
+  const ROAD = 870;
+  const MW = 560;
+  const MH = (MW * 420) / 600;
   const pista = prog(f, W('Faca') - 6, W('Faca') + 14, EASE.out);
+  const entra = prog(f, W('seu') - 4, W('pedido') + 10, EASE.out);
+  const sai = prog(f, W('receba'), W('conforto') + 4, EASE.in);
+  const x = lerp(-MW - 60, 250, entra) + sai * 1200;
+  const forca = Math.max(1 - entra, sai) * (entra > 0 && f < W('conforto') + 4 ? 1 : 0);
   return (
     <AbsoluteFill style={{background: C.paper}}>
-      <Linha f={f} text="FAÇA SEU PEDIDO" at={[W('Faca'), W('seu'), W('pedido')]} size={140} top={560} color={C.navy} />
-      <div style={{position: 'absolute', left: 0, top: ROAD, width: 1080 * pista, height: 230, background: C.navy, overflow: 'hidden'}}>
-        {Array.from({length: 8}).map((_, i) => (
-          <div key={i} style={{position: 'absolute', top: 107, left: i * 200 - dash, width: 110, height: 16, background: C.white, transform: 'skewX(-29deg)'}} />
-        ))}
-        {/* rastro */}
-        {Array.from({length: 5}).map((_, i) => (
-          <div
-            key={`r${i}`}
-            style={{
-              position: 'absolute',
-              left: xFr - 420 - i * 30,
-              top: 40 + i * 36,
-              width: 400 * rastro,
-              height: 8,
-              background: i % 2 ? C.white : C.red,
-              opacity: 0.8 * rastro,
-              borderRadius: 4,
-            }}
-          />
-        ))}
-        <Img src={staticFile('img/fr.png')} style={{position: 'absolute', left: xFr, top: 24, height: 182}} />
+      <Linha f={f} text="FAÇA SEU PEDIDO" at={[W('Faca'), W('seu'), W('pedido')]} size={140} top={380} color={C.navy} />
+      <div style={{position: 'absolute', left: 0, top: ROAD, width: 1080 * pista, height: 120, background: C.navy, overflow: 'hidden'}}>
+        <Pista f={f} top={0} h={120} />
       </div>
-      <Linha f={f} text="E RECEBA NO" at={[W('e'), W('receba'), W('no')]} size={130} peso={800} top={1110} color={C.navy} />
-      <Linha f={f} text="CONFORTO" at={W('conforto')} size={236} top={1235} color={C.red} />
-      <Linha f={f} text="DA SUA CASA." at={[W('da'), W('sua'), W('casa')]} size={150} top={1450} color={C.navy} />
+      <Rastro x={x} y={ROAD - 250} forca={forca} />
+      <div style={{position: 'absolute', left: x, top: ROAD + 70 - MH * (402 / 420), transform: `rotate(${-3 * forca}deg)`, transformOrigin: '30% 100%'}}>
+        <Motoboy f={f} width={MW} pal={PAL_CLARO} />
+      </div>
+      <Linha f={f} text="E RECEBA NO" at={[W('e'), W('receba'), W('no')]} size={130} peso={800} top={1060} color={C.navy} />
+      <Linha f={f} text="CONFORTO" at={W('conforto')} size={236} top={1185} color={C.red} />
+      <Linha f={f} text="DA SUA CASA." at={[W('da'), W('sua'), W('casa')]} size={150} top={1400} color={C.navy} />
+      <div style={{position: 'absolute', left: 840, top: 1410, transform: `scale(${pop(f, W('casa') - 2, {damping: 11})})`, transformOrigin: '50% 100%'}}>
+        <Casa size={160} cor={C.navy} />
+      </div>
     </AbsoluteFill>
   );
 };
@@ -227,6 +332,24 @@ const Fantasma: React.FC<{f: number; de: number; op: number}> = ({f, de, op}) =>
   />
 );
 
+const CruzaPista: React.FC<{f: number; de: number; ate: number; top: number; pal: typeof PAL_CLARO; cores: string[]; pistaCor?: string}> = ({f, de, ate, top, pal, cores, pistaCor = C.navy}) => {
+  const MW = 440;
+  const MH = (MW * 420) / 600;
+  const t = prog(f, de, ate, EASE.inOut);
+  const x = lerp(-MW - 80, 1120, t);
+  const larg = prog(f, de - 14, de + 6, EASE.out);
+  const forca = Math.sin(t * Math.PI);
+  return (
+    <>
+      <Pista f={f} top={top} h={96} larg={larg} cor={pistaCor} />
+      <Rastro x={x} y={top - 200} forca={forca} cores={cores} />
+      <div style={{position: 'absolute', left: x, top: top + 60 - MH * (402 / 420), transform: `rotate(${-3 * forca}deg)`, transformOrigin: '30% 100%'}}>
+        <Motoboy f={f} width={MW} pal={pal} />
+      </div>
+    </>
+  );
+};
+
 const C5: Cena = ({f}) => (
   <AbsoluteFill style={{background: C.red}}>
     <Fantasma f={f} de={W('Precisou2')} op={0.1} />
@@ -235,8 +358,47 @@ const C5: Cena = ({f}) => (
     <Linha f={f} text="CHAMA A" at={[W('Chama'), W('a3')]} size={170} top={790} color={C.navy} />
     <Linha f={f} text="FARMÁCIA" at={W('Farmacia2')} size={230} top={970} />
     <Linha f={f} text="DO ROMILDO!" at={[W('do3'), W('Romildo2')]} size={190} top={1180} />
+    <CruzaPista f={f} de={W('Farmacia2') - 6} ate={W('Nosso') + 4} top={1600} pal={PAL_VERMELHO} cores={[C.white, C.navy]} />
   </AbsoluteFill>
 );
+
+/* rota da entrega: loja -> casa, com o motoboy pequeno percorrendo */
+const Rota: React.FC<{f: number}> = ({f}) => {
+  const Y = 1530;
+  const x0 = 270;
+  const x1 = 790;
+  const loja = pop(f, W('delivery') - 2, {damping: 12});
+  const linha = prog(f, W('delivery') + 4, W('facilita') + 6, EASE.inOut);
+  const casa = pop(f, W('facilita') - 2, {damping: 12});
+  const vai = prog(f, W('facilita') + 4, W('vida') + 8, EASE.inOut);
+  const pin = pop(f, W('vida') + 6, {damping: 9, stiffness: 200});
+  const MW = 230;
+  const MH = (MW * 420) / 600;
+  const mx = lerp(x0 - 60, x1 - MW + 40, vai);
+  return (
+    <>
+      <div style={{position: 'absolute', left: M, top: Y - 150, transform: `scale(${loja})`, transformOrigin: '50% 100%'}}>
+        <Loja size={180} />
+      </div>
+      <div style={{position: 'absolute', left: x0, top: Y + 6, width: (x1 - x0) * linha, height: 14, overflow: 'hidden'}}>
+        {Array.from({length: 14}).map((_, i) => (
+          <div key={i} style={{position: 'absolute', left: i * 44 - ((f * 3) % 44), top: 0, width: 26, height: 14, background: C.white, opacity: 0.5, transform: 'skewX(-29deg)'}} />
+        ))}
+      </div>
+      <div style={{position: 'absolute', left: 820, top: Y - 150, transform: `scale(${casa})`, transformOrigin: '50% 100%'}}>
+        <Casa size={180} />
+      </div>
+      <div style={{position: 'absolute', left: 868, top: Y - 262, transform: `scale(${pin}) translateY(${Math.sin(f * 0.12) * 6 * pin}px)`, transformOrigin: '50% 100%'}}>
+        <Pin size={84} />
+      </div>
+      {vai > 0 && (
+        <div style={{position: 'absolute', left: mx, top: Y + 12 - MH * (402 / 420), opacity: clamp01(vai * 8)}}>
+          <Motoboy f={f} width={MW} pal={PAL_AZUL} fumaca={false} />
+        </div>
+      )}
+    </>
+  );
+};
 
 const C6: Cena = ({f}) => (
   <AbsoluteFill style={{background: C.navy}}>
@@ -245,8 +407,27 @@ const C6: Cena = ({f}) => (
     <Linha f={f} text="NOSSO DELIVERY" at={[W('Nosso'), W('delivery')]} size={146} top={600} />
     <Linha f={f} text="FACILITA" at={W('facilita')} size={276} top={760} color={C.navy} slab={{0: C.red}} />
     <Linha f={f} text="A SUA VIDA!" at={[W('a4'), W('sua2'), W('vida')]} size={206} top={1040} />
+    <Rota f={f} />
   </AbsoluteFill>
 );
+
+const Chegada: React.FC<{f: number; de: number}> = ({f, de}) => {
+  const MW = 470;
+  const MH = (MW * 420) / 600;
+  const t = prog(f, de, de + 40, EASE.out);
+  const x = lerp(-MW - 100, (1080 - MW) / 2 + 20, t);
+  const freio = f >= de + 34 ? Math.sin(clamp01((f - de - 34) / 16) * Math.PI) * 4 : 0; // tranco da freada
+  const Y = 1690;
+  return (
+    <>
+      <div style={{position: 'absolute', left: 0, top: Y - 8, width: 1080, height: 8, background: C.navy, opacity: 0.12 * prog(f, de - 10, de + 10)}} />
+      <Rastro x={x} y={Y - 230} forca={Math.sin(t * Math.PI) * (t < 1 ? 1 : 0)} />
+      <div style={{position: 'absolute', left: x, top: Y - MH * (402 / 420), transform: `rotate(${freio}deg)`, transformOrigin: '80% 100%'}}>
+        <Motoboy f={f} width={MW} pal={PAL_CLARO} velocidade={1 - t} giro={((x + MW + 100) / (58 * MW / 600)) * (180 / Math.PI)} />
+      </div>
+    </>
+  );
+};
 
 const C7: Cena = ({f}) => {
   const fecha = W('fim') + 20;
@@ -335,6 +516,7 @@ const C7: Cena = ({f}) => {
             {INFO.cidade}
             <div style={{width: 40, height: 8, background: C.red, transform: 'skewX(-29deg)'}} />
           </div>
+          <Chegada f={f} de={fecha + 34} />
         </>
       )}
     </AbsoluteFill>

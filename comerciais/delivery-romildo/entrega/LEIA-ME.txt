@@ -22,3 +22,14 @@ Endereço não entrou porque não aparece no perfil. Confirmar os dados com o cl
 - "FR" gigante de fundo nas cenas vermelha e azul; câmera desliza de lado o tempo todo (sensação de estrada).
 - WhatsApp com o ícone oficial; logo revelada em varredura no final; cidade "Santo Antônio da Platina - PR".
 - Versão anterior guardada em versoes/v1.
+
+--- v3 (pedido do cliente: "colocar elementos, o motoqueirinho, prender a atenção") ---
+- Motoboy em ilustração chapada (desenhada em vetor, cores da marca, baú com o "FR"):
+  rodas girando, suspensão, fumacinha. Aparece em 4 momentos:
+  "Faça seu pedido" (entra na pista e arranca pra entrega), "Chama a Farmácia do Romildo"
+  (cruza a tela), "Nosso delivery facilita" (faz a rota loja -> casa com pin de destino)
+  e no final (chega e freia embaixo do WhatsApp).
+- Ícones que surgem junto com a fala: cápsula, perfume e cruz ("medicamento, perfumaria,
+  saúde"), sofá ("do sofá"), casinha ("da sua casa").
+- WhatsApp com pulso e balão "digitando" (só os três pontinhos, sem texto inventado).
+- Versão anterior guardada em versoes/v2.
