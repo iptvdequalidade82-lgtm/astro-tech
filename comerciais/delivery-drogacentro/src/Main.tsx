@@ -173,8 +173,8 @@ const Canto: React.FC<{f: number; de: number}> = ({f, de}) => {
   return (
     <AbsoluteFill style={{pointerEvents: 'none'}}>
       <svg width={1080} height={1920} style={{position: 'absolute', inset: 0}}>
-        <path d="M 1200 1400 Q 930 1760 600 2040" fill="none" stroke={C.yellow} strokeWidth={96} pathLength={1} strokeDasharray={`${p} 1`} />
-        <path d="M 1200 1240 Q 880 1680 450 2030" fill="none" stroke={C.red} strokeWidth={34} pathLength={1} strokeDasharray={`${prog(f, de + 10, de + 40, EASE.inOut)} 1`} />
+        <path d="M 1220 1660 Q 1000 1900 820 2060" fill="none" stroke={C.yellow} strokeWidth={96} pathLength={1} strokeDasharray={`${p} 1`} />
+        <path d="M 1220 1530 Q 960 1850 680 2060" fill="none" stroke={C.red} strokeWidth={34} pathLength={1} strokeDasharray={`${prog(f, de + 10, de + 40, EASE.inOut)} 1`} />
       </svg>
     </AbsoluteFill>
   );
