@@ -48,7 +48,7 @@ const Linha: React.FC<{
             style={{
               display: 'inline-block',
               color: colors[i] ?? color,
-              transform: `translateY(${(1 - p) * 0.4}em) scale(${lerp(0.55, 1, p)})`,
+              transform: `translateY(${(1 - p) * 0.45}em) scale(${lerp(0.5, 1, p)}) rotate(${(1 - p) * -7}deg)`,
               opacity: Math.min(1, (f - a + 3) / 5),
             }}
           >
@@ -122,26 +122,101 @@ const Confete: React.FC<{f: number; cor: string; de: number}> = ({f, cor, de}) =
   </AbsoluteFill>
 );
 
+/* Explosão de "+" a partir de um ponto (momentos de impacto). */
+const Burst: React.FC<{f: number; at: number; x: number; y: number; cor: string; n?: number; raio?: number}> = ({f, at, x, y, cor, n = 10, raio = 300}) => {
+  if (f < at || f > at + 40) return null;
+  const p = prog(f, at, at + 34, EASE.out);
+  return (
+    <>
+      {Array.from({length: n}).map((_, i) => {
+        const ang = (i / n) * Math.PI * 2 + 0.3;
+        const d = raio * (0.65 + ((i * 37) % 10) / 28) * p;
+        const sz = 26 + ((i * 13) % 4) * 10;
+        return (
+          <svg
+            key={i}
+            width={sz}
+            height={sz}
+            viewBox="0 0 100 100"
+            style={{
+              position: 'absolute',
+              left: x + Math.cos(ang) * d - sz / 2,
+              top: y + Math.sin(ang) * d - sz / 2,
+              opacity: 1 - prog(f, at + 18, at + 40),
+              transform: `scale(${lerp(0.3, 1, p)}) rotate(${p * 120 * (i % 2 ? 1 : -1)}deg)`,
+            }}
+          >
+            <rect x={36} y={6} width={28} height={88} rx={9} fill={cor} />
+            <rect x={6} y={36} width={88} height={28} rx={9} fill={cor} />
+          </svg>
+        );
+      })}
+    </>
+  );
+};
+
+/* Anéis que irradiam (chamar atenção / WhatsApp). */
+const Aneis: React.FC<{f: number; de: number; x: number; y: number; r0: number; cor: string; ciclo?: number}> = ({f, de, x, y, r0, cor, ciclo = 46}) => {
+  if (f < de) return null;
+  return (
+    <svg width={1080} height={1920} style={{position: 'absolute', left: 0, top: 0, pointerEvents: 'none'}}>
+      {[0, 1, 2].map((k) => {
+        const t = (((f - de) + k * (ciclo / 3)) % ciclo) / ciclo;
+        return <circle key={k} cx={x} cy={y} r={r0 + t * r0 * 0.9} fill="none" stroke={cor} strokeWidth={10 * (1 - t)} opacity={(1 - t) * 0.7} />;
+      })}
+    </svg>
+  );
+};
+
+/* Grifo desenhado à mão sob uma palavra. */
+const Grifo: React.FC<{f: number; at: number; x: number; y: number; w: number; cor: string}> = ({f, at, x, y, w, cor}) => (
+  <svg width={w} height={60} viewBox="0 0 400 60" preserveAspectRatio="none" style={{position: 'absolute', left: x, top: y, overflow: 'visible'}}>
+    <path d="M8 38 C 90 14, 210 12, 392 30" fill="none" stroke={cor} strokeWidth={14} strokeLinecap="round" pathLength={1} strokeDasharray={`${prog(f, at, at + 16, EASE.inOut)} 1`} />
+  </svg>
+);
+
+/* Círculo grande do símbolo, vazado, girando devagar no fundo. */
+const Orbe: React.FC<{f: number; x: number; y: number; r: number; cor: string}> = ({f, x, y, r, cor}) => (
+  <svg width={1080} height={1920} style={{position: 'absolute', left: 0, top: 0}}>
+    <g transform={`rotate(${f * 0.15} ${x} ${y})`}>
+      <circle cx={x} cy={y} r={r} fill="none" stroke={cor} strokeWidth={34} strokeDasharray="60 40" />
+    </g>
+  </svg>
+);
+
+/* Casinha chapada (ícone, mesma linguagem do símbolo). */
+const Casa: React.FC<{size: number; cor: string; fundo: string}> = ({size, cor, fundo}) => (
+  <svg width={size} height={size} viewBox="0 0 100 100" style={{display: 'block'}}>
+    <circle cx={50} cy={50} r={48} fill={fundo} />
+    <path d="M24 50 L50 28 L76 50 V74 Q76 77 73 77 H59 V61 H41 V77 H27 Q24 77 24 74 Z" fill={cor} />
+  </svg>
+);
+
 /* ---------- cenas ---------- */
 type Cena = React.FC<{f: number}>;
 
 // 1 · Uraí, quer pagar menos e receber seu pedido rapidinho?
 const C1: Cena = ({f}) => {
-  const pin = pop(f, W('Urai') - 2, {damping: 12});
+  const pin = pop(f, W('Urai') - 6, {damping: 9, stiffness: 140});
+  const sombra = prog(f, W('Urai') - 6, W('Urai') + 12);
   return (
     <AbsoluteFill style={{background: C.white}}>
+      <Orbe f={f} x={980} y={260} r={260} cor="rgba(237,27,35,0.06)" />
       <Confete f={f} cor="rgba(237,27,35,0.12)" de={0} />
-      <div style={{position: 'absolute', left: 540 - 60, top: 470, transform: `scale(${pin})`}}>
+      <div style={{position: 'absolute', left: 540 - 44, top: 614, width: 88, height: 18, borderRadius: 99, background: 'rgba(29,29,31,0.12)', transform: `scaleX(${sombra})`}} />
+      <Burst f={f} at={W('Urai') + 4} x={540} y={540} cor={C.red} n={8} raio={240} />
+      <div style={{position: 'absolute', left: 540 - 60, top: 470, transform: `translateY(${(1 - pin) * -380}px)`}}>
         <svg width={120} height={150} viewBox="0 0 120 150">
           <path d="M60 146 C60 146 10 86 10 54 A50 50 0 0 1 110 54 C110 86 60 146 60 146 Z" fill={C.red} />
           <rect x={52} y={28} width={16} height={52} rx={4} fill={C.white} />
           <rect x={34} y={46} width={52} height={16} rx={4} fill={C.white} />
         </svg>
       </div>
-      <Linha f={f} text="Uraí," at={W('Urai')} size={300} top={640} color={C.red} peso={800} />
+      <Linha f={f} text="Uraí," at={W('Urai')} size={300} top={640} color={C.red} peso={900} />
+      <Grifo f={f} at={W('quer') - 4} x={250} y={930} w={580} cor={C.red} />
       <Linha f={f} text="quer pagar menos" at={[W('quer'), W('pagar'), W('menos')]} size={92} top={1000} colors={{2: C.red}} />
       <Linha f={f} text="e receber seu pedido" at={[W('e'), W('receber'), W('seu'), W('pedido')]} size={80} top={1120} peso={700} />
-      <Linha f={f} text="rapidinho?" at={W('rapidinho')} size={158} top={1230} color={C.red} peso={800} />
+      <Linha f={f} text="rapidinho?" at={W('rapidinho')} size={158} top={1230} color={C.red} peso={900} />
     </AbsoluteFill>
   );
 };
@@ -150,9 +225,12 @@ const C1: Cena = ({f}) => {
 const C2: Cena = ({f}) => {
   const ex = pop(f, W('atencao') - 4, {damping: 9, stiffness: 220});
   const pulso = 1 + Math.max(0, Math.sin((f - W('atencao')) / 7)) * 0.04 * prog(f, W('atencao'), W('atencao') + 10);
+  const treme = Math.sin((f - W('atencao')) * 1.6) * 14 * (1 - prog(f, W('atencao'), W('atencao') + 22)) * (f >= W('atencao') ? 1 : 0);
   return (
     <AbsoluteFill style={{background: C.red}}>
       <Confete f={f} cor="rgba(255,255,255,0.14)" de={W('Entao') - 6} />
+      <Aneis f={f} de={W('atencao') - 2} x={540} y={660} r0={200} cor={C.white} />
+      <Burst f={f} at={W('atencao') + 2} x={540} y={660} cor={C.white} n={12} raio={380} />
       <div style={{position: 'absolute', left: 540 - 190, top: 470, transform: `scale(${ex * pulso}) rotate(${(1 - ex) * -30}deg)`}}>
         <svg width={380} height={380} viewBox="0 0 100 100">
           <circle cx={50} cy={50} r={48} fill={C.white} />
@@ -162,7 +240,9 @@ const C2: Cena = ({f}) => {
       </div>
       <Linha f={f} text="Então" at={W('Entao')} size={150} top={940} color={C.white} peso={700} />
       <Linha f={f} text="presta" at={W('presta')} size={150} top={1090} color={C.white} peso={700} />
-      <Linha f={f} text="atenção!" at={W('atencao')} size={196} top={1240} color={C.white} peso={800} />
+      <div style={{position: 'absolute', left: 0, top: 0, width: 1080, height: 1920, transform: `translateX(${treme}px)`}}>
+        <Linha f={f} text="atenção!" at={W('atencao')} size={196} top={1240} color={C.white} peso={900} />
+      </div>
     </AbsoluteFill>
   );
 };
@@ -170,20 +250,21 @@ const C2: Cena = ({f}) => {
 // 3 · Na Drogamais, a economia é grande e a espera é pequena!
 const C3: Cena = ({f}) => {
   const lg = settle(f, W('Drogamais') - 4, 170);
-  const cresce = lerp(1, 1.12, prog(f, W('grande'), W('pequena') + 30, EASE.soft));
-  const encolhe = prog(f, W('pequena') + 2, W('pequena') + 26, EASE.inOut);
+  const cresce = lerp(1, 1.2, prog(f, W('grande'), W('pequena') + 30, EASE.soft));
+  const encolhe = pop(f, W('pequena') + 2, {damping: 11, stiffness: 150});
   return (
     <AbsoluteFill style={{background: C.white}}>
+      <Orbe f={f} x={100} y={1700} r={300} cor="rgba(237,27,35,0.06)" />
       <Linha f={f} text="Na" at={W('Na')} size={70} top={420} peso={700} />
       <div style={{position: 'absolute', left: 0, width: 1080, top: 510, display: 'flex', justifyContent: 'center', opacity: Math.min(1, lg * 1.5)}}>
         <Img src={staticFile('img/logo-vermelho.png')} style={{width: 820, transform: `translateY(${(1 - lg) * 40}px) scale(${lerp(0.85, 1, lg)})`}} />
       </div>
       <Linha f={f} text="a economia é" at={[W('a'), W('economia'), W('e2')]} size={92} top={860} peso={700} />
       <div style={{position: 'absolute', left: 0, width: 1080, top: 960, transform: `scale(${cresce})`, transformOrigin: '50% 50%'}}>
-        <Linha f={f} text="grande" at={W('grande')} size={250} top={0} color={C.red} peso={800} />
+        <Linha f={f} text="grande" at={W('grande')} size={220} top={0} color={C.red} peso={900} />
       </div>
       <Linha f={f} text="e a espera é" at={[W('e3'), W('a2'), W('espera'), W('e4')]} size={92} top={1260} peso={700} />
-      <div style={{position: 'absolute', left: 0, width: 1080, top: 1370, transform: `scale(${lerp(1, 0.62, encolhe)})`, transformOrigin: '50% 0%'}}>
+      <div style={{position: 'absolute', left: 0, width: 1080, top: 1370, transform: `scale(${lerp(1, 0.55, encolhe)})`, transformOrigin: '50% 0%'}}>
         <Linha f={f} text="pequena!" at={W('pequena')} size={120} top={0} peso={800} />
       </div>
     </AbsoluteFill>
@@ -199,16 +280,24 @@ const C4: Cena = ({f}) => {
       <Linha f={f} text="O preço" at={[W('O'), W('preco')]} size={150} top={430} color={C.white} peso={800} />
       <Linha f={f} text="mais" at={W('mais')} size={150} top={590} color={C.white} peso={700} />
       <div style={{position: 'absolute', left: 0, width: 1080, top: 740, transform: `translateY(${cai * 60}px)`}}>
-        <Linha f={f} text="baixo" at={W('baixo')} size={240} top={0} color={C.white} peso={800} />
-        <div style={{position: 'absolute', left: 540 - 70, top: 270, opacity: prog(f, W('baixo') + 6, W('baixo') + 14)}}>
-          <svg width={140} height={70} viewBox="0 0 140 70">
-            <path d="M14 14 L70 56 L126 14" fill="none" stroke={C.white} strokeWidth={16} strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </div>
+        <Linha f={f} text="baixo" at={W('baixo')} size={240} top={0} color={C.white} peso={900} />
+        {[0, 1, 2].map((k) => {
+          const t = (((f - W('baixo')) / 30 + k / 3) % 1 + 1) % 1;
+          return (
+            <div key={k} style={{position: 'absolute', left: 540 - 60, top: 258 + t * 60, opacity: prog(f, W('baixo') + 6, W('baixo') + 14) * Math.sin(t * Math.PI)}}>
+              <svg width={120} height={60} viewBox="0 0 140 70">
+                <path d="M14 14 L70 56 L126 14" fill="none" stroke={C.white} strokeWidth={16} strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
+          );
+        })}
       </div>
       <Linha f={f} text="de Uraí," at={[W('de'), W('Urai2')]} size={130} top={1150} color={C.white} peso={800} />
       <Linha f={f} text="sem precisar" at={[W('sem'), W('precisar')]} size={86} top={1340} color={C.white} peso={700} />
       <Linha f={f} text="sair de casa!" at={[W('sair'), W('de2'), W('casa')]} size={110} top={1440} color={C.white} peso={800} />
+      <Pop f={f} at={W('casa') - 2} x={540} y={1660} damping={9}>
+        <Casa size={150} cor={C.red} fundo={C.white} />
+      </Pop>
     </AbsoluteFill>
   );
 };
@@ -218,10 +307,16 @@ const C5: Cena = ({f}) => {
   const m = pop(f, W('mais2') - 6, {damping: 10, stiffness: 170});
   const giro = lerp(-180, 0, prog(f, W('mais2') - 6, W('mais2') + 20, EASE.out));
   const volta = prog(f, W('rapida') - 2, W('rapida') + 16, EASE.inOut); // uma volta rápida no anel
+  const zip = Math.sin(prog(f, W('rapida') - 2, W('rapida') + 20) * Math.PI);
   return (
     <AbsoluteFill style={{background: C.white}}>
+      <Orbe f={f} x={1000} y={1720} r={260} cor="rgba(237,27,35,0.06)" />
+      {[0, 1, 2, 3].map((k) => (
+        <div key={k} style={{position: 'absolute', left: 540 - 190 - 360 * zip - k * 24, top: 690 + k * 60, width: 340 * zip, height: 14, borderRadius: 7, background: k % 2 ? C.ink : C.red, opacity: 0.85 * zip}} />
+      ))}
+      <Burst f={f} at={W('cidade') + 4} x={540} y={790} cor={C.red} n={10} raio={270} />
       <Linha f={f} text="E tem mais:" at={[W('E'), W('tem'), W('mais2')]} size={130} top={400} peso={800} colors={{2: C.red}} />
-      <div style={{position: 'absolute', left: 540 - 190, top: 600, width: 380, height: 380}}>
+      <div style={{position: 'absolute', left: 540 - 190 + zip * 60, top: 600, width: 380, height: 380}}>
         <svg width={380} height={380} viewBox="0 0 100 100" style={{position: 'absolute', inset: 0, overflow: 'visible'}}>
           <circle cx={50} cy={50} r={54} fill="none" stroke="rgba(29,29,31,0.08)" strokeWidth={3} opacity={m} />
           <circle cx={50} cy={50} r={54} fill="none" stroke={C.red} strokeWidth={3} strokeLinecap="round" pathLength={1} strokeDasharray={`${volta} 1`} transform="rotate(-90 50 50)" />
@@ -264,12 +359,14 @@ const LinhaEsq: React.FC<{f: number; text: string; at: number[]; size: number}> 
 const C6: Cena = ({f}) => (
   <AbsoluteFill style={{background: C.red}}>
     <Confete f={f} cor="rgba(255,255,255,0.12)" de={W('Chamou') - 6} />
+    <div style={{position: 'absolute', left: 90 + 62, top: 630, width: 6, height: 440, borderRadius: 3, background: 'rgba(255,255,255,0.4)', transform: `scaleY(${prog(f, W('fez') - 6, W('pronto'), EASE.inOut)})`, transformOrigin: '50% 0%'}} />
+    <Burst f={f} at={W('pronto') + 4} x={155} y={1005} cor={C.white} n={8} raio={150} />
     <Passo f={f} at={W('WhatsApp')} top={500} icone={<Zap size={130} />} text="Chamou no WhatsApp," ats={[W('Chamou'), W('no'), W('WhatsApp')]} size={70} />
     <Passo f={f} at={W('pedido2')} top={720} icone={<Check size={130} p={prog(f, W('pedido2'), W('pedido2') + 14)} />} text="fez seu pedido," ats={[W('fez'), W('seu2'), W('pedido2')]} size={92} />
     <Passo f={f} at={W('pronto')} top={940} icone={<Check size={130} p={prog(f, W('pronto'), W('pronto') + 12)} />} text="pronto!" ats={[W('pronto')]} size={140} />
     <div style={{position: 'absolute', left: 90, top: 1180, width: 900, height: 6, background: 'rgba(255,255,255,0.35)', transform: `scaleX(${prog(f, W('E2') - 6, W('E2') + 10, EASE.inOut)})`, transformOrigin: '0 50%'}} />
     <Linha f={f} text="É simples" at={[W('E2'), W('simples')]} size={130} top={1250} color={C.white} peso={700} />
-    <Linha f={f} text="assim!" at={W('assim')} size={190} top={1390} color={C.white} peso={800} />
+    <Linha f={f} text="assim!" at={W('assim')} size={190} top={1390} color={C.white} peso={900} />
   </AbsoluteFill>
 );
 
@@ -289,10 +386,12 @@ const C7: Cena = ({f}) => {
   const corta = (at: number) => prog(f, at + 4, at + 18, EASE.inOut);
   return (
     <AbsoluteFill style={{background: C.white}}>
+      <Orbe f={f} x={980} y={1750} r={280} cor="rgba(237,27,35,0.06)" />
+      <Burst f={f} at={W('mais4') - 6} x={175} y={1255} cor={C.red} n={8} raio={150} />
       <div style={{position: 'absolute', left: 0, width: 1080, top: 400, display: 'flex', justifyContent: 'center', opacity: Math.min(1, lg * 1.5)}}>
         <Img src={staticFile('img/logo-vermelho.png')} style={{width: 760, transform: `scale(${lerp(0.85, 1, lg)})`}} />
       </div>
-      <Linha f={f} text="Uraí!" at={W('Urai3')} size={130} top={650} color={C.red} peso={800} />
+      <Linha f={f} text="Uraí!" at={W('Urai3')} size={130} top={650} color={C.red} peso={900} />
       <Item f={f} at={W('Menos')} top={880} sinal={<Menos size={110} />}>
         <span style={{position: 'relative'}}>
           gastos,
@@ -308,7 +407,7 @@ const C7: Cena = ({f}) => {
       <Item f={f} at={W('mais4') - 10} top={1200} sinal={<Mais size={110} giro={lerp(-90, 0, prog(f, W('mais4') - 10, W('mais4') + 10))} />}>
         <span style={{fontSize: 70, fontWeight: 700}}>e muito mais</span>
       </Item>
-      <Linha f={f} text="comodidade!" at={W('comodidade')} size={140} top={1350} color={C.red} peso={800} />
+      <Linha f={f} text="comodidade!" at={W('comodidade')} size={140} top={1350} color={C.red} peso={900} />
     </AbsoluteFill>
   );
 };
@@ -323,8 +422,12 @@ const C8: Cena = ({f}) => {
     <AbsoluteFill style={{background: C.red}}>
       <Confete f={f} cor="rgba(255,255,255,0.12)" de={FECHA} />
       <div style={{position: 'absolute', left: 0, width: 1080, top: 600, display: 'flex', justifyContent: 'center', opacity: Math.min(1, lg * 1.5)}}>
-        <Img src={staticFile('img/logo-branco.png')} style={{width: 880, transform: `scale(${lerp(0.8, 1, lg)})`}} />
+        <Img
+          src={staticFile('img/logo-branco.png')}
+          style={{width: 880, clipPath: `circle(${prog(f, FECHA + 2, FECHA + 30, EASE.inOut) * 120}% at 12% 35%)`, transform: `scale(${lerp(0.9, 1, lg)})`}}
+        />
       </div>
+      <Aneis f={f} de={FECHA + 30} x={540 - 248} y={1000} r0={60} cor="rgba(255,255,255,0.8)" ciclo={60} />
       <div style={{position: 'absolute', left: 0, width: 1080, top: 940, display: 'flex', justifyContent: 'center'}}>
         <div style={{display: 'flex', alignItems: 'center', gap: 22, background: C.white, borderRadius: 999, padding: '18px 48px 18px 18px', transform: `scale(${zap})`}}>
           <div style={{width: 100, height: 100, borderRadius: 999, background: C.green, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
@@ -335,11 +438,13 @@ const C8: Cena = ({f}) => {
           <div style={{fontFamily: TYPE, fontWeight: 800, fontSize: 82, color: C.red, letterSpacing: '-0.02em', lineHeight: 1}}>{INFO.whats}</div>
         </div>
       </div>
-      <div style={{position: 'absolute', left: 0, width: 1080, top: 1120, textAlign: 'center', fontFamily: TYPE, color: C.white, opacity: disk, transform: `translateY(${(1 - disk) * 20}px)`}}>
-        <span style={{fontWeight: 500, fontSize: 46}}>Disk Entrega </span>
-        <span style={{fontWeight: 800, fontSize: 54}}>{INFO.disk}</span>
+      <div style={{position: 'absolute', left: 0, width: 1080, top: 1110, display: 'flex', justifyContent: 'center', opacity: disk, transform: `translateY(${(1 - disk) * 20}px)`}}>
+        <div style={{border: '4px solid rgba(255,255,255,0.85)', borderRadius: 999, padding: '14px 36px', fontFamily: TYPE, color: C.white, display: 'flex', alignItems: 'baseline', gap: 16}}>
+          <span style={{fontWeight: 500, fontSize: 44}}>Disk Entrega</span>
+          <span style={{fontWeight: 800, fontSize: 54}}>{INFO.disk}</span>
+        </div>
       </div>
-      <div style={{position: 'absolute', left: 0, width: 1080, top: 1210, textAlign: 'center', fontFamily: TYPE, fontWeight: 500, fontSize: 44, color: 'rgba(255,255,255,0.9)', opacity: info}}>
+      <div style={{position: 'absolute', left: 0, width: 1080, top: 1240, textAlign: 'center', fontFamily: TYPE, fontWeight: 500, fontSize: 44, color: 'rgba(255,255,255,0.9)', opacity: info}}>
         {INFO.insta} · {INFO.cidade}
       </div>
     </AbsoluteFill>
@@ -377,6 +482,7 @@ const Iris: React.FC<{f: number}> = ({f}) => {
             <rect width={1080} height={1920} fill={C.redDeep} mask={`url(#${id})`} />
           </>
         )}
+        <circle cx={540} cy={960} r={fechando ? r * 0.86 : r + 26} fill="none" stroke={C.white} strokeWidth={fechando ? 16 : 22} opacity={r > 10 && r < R_MAX * 0.97 ? 0.9 : 0} />
         <g transform={`translate(540 960) rotate(${giro}) scale(${marca * 2.2})`}>
           <rect x={-18} y={-60} width={36} height={120} rx={10} fill={C.white} />
           <rect x={-60} y={-18} width={120} height={36} rx={10} fill={C.white} />

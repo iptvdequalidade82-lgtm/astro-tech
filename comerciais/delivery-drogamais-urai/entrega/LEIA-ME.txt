@@ -16,3 +16,13 @@ Fonte Rubik (OFL), cantos arredondados como o letreiro da loja.
 Assinatura (tirada do Instagram @drogamaisurai): WhatsApp (43) 98804-9927 (link wa.me),
 Disk Entrega (43) 3541-2278, @drogamaisurai · Uraí - PR. Confirmar com o cliente.
 "Preço mais baixo de Uraí" e "entrega mais rápida da cidade" são afirmações do próprio cliente no roteiro.
+
+--- v2 (revisão de motion) ---
+- Palavras entram com leve inclinação que assenta; palavras-chave de volta no peso 900.
+- Pino cai do alto com sombra e grifo desenhado sob "Uraí,".
+- "!" com anéis pulsando e chacoalhada em "atenção!".
+- "grande" cresce mais, "pequena!" encolhe com mola; setas descendo em cascata no "baixo"; casinha no "sair de casa!".
+- "+" sai em disparada com linhas de velocidade no "mais rápida"; explosão de "+" em "cidade!", "pronto!" e "muito mais".
+- Linha ligando os passos do pedido; círculos vazados girando ao fundo; anel branco acompanhando a íris.
+- Assinatura: logo revelada em círculo a partir do símbolo, anéis no WhatsApp, Disk Entrega em selo.
+- Versão anterior em versoes/v1.
