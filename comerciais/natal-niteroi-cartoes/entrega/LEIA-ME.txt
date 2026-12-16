@@ -21,3 +21,12 @@ PENDENTE / CONFIRMAR COM O CLIENTE
 - Logo: recortada da arte enviada (baixa resolução). Pedir o arquivo original (PNG/SVG).
 - WhatsApp/endereço não entraram: não foram enviados e não achei confirmados na internet.
 - Vídeo da maquininha veio em 360p (ampliado). Se baixar do Flow em 1080p, eu troco.
+
+== v2 (refeita com a régua das referências de motion Zuno/Nomad) ==
+- Palavra gigante por batida, entrada com glitch RGB + rastro de movimento.
+- Cartão herói 3D: entra, gira e troca de bandeira a cada nome; letras na frente e atrás (profundidade).
+- Carrossel 3D de cartões em "diversos outros cartões".
+- Virada de cor por palavra (azul > ciano > gelo > royal) em variedade/economia/facilidade.
+- Transição por close: câmera mergulha no símbolo de aproximação do cartão; mergulho no laço do presente.
+- Chicotes com risco de luz, punch-in de câmera nas batidas, rota tracejada + pin no mapa.
+- v1 guardada em versoes/v1.
