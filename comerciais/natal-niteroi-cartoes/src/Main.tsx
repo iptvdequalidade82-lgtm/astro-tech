@@ -2,6 +2,7 @@ import React from 'react';
 import {AbsoluteFill, Audio, Img, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {BANDEIRAS, C, DURATION, FECHA, INFO, N0, SANS, s, VOZ_FILE, W} from './config';
 import {EASE, clamp01, lerp, pop, prog} from './lib/motion';
+import {Cartao3D} from './lib/cartao';
 
 /* v5 — linguagem chapada de varejo (referência de estilo: iFood / Havaianas):
    fundo de cor sólida, poucos elementos por cena, letra arredondada pesada (Nunito,
@@ -163,58 +164,116 @@ const S3: Cena = ({f}) => (
   </AbsoluteFill>
 );
 
-const ROT = [-3, 2, -2, 3];
-const S4: Cena = ({f}) => (
-  <AbsoluteFill style={{background: BG.white}}>
-    <Pilula f={f} at={W('Aceitamos')} top={330} text="Aceitamos" bg={C.royal} cor={C.white} size={56} />
-    {BANDEIRAS.map((b, i) => {
-      const at = W(b.key as 'Alelo') - 3;
-      if (f < at) return null;
-      const p = pop(f, at, {damping: 10, stiffness: 210});
-      return (
-        <div key={b.key} style={{position: 'absolute', left: 0, right: 0, top: 490 + i * 165, display: 'flex', justifyContent: 'center'}}>
+/* cartões das bandeiras: cada um chega no seu nome e assenta num leque */
+const S4: Cena = ({f}) => {
+  const abre = prog(f, W('e') - 4, W('diversos') + 10, EASE.inOut);
+  const cw = 560;
+  const ch = cw * 0.63;
+  return (
+    <AbsoluteFill style={{background: BG.white}}>
+      <Pilula f={f} at={W('Aceitamos')} top={300} text="Aceitamos" bg={C.royal} cor={C.white} size={56} />
+      {BANDEIRAS.map((b, i) => {
+        const at = W(b.key as 'Alelo') - 6;
+        if (f < at) return null;
+        const p = pop(f, at, {damping: 13, stiffness: 150});
+        const lado = i % 2 ? -1 : 1;
+        const k = i - 1.5;
+        const dx = k * lerp(64, 112, abre);
+        const dy = Math.abs(k) * lerp(18, 40, abre);
+        const rz = k * lerp(7, 10, abre);
+        const fl = Math.sin(f * 0.05 + i);
+        return (
           <div
+            key={b.key}
             style={{
-              padding: '22px 60px 26px',
-              borderRadius: 999,
-              background: b.cor,
-              color: '#FFFFFF',
-              fontFamily: SANS,
-              fontWeight: 900,
-              fontSize: 92,
-              lineHeight: 1,
-              letterSpacing: '-0.01em',
-              transform: `scale(${p}) rotate(${ROT[i] * p}deg)`,
-              boxShadow: '0 12px 0 rgba(0,10,40,0.12)',
+              position: 'absolute',
+              left: 540 - cw / 2 + dx + (1 - p) * 1100 * lado,
+              top: 770 - ch / 2 + dy + fl * 6,
+              zIndex: i,
+              filter: 'drop-shadow(0 26px 24px rgba(0,15,50,0.22))',
             }}
           >
-            {b.nome}
+            <Cartao3D w={cw} cor={b.cor} nome={b.nome} ry={(1 - p) * 60 * lado + fl * 4} rx={8} rz={rz + (1 - p) * 30 * lado} luz={fl * 0.3} />
           </div>
-        </div>
-      );
-    })}
-    <Frase f={f} linha={[['e', W('e')], ['diversos', W('diversos')], ['outros', W('outros')]]} top={1200} size={92} cor={C.royal} />
-    <Frase f={f} linha={[['cartões!', W('cartoes2')]]} top={1310} size={180} cor={C.blue} />
-  </AbsoluteFill>
-);
+        );
+      })}
+      <Frase f={f} linha={[['e', W('e')], ['diversos', W('diversos')], ['outros', W('outros')]]} top={1210} size={92} cor={C.royal} />
+      <Frase f={f} linha={[['cartões!', W('cartoes2')]]} top={1320} size={180} cor={C.blue} />
+    </AbsoluteFill>
+  );
+};
+
+/* produtos que saltam em fila, alinhados pela base; trocam no tempo da fala */
+type Item = {src: string; w: number; h: number};
+const Grupo: React.FC<{f: number; at: number; out?: number; itens: Item[]; base: number; gap?: number}> = ({f, at, out, itens, base, gap = 34}) => {
+  if (f < at - 6) return null;
+  const o = out != null ? prog(f, out - 10, out, EASE.in) : 0;
+  if (o >= 1) return null;
+  const total = itens.reduce((a, it) => a + it.w, 0) + gap * (itens.length - 1);
+  let x = 540 - total / 2;
+  return (
+    <>
+      {itens.map((it, i) => {
+        const p = pop(f, at - 6 + i * 5, {damping: 11, stiffness: 160});
+        const left = x;
+        x += it.w + gap;
+        const fl = Math.sin(f * 0.05 + i * 1.7);
+        return (
+          <div
+            key={it.src}
+            style={{
+              position: 'absolute',
+              left,
+              top: base - it.h,
+              width: it.w,
+              transformOrigin: '50% 100%',
+              transform: `translateY(${(1 - p) * 700 + o * 900 + fl * 6}px) rotate(${(1 - p) * (i % 2 ? 10 : -10) + fl * 1.2}deg) scale(${1 - o * 0.3})`,
+            }}
+          >
+            <Img src={staticFile(it.src)} style={{width: it.w, height: it.h, display: 'block', filter: 'drop-shadow(0 26px 22px rgba(0,15,50,0.25))'}} />
+          </div>
+        );
+      })}
+    </>
+  );
+};
 
 const S5: Cena = ({f}) => (
   <AbsoluteFill style={{background: BG.royal}}>
     <Pilula f={f} at={W('Aproveite')} top={210} text="Aproveite para garantir" bg={C.cyan} cor={C.royal} />
     <Frase f={f} linha={[['seus', W('seus2')], ['presentes', W('presentes')]]} top={350} size={124} cor={C.white} />
     <Frase f={f} linha={[['de', W('de2')], ['Natal,', W('Natal')]]} top={490} size={160} cor={C.gold} />
-    <Recorte f={f} at={W('Aproveite') + 6} src="recorte/presente.png" w={820} left={130} top={760} de="baixo" rot={3} />
+    <Recorte f={f} at={W('Aproveite') + 6} src="recorte/presente.png" w={760} left={160} top={760} de="baixo" rot={3} />
+    <Recorte f={f} at={W('presentes')} src="produtos/perfume-azul.png" w={330} left={10} top={1330} de="esquerda" rot={-6} />
+    <Recorte f={f} at={W('Natal')} src="produtos/body-splash.png" w={280} left={780} top={1290} de="direita" rot={5} />
     <Estrela f={f} at={W('Natal') + 2} x={180} y={560} s={70} />
     <Estrela f={f} at={W('Natal') + 8} x={905} y={470} s={54} />
     <Estrela f={f} at={W('Natal') + 14} x={930} y={760} s={36} cor={C.white} />
   </AbsoluteFill>
 );
 
+const BELEZA: Item[] = [
+  {src: 'produtos/serum.png', w: 181, h: 560},
+  {src: 'produtos/nivea-facial.png', w: 420, h: 415},
+  {src: 'produtos/cadiveu.png', w: 174, h: 520},
+];
+const CUIDADOS: Item[] = [
+  {src: 'produtos/hidratante.png', w: 258, h: 720},
+  {src: 'produtos/clear-men.png', w: 233, h: 720},
+];
+const DIA: Item[] = [
+  {src: 'produtos/colgate.png', w: 201, h: 560},
+  {src: 'produtos/listerine.png', w: 257, h: 600},
+  {src: 'produtos/curativo.png', w: 306, h: 330},
+];
+
 const S6: Cena = ({f}) => {
   const troca = W('e2') - 2;
   return (
     <AbsoluteFill style={{background: BG.ice}}>
-      <Recorte f={f} at={W('comprar')} src="recorte/cuidados.png" w={700} left={190} top={150} de="esquerda" rot={-2} />
+      <Grupo f={f} at={W('beleza')} out={W('cuidados') + 2} itens={BELEZA} base={1080} />
+      <Grupo f={f} at={W('cuidados') + 6} out={troca + 4} itens={CUIDADOS} base={1080} gap={60} />
+      <Grupo f={f} at={W('tudo')} itens={DIA} base={1080} />
       <Pilula f={f} at={W('comprar')} out={troca} top={1170} text="comprar seus produtos de" bg={C.blue} cor={C.white} />
       <Frase f={f} linha={[['beleza,', W('beleza')]]} out={troca} top={1300} size={150} cor={C.blue} />
       <Frase f={f} linha={[['cuidados', W('cuidados')], ['pessoais', W('pessoais')]]} out={troca} top={1470} size={104} cor={C.royal} />

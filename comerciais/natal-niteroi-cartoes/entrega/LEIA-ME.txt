@@ -51,3 +51,8 @@ PENDENTE / CONFIRMAR COM O CLIENTE
 - Bandeiras como selos coloridos (nome + cor de cada marca), sem cartão inventado.
 - Transições: círculo de cor e empurrão. Sem glitch, sem anel, sem partícula, sem granulado.
 - Backup da v4 em versoes/v4.
+
+== v6 (v5 + cartões de volta + produtos) ==
+- Cartões estilizados das bandeiras (cor + nome, NÃO são as artes oficiais) voltaram, a pedido do Brandify, entrando em leque.
+- Produtos de fotos já enviadas por outros clientes (confirmar se a Niterói vende): perfume azul e body splash Barbour's (presentes);
+  sérum Principia, Nivea Facial, Cadiveu (beleza); Nivea Milk, Clear Men (cuidados); Colgate, Listerine, Band-Aid (dia a dia).
