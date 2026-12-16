@@ -1,5 +1,5 @@
 FARMÁCIAS ASSOCIADAS (Pedra Preta-MT) — Reel "Aviso de Plantão" (domingo 20/12, 07h às 19h)
-1080x1920, 60 fps, H.264 + AAC, 28,6 s, -14,8 LUFS, pico -1,2 dBTP, sem frames pretos.
+1080x1920, 60 fps, H.264 + AAC, 29,3 s, -15,1 LUFS, pico -1,2 dBTP, sem frames pretos.
 
 Conceito: "giroflex de marca". O símbolo laranja da Associadas vira a luz de sirene: abre no escuro,
 acende a tela no "Aviso de plantão" e volta no fechamento (pedido do Felipe: sirene no início).
@@ -13,6 +13,16 @@ Trilha: música institucional da rede (versão de fundo, a mesma do vídeo de de
 Fonte: Archivo itálico (OFL), como no vídeo de delivery; logo e mascotes são da marca.
 
 PENDENTE / CONFIRMAR
-- Som de sirene: não temos arquivo real de sirene; regra da casa = SFX só de pacote enviado.
-  A sirene é só visual. Se mandarem um SFX de sirene, entra no início.
+- Se tiverem um arquivo de sirene de pacote, ele substitui o sintetizado.
 - @farmacias_associadaspp tirado do print do Instagram — confirmar.
+
+v2 (pedido: "melhore o motion, melhore o começo, não tem a sirene"):
+- Abertura nova: fitas de aviso entram, uma lâmpada de giroflex (vetor, com o símbolo da marca na base)
+  cai, acende com flash e varre a tela com feixes; o refletor gira dentro da cúpula. 1 s de sirene antes
+  da primeira palavra. No "Aviso de plantão" a luz dela invade a tela e ela continua no topo.
+- Som de sirene: sirene eletrônica sintetizada aqui (oscilador com varredura, como as sirenes eletrônicas
+  de verdade; NÃO é efeito gerado por IA e NÃO veio de pacote). Fica sob a voz e some no 3º segundo.
+  Entregue também plantao-associadas-sem-som-sirene.mp4 (mesma imagem, sem o som).
+- Motion: palavras-chave entrando letra a letra (Pedra Preta, Plantão, Domingo, Já sabe, De você, Família),
+  leve câmera contínua em todas as cenas, música entra no "Aviso de plantão".
+- Backup da v1 em versoes/v1.

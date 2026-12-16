@@ -6,7 +6,7 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Img, Sequence, interpolate, staticFile, useCurrentFrame} from 'remotion';
 import {Logo, Simbolo} from './brand/Logo';
-import {C, DURATION, FONT, INSTA, MUSIC_END, MUSIC_FILE, MUSIC_UNDER, W, WHATSAPP, s} from './config';
+import {C, DURATION, FONT, INSTA, MUSIC_END, MUSIC_FILE, MUSIC_UNDER, N0, W, WHATSAPP, s} from './config';
 import {EASE, clamp01, lerp, pop, prog, tw} from './lib/motion';
 
 /* ------------------------------------------------------------------ cortes */
@@ -279,75 +279,180 @@ const Pilula: React.FC<{bg: string; color: string; icon?: React.ReactNode; size:
   </div>
 );
 
+/* ------------------------------------------------------------------ sirene (giroflex ilustrado) */
+/** Lâmpada de giroflex em vetor: cúpula laranja translúcida, refletor girando por dentro, base com o símbolo da marca. */
+const Sirene: React.FC<{f: number; w: number; on: number; speed?: number}> = ({f, w, on, speed = 7}) => {
+  const id = React.useId().replace(/:/g, '');
+  const a = ((f * speed) * Math.PI) / 180;
+  const st = strobe(f, speed) * on;
+  const bx = 100 + 46 * Math.sin(a);
+  const bw = 10 + 34 * Math.abs(Math.cos(a));
+  const front = Math.cos(a) > 0 ? 1 : 0.35;
+  return (
+    <svg width={w} height={(w * 236) / 200} viewBox="0 0 200 236" style={{display: 'block', overflow: 'visible'}}>
+      <defs>
+        <linearGradient id={`d${id}`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#B83A06" />
+          <stop offset="0.35" stopColor="#F25C19" />
+          <stop offset="0.6" stopColor="#FF7A33" />
+          <stop offset="1" stopColor="#B83A06" />
+        </linearGradient>
+        <radialGradient id={`g${id}`} cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#FFF6DA" />
+          <stop offset="0.45" stopColor="#FFC07A" stopOpacity="0.9" />
+          <stop offset="1" stopColor="#FF8A3D" stopOpacity="0" />
+        </radialGradient>
+        <clipPath id={`c${id}`}>
+          <path d="M38 168 L38 96 A62 62 0 0 1 162 96 L162 168 Z" />
+        </clipPath>
+        <filter id={`b${id}`} x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="5" />
+        </filter>
+      </defs>
+      {/* cúpula */}
+      <path d="M38 168 L38 96 A62 62 0 0 1 162 96 L162 168 Z" fill={`url(#d${id})`} />
+      <g clipPath={`url(#c${id})`}>
+        {/* aceso: brilho geral */}
+        <rect x="0" y="0" width="200" height="200" fill="#FFB070" opacity={on * (0.18 + st * 0.5)} />
+        {/* refletor girando */}
+        <ellipse cx={bx} cy="120" rx={bw} ry="58" fill={`url(#g${id})`} opacity={on * front} filter={`url(#b${id})`} />
+        <ellipse cx={bx} cy="120" rx={bw * 0.35} ry="40" fill="#FFFBEE" opacity={on * front * 0.9} filter={`url(#b${id})`} />
+        {/* frisos da lente */}
+        {[58, 79, 100, 121, 142].map((x) => (
+          <rect key={x} x={x - 1.5} y="30" width="3" height="150" fill="#7A2400" opacity="0.18" />
+        ))}
+        {/* reflexo */}
+        <path d="M52 160 L52 100 A48 48 0 0 1 78 58" fill="none" stroke="#fff" strokeWidth="9" strokeLinecap="round" opacity="0.38" />
+      </g>
+      {/* aro e base */}
+      <rect x="22" y="162" width="156" height="20" rx="10" fill="#0A3A35" />
+      <path d="M30 180 H170 L162 222 Q160 230 152 230 H48 Q40 230 38 222 Z" fill={C.tealInk} />
+      <rect x="30" y="180" width="140" height="6" fill="#000" opacity="0.18" />
+      <g transform="translate(86 191)">
+        <Simbolo size={28} color={C.white} />
+      </g>
+    </svg>
+  );
+};
+
+/** Fita de aviso: listras diagonais correndo (topo e base da abertura). */
+const Fita: React.FC<{f: number; y: number; h: number; dir?: number; enter: number; rot?: number}> = ({f, y, h, dir = 1, enter, rot = 0}) => (
+  <div
+    style={{
+      position: 'absolute',
+      left: -200,
+      right: -200,
+      top: y,
+      height: h,
+      transform: `translateX(${(1 - enter) * 1500 * dir}px) rotate(${rot}deg)`,
+      background: `repeating-linear-gradient(-45deg, ${C.orange} 0 46px, #0B1F1C 46px 92px)`,
+      backgroundPositionX: `${f * 3 * dir}px`,
+      boxShadow: '0 10px 30px rgba(0,0,0,0.45)',
+      borderTop: '4px solid rgba(255,255,255,0.12)',
+      borderBottom: '4px solid rgba(0,0,0,0.3)',
+    }}
+  />
+);
+
+/** Palavra que entra letra a letra (pop escalonado). */
+const Letras: React.FC<{f: number; at: number; text: string; step?: number; from?: number}> = ({f, at, text, step = 2, from = 70}) => (
+  <>
+    {Array.from(text).map((ch, i) => {
+      const p = pop(f, at + i * step, {damping: 12, stiffness: 260, mass: 0.7});
+      return (
+        <span key={i} style={{display: 'inline-block', whiteSpace: 'pre', opacity: f >= at + i * step ? 1 : 0, transform: `translateY(${(1 - p) * from}%) scale(${lerp(0.4, 1, Math.min(1.2, p))}) rotate(${(1 - p) * -14}deg)`}}>
+          {ch}
+        </span>
+      );
+    })}
+  </>
+);
+
 /* ================================================================== CENAS */
 
-/** S1 — escuro, giroflex acende: "ATENÇÃO, PEDRA PRETA!" */
+/** S1 — fitas de aviso entram, a sirene cai e acende, varre a tela: "ATENÇÃO, PEDRA PRETA!" */
 const S1: React.FC<{f: number}> = ({f}) => {
-  const st = strobe(f);
-  const shake = (at: number) => (f >= at && f < at + 10 ? Math.sin((f - at) * 2.6) * (10 - (f - at)) * 1.4 : 0);
-  const sx = shake(W('atencao')) + shake(W('pedra')) + shake(W('preta'));
+  const LIGA = 22;
+  const on = f >= LIGA ? 1 : 0;
+  const st = strobe(f) * on;
+  const queda = pop(f, 4, {damping: 11, stiffness: 150, mass: 1});
+  const shake = (at: number, k = 1.4) => (f >= at && f < at + 12 ? Math.sin((f - at) * 2.6) * (12 - (f - at)) * k : 0);
+  const sx = shake(LIGA, 1) + shake(W('atencao')) + shake(W('pedra')) + shake(W('preta'));
+  const push = tw(f, 0, CUT.s2, 1, 1.04, EASE.soft);
+  const fitas = prog(f, 0, 18, EASE.snap);
+  const lampY = lerp(-420, 330, queda);
+  const flash = on ? tw(f, LIGA, LIGA + 10, 0.85, 0) : 0;
   return (
     <AbsoluteFill style={{background: `radial-gradient(120% 80% at 50% 28%, #0B3A34 0%, ${C.night} 55%, #020F0D 100%)`, overflow: 'hidden'}}>
-      <Feixes f={f} x={540} y={520} alpha={0.42} />
-      <AbsoluteFill style={{background: `rgba(242,92,25,${st * 0.16})`}} />
-      <Giroflex f={f} x={540} y={520} size={230} at={2} />
-      <div style={{position: 'absolute', inset: 0, transform: `translateX(${sx}px)`}}>
-        <Center y={960}>
+      <div style={{position: 'absolute', inset: 0, transform: `translateX(${sx}px) scale(${push})`}}>
+        {on > 0 && <Feixes f={f} x={540} y={lampY + 180} alpha={0.5} />}
+        {on > 0 && <Feixes f={f + 13} x={540} y={lampY + 180} color="255,235,200" alpha={0.16} />}
+        <AbsoluteFill style={{background: `rgba(242,92,25,${st * 0.2})`}} />
+        {/* halo da sirene */}
+        <div style={{position: 'absolute', left: 540 - 420, top: lampY + 180 - 420, width: 840, height: 840, borderRadius: '50%', background: `radial-gradient(circle, rgba(255,140,70,${on * (0.4 + st * 0.45)}) 0%, rgba(242,92,25,${on * (0.18 + st * 0.2)}) 35%, rgba(242,92,25,0) 68%)`}} />
+        <div style={{position: 'absolute', left: 540 - 180, top: lampY, filter: on ? `drop-shadow(0 0 ${24 + st * 40}px rgba(255,150,80,0.85))` : 'drop-shadow(0 20px 30px rgba(0,0,0,0.6))'}}>
+          <Sirene f={f} w={360} on={on} />
+        </div>
+        <Center y={940}>
           <Slam f={f} at={W('atencao')}>
             <Txt size={128} extrude={C.tealDeep} rim={C.orange}>
               ATENÇÃO,
             </Txt>
           </Slam>
           <div style={{height: 26}} />
-          <Slam f={f} at={W('pedra')}>
-            <Txt size={210} color={C.orange} extrude={C.orangeDeep} rim={C.white}>
-              PEDRA
-            </Txt>
-          </Slam>
+          <Txt size={186} color={C.orange} extrude={C.orangeDeep} rim={C.white}>
+            <Letras f={f} at={W('pedra') - 2} text="PEDRA" step={2} />
+          </Txt>
           <div style={{height: 10}} />
-          <Slam f={f} at={W('preta')}>
-            <Txt size={210} color={C.orange} extrude={C.orangeDeep} rim={C.white}>
-              PRETA!
-            </Txt>
-          </Slam>
+          <Txt size={186} color={C.orange} extrude={C.orangeDeep} rim={C.white}>
+            <Letras f={f} at={W('preta') - 2} text="PRETA!" step={2} />
+          </Txt>
         </Center>
       </div>
+      <Fita f={f} y={-40} h={150} enter={fitas} rot={-4} />
+      <Fita f={f} y={1810} h={150} dir={-1} enter={fitas} rot={-4} />
       <AbsoluteFill style={{background: 'radial-gradient(130% 90% at 50% 50%, transparent 55%, rgba(0,0,0,0.55) 100%)'}} />
+      <AbsoluteFill style={{background: '#FFE7D2', opacity: flash}} />
     </AbsoluteFill>
   );
 };
 
-/** S2 — a luz invade a tela: "AVISO DE PLANTÃO!" */
+/** S2 — a luz da sirene invade a tela: "AVISO DE PLANTÃO!" */
 const S2: React.FC<{f: number}> = ({f}) => {
   const a = CUT.s2;
-  const flood = prog(f, a, a + 16, EASE.out);
-  const z = tw(f, a, CUT.s3, 1, 1.05, EASE.soft);
+  const flood = prog(f, a, a + 18, EASE.out);
+  const z = tw(f, a, CUT.s3, 1, 1.06, EASE.soft);
+  const lamp = prog(f, a, a + 22, EASE.snap);
+  const st = strobe(f);
   return (
     <AbsoluteFill style={{background: C.night, overflow: 'hidden'}}>
-      <div style={{position: 'absolute', inset: 0, clipPath: `circle(${flood * 130}% at 50% 22%)`, background: `radial-gradient(110% 70% at 50% 25%, ${C.teal} 0%, ${C.tealDeep} 55%, ${C.tealInk} 100%)`}}>
+      <div style={{position: 'absolute', inset: 0, clipPath: `circle(${flood * 130}% at 50% 25%)`, background: `radial-gradient(110% 70% at 50% 25%, ${C.teal} 0%, ${C.tealDeep} 55%, ${C.tealInk} 100%)`}}>
         <Padrao f={f} color={C.white} opacity={0.07} />
-        <Feixes f={f} x={540} y={520} color="255,255,255" alpha={0.22} />
-        <Giroflex f={f} x={540} y={520} size={190} at={a} />
+        <Feixes f={f} x={540} y={480} color="255,255,255" alpha={0.24} />
+        <Feixes f={f} x={540} y={480} alpha={0.3} />
+        <div style={{position: 'absolute', left: 540 - 105, top: lerp(250, 300, lamp), filter: `drop-shadow(0 0 ${20 + st * 36}px rgba(255,150,80,0.9))`, transform: `scale(${lerp(1.4, 1, lamp)})`}}>
+          <Sirene f={f} w={210} on={1} />
+        </div>
         <div style={{position: 'absolute', inset: 0, transform: `scale(${z})`}}>
-          <Center y={880}>
+          <Center y={700}>
             <Slam f={f} at={W('aviso')} from={0.6}>
               <Pilula bg={C.tealInk} color={C.white} border={C.orange} size={78}>
                 AVISO DE
               </Pilula>
             </Slam>
             <div style={{height: 46}} />
-            <Slam f={f} at={W('plantao')} from={1.8}>
-              <Txt size={176} extrude={C.tealInk} rim={C.orange} stretch={100}>
-                PLANTÃO!
-              </Txt>
-            </Slam>
+            <Txt size={158} extrude={C.tealInk} rim={C.orange} stretch={100}>
+              <Letras f={f} at={W('plantao') - 3} text="PLANTÃO!" step={2} from={90} />
+            </Txt>
           </Center>
         </div>
+        <Fita f={f} y={1700} h={110} enter={prog(f, W('plantao'), W('plantao') + 16, EASE.snap)} rot={-4} />
       </div>
-      <AbsoluteFill style={{background: '#fff', opacity: tw(f, a, a + 10, 0.85, 0)}} />
+      <AbsoluteFill style={{background: '#fff', opacity: tw(f, a, a + 10, 0.9, 0)}} />
     </AbsoluteFill>
   );
 };
+
 
 /** S3 — "NESTE DOMINGO, DIA 20 DE DEZEMBRO": folha de calendário plana que vira. */
 const S3: React.FC<{f: number}> = ({f}) => {
@@ -367,11 +472,9 @@ const S3: React.FC<{f: number}> = ({f}) => {
           </Txt>
         </Rise>
         <div style={{height: 8}} />
-        <Rise f={f} at={W('domingo')}>
-          <Txt size={150} color={C.orange} extrude={C.orangeDeep}>
-            DOMINGO
-          </Txt>
-        </Rise>
+        <Txt size={150} color={C.orange} extrude={C.orangeDeep}>
+          <Letras f={f} at={W('domingo') - 4} text="DOMINGO" step={2} />
+        </Txt>
       </Center>
       <div style={{position: 'absolute', left: 540 - 300, top: 700 + drift, width: 600, perspective: 1600}}>
         {/* anel de impacto do número */}
@@ -585,11 +688,9 @@ const S6: React.FC<{f: number}> = ({f}) => {
           </Txt>
         </Rise>
         <div style={{height: 20}} />
-        <Slam f={f} at={W('jaSabe')} from={1.6}>
-          <Txt size={190} color={C.white} extrude={C.orangeDeep} rim={C.tealInk}>
-            JÁ SABE:
-          </Txt>
-        </Slam>
+        <Txt size={190} color={C.white} extrude={C.orangeDeep} rim={C.tealInk}>
+          <Letras f={f} at={W('jaSabe') - 3} text="JÁ SABE:" step={2} from={90} />
+        </Txt>
       </Center>
     </AbsoluteFill>
   );
@@ -712,11 +813,9 @@ const S9: React.FC<{f: number}> = ({f}) => {
             </Txt>
           </Rise>
           <div style={{height: 14}} />
-          <Slam f={f} at={W('voce') - 6} from={1.5}>
-            <Txt size={124} color={C.orange} extrude={C.orangeDeep} rim={C.white}>
-              DE VOCÊ,
-            </Txt>
-          </Slam>
+          <Txt size={124} color={C.orange} extrude={C.orangeDeep} rim={C.white}>
+            <Letras f={f} at={W('voce') - 8} text="DE VOCÊ," step={2} />
+          </Txt>
         </Center>
       </div>
       {/* bloco 2 */}
@@ -740,11 +839,9 @@ const S9: React.FC<{f: number}> = ({f}) => {
             </Txt>
           </Rise>
           <div style={{height: 10}} />
-          <Slam f={f} at={W('familia')} from={1.5}>
-            <Txt size={136} color={C.orange} extrude={C.orangeDeep} rim={C.white}>
-              FAMÍLIA!
-            </Txt>
-          </Slam>
+          <Txt size={136} color={C.orange} extrude={C.orangeDeep} rim={C.white}>
+            <Letras f={f} at={W('familia') - 3} text="FAMÍLIA!" step={2} />
+          </Txt>
         </Center>
       )}
       {/* chão de luz */}
@@ -829,7 +926,7 @@ const Varredura: React.FC<{f: number; at: number; dir?: 1 | -1; c1?: string; c2?
 };
 
 /* ================================================================== MAIN */
-export const Main: React.FC = () => {
+export const Main: React.FC<{sirene?: boolean}> = ({sirene = true}) => {
   const f = useCurrentFrame();
   const scenes: [number, number, React.FC<{f: number}>][] = [
     [0, CUT.s2, S1],
@@ -844,12 +941,12 @@ export const Main: React.FC = () => {
     [CUT.s10, DURATION, S10],
   ];
   const musicVol = (fr: number) =>
-    interpolate(fr, [0, 12, W('fim'), W('fim') + 30, DURATION - 50, DURATION - 2], [0, MUSIC_UNDER, MUSIC_UNDER, MUSIC_END, MUSIC_END, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+    interpolate(fr, [CUT.s2 - 20, CUT.s2 + 10, W('fim'), W('fim') + 30, DURATION - 50, DURATION - 2], [0, MUSIC_UNDER, MUSIC_UNDER, MUSIC_END, MUSIC_END, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   return (
     <AbsoluteFill style={{background: C.night}}>
       {scenes.map(([a, b, Comp], i) =>
         f >= a && f < b ? (
-          <AbsoluteFill key={i}>
+          <AbsoluteFill key={i} style={{transform: i === 0 ? undefined : `scale(${1 + 0.035 * EASE.soft(clamp01((f - a) / Math.max(1, b - a)))})`}}>
             <Comp f={f} />
           </AbsoluteFill>
         ) : null,
@@ -862,9 +959,14 @@ export const Main: React.FC = () => {
       <Varredura f={f} at={CUT.s8} dir={-1} />
       <Varredura f={f} at={CUT.s9} c1={C.teal} c2={C.white} />
       <Varredura f={f} at={CUT.s10} dir={-1} c1={C.tealInk} c2={C.orange} />
-      <Sequence from={s(0.3)}>
+      <Sequence from={s(N0)}>
         <Audio src={staticFile('audio/marcio.mp3')} />
       </Sequence>
+      {sirene && (
+        <Sequence from={22}>
+          <Audio src={staticFile('audio/sirene.wav')} volume={(fr: number) => interpolate(fr, [0, 4, s(N0) - 22 - 8, s(N0) - 22 + 4, CUT.s3 - 22 - 40, CUT.s3 - 22 - 10], [0, 0.5, 0.5, 0.17, 0.15, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})} />
+        </Sequence>
+      )}
       <Audio src={staticFile(MUSIC_FILE)} volume={musicVol} />
     </AbsoluteFill>
   );

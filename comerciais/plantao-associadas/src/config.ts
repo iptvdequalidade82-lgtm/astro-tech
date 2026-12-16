@@ -8,7 +8,7 @@ export const HEIGHT = 1920;
 export const s = (sec: number) => Math.round(sec * FPS);
 
 /** Atraso da locução (s). */
-export const N0 = 0.3;
+export const N0 = 1.0; // 1 s de sirene antes da primeira palavra
 /** Início de cada palavra-chave na locução (s, sem o atraso). */
 export const P = {
   atencao: 0, pedra: 0.72, preta: 0.96, aviso: 1.6, plantao: 2.24,
@@ -50,3 +50,4 @@ export const INSTA = '@farmacias_associadaspp'; // do print do Instagram
 export const MUSIC_FILE = 'audio/trilha-cama.wav';
 export const MUSIC_UNDER = 0.2;
 export const MUSIC_END = 0.5;
+
