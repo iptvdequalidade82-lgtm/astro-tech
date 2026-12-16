@@ -7,7 +7,7 @@ import React from 'react';
 import {AbsoluteFill, Audio, Img, Sequence, interpolate, staticFile, useCurrentFrame} from 'remotion';
 import {Logo, Simbolo} from './brand/Logo';
 import {C, DURATION, FONT, INSTA, MUSIC_END, MUSIC_FILE, MUSIC_UNDER, N0, W, WHATSAPP, s} from './config';
-import {EASE, clamp01, lerp, pop, prog, tw} from './lib/motion';
+import {EASE, clamp01, lerp, pop, prog, settle, tw} from './lib/motion';
 
 /* ------------------------------------------------------------------ cortes */
 const CUT = {
@@ -279,80 +279,30 @@ const Pilula: React.FC<{bg: string; color: string; icon?: React.ReactNode; size:
   </div>
 );
 
-/* ------------------------------------------------------------------ sirene (giroflex ilustrado) */
-/** Lâmpada de giroflex em vetor: cúpula laranja translúcida, refletor girando por dentro, base com o símbolo da marca. */
-const Sirene: React.FC<{f: number; w: number; on: number; speed?: number}> = ({f, w, on, speed = 7}) => {
-  const id = React.useId().replace(/:/g, '');
-  const a = ((f * speed) * Math.PI) / 180;
-  const st = strobe(f, speed) * on;
-  const bx = 100 + 46 * Math.sin(a);
-  const bw = 10 + 34 * Math.abs(Math.cos(a));
-  const front = Math.cos(a) > 0 ? 1 : 0.35;
-  return (
-    <svg width={w} height={(w * 236) / 200} viewBox="0 0 200 236" style={{display: 'block', overflow: 'visible'}}>
-      <defs>
-        <linearGradient id={`d${id}`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#B83A06" />
-          <stop offset="0.35" stopColor="#F25C19" />
-          <stop offset="0.6" stopColor="#FF7A33" />
-          <stop offset="1" stopColor="#B83A06" />
-        </linearGradient>
-        <radialGradient id={`g${id}`} cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stopColor="#FFF6DA" />
-          <stop offset="0.45" stopColor="#FFC07A" stopOpacity="0.9" />
-          <stop offset="1" stopColor="#FF8A3D" stopOpacity="0" />
-        </radialGradient>
-        <clipPath id={`c${id}`}>
-          <path d="M38 168 L38 96 A62 62 0 0 1 162 96 L162 168 Z" />
-        </clipPath>
-        <filter id={`b${id}`} x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="5" />
-        </filter>
-      </defs>
-      {/* cúpula */}
-      <path d="M38 168 L38 96 A62 62 0 0 1 162 96 L162 168 Z" fill={`url(#d${id})`} />
-      <g clipPath={`url(#c${id})`}>
-        {/* aceso: brilho geral */}
-        <rect x="0" y="0" width="200" height="200" fill="#FFB070" opacity={on * (0.18 + st * 0.5)} />
-        {/* refletor girando */}
-        <ellipse cx={bx} cy="120" rx={bw} ry="58" fill={`url(#g${id})`} opacity={on * front} filter={`url(#b${id})`} />
-        <ellipse cx={bx} cy="120" rx={bw * 0.35} ry="40" fill="#FFFBEE" opacity={on * front * 0.9} filter={`url(#b${id})`} />
-        {/* frisos da lente */}
-        {[58, 79, 100, 121, 142].map((x) => (
-          <rect key={x} x={x - 1.5} y="30" width="3" height="150" fill="#7A2400" opacity="0.18" />
-        ))}
-        {/* reflexo */}
-        <path d="M52 160 L52 100 A48 48 0 0 1 78 58" fill="none" stroke="#fff" strokeWidth="9" strokeLinecap="round" opacity="0.38" />
-      </g>
-      {/* aro e base */}
-      <rect x="22" y="162" width="156" height="20" rx="10" fill="#0A3A35" />
-      <path d="M30 180 H170 L162 222 Q160 230 152 230 H48 Q40 230 38 222 Z" fill={C.tealInk} />
-      <rect x="30" y="180" width="140" height="6" fill="#000" opacity="0.18" />
-      <g transform="translate(86 191)">
-        <Simbolo size={28} color={C.white} />
-      </g>
-    </svg>
-  );
-};
+/* ------------------------------------------------------------------ fotos reais */
+/** Foto 1116x2000 em "cover" no quadro 1080x1920. */
+const FK = 1080 / 1116; // escala
+const FH = 2000 * FK; // 1935,5
+const FY = (1920 - FH) / 2; // -7,7
+const fx = (x: number) => x * FK;
+const fy = (y: number) => y * FK + FY;
 
-/** Fita de aviso: listras diagonais correndo (topo e base da abertura). */
-const Fita: React.FC<{f: number; y: number; h: number; dir?: number; enter: number; rot?: number}> = ({f, y, h, dir = 1, enter, rot = 0}) => (
-  <div
-    style={{
-      position: 'absolute',
-      left: -200,
-      right: -200,
-      top: y,
-      height: h,
-      transform: `translateX(${(1 - enter) * 1500 * dir}px) rotate(${rot}deg)`,
-      background: `repeating-linear-gradient(-45deg, ${C.orange} 0 46px, #0B1F1C 46px 92px)`,
-      backgroundPositionX: `${f * 3 * dir}px`,
-      boxShadow: '0 10px 30px rgba(0,0,0,0.45)',
-      borderTop: '4px solid rgba(255,255,255,0.12)',
-      borderBottom: '4px solid rgba(0,0,0,0.3)',
-    }}
-  />
+const Foto: React.FC<{src: string; style?: React.CSSProperties; clip?: string}> = ({src, style, clip}) => (
+  <Img src={staticFile(src)} style={{position: 'absolute', left: 0, top: FY, width: 1080, height: FH, clipPath: clip, ...style}} />
 );
+
+/** Matriz que leva um retângulo w×h para um quadrilátero (perspectiva real). */
+const quad = (w: number, h: number, q: [number, number][]) => {
+  const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = q;
+  const dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3;
+  const dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3;
+  const den = dx1 * dy2 - dx2 * dy1;
+  const g = (dx3 * dy2 - dx2 * dy3) / den;
+  const hh = (dx1 * dy3 - dx3 * dy1) / den;
+  const a = (x1 - x0 + g * x1) / w, b = (x3 - x0 + hh * x3) / h;
+  const d = (y1 - y0 + g * y1) / w, e = (y3 - y0 + hh * y3) / h;
+  return `matrix3d(${a},${d},0,${g / w},${b},${e},0,${hh / h},0,0,1,0,${x0},${y0},0,1)`;
+};
 
 /** Palavra que entra letra a letra (pop escalonado). */
 const Letras: React.FC<{f: number; at: number; text: string; step?: number; from?: number}> = ({f, at, text, step = 2, from = 70}) => (
@@ -370,165 +320,177 @@ const Letras: React.FC<{f: number; at: number; text: string; step?: number; from
 
 /* ================================================================== CENAS */
 
-/** S1 — fitas de aviso entram, a sirene cai e acende, varre a tela: "ATENÇÃO, PEDRA PRETA!" */
-const S1: React.FC<{f: number}> = ({f}) => {
-  const LIGA = 22;
-  const on = f >= LIGA ? 1 : 0;
+/** Centro da cúpula na foto da sirene (coordenadas da foto original). */
+const LAMP = {x: 558, y: 1010};
+
+/** Sirene real ligando e girando: brilho pulsando, feixes varrendo a fumaça, reflexo correndo dentro da cúpula. */
+const SireneReal: React.FC<{f: number; liga: number; zoom?: number; dark?: number}> = ({f, liga, zoom = 1, dark = 0}) => {
+  const on = clamp01((f - liga) / 4);
   const st = strobe(f) * on;
-  const queda = pop(f, 4, {damping: 11, stiffness: 150, mass: 1});
-  const shake = (at: number, k = 1.4) => (f >= at && f < at + 12 ? Math.sin((f - at) * 2.6) * (12 - (f - at)) * k : 0);
-  const sx = shake(LIGA, 1) + shake(W('atencao')) + shake(W('pedra')) + shake(W('preta'));
-  const push = tw(f, 0, CUT.s2, 1, 1.04, EASE.soft);
-  const fitas = prog(f, 0, 18, EASE.snap);
-  const lampY = lerp(-420, 330, queda);
-  const flash = on ? tw(f, LIGA, LIGA + 10, 0.85, 0) : 0;
+  const lx = fx(LAMP.x);
+  const ly = fy(LAMP.y);
+  const a = (f * 7 * Math.PI) / 180;
+  const band = 0.5 + 0.5 * Math.sin(a); // reflexo atravessando a cúpula
+  const handheld = `translate(${Math.sin(f / 23) * 3}px, ${Math.cos(f / 31) * 3}px)`;
   return (
-    <AbsoluteFill style={{background: `radial-gradient(120% 80% at 50% 28%, #0B3A34 0%, ${C.night} 55%, #020F0D 100%)`, overflow: 'hidden'}}>
-      <div style={{position: 'absolute', inset: 0, transform: `translateX(${sx}px) scale(${push})`}}>
-        {on > 0 && <Feixes f={f} x={540} y={lampY + 180} alpha={0.5} />}
-        {on > 0 && <Feixes f={f + 13} x={540} y={lampY + 180} color="255,235,200" alpha={0.16} />}
-        <AbsoluteFill style={{background: `rgba(242,92,25,${st * 0.2})`}} />
-        {/* halo da sirene */}
-        <div style={{position: 'absolute', left: 540 - 420, top: lampY + 180 - 420, width: 840, height: 840, borderRadius: '50%', background: `radial-gradient(circle, rgba(255,140,70,${on * (0.4 + st * 0.45)}) 0%, rgba(242,92,25,${on * (0.18 + st * 0.2)}) 35%, rgba(242,92,25,0) 68%)`}} />
-        <div style={{position: 'absolute', left: 540 - 180, top: lampY, filter: on ? `drop-shadow(0 0 ${24 + st * 40}px rgba(255,150,80,0.85))` : 'drop-shadow(0 20px 30px rgba(0,0,0,0.6))'}}>
-          <Sirene f={f} w={360} on={on} />
+    <AbsoluteFill style={{transform: `${handheld} scale(${zoom})`, transformOrigin: `${lx}px ${ly}px`}}>
+      <Foto src="real/sirene.jpg" style={{filter: `brightness(${lerp(0.16, 0.92 + st * 0.28, on)}) saturate(${lerp(0.6, 1.08, on)})`}} />
+      {/* feixes girando na fumaça */}
+      {on > 0 && (
+        <div style={{position: 'absolute', inset: 0, opacity: on, mixBlendMode: 'screen'}}>
+          <Feixes f={f} x={lx} y={ly} color="255,140,50" alpha={0.42} size={3400} />
+          <Feixes f={f + 9} x={lx} y={ly} color="255,200,140" alpha={0.12} size={3400} />
         </div>
-        <Center y={940}>
+      )}
+      {/* reflexo do refletor correndo dentro da cúpula */}
+      {on > 0 && (
+        <div style={{position: 'absolute', left: fx(330), top: fy(770), width: fx(800) - fx(330), height: fy(1265) - fy(770), borderRadius: '42% 42% 8% 8%', overflow: 'hidden', mixBlendMode: 'screen', opacity: on}}>
+          <div style={{position: 'absolute', top: 0, bottom: 0, left: `${lerp(-30, 100, band)}%`, width: '34%', background: 'linear-gradient(90deg, rgba(255,180,90,0) 0%, rgba(255,214,150,0.75) 50%, rgba(255,180,90,0) 100%)', filter: 'blur(14px)'}} />
+        </div>
+      )}
+      {/* clarão da lâmpada */}
+      <div style={{position: 'absolute', left: lx - 520, top: ly - 520, width: 1040, height: 1040, borderRadius: '50%', mixBlendMode: 'screen', background: `radial-gradient(circle, rgba(255,170,90,${on * (0.16 + st * 0.38)}) 0%, rgba(242,92,25,${on * (0.08 + st * 0.16)}) 38%, rgba(242,92,25,0) 70%)`}} />
+      <AbsoluteFill style={{background: `rgba(${Math.round(242 * st)},${Math.round(92 * st)},25,${st * 0.1})`, mixBlendMode: 'screen'}} />
+      {dark > 0 && <AbsoluteFill style={{background: `linear-gradient(180deg, rgba(8,4,2,${dark * 0.3}) 0%, rgba(8,4,2,${dark * 0.55}) 60%, rgba(8,4,2,${dark * 0.85}) 100%)`}} />}
+    </AbsoluteFill>
+  );
+};
+
+/** S1 — a sirene real acende no escuro: "ATENÇÃO, PEDRA PRETA!" */
+const S1: React.FC<{f: number}> = ({f}) => {
+  const LIGA = 20;
+  const shake = (at: number, k = 1.2) => (f >= at && f < at + 12 ? Math.sin((f - at) * 2.6) * (12 - (f - at)) * k : 0);
+  const sx = shake(W('atencao')) + shake(W('pedra')) + shake(W('preta'));
+  const push = tw(f, 0, CUT.s2, 1.0, 1.08, EASE.soft);
+  const flash = tw(f, LIGA, LIGA + 12, 0.55, 0);
+  return (
+    <AbsoluteFill style={{background: '#050403', overflow: 'hidden'}}>
+      <div style={{position: 'absolute', inset: 0, transform: `translateX(${sx}px)`}}>
+        <SireneReal f={f} liga={LIGA} zoom={push} />
+      </div>
+      {/* leitura: escurece topo e base onde vai texto */}
+      <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 26%, rgba(0,0,0,0) 66%, rgba(0,0,0,0.6) 100%)'}} />
+      <div style={{position: 'absolute', inset: 0, transform: `translateX(${sx * 0.6}px)`}}>
+        <Center y={170}>
           <Slam f={f} at={W('atencao')}>
-            <Txt size={128} extrude={C.tealDeep} rim={C.orange}>
+            <Txt size={132} extrude={C.tealInk} rim={C.orange}>
               ATENÇÃO,
             </Txt>
           </Slam>
-          <div style={{height: 26}} />
-          <Txt size={186} color={C.orange} extrude={C.orangeDeep} rim={C.white}>
+        </Center>
+        <Center y={1440}>
+          <Txt size={186} color={C.white} extrude={C.orangeDeep} rim={C.orange}>
             <Letras f={f} at={W('pedra') - 2} text="PEDRA" step={2} />
           </Txt>
-          <div style={{height: 10}} />
+          <div style={{height: 8}} />
           <Txt size={186} color={C.orange} extrude={C.orangeDeep} rim={C.white}>
             <Letras f={f} at={W('preta') - 2} text="PRETA!" step={2} />
           </Txt>
         </Center>
       </div>
-      <Fita f={f} y={-40} h={150} enter={fitas} rot={-4} />
-      <Fita f={f} y={1810} h={150} dir={-1} enter={fitas} rot={-4} />
-      <AbsoluteFill style={{background: 'radial-gradient(130% 90% at 50% 50%, transparent 55%, rgba(0,0,0,0.55) 100%)'}} />
-      <AbsoluteFill style={{background: '#FFE7D2', opacity: flash}} />
+      <AbsoluteFill style={{background: '#FFD9B0', opacity: f >= LIGA ? flash : 0, mixBlendMode: 'screen'}} />
     </AbsoluteFill>
   );
 };
 
-/** S2 — a luz da sirene invade a tela: "AVISO DE PLANTÃO!" */
+/** S2 — câmera entra na luz da sirene: "AVISO DE PLANTÃO!" */
 const S2: React.FC<{f: number}> = ({f}) => {
   const a = CUT.s2;
-  const flood = prog(f, a, a + 18, EASE.out);
-  const z = tw(f, a, CUT.s3, 1, 1.06, EASE.soft);
-  const lamp = prog(f, a, a + 22, EASE.snap);
-  const st = strobe(f);
+  const z = lerp(1.08, 1.5, prog(f, a - 2, a + 14, EASE.out)) + tw(f, a + 14, CUT.s3, 0, 0.08, EASE.soft);
+  const blur = tw(f, a, a + 10, 14, 2.5);
   return (
-    <AbsoluteFill style={{background: C.night, overflow: 'hidden'}}>
-      <div style={{position: 'absolute', inset: 0, clipPath: `circle(${flood * 130}% at 50% 25%)`, background: `radial-gradient(110% 70% at 50% 25%, ${C.teal} 0%, ${C.tealDeep} 55%, ${C.tealInk} 100%)`}}>
-        <Padrao f={f} color={C.white} opacity={0.07} />
-        <Feixes f={f} x={540} y={480} color="255,255,255" alpha={0.24} />
-        <Feixes f={f} x={540} y={480} alpha={0.3} />
-        <div style={{position: 'absolute', left: 540 - 105, top: lerp(250, 300, lamp), filter: `drop-shadow(0 0 ${20 + st * 36}px rgba(255,150,80,0.9))`, transform: `scale(${lerp(1.4, 1, lamp)})`}}>
-          <Sirene f={f} w={210} on={1} />
-        </div>
-        <div style={{position: 'absolute', inset: 0, transform: `scale(${z})`}}>
-          <Center y={700}>
-            <Slam f={f} at={W('aviso')} from={0.6}>
-              <Pilula bg={C.tealInk} color={C.white} border={C.orange} size={78}>
-                AVISO DE
-              </Pilula>
-            </Slam>
-            <div style={{height: 46}} />
-            <Txt size={158} extrude={C.tealInk} rim={C.orange} stretch={100}>
-              <Letras f={f} at={W('plantao') - 3} text="PLANTÃO!" step={2} from={90} />
-            </Txt>
-          </Center>
-        </div>
-        <Fita f={f} y={1700} h={110} enter={prog(f, W('plantao'), W('plantao') + 16, EASE.snap)} rot={-4} />
+    <AbsoluteFill style={{background: '#050403', overflow: 'hidden'}}>
+      <div style={{position: 'absolute', inset: 0, filter: `blur(${blur}px)`}}>
+        <SireneReal f={f} liga={-99} zoom={z} dark={0.75} />
       </div>
-      <AbsoluteFill style={{background: '#fff', opacity: tw(f, a, a + 10, 0.9, 0)}} />
+      <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(0,0,0,0.5) 72%, rgba(0,0,0,0.8) 100%)'}} />
+      <Center y={1080}>
+        <Slam f={f} at={W('aviso')} from={0.6}>
+          <Pilula bg={C.tealInk} color={C.white} border={C.orange} size={78}>
+            AVISO DE
+          </Pilula>
+        </Slam>
+        <div style={{height: 40}} />
+        <Txt size={168} extrude={C.tealInk} rim={C.orange} stretch={100}>
+          <Letras f={f} at={W('plantao') - 3} text="PLANTÃO!" step={2} from={90} />
+        </Txt>
+      </Center>
+      <AbsoluteFill style={{background: '#FFE2C4', opacity: tw(f, a, a + 12, 0.9, 0)}} />
     </AbsoluteFill>
   );
 };
 
+/* Calendário real: folha da frente (coordenadas da foto original) */
+const FOLHA: [number, number][] = [
+  [248, 452],
+  [946, 470],
+  [1006, 1478],
+  [338, 1542],
+];
+const FOLHA_Q = FOLHA.map(([x, y]) => [fx(x), fy(y)] as [number, number]);
+const FOLHA_CLIP = `polygon(${FOLHA.map(([x, y]) => `${x * FK}px ${y * FK}px`).join(',')})`;
 
-/** S3 — "NESTE DOMINGO, DIA 20 DE DEZEMBRO": folha de calendário plana que vira. */
+/** S3 — calendário de verdade: a folha é destacada e revela DEZEMBRO / 20 / DOMINGO impressos. */
 const S3: React.FC<{f: number}> = ({f}) => {
   const a = CUT.s3;
-  const flip = pop(f, W('domingo') - 4, {damping: 15, stiffness: 120});
-  const num = pop(f, W('vinte'), {damping: 11, stiffness: 220});
-  const mes = prog(f, W('dezembro'), W('dezembro') + 18, EASE.snap);
-  const drift = tw(f, a, CUT.s4, 0, -30, EASE.soft);
-  const ring = prog(f, W('vinte'), W('vinte') + 40);
+  const rasga = W('domingo') - 14;
+  const t = prog(f, rasga, rasga + 26, EASE.in);
+  const push = tw(f, a, CUT.s4, 1.0, 1.07, EASE.soft);
+  const circ = prog(f, W('vinte') + 2, W('vinte') + 26, EASE.inOut);
+  const hingeX = fx(600);
+  const hingeY = fy(462);
+  const PW = 700;
+  const PH = 1040;
+  // contorno de caneta ao redor do 20 (traço à mão)
+  const anel = 'M 120 470 C 110 300, 300 250, 380 262 C 560 280, 640 380, 600 560 C 560 730, 300 760, 170 680 C 90 630, 80 520, 150 430';
   return (
-    <AbsoluteFill style={{background: C.paper, overflow: 'hidden'}}>
-      <Padrao f={f} color={C.teal} opacity={0.1} seed={3} />
-      <Center y={300}>
-        <Rise f={f} at={W('neste')}>
-          <Txt size={84} color={C.tealDeep} stretch={110}>
-            NESTE
-          </Txt>
-        </Rise>
-        <div style={{height: 8}} />
-        <Txt size={150} color={C.orange} extrude={C.orangeDeep}>
-          <Letras f={f} at={W('domingo') - 4} text="DOMINGO" step={2} />
-        </Txt>
-      </Center>
-      <div style={{position: 'absolute', left: 540 - 300, top: 700 + drift, width: 600, perspective: 1600}}>
-        {/* anel de impacto do número */}
-        <div
-          style={{
-            position: 'absolute',
-            left: 300 - 460,
-            top: 420 - 460,
-            width: 920,
-            height: 920,
-            borderRadius: '50%',
-            border: `6px solid ${C.orange}`,
-            opacity: (1 - ring) * 0.7,
-            transform: `scale(${0.5 + ring * 0.6})`,
-          }}
-        />
-        <div
-          style={{
-            transformOrigin: '50% 0%',
-            transform: `rotateX(${(1 - flip) * -95}deg)`,
-            opacity: flip > 0.02 ? 1 : 0,
-            background: C.white,
-            borderRadius: 48,
-            overflow: 'hidden',
-            boxShadow: '0 50px 90px rgba(14,78,72,0.25), 0 10px 24px rgba(14,78,72,0.15)',
-          }}
-        >
-          <div style={{background: C.teal, height: 190, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative'}}>
-            <div style={{position: 'absolute', top: -24, left: 140, width: 30, height: 80, borderRadius: 15, background: C.tealInk}} />
-            <div style={{position: 'absolute', top: -24, right: 140, width: 30, height: 80, borderRadius: 15, background: C.tealInk}} />
-            <div style={{clipPath: `inset(0 ${(1 - mes) * 100}% 0 0)`}}>
-              <Txt size={92} color={C.white} stretch={112}>
-                DEZEMBRO
-              </Txt>
-            </div>
+    <AbsoluteFill style={{background: '#D8D8D8', overflow: 'hidden'}}>
+      <div style={{position: 'absolute', inset: 0, transform: `scale(${push})`, transformOrigin: '540px 980px'}}>
+        <Foto src="real/calendario.jpg" />
+        {/* impressão na folha de baixo */}
+        <div style={{position: 'absolute', left: 0, top: 0, width: PW, height: PH, transformOrigin: '0 0', transform: quad(PW, PH, FOLHA_Q), mixBlendMode: 'multiply'}}>
+          <div style={{position: 'absolute', top: 70, left: 0, right: 0, textAlign: 'center'}}>
+            <Txt size={84} color="#26201E" italic={false} stretch={96} weight={800} track={0.08}>
+              DEZEMBRO
+            </Txt>
           </div>
-          <div style={{height: 470, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center'}}>
-            <div style={{transform: `scale(${num})`, opacity: f >= W('vinte') ? 1 : 0}}>
-              <Txt size={360} color={C.tealInk} stretch={100} track={-0.04} italic={false}>
-                20
-              </Txt>
-            </div>
-            <div style={{opacity: prog(f, W('domingo'), W('domingo') + 12), marginTop: 6}}>
-              <Txt size={50} color={C.orange} stretch={110}>
-                DOMINGO
-              </Txt>
-            </div>
+          <div style={{position: 'absolute', top: 210, left: 0, right: 0, textAlign: 'center'}}>
+            <Txt size={540} color="#D3361B" italic={false} stretch={78} weight={800} track={-0.05}>
+              20
+            </Txt>
           </div>
+          <div style={{position: 'absolute', top: 860, left: 0, right: 0, textAlign: 'center'}}>
+            <Txt size={92} color="#D3361B" italic={false} stretch={96} weight={800} track={0.06}>
+              DOMINGO
+            </Txt>
+          </div>
+          <svg width={PW} height={PH} style={{position: 'absolute', inset: 0, overflow: 'visible'}}>
+            <path d={anel} transform="translate(360 510) scale(1.16 1.1) translate(-360 -510)" fill="none" stroke={C.orange} strokeWidth={16} strokeLinecap="round" strokeDasharray={2200} strokeDashoffset={2200 * (1 - circ)} opacity={0.85} />
+          </svg>
         </div>
+        {/* sombra da folha levantando sobre a de baixo */}
+        <div style={{position: 'absolute', left: 0, top: 0, width: PW, height: PH, transformOrigin: '0 0', transform: quad(PW, PH, FOLHA_Q), background: 'linear-gradient(180deg, rgba(0,0,0,0.35), rgba(0,0,0,0) 60%)', opacity: Math.sin(Math.min(1, t * 1.4) * Math.PI) * 0.7}} />
+        {/* folha da frente sendo destacada */}
+        {t < 1 && (
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              transformOrigin: `${hingeX}px ${hingeY}px`,
+              transform: `perspective(1600px) translateY(${-t * t * 900}px) rotateX(${t * 70}deg) rotateZ(${-t * 18}deg)`,
+              opacity: 1 - clamp01((t - 0.75) / 0.25),
+              filter: `brightness(${1 - t * 0.25}) drop-shadow(0 ${30 * t}px ${40 * t}px rgba(0,0,0,${0.35 * t}))`,
+            }}
+          >
+            <Foto src="real/calendario.jpg" clip={FOLHA_CLIP} />
+          </div>
+        )}
       </div>
       <Grao />
     </AbsoluteFill>
   );
 };
+
 
 /** S4 — "A FARMÁCIAS ASSOCIADAS ESTARÁ DE PLANTÃO" */
 const S4: React.FC<{f: number}> = ({f}) => {
@@ -564,110 +526,95 @@ const S4: React.FC<{f: number}> = ({f}) => {
   );
 };
 
-/** S5 — relógio 24 h: o arco acende das 07h às 19h, o dia vira noite. */
+/** S5 — relógio de parede real: os ponteiros correm das 7h às 19h e a parede escurece (dia → noite). */
 const S5: React.FC<{f: number}> = ({f}) => {
   const a = CUT.s5;
+  const D = 760; // diâmetro do relógio
+  const k = D / 584;
   const cx = 540;
-  const cy = 1000;
-  const R = 330;
-  const ang = (h: number) => (h / 24) * 360 - 90; // 0h no topo
-  const fill = prog(f, W('sete'), W('horas') + 10, EASE.inOut);
-  const hNow = 7 + 12 * fill;
-  const night = prog(f, W('dezenove') - 6, W('seteNoite') + 20, EASE.soft);
-  const dial = pop(f, a, {damping: 16, stiffness: 140});
-  const bg = `linear-gradient(180deg, ${night > 0.5 ? C.night : '#FFF3E6'} 0%, ${night > 0.5 ? C.tealInk : '#FCE3D2'} 100%)`;
-  const toXY = (h: number, r = R) => [cx + Math.cos((ang(h) * Math.PI) / 180) * r, cy + Math.sin((ang(h) * Math.PI) / 180) * r];
-  const arc = (h0: number, h1: number) => {
-    const [x0, y0] = toXY(h0);
-    const [x1, y1] = toXY(h1);
-    const large = (h1 - h0) / 24 > 0.5 ? 1 : 0;
-    return `M ${x0} ${y0} A ${R} ${R} 0 ${large} 1 ${x1} ${y1}`;
-  };
-  const [hx, hy] = toXY(hNow);
-  const showMorning = f >= W('sete') && f < W('dezenove');
-  const showNight = f >= W('dezenove');
+  const cy = 930;
+  const pvx = 292 * k;
+  const pvy = 297.3 * k;
+  const R = D / 2;
+  const hk = (0.86 * R) / 992; // escala dos ponteiros
+  const run = (fr: number) => 7 + 12 * prog(fr, W('sete') + 6, W('horas') + 6, EASE.inOut);
+  const hNow = run(f);
+  const minAng = (h: number) => ((h * 60) % 60) * 6;
+  const hourAng = (h: number) => (h % 12) * 30 + ((h * 60) % 60) * 0.5;
+  const speed = Math.abs(minAng(run(f)) - minAng(run(f - 1)) + 360) % 360;
+  const night = prog(f, W('dezenove') - 10, W('seteNoite') + 16, EASE.soft);
+  const enter = settle(f, a - 2, 110);
+  const Ponteiro: React.FC<{src: string; px: number; py: number; w: number; h: number; ang: number; op?: number}> = ({src, px, py, w, h, ang, op = 1}) => (
+    <Img
+      src={staticFile(src)}
+      style={{position: 'absolute', left: cx - px * hk, top: cy - py * hk, width: w * hk, height: h * hk, transformOrigin: `${px * hk}px ${py * hk}px`, transform: `rotate(${ang}deg)`, opacity: op, filter: 'drop-shadow(5px 9px 5px rgba(0,0,0,0.28))'}}
+    />
+  );
   const ink = night > 0.5 ? C.white : C.tealInk;
-  const sub = (txt: string, at: number, color: string) => (
+  const sub = (txt: string, at: number) => (
     <div style={{opacity: prog(f, at, at + 10), transform: `translateY(${(1 - prog(f, at, at + 14, EASE.snap)) * 24}px)`}}>
-      <Txt size={64} color={color} stretch={110}>
+      <Txt size={70} color={C.orange} stretch={110}>
         {txt}
       </Txt>
     </div>
   );
   return (
-    <AbsoluteFill style={{overflow: 'hidden'}}>
-      <AbsoluteFill style={{background: 'linear-gradient(180deg, #FFF3E6 0%, #FCE3D2 100%)'}} />
-      <AbsoluteFill style={{background: `linear-gradient(180deg, ${C.night} 0%, ${C.tealInk} 100%)`, opacity: night}} />
-      <Padrao f={f} color={night > 0.5 ? C.white : C.orange} opacity={0.07} seed={11} />
-      {/* faixa superior: DAS 07H ÀS 19H montando */}
-      <Center y={250} style={{flexDirection: 'row', justifyContent: 'center', gap: 26}}>
+    <AbsoluteFill style={{background: '#D6D6D6', overflow: 'hidden'}}>
+      {/* parede: luz de estúdio de dia, azul-noite depois */}
+      <AbsoluteFill style={{background: 'radial-gradient(90% 60% at 50% 45%, #E4E4E4 0%, #D3D3D3 60%, #BDBDBD 100%)'}} />
+      <AbsoluteFill style={{background: `radial-gradient(90% 60% at 50% 45%, #123C38 0%, ${C.night} 70%, #020D0B 100%)`, opacity: night * 0.97}} />
+      <Grao />
+      <Center y={150} style={{flexDirection: 'row', justifyContent: 'center', gap: 26}}>
         <Rise f={f} at={W('das')}>
-          <Txt size={92} color={ink}>
+          <Txt size={96} color={ink}>
             DAS 07H
           </Txt>
         </Rise>
         <Rise f={f} at={W('as')}>
-          <Txt size={92} color={C.orange}>
+          <Txt size={96} color={C.orange}>
             ÀS 19H
           </Txt>
         </Rise>
       </Center>
-      <div style={{position: 'absolute', inset: 0, transform: `scale(${lerp(0.7, 1, dial)})`, transformOrigin: `${cx}px ${cy}px`, opacity: clamp01(dial * 1.5)}}>
-        <svg width={1080} height={1920} style={{position: 'absolute', inset: 0}}>
-          <circle cx={cx} cy={cy} r={R + 70} fill={night > 0.5 ? 'rgba(255,255,255,0.06)' : C.white} />
-          <circle cx={cx} cy={cy} r={R} fill="none" stroke={night > 0.5 ? 'rgba(255,255,255,0.16)' : C.tealSoft} strokeWidth={46} />
-          {Array.from({length: 24}).map((_, h) => {
-            const [x0, y0] = toXY(h, R + 44);
-            const [x1, y1] = toXY(h, R + (h % 6 === 0 ? 62 : 54));
-            return <line key={h} x1={x0} y1={y0} x2={x1} y2={y1} stroke={night > 0.5 ? 'rgba(255,255,255,0.45)' : C.tealDeep} strokeWidth={h % 6 === 0 ? 6 : 3} strokeLinecap="round" />;
-          })}
-          {fill > 0.001 && <path d={arc(7, hNow)} fill="none" stroke={C.orange} strokeWidth={46} strokeLinecap="round" />}
-          {fill > 0.001 && <circle cx={hx} cy={hy} r={34} fill={C.white} stroke={C.orange} strokeWidth={8} />}
-        </svg>
-        {/* sol nas 07h, lua nas 19h */}
-        {(() => {
-          const [sx, sy] = toXY(7, R + 150);
-          const [mx, my] = toXY(19, R + 150);
-          const ps = pop(f, W('manha') - 6);
-          const pm = pop(f, W('noite') - 10);
-          return (
-            <>
-              <div style={{position: 'absolute', left: sx - 55, top: sy - 55, transform: `scale(${ps}) rotate(${f * 0.6}deg)`}}>
-                <IcoSol size={110} color={C.orange} />
-              </div>
-              <div style={{position: 'absolute', left: mx - 50, top: my - 50, transform: `scale(${pm})`}}>
-                <IcoLua size={100} color={night > 0.5 ? '#FFE9C9' : C.tealDeep} />
-              </div>
-            </>
-          );
-        })()}
-        {/* hora no centro */}
-        <div style={{position: 'absolute', left: cx - 300, width: 600, top: cy - 150, height: 300, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center'}}>
-          {showMorning && (
-            <>
-              <Slam f={f} at={W('sete')} from={1.4}>
-                <Txt size={200} color={C.tealInk} italic={false} stretch={100} track={-0.04}>
-                  07H
-                </Txt>
-              </Slam>
-              {sub('DA MANHÃ', W('manha'), C.orange)}
-            </>
-          )}
-          {showNight && (
-            <>
-              <Slam f={f} at={W('dezenove')} from={1.4}>
-                <Txt size={200} color={night > 0.5 ? C.white : C.tealInk} italic={false} stretch={100} track={-0.04}>
-                  19H
-                </Txt>
-              </Slam>
-              {sub('07 DA NOITE', W('seteNoite'), C.orange)}
-            </>
-          )}
+      <div style={{position: 'absolute', inset: 0, transform: `translateY(${(1 - enter) * 120}px) scale(${lerp(0.9, 1, enter)})`, transformOrigin: `${cx}px ${cy}px`, opacity: clamp01(enter * 1.6)}}>
+        {/* sombra na parede */}
+        <div style={{position: 'absolute', left: cx - R + 14, top: cy - R + 26, width: D, height: D, borderRadius: '50%', background: 'rgba(0,0,0,0.32)', filter: 'blur(26px)'}} />
+        <div style={{position: 'absolute', left: cx - pvx, top: cy - pvy, filter: `brightness(${1 - night * 0.18})`}}>
+          <Img src={staticFile('real/relogio.png')} style={{width: D, display: 'block'}} />
         </div>
+        {/* ponteiro dos minutos com rastro de movimento quando corre */}
+        {speed > 12 &&
+          [3, 2, 1].map((i) => <Ponteiro key={i} src="real/ponteiro-min.png" px={78} py={992} w={168} h={1072} ang={minAng(hNow) - speed * i * 0.22} op={0.12} />)}
+        <Ponteiro src="real/ponteiro-hora.png" px={81} py={796} w={174} h={883} ang={hourAng(hNow)} />
+        <Ponteiro src="real/ponteiro-min.png" px={78} py={992} w={168} h={1072} ang={minAng(hNow)} />
+        <div style={{position: 'absolute', left: cx - 13, top: cy - 13, width: 26, height: 26, borderRadius: 13, background: 'radial-gradient(circle at 35% 35%, #fff, #bbb)', boxShadow: '1px 2px 3px rgba(0,0,0,0.35)'}} />
       </div>
+      {/* hora em destaque */}
+      <Center y={1420}>
+        {f < W('dezenove') ? (
+          <>
+            <Slam f={f} at={W('sete')} from={1.4}>
+              <Txt size={170} color={C.tealInk} italic={false} stretch={100} track={-0.03}>
+                07H
+              </Txt>
+            </Slam>
+            {sub('DA MANHÃ', W('manha'))}
+          </>
+        ) : (
+          <>
+            <Slam f={f} at={W('dezenove')} from={1.4}>
+              <Txt size={170} color={night > 0.5 ? C.white : C.tealInk} italic={false} stretch={100} track={-0.03}>
+                19H
+              </Txt>
+            </Slam>
+            {sub('07 DA NOITE', W('seteNoite'))}
+          </>
+        )}
+      </Center>
     </AbsoluteFill>
   );
 };
+
 
 /** S6 — "ENTÃO, JÁ SABE:" sobre laranja, listras de giroflex. */
 const S6: React.FC<{f: number}> = ({f}) => {

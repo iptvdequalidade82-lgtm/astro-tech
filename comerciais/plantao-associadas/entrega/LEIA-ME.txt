@@ -26,3 +26,14 @@ v2 (pedido: "melhore o motion, melhore o começo, não tem a sirene"):
 - Motion: palavras-chave entrando letra a letra (Pedra Preta, Plantão, Domingo, Já sabe, De você, Família),
   leve câmera contínua em todas as cenas, música entra no "Aviso de plantão".
 - Backup da v1 em versoes/v1.
+
+v3 (pedido: "muita cara de IA — relógio, sirene"): imagens reais enviadas pelo cliente/Brandify
+(assets/cliente/v3: sirene, calendário, mostrador e ponteiros).
+- Abertura: foto da sirene em tela cheia, começa apagada e acende; feixes girando na fumaça, reflexo do
+  refletor correndo dentro da cúpula, pulso de luz e câmera na mão. "Aviso de plantão": câmera entra na luz.
+- Calendário: foto real; a folha da frente é destacada e revela DEZEMBRO / 20 / DOMINGO impressos na folha
+  (em perspectiva), com um círculo de caneta laranja no 20.
+- Relógio: mostrador e ponteiros reais; os ponteiros correm das 7h às 19h (com rastro) e a parede escurece.
+- Sem a lâmpada desenhada, sem fitas de aviso, sem sol/lua desenhados. Backup da v2 em versoes/v2.
+- Ainda desenhados: ícones dos cartões (medicamentos / produtos de saúde / cuidados pessoais) — aguardando
+  fotos de produtos.
