@@ -1,0 +1,18 @@
+FARMÁCIAS ASSOCIADAS (Pedra Preta-MT) — Reel "Aviso de Plantão" (domingo 20/12, 07h às 19h)
+1080x1920, 60 fps, H.264 + AAC, 28,6 s, -14,8 LUFS, pico -1,2 dBTP, sem frames pretos.
+
+Conceito: "giroflex de marca". O símbolo laranja da Associadas vira a luz de sirene: abre no escuro,
+acende a tela no "Aviso de plantão" e volta no fechamento (pedido do Felipe: sirene no início).
+Cenas: Atenção Pedra Preta (escuro + giroflex) → Aviso de plantão → calendário 20 dezembro →
+logo "estará de plantão" → relógio 24 h (arco das 07h às 19h, dia vira noite) → Então, já sabe →
+medicamentos / produtos de saúde / cuidados pessoais → Conte com a Farmácias Associadas de Pedra Preta →
+mascotes "sempre perto de você... toda a sua família" → fechamento com data, horário e contatos.
+
+Locução: roteiro do cliente na íntegra, voz Márcio (ElevenLabs, mesma do vídeo de delivery).
+Trilha: música institucional da rede (versão de fundo, a mesma do vídeo de delivery).
+Fonte: Archivo itálico (OFL), como no vídeo de delivery; logo e mascotes são da marca.
+
+PENDENTE / CONFIRMAR
+- Som de sirene: não temos arquivo real de sirene; regra da casa = SFX só de pacote enviado.
+  A sirene é só visual. Se mandarem um SFX de sirene, entra no início.
+- @farmacias_associadaspp tirado do print do Instagram — confirmar.

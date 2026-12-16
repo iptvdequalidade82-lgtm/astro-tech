@@ -1,0 +1,9 @@
+{
+  "name": "plantao-associadas",
+  "private": true,
+  "description": "Reel Aviso de Plantão — Farmácias Associadas Pedra Preta. Remotion; node_modules compartilhado com ../mult-farma (symlink).",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts Plantao out/render-bruto.mp4"
+  }
+}
