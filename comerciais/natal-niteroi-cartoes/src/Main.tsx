@@ -139,18 +139,126 @@ const Estrela: React.FC<{f: number; at: number; x: number; y: number; s: number;
   );
 };
 
+
+/* ---------- enchimento discreto: cápsulas, cruzes e anéis da marca flutuando ---------- */
+const hs = (n: number) => {
+  const x = Math.sin(n * 12.9898) * 43758.5453;
+  return x - Math.floor(x);
+};
+const Padrao: React.FC<{f: number; de: number; cor?: string; op?: number; seed?: number; n?: number}> = ({f, de, cor = '#FFFFFF', op = 0.12, seed = 1, n = 14}) => (
+  <AbsoluteFill style={{pointerEvents: 'none'}}>
+    {Array.from({length: n}, (_, i) => {
+      const a = hs(i * 3.1 + seed * 7.7);
+      const b = hs(i * 5.3 + seed * 2.9);
+      const tipo = i % 3;
+      const sz = 46 + hs(i * 9.1 + seed) * 50;
+      const p = pop(f, de + 4 + i * 2, {damping: 12, stiffness: 140});
+      const x = a * 1000 + 40;
+      const y = (((b * 2000 - (f - de) * (0.4 + a * 0.6)) % 2000) + 2000) % 2000 - 40;
+      const rot = (f - de) * (a - 0.5) * 0.8 + b * 180;
+      return (
+        <div key={i} style={{position: 'absolute', left: x - sz / 2, top: y - sz / 2, width: sz, height: sz, opacity: op, transform: `scale(${p}) rotate(${rot}deg)`}}>
+          {tipo === 0 && <div style={{position: 'absolute', left: 0, top: sz * 0.3, width: sz, height: sz * 0.4, borderRadius: sz, background: cor}} />}
+          {tipo === 1 && (
+            <>
+              <div style={{position: 'absolute', left: sz * 0.36, top: 0, width: sz * 0.28, height: sz, borderRadius: sz * 0.08, background: cor}} />
+              <div style={{position: 'absolute', top: sz * 0.36, left: 0, height: sz * 0.28, width: sz, borderRadius: sz * 0.08, background: cor}} />
+            </>
+          )}
+          {tipo === 2 && <div style={{position: 'absolute', inset: sz * 0.12, borderRadius: '50%', border: `${sz * 0.12}px solid ${cor}`}} />}
+        </div>
+      );
+    })}
+  </AbsoluteFill>
+);
+
+/* raios chapados girando devagar atrás de um elemento */
+const Raios: React.FC<{f: number; at: number; cx: number; cy: number; cor: string; op?: number}> = ({f, at, cx, cy, cor, op = 1}) => {
+  const p = prog(f, at - 4, at + 24, EASE.out);
+  const n = 18;
+  return (
+    <svg width={2400} height={2400} viewBox="-1200 -1200 2400 2400" style={{position: 'absolute', left: cx - 1200, top: cy - 1200, opacity: op * p, transform: `rotate(${f * 0.15}deg) scale(${lerp(0.5, 1, p)})`}}>
+      {Array.from({length: n}, (_, i) => {
+        const a0 = (i / n) * Math.PI * 2;
+        const a1 = a0 + Math.PI / n;
+        return <path key={i} d={`M0 0 L ${Math.cos(a0) * 1200} ${Math.sin(a0) * 1200} L ${Math.cos(a1) * 1200} ${Math.sin(a1) * 1200} Z`} fill={cor} />;
+      })}
+    </svg>
+  );
+};
+
+/* destaque: barra arredondada que se desenha atrás da palavra */
+const Destaque: React.FC<{f: number; at: number; left: number; top: number; w: number; h?: number; cor: string; rot?: number}> = ({f, at, left, top, w, h = 34, cor, rot = -2}) => {
+  const p = prog(f, at, at + 16, EASE.out);
+  if (p <= 0) return null;
+  return <div style={{position: 'absolute', left, top, width: w * p, height: h, borderRadius: h, background: cor, transform: `rotate(${rot}deg)`, transformOrigin: '0 50%'}} />;
+};
+
+/* foto em moldura arredondada, inclinada, entrando com mola */
+const Moldura: React.FC<{f: number; at: number; src: string; size: number; left: number; top: number; rot?: number}> = ({f, at, src, size, left, top, rot = -4}) => {
+  if (f < at - 4) return null;
+  const p = pop(f, at - 4, {damping: 12, stiffness: 120});
+  const fl = Math.sin((f - at) * 0.045);
+  const t = clamp01((f - at) / 200);
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left,
+        top,
+        width: size,
+        height: size,
+        borderRadius: 64,
+        overflow: 'hidden',
+        border: '14px solid #FFFFFF',
+        boxShadow: '0 30px 60px rgba(0,15,50,0.25)',
+        transform: `translateX(${(1 - p) * 1000}px) translateY(${fl * 8}px) rotate(${rot + (1 - p) * 12 + fl}deg)`,
+      }}
+    >
+      <Img src={staticFile(src)} style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${1.04 + t * 0.08})`}} />
+    </div>
+  );
+};
+
+/* esteira de produtos passando (variedade) */
+const ESTEIRA = ['perfume-azul', 'colgate', 'serum', 'hidratante', 'nivea-facial', 'listerine', 'body-splash', 'clear-men', 'curativo', 'cadiveu', 'termometro'];
+const ASP: Record<string, number> = {'perfume-azul': 818 / 1100, colgate: 395 / 1100, serum: 296 / 918, hidratante: 394 / 1100, 'nivea-facial': 1108 / 1096, listerine: 471 / 1100, 'body-splash': 590 / 1100, 'clear-men': 356 / 1100, curativo: 663 / 714, cadiveu: 273 / 815, termometro: 692 / 760};
+const Esteira: React.FC<{f: number; at: number; base: number; h: number}> = ({f, at, base, h}) => {
+  if (f < at - 6) return null;
+  const ent = pop(f, at - 6, {damping: 14, stiffness: 120});
+  const gap = 50;
+  const ws = ESTEIRA.map((k) => ASP[k] * h * (k === 'nivea-facial' || k === 'curativo' || k === 'termometro' ? 0.62 : 1));
+  const total = ws.reduce((a, b) => a + b + gap, 0);
+  const off = ((f - at) * 4.2) % total;
+  const linha = (rep: number) => {
+    let x = rep * total - off;
+    return ESTEIRA.map((k, i) => {
+      const w = ws[i];
+      const left = x;
+      x += w + gap;
+      if (left > 1100 || left + w < -50) return null;
+      const hh = w / ASP[k];
+      return <Img key={`${rep}${k}`} src={staticFile(`produtos/${k}.png`)} style={{position: 'absolute', left, top: base - hh, width: w, height: hh, filter: 'drop-shadow(0 18px 16px rgba(0,15,50,0.25))'}} />;
+    });
+  };
+  return <div style={{position: 'absolute', inset: 0, transform: `translateY(${(1 - ent) * 700}px)`}}>{[0, 1, 2].map((r) => linha(r))}</div>;
+};
+
 /* ================= cenas ================= */
-const S1: Cena = ({f}) => (
+const S1: Cena = ({f, de}) => (
   <AbsoluteFill style={{background: BG.blue}}>
+    <Padrao f={f} de={de - 20} seed={1} />
     <Pilula f={f} at={W('Voce')} top={690} text="Você que mora em" bg={C.white} cor={C.blue} icone={<Pin size={44} cor={C.cyan} />} />
     <Frase f={f} linha={[['Presidente', W('Presidente')]]} top={830} size={160} cor={C.white} />
     <Frase f={f} linha={[['Getúlio,', W('Getulio')]]} top={1000} size={160} cor={C.cyan} />
   </AbsoluteFill>
 );
 
-const S2: Cena = ({f}) => (
+const S2: Cena = ({f, de}) => (
   <AbsoluteFill style={{background: BG.ice}}>
-    <Recorte f={f} at={W('sabia')} src="recorte/pagamento.png" w={1060} left={80} top={330} de="direita" rot={-4} />
+    <Padrao f={f} de={de} cor={C.blue} op={0.07} seed={2} />
+    <Moldura f={f} at={W('sabia')} src="foto/pagamento-quadrado.jpg" size={820} left={130} top={230} rot={-4} />
+    <Destaque f={f} at={W('beneficios') + 6} left={330} top={1568} w={560} h={22} cor={C.cyan} />
     <Pilula f={f} at={W('sabia')} top={1150} text="Sabia que pode utilizar" bg={C.blue} cor={C.white} />
     <Frase f={f} linha={[['seus', W('seus')], ['cartões', W('cartoes')]]} top={1290} size={128} cor={C.royal} />
     <Frase f={f} linha={[['de', W('de')], ['benefícios', W('beneficios')]]} top={1430} size={128} cor={C.blue} />
@@ -159,45 +267,50 @@ const S2: Cena = ({f}) => (
 
 const S3: Cena = ({f}) => (
   <AbsoluteFill style={{background: BG.royal}}>
+    <Raios f={f} at={W('Farmacia')} cx={540} cy={980} cor="#FFFFFF" op={0.05} />
     <Pilula f={f} at={W('aqui')} top={700} text="aqui na" bg={C.cyan} cor={C.royal} size={50} />
     <Logo f={f} at={W('Farmacia')} w={880} top={850} />
   </AbsoluteFill>
 );
 
-/* cartões das bandeiras: cada um chega no seu nome e assenta num leque */
-const S4: Cena = ({f}) => {
-  const abre = prog(f, W('e') - 4, W('diversos') + 10, EASE.inOut);
-  const cw = 560;
+/* cartões das bandeiras: cada um chega no seu nome e encaixa numa grade 2x2 (todos legíveis) */
+const S4: Cena = ({f, de}) => {
+  const cw = 450;
   const ch = cw * 0.63;
+  const SLOT = [
+    [300, 640, -4],
+    [780, 640, 3],
+    [300, 960, 3],
+    [780, 960, -4],
+  ];
   return (
     <AbsoluteFill style={{background: BG.white}}>
-      <Pilula f={f} at={W('Aceitamos')} top={300} text="Aceitamos" bg={C.royal} cor={C.white} size={56} />
+      <Padrao f={f} de={de} cor={C.blue} op={0.06} seed={4} />
+      <Pilula f={f} at={W('Aceitamos')} top={330} text="Aceitamos" bg={C.royal} cor={C.white} size={56} />
       {BANDEIRAS.map((b, i) => {
         const at = W(b.key as 'Alelo') - 6;
         if (f < at) return null;
-        const p = pop(f, at, {damping: 13, stiffness: 150});
-        const lado = i % 2 ? -1 : 1;
-        const k = i - 1.5;
-        const dx = k * lerp(64, 112, abre);
-        const dy = Math.abs(k) * lerp(18, 40, abre);
-        const rz = k * lerp(7, 10, abre);
-        const fl = Math.sin(f * 0.05 + i);
+        const p = pop(f, at, {damping: 12, stiffness: 150});
+        const [cx, cy, rz] = SLOT[i];
+        const lado = cx < 540 ? -1 : 1;
+        const onda = Math.sin(clamp01((f - W('e') - i * 5) / 24) * Math.PI) * -26;
+        const fl = Math.sin(f * 0.05 + i * 1.3);
         return (
           <div
             key={b.key}
             style={{
               position: 'absolute',
-              left: 540 - cw / 2 + dx + (1 - p) * 1100 * lado,
-              top: 770 - ch / 2 + dy + fl * 6,
-              zIndex: i,
-              filter: 'drop-shadow(0 26px 24px rgba(0,15,50,0.22))',
+              left: cx - cw / 2 + (1 - p) * 900 * lado,
+              top: cy - ch / 2 + onda + fl * 5,
+              filter: 'drop-shadow(0 22px 20px rgba(0,15,50,0.22))',
             }}
           >
-            <Cartao3D w={cw} cor={b.cor} nome={b.nome} ry={(1 - p) * 60 * lado + fl * 4} rx={8} rz={rz + (1 - p) * 30 * lado} luz={fl * 0.3} />
+            <Cartao3D w={cw} cor={b.cor} nome={b.nome} ry={(1 - p) * 70 * lado + fl * 5} rx={6} rz={rz + (1 - p) * 25 * lado} luz={fl * 0.4} />
           </div>
         );
       })}
-      <Frase f={f} linha={[['e', W('e')], ['diversos', W('diversos')], ['outros', W('outros')]]} top={1210} size={92} cor={C.royal} />
+      <Frase f={f} linha={[['e', W('e')], ['diversos', W('diversos')], ['outros', W('outros')]]} top={1220} size={92} cor={C.royal} />
+      <Destaque f={f} at={W('cartoes2') + 6} left={310} top={1490} w={460} h={24} cor={C.cyan} />
       <Frase f={f} linha={[['cartões!', W('cartoes2')]]} top={1320} size={180} cor={C.blue} />
     </AbsoluteFill>
   );
@@ -238,8 +351,9 @@ const Grupo: React.FC<{f: number; at: number; out?: number; itens: Item[]; base:
   );
 };
 
-const S5: Cena = ({f}) => (
+const S5: Cena = ({f, de}) => (
   <AbsoluteFill style={{background: BG.royal}}>
+    <Padrao f={f} de={de} seed={5} op={0.09} />
     <Pilula f={f} at={W('Aproveite')} top={210} text="Aproveite para garantir" bg={C.cyan} cor={C.royal} />
     <Frase f={f} linha={[['seus', W('seus2')], ['presentes', W('presentes')]]} top={350} size={124} cor={C.white} />
     <Frase f={f} linha={[['de', W('de2')], ['Natal,', W('Natal')]]} top={490} size={160} cor={C.gold} />
@@ -267,10 +381,11 @@ const DIA: Item[] = [
   {src: 'produtos/curativo.png', w: 306, h: 330},
 ];
 
-const S6: Cena = ({f}) => {
+const S6: Cena = ({f, de}) => {
   const troca = W('e2') - 2;
   return (
     <AbsoluteFill style={{background: BG.ice}}>
+      <Padrao f={f} de={de} cor={C.blue} op={0.07} seed={6} />
       <Grupo f={f} at={W('beleza')} out={W('cuidados') + 2} itens={BELEZA} base={1080} />
       <Grupo f={f} at={W('cuidados') + 6} out={troca + 4} itens={CUIDADOS} base={1080} gap={60} />
       <Grupo f={f} at={W('tudo')} itens={DIA} base={1080} />
@@ -284,13 +399,16 @@ const S6: Cena = ({f}) => {
   );
 };
 
-const S7: Cena = ({f}) => (
+const S7: Cena = ({f, de}) => (
   <AbsoluteFill style={{background: BG.cyan}}>
-    <Pilula f={f} at={W('Aqui')} top={470} text="Aqui você encontra" bg={C.royal} cor={C.white} />
-    <Frase f={f} linha={[['variedade,', W('variedade')]]} top={620} size={150} cor={C.royal} />
-    <Frase f={f} linha={[['economia', W('economia')]]} top={790} size={150} cor={C.white} />
-    <Frase f={f} linha={[['e', W('e3')], ['facilidade', W('facilidade')]]} top={960} size={150} cor={C.royal} />
-    <Pilula f={f} at={W('na2')} top={1190} text="na hora de pagar!" bg={C.white} cor={C.blue} size={72} rot={-3} />
+    <Padrao f={f} de={de} seed={7} op={0.16} />
+    <Pilula f={f} at={W('Aqui')} top={230} text="Aqui você encontra" bg={C.royal} cor={C.white} />
+    <Frase f={f} linha={[['variedade,', W('variedade')]]} top={370} size={150} cor={C.royal} />
+    <Frase f={f} linha={[['economia', W('economia')]]} top={540} size={150} cor={C.white} />
+    <Frase f={f} linha={[['e', W('e3')], ['facilidade', W('facilidade')]]} top={710} size={150} cor={C.royal} />
+    <Pilula f={f} at={W('na2')} top={930} text="na hora de pagar!" bg={C.white} cor={C.blue} size={72} rot={-3} />
+    <div style={{position: 'absolute', left: 0, right: 0, top: 1720, height: 200, background: '#FFFFFF33', transform: `translateY(${(1 - prog(f, W('variedade') - 6, W('variedade') + 20, EASE.out)) * 300}px)`}} />
+    <Esteira f={f} at={W('variedade')} base={1730} h={560} />
   </AbsoluteFill>
 );
 
@@ -302,11 +420,15 @@ const IgIcone: React.FC<{size: number; cor: string}> = ({size, cor}) => (
   </svg>
 );
 
-const S8: Cena = ({f}) => {
+const S8: Cena = ({f, de}) => {
   const troca = W('Estamos') - 2;
   const sobe = prog(f, FECHA, FECHA + 26, EASE.inOut);
   return (
     <AbsoluteFill style={{background: BG.royal}}>
+      <Padrao f={f} de={de} seed={8} op={0.08} />
+      <Estrela f={f} at={W('voce3') + 2} x={150} y={1010 - sobe * 170} s={80} />
+      <Estrela f={f} at={W('voce3') + 8} x={935} y={1040 - sobe * 170} s={60} />
+      <Estrela f={f} at={W('voce3') + 14} x={880} y={1260 - sobe * 170} s={40} cor={C.white} />
       <AbsoluteFill style={{transform: `translateY(${-sobe * 170}px)`}}>
         <Pilula f={f} at={W('Venha')} top={470} text="Venha para a" bg={C.cyan} cor={C.royal} />
         <Logo f={f} at={W('Farmacia2')} w={840} top={600} />
