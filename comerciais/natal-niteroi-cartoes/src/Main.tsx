@@ -170,7 +170,7 @@ const Pin: React.FC<{size: number; cor?: string}> = ({size, cor = C.cyan}) => (
 );
 
 const S1: Cena = ({f}) => {
-  const pinAt = W('Getulio') + 6;
+  const pinAt = W('Getulio') - 14;
   const pin = pop(f, pinAt, {damping: 10, stiffness: 190});
   const cai = prog(f, pinAt - 2, pinAt + 12, EASE.in);
   return (
@@ -371,7 +371,15 @@ const S6: Cena = ({f}) => {
   return (
     <AbsoluteFill style={{background: `radial-gradient(110% 60% at 50% 46%, ${C.blue} 0%, ${C.royal} 45%, ${C.deep} 100%)`}}>
       <Bokeh f={f} n={12} op={0.6} />
-      <Olho f={f} at={W('Aqui')} text="AQUI VOCÊ ENCONTRA" top={450} />
+      {/* "Aqui você encontra" entra grande e encolhe para virar o sobretítulo */}
+      {(() => {
+        const enc = prog(f, W('variedade') - 14, W('variedade') + 2, EASE.inOut);
+        return (
+          <div style={{position: 'absolute', inset: 0, transform: `translateY(${lerp(330, 0, enc)}px) scale(${lerp(1, 0.45, enc)})`, transformOrigin: '50% 480px'}}>
+            <Sobe f={f} text="AQUI VOCÊ ENCONTRA" at={[W('Aqui'), W('voce2'), W('encontra')]} size={86} top={440} color={enc > 0.5 ? C.cyan : C.white} />
+          </div>
+        );
+      })()}
       {palavras.map((p, i) => {
         if (f < p.at - 4 || f >= p.ate - 4) return null;
         const sai = prog(f, p.ate - 10, p.ate - 4, EASE.in);
