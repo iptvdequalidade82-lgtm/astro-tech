@@ -1,390 +1,182 @@
 import React from 'react';
-import {AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, staticFile, useCurrentFrame} from 'remotion';
-import {BANDEIRAS, C, DURATION, FECHA, INFO, N0, SANS, SERIF, s, VOZ_FILE, W} from './config';
-import {EASE, clamp01, lerp, pop, prog, settle} from './lib/motion';
-import {Aprox, Cartao3D, Mega, Tag, hash, punch, vira} from './lib/fx';
+import {AbsoluteFill, Audio, Img, Sequence, staticFile, useCurrentFrame} from 'remotion';
+import {BANDEIRAS, BODY, C, CARTOES_REAIS, DURATION, FECHA, INFO, N0, SANS, s, VOZ_FILE, W} from './config';
+import {EASE, clamp01, lerp, pop, prog} from './lib/motion';
+import {Foto, FundoAzul, Logo, Olho, Titulo} from './lib/fx';
 
-/* v2 — régua das referências (Zuno / Nomad):
-   palavra gigante por batida com glitch RGB, cartão herói 3D na frente e atrás das letras,
-   virada de cor no corte, transição por close (aproximação, laço), câmera sempre andando. */
+/* v3 — acabamento de agência: Montserrat + Manrope, fotografia real (Unsplash, alta resolução),
+   texto revelado por máscara no tempo da fala, câmera sempre em movimento lento,
+   transição por cortina azul da marca. Sem cartões inventados: as bandeiras aparecem
+   pelo nome até chegarem as imagens oficiais (CARTOES_REAIS em config.ts). */
 
-type Cena = React.FC<{f: number}>;
+type Cena = React.FC<{f: number; de: number; ate: number}>;
 
-const Pin: React.FC<{size: number; cor?: string; miolo?: string}> = ({size, cor = C.cyan, miolo = C.deep}) => (
+const Pin: React.FC<{size: number; cor?: string}> = ({size, cor = C.cyan}) => (
   <svg width={size} height={size} viewBox="0 0 100 100">
     <path d="M 50 96 C 50 96 16 58 16 36 A 34 34 0 0 1 84 36 C 84 58 50 96 50 96 Z" fill={cor} />
-    <circle cx={50} cy={36} r={13} fill={miolo} />
+    <circle cx={50} cy={36} r={13} fill={C.deep} />
   </svg>
 );
 
-const Pontos: React.FC<{f: number; cor: string; op: number}> = ({f, cor, op}) => (
-  <AbsoluteFill
-    style={{
-      backgroundImage: `radial-gradient(${cor} 2.2px, transparent 2.8px)`,
-      backgroundSize: '38px 38px',
-      backgroundPosition: `${(f * 0.5) % 38}px ${(f * 0.25) % 38}px`,
-      opacity: op,
-      maskImage: 'radial-gradient(70% 55% at 50% 50%, black 30%, transparent 100%)',
-      WebkitMaskImage: 'radial-gradient(70% 55% at 50% 50%, black 30%, transparent 100%)',
-    }}
-  />
-);
+/* ================= 1 — Presidente Getúlio ================= */
+const S1: Cena = ({f}) => {
+  const pin = pop(f, W('Voce') - 4, {damping: 12, stiffness: 160});
+  const fio = prog(f, W('Getulio') + 4, W('Getulio') + 40, EASE.inOut);
+  return (
+    <AbsoluteFill>
+      <FundoAzul f={f} />
+      {/* anéis finos de mapa, girando devagar */}
+      <svg width={1080} height={1920} style={{position: 'absolute', inset: 0, opacity: 0.5}}>
+        {[220, 340, 470, 620, 790].map((r, i) => (
+          <circle
+            key={r}
+            cx={760}
+            cy={600}
+            r={r * lerp(0.92, 1, prog(f, 0, 80, EASE.out))}
+            fill="none"
+            stroke="#FFFFFF"
+            strokeOpacity={0.07 - i * 0.008}
+            strokeWidth={2}
+            strokeDasharray={i % 2 ? '2 14' : undefined}
+            transform={`rotate(${f * (i % 2 ? 0.08 : -0.05)} 760 600)`}
+          />
+        ))}
+      </svg>
+      <div style={{position: 'absolute', left: 760 - 30, top: 600 - 54, transform: `scale(${pin})`, transformOrigin: '50% 100%'}}>
+        <Pin size={60} />
+      </div>
+      {[0, 1].map((i) => {
+        const t = ((f - W('Voce') - i * 40) % 80) / 80;
+        return f > W('Voce') ? (
+          <div key={i} style={{position: 'absolute', left: 760 - 60, top: 600 - 24, width: 120, height: 48, borderRadius: '50%', border: `2px solid ${C.cyan}`, transform: `scale(${0.4 + t * 1.8})`, opacity: (1 - t) * 0.6}} />
+        ) : null;
+      })}
+      <Olho f={f} at={W('Voce')} text="VOCÊ QUE MORA EM" top={900} />
+      <Titulo f={f} palavras="Presidente" at={[W('Presidente')]} top={965} size={128} />
+      <Titulo f={f} palavras="Getúlio," at={[W('Getulio')]} top={1105} size={128} cor={C.cyan} />
+      <div style={{position: 'absolute', left: 96, top: 1268, width: 300 * fio, height: 3, background: `linear-gradient(90deg, ${C.gold}, ${C.gold}00)`}} />
+    </AbsoluteFill>
+  );
+};
 
-const Bokeh: React.FC<{f: number; n?: number; cor?: string; op?: number}> = ({f, n = 16, cor = C.gold, op = 1}) => (
-  <AbsoluteFill style={{overflow: 'hidden', opacity: op}}>
-    {Array.from({length: n}).map((_, i) => {
-      const seed = (i * 7919) % 101;
-      const r = 10 + (seed % 7) * 9;
-      const x = (i * 211 + seed * 13) % 1080;
-      const y = 1920 - (((f * (0.6 + (seed % 5) * 0.3) + seed * 37) % 2200) - 140);
-      const tw = 0.5 + 0.5 * Math.sin(f * 0.05 + seed);
-      return (
-        <div
-          key={i}
-          style={{
-            position: 'absolute',
-            left: x + Math.sin(f * 0.01 + i) * 30,
-            top: y,
-            width: r * 2,
-            height: r * 2,
-            borderRadius: '50%',
-            background: `radial-gradient(circle, ${cor} 0%, ${cor}55 45%, transparent 70%)`,
-            opacity: (0.18 + 0.3 * tw) * (r > 50 ? 0.5 : 1),
-            filter: `blur(${r > 40 ? 6 : 2}px)`,
-          }}
-        />
-      );
-    })}
+/* ================= 2 — seus cartões de benefícios (foto real de pagamento) ================= */
+const S2: Cena = ({f, de, ate}) => (
+  <AbsoluteFill>
+    <Foto src="foto/pagamento.jpg" f={f} de={de - 20} ate={ate + 20} s0={1.12} s1={1.26} y0={30} y1={-40} origem="45% 40%" />
+    <AbsoluteFill style={{background: `linear-gradient(180deg, ${C.deep}00 30%, ${C.deep}B8 58%, ${C.deep}F5 80%)`}} />
+    <AbsoluteFill style={{background: `linear-gradient(180deg, ${C.deep}66 0%, transparent 18%)`}} />
+    <Olho f={f} at={W('sabia')} text="SABIA QUE PODE UTILIZAR" top={1270} />
+    <Titulo f={f} palavras="seus cartões" at={[W('seus'), W('cartoes')]} top={1330} size={112} />
+    <Titulo f={f} palavras="de benefícios" at={[W('de'), W('beneficios')]} top={1460} size={112} cor={C.cyan} />
   </AbsoluteFill>
 );
 
-/* brilho de 4 pontas (estrela de Natal) */
-const Brilho: React.FC<{f: number; x: number; y: number; at: number; size: number}> = ({f, x, y, at, size}) => {
-  const t = (f - at) / 40;
-  if (t < 0 || t > 1) return null;
-  const k = Math.sin(t * Math.PI);
-  return (
-    <svg width={size} height={size} viewBox="0 0 100 100" style={{position: 'absolute', left: x - size / 2, top: y - size / 2, transform: `scale(${k}) rotate(${t * 90}deg)`, opacity: k}}>
-      <path d="M50 0 C54 38 62 46 100 50 C62 54 54 62 50 100 C46 62 38 54 0 50 C38 46 46 38 50 0 Z" fill="#FFF3D0" />
-    </svg>
-  );
-};
-
-/* ================= S1 — onde você mora (mapa + rota) ================= */
-const S1: Cena = ({f}) => {
-  const pinAt = W('Getulio') - 10;
-  const pin = pop(f, pinAt, {damping: 10, stiffness: 190});
-  const cai = prog(f, pinAt - 2, pinAt + 10, EASE.in);
-  const rota = prog(f, W('Voce') - 4, pinAt, EASE.inOut);
-  const rota2 = prog(f, W('mora'), pinAt + 4, EASE.inOut);
-  const PX = 540;
-  const PY = 1370;
-  return (
-    <AbsoluteFill style={{background: `radial-gradient(120% 70% at 50% 50%, ${C.royal} 0%, ${C.deep} 72%)`}}>
-      <Pontos f={f} cor="#FFFFFF" op={0.13} />
-      <svg width={1080} height={1920} style={{position: 'absolute', inset: 0}}>
-        <defs>
-          <mask id="r1">
-            <path d="M -60 1760 Q 120 1180 540 1440" stroke="white" strokeWidth="14" fill="none" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - rota} />
-          </mask>
-          <mask id="r2">
-            <path d="M 1140 1520 Q 980 1080 540 1440" stroke="white" strokeWidth="14" fill="none" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - rota2} />
-          </mask>
-        </defs>
-        <path d="M -60 1760 Q 120 1180 540 1440" stroke={C.cyan} strokeWidth="6" strokeDasharray="4 18" strokeLinecap="round" fill="none" mask="url(#r1)" />
-        <path d="M 1140 1520 Q 980 1080 540 1440" stroke="#FFFFFF" strokeOpacity="0.55" strokeWidth="6" strokeDasharray="4 18" strokeLinecap="round" fill="none" mask="url(#r2)" />
-      </svg>
-      <Tag f={f} text="VOCÊ QUE MORA EM" at={W('Voce')} top={700} />
-      <Mega f={f} text="PRESIDENTE" at={W('Presidente')} top={790} w={960} seed={2} />
-      <Mega f={f} text="GETÚLIO," at={W('Getulio')} top={970} w={960} seed={3} />
-      {[0, 1, 2].map((i) => {
-        const t = clamp01((f - pinAt - 8 - i * 12) / 46);
-        return t > 0 && t < 1 ? (
-          <div
-            key={i}
-            style={{position: 'absolute', left: PX - 160, top: PY + 70 - 45, width: 320, height: 90, borderRadius: '50%', border: `4px solid ${C.cyan}`, transform: `scale(${0.25 + t * 1.5})`, opacity: (1 - t) * 0.85}}
-          />
-        ) : null;
-      })}
-      {f >= pinAt - 2 && (
-        <div style={{position: 'absolute', left: PX - 70, top: PY - 70 - 520 * (1 - cai), opacity: cai}}>
-          <div style={{transform: `scaleY(${lerp(1.2, 1, pin)}) scaleX(${lerp(0.88, 1, pin)})`, transformOrigin: '50% 100%'}}>
-            <Pin size={140} />
-          </div>
-        </div>
-      )}
-    </AbsoluteFill>
-  );
-};
-
-/* ================= S2 — seus cartões de benefícios (virada para ciano) ================= */
-const S2: Cena = ({f}) => {
-  const cIn = W('sabia') + 4;
-  const ent = settle(f, cIn, 110);
-  const macro = prog(f, W('aqui') - 30, W('aqui') - 8, EASE.in);
-  const flut = Math.sin(f * 0.045);
-  const ry = lerp(-58, -14, ent) + flut * 5;
-  const rz = lerp(30, -9, ent);
-  const cardX = lerp(820, 540, ent);
-  const cardY = lerp(1900, 1110, ent);
-  // close: a câmera mergulha no símbolo de aproximação do cartão
-  const zoom = lerp(1, 11, macro);
-  const ox = 540 - 620 / 2 + 620 * 0.29;
-  const oy = cardY - 391 / 2 + 391 * 0.42;
-  const frente = 'polygon(0 0, 34% 0, 24% 100%, 0 100%)';
-  return (
-    <AbsoluteFill style={{background: `radial-gradient(110% 60% at 50% 45%, #5ED6F7 0%, ${C.cyan} 55%, #0FA6D6 100%)`, overflow: 'hidden'}}>
-      <AbsoluteFill style={{transform: `scale(${zoom})`, transformOrigin: `${ox}px ${oy}px`}}>
-        <div style={{position: 'absolute', left: 540 - 900, top: 960 - 900, opacity: 0.1, transform: `rotate(${f * 0.1}deg)`}}>
-          <Aprox size={1800} cor={C.deep} sw={3} />
-        </div>
-        <AbsoluteFill style={{opacity: 1 - macro}}>
-          <Tag f={f} text="SABIA QUE PODE UTILIZAR" at={W('sabia')} top={420} color={C.deep} blend="multiply" />
-          <Mega f={f} text="SEUS" at={W('seus')} out={W('de') - 2} top={520} size={250} color={C.deep} blend="multiply" seed={4} />
-          <Mega f={f} text="CARTÕES" at={W('cartoes')} out={W('de') - 2} top={770} w={970} color={C.deep} blend="multiply" seed={5} />
-          <Mega f={f} text="DE" at={W('de')} top={520} size={250} color={C.deep} blend="multiply" seed={6} />
-          <Mega f={f} text="BENEFÍCIOS." at={W('beneficios')} top={780} w={980} color={C.white} blend="multiply" seed={8} />
-        </AbsoluteFill>
-        {f >= cIn && (
-          <div style={{position: 'absolute', left: cardX - 310, top: cardY - 195}}>
-            <Cartao3D w={620} cor={C.royal} ry={lerp(ry, 0, macro)} rx={lerp(14 + flut * 3, 0, macro)} rz={lerp(rz, 0, macro)} luz={ent * 0.5} />
-          </div>
-        )}
-        {/* parte das letras passa NA FRENTE do cartão (profundidade) */}
-        <AbsoluteFill style={{opacity: 1 - macro}}>
-          <Mega f={f} text="CARTÕES" at={W('cartoes')} out={W('de') - 2} top={770} w={970} color={C.deep} blend="multiply" seed={5} clip={frente} />
-          <Mega f={f} text="BENEFÍCIOS." at={W('beneficios')} top={780} w={980} color={C.white} blend="multiply" seed={8} clip={frente} />
-        </AbsoluteFill>
-      </AbsoluteFill>
-    </AbsoluteFill>
-  );
-};
-
-/* ================= S3 — aqui na Farmácia Niterói (produto em uso) ================= */
-const LogoBrilho: React.FC<{w: number; sheen: number}> = ({w, sheen}) => (
-  <>
-    <Img src={staticFile('img/logo-niteroi.png')} style={{width: w, display: 'block'}} />
-    <div
-      style={{
-        position: 'absolute',
-        inset: 0,
-        background: `linear-gradient(105deg, transparent ${sheen * 140 - 30}%, rgba(255,255,255,0.75) ${sheen * 140 - 18}%, transparent ${sheen * 140 - 6}%)`,
-        WebkitMaskImage: `url(${staticFile('img/logo-niteroi.png')})`,
-        WebkitMaskSize: '100% 100%',
-        maskImage: `url(${staticFile('img/logo-niteroi.png')})`,
-        maskSize: '100% 100%',
-        opacity: sheen > 0 && sheen < 1 ? 1 : 0,
-      }}
-    />
-  </>
+/* ================= 3 — aqui na Farmácia Niterói ================= */
+const S3: Cena = ({f}) => (
+  <AbsoluteFill>
+    <FundoAzul f={f} tom="royal" />
+    <Olho f={f} at={W('aqui')} text="AQUI NA" top={780} align="center" cor={C.white} />
+    <div style={{position: 'absolute', left: 0, right: 0, top: 850, display: 'flex', justifyContent: 'center'}}>
+      <Logo w={860} f={f} at={W('Farmacia') - 4} />
+    </div>
+    <div style={{position: 'absolute', left: 540 - 160, top: 1150, width: 320, height: 3, background: `linear-gradient(90deg, ${C.gold}00, ${C.gold}, ${C.gold}00)`, transform: `scaleX(${prog(f, W('Niteroi'), W('Niteroi') + 30, EASE.out)})`}} />
+  </AbsoluteFill>
 );
 
-const S3: Cena = ({f}) => {
-  const de = W('aqui') - 8;
-  const lg = settle(f, W('Farmacia') - 2, 140);
-  const wipe = prog(f, W('Farmacia') - 2, W('Niteroi') + 4, EASE.inOut);
-  const sheen = prog(f, W('Niteroi') + 4, W('Niteroi') + 34, EASE.inOut);
-  const pu = punch(f, [W('Farmacia'), W('Niteroi')], 0.04);
+/* ================= 4 — aceitamos (bandeiras pelo nome / imagem oficial quando houver) ================= */
+const S4: Cena = ({f, de}) => {
+  const drift = clamp01((f - de) / 360) * -60;
+  const fim = W('e') - 6;
   return (
-    <AbsoluteFill style={{background: C.deep, overflow: 'hidden'}}>
-      <Sequence from={de} layout="none">
-        <AbsoluteFill style={{transform: `scale(${lerp(1.18, 1.06, prog(f, de, de + 30, EASE.out)) + pu + clamp01((f - de) / 300) * 0.05})`}}>
-          <OffthreadVideo src={staticFile('flow/pagamento.mp4')} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
-        </AbsoluteFill>
-      </Sequence>
-      <AbsoluteFill style={{background: `linear-gradient(180deg, ${C.deep}F5 0%, ${C.deep}D0 26%, ${C.deep}00 50%)`}} />
-      {[0, 1, 2].map((i) => {
-        const t = clamp01((f - de - 6 - i * 10) / 40);
-        return t > 0 && t < 1 ? (
-          <div key={i} style={{position: 'absolute', left: 560 - 200, top: 1000 - 200, width: 400, height: 400, borderRadius: '50%', border: `5px solid ${C.cyan}`, transform: `scale(${0.2 + t * 1.6})`, opacity: (1 - t) * 0.7}} />
-        ) : null;
-      })}
-      <Tag f={f} text="AQUI NA" at={W('aqui')} top={230} color={C.white} />
-      <div style={{position: 'absolute', left: 0, right: 0, top: 300, display: 'flex', justifyContent: 'center'}}>
-        <div style={{position: 'relative', clipPath: `inset(0 ${(1 - wipe) * 100}% 0 0)`, transform: `translateY(${(1 - lg) * 40}px) scale(${lerp(0.92, 1, lg)})`}}>
-          <LogoBrilho w={900} sheen={sheen} />
-        </div>
-      </div>
-    </AbsoluteFill>
-  );
-};
-
-/* ================= S4 — aceitamos: o cartão vira a cada bandeira ================= */
-const ANEL = ['#00A65A', C.white, '#12B5E5', C.royal, '#F2266F', C.gold, '#3DB54A', C.cyan, '#00A65A', C.white, '#F2266F', C.royal];
-const S4: Cena = ({f}) => {
-  const ks = BANDEIRAS.map((b) => W(b.key as 'Alelo'));
-  const ent = settle(f, ks[0] - 12, 120);
-  const {idx, ang} = vira(f, ks.slice(1).map((k) => k - 4), 18);
-  const b = BANDEIRAS[Math.min(idx, 3)];
-  const anel = prog(f, W('e') - 4, W('diversos') + 10, EASE.inOut);
-  const voa = prog(f, W('Aproveite') - 26, W('Aproveite') - 6, EASE.in);
-  const flut = Math.sin(f * 0.05);
-  const heroOp = 1 - anel;
-  const giro = f * 0.9;
-  const vistos = new Set<string>();
-  return (
-    <AbsoluteFill style={{background: `radial-gradient(100% 55% at 50% 52%, ${C.royal} 0%, ${C.deep} 75%)`, overflow: 'hidden'}}>
-      <AbsoluteFill style={{background: `radial-gradient(45% 28% at 50% 50%, ${b.cor} 0%, transparent 100%)`, opacity: 0.45 * heroOp}} />
-      <Pontos f={f} cor="#FFFFFF" op={0.08} />
-      <Mega f={f} text="ACEITAMOS" at={W('Aceitamos')} out={W('e') - 2} top={380} w={860} seed={9} />
-      {/* nome gigante da bandeira atrás do cartão */}
-      {BANDEIRAS.map((bd, i) => (
-        <Mega key={bd.nome} f={f} text={bd.nome.toUpperCase() + '.'} at={ks[i] - 2} out={i < 3 ? ks[i + 1] - 4 : W('e') - 2} top={1075} w={1000} max={250} color={bd.cor} seed={10 + i} />
-      ))}
-      {heroOp > 0 && f >= ks[0] - 12 && (
-        <div style={{position: 'absolute', left: 540 - 330, top: lerp(1900, 860, ent) + flut * 10 - 208, opacity: heroOp, transform: `scale(${lerp(1, 0.5, anel)})`}}>
-          <Cartao3D w={660} cor={b.cor} nome={b.nome} ry={ang + flut * 6 + (1 - ent) * 70} rx={10 + flut * 3} rz={lerp(-24, -6, ent)} luz={ang / 180} />
-        </div>
-      )}
-      {/* "diversos outros": carrossel 3D de cartões */}
-      {anel > 0 &&
-        ANEL.map((cor, i) => {
-          const th = ((i / ANEL.length) * 360 + giro) * (Math.PI / 180);
-          const R = lerp(80, 470, anel) * lerp(1, 3.2, voa);
-          const x = Math.sin(th) * R;
-          const z = Math.cos(th) * R;
-          const yy = 1010 + Math.sin(th * 2 + f * 0.02) * 40 + ((i % 3) - 1) * 150 * anel;
-          const sc = (1 + z / 1400) * lerp(0.6, 1, anel) * lerp(1, 2.2, voa);
-          const bd = BANDEIRAS.find((x2) => x2.cor === cor);
-          const nome = bd && !vistos.has(bd.nome) ? (vistos.add(bd.nome), bd.nome) : undefined;
+    <AbsoluteFill>
+      <FundoAzul f={f} />
+      <Olho f={f} at={W('Aceitamos')} text="ACEITAMOS" top={470} />
+      <div style={{position: 'absolute', inset: 0, transform: `translateY(${drift}px)`}}>
+        {BANDEIRAS.map((b, i) => {
+          const at = W(b.key as 'Alelo') - 4;
+          const ent = prog(f, at, at + 26, EASE.out);
+          const ativo = f >= at && (i === 3 || f < W(BANDEIRAS[i + 1].key as 'Alelo') - 4) && f < fim;
+          const top = 560 + i * 150;
+          const img = CARTOES_REAIS[b.key as keyof typeof CARTOES_REAIS];
+          if (f < at) return null;
           return (
-            <div
-              key={i}
-              style={{
-                position: 'absolute',
-                left: 540 + x - 170,
-                top: yy - 107,
-                transform: `scale(${sc})`,
-                zIndex: Math.round(z + 2000),
-                opacity: clamp01(0.35 + (z / R + 1) * 0.4) * anel,
-                filter: z < -200 ? `blur(${(-z - 200) / 90}px)` : undefined,
-              }}
-            >
-              <Cartao3D w={340} cor={cor} nome={nome} ry={-Math.sin(th) * 50} rx={8} rz={i % 2 ? 6 : -6} />
+            <div key={b.nome} style={{position: 'absolute', left: 96, top, display: 'flex', alignItems: 'center', gap: 34, opacity: lerp(0.5, 1, ativo ? 1 : 0) * Math.min(1, ent * 1.5)}}>
+              <div style={{width: 10, height: 104, borderRadius: 5, background: b.cor, transform: `scaleY(${ent})`, transformOrigin: '50% 100%'}} />
+              {img ? (
+                <Img src={staticFile(img)} style={{height: 104, borderRadius: 8, transform: `translateX(${(1 - ent) * -40}px)`}} />
+              ) : null}
+              <div style={{overflow: 'hidden', padding: '0.12em 0', margin: '-0.12em 0'}}>
+                <div style={{fontFamily: SANS, fontWeight: 800, fontSize: 92, letterSpacing: '-0.02em', color: C.white, transform: `translateY(${(1 - ent) * 105}%)`}}>{b.nome}</div>
+              </div>
+              <div style={{width: 18, height: 18, borderRadius: 9, background: b.cor, opacity: ativo ? 1 : 0, transform: `scale(${ativo ? 1 : 0.3})`}} />
             </div>
           );
         })}
-      <div style={{position: 'absolute', inset: 0, zIndex: 5000}}>
-        <Mega f={f} text="E DIVERSOS OUTROS" at={W('e')} top={300} w={960} seed={15} />
-        <Mega f={f} text="CARTÕES!" at={W('cartoes2')} top={1480} w={900} color={C.cyan} seed={16} />
       </div>
+      <Olho f={f} at={W('e')} text="E DIVERSOS OUTROS" top={1250} cor={C.white} />
+      <Titulo f={f} palavras="cartões!" at={[W('cartoes2')]} top={1310} size={132} cor={C.cyan} />
     </AbsoluteFill>
   );
 };
 
-/* ================= S5 — presentes de Natal ================= */
-const S5: Cena = ({f}) => {
-  const de = W('Aproveite') - 6;
-  const t = clamp01((f - de) / (W('comprar') - de));
-  const mergulho = prog(f, W('Natal') + 16, W('comprar') - 8, EASE.in);
-  const sc = (lerp(1.0, 1.08, t) + punch(f, [W('presentes'), W('Natal')], 0.04)) * lerp(1, 2.6, mergulho);
-  const brilhos = [
-    {x: 300, y: 1130, a: 0},
-    {x: 790, y: 1060, a: 14},
-    {x: 470, y: 1500, a: 30},
-    {x: 860, y: 1420, a: 44},
-    {x: 220, y: 1380, a: 60},
-    {x: 640, y: 980, a: 76},
-  ];
+/* ================= 5 — presentes de Natal (foto real) ================= */
+const S5: Cena = ({f, de, ate}) => (
+  <AbsoluteFill style={{background: '#F4F6FA'}}>
+    <Foto src="foto/presente.jpg" f={f} de={de - 20} ate={ate + 20} s0={1.0} s1={1.12} y0={140} y1={100} origem="50% 60%" />
+    <AbsoluteFill style={{background: 'linear-gradient(180deg, #F4F6FAF7 0%, #F4F6FAE6 24%, #F4F6FA00 42%)'}} />
+    <Olho f={f} at={W('Aproveite')} text="APROVEITE PARA GARANTIR" top={190} cor={C.blue} />
+    <Titulo f={f} palavras="seus presentes" at={[W('seus2'), W('presentes')]} top={250} size={104} cor={C.royal} />
+    <Titulo f={f} palavras="de Natal," at={[W('de2'), W('Natal')]} top={375} size={104} cor={C.blue} />
+    <div style={{position: 'absolute', left: 96, top: 515, width: 220 * prog(f, W('Natal') + 4, W('Natal') + 36, EASE.out), height: 4, background: C.gold, borderRadius: 2}} />
+  </AbsoluteFill>
+);
+
+/* ================= 6 — beleza, cuidados pessoais, dia a dia (foto real) ================= */
+const S6: Cena = ({f, de, ate}) => {
+  const troca = W('e2') - 2;
   return (
-    <AbsoluteFill style={{background: '#04122A', overflow: 'hidden'}}>
-      <AbsoluteFill style={{transform: `translateY(${190 * (1 - mergulho)}px) scale(${sc})`, transformOrigin: '50% 42%'}}>
-        <Img src={staticFile('flow/presente-b.jpg')} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
-        {brilhos.map((b, i) => (
-          <React.Fragment key={i}>
-            <Brilho f={f} x={b.x} y={b.y} at={de + b.a} size={70} />
-            <Brilho f={f} x={b.x + 40} y={b.y - 60} at={de + b.a + 90} size={46} />
-          </React.Fragment>
-        ))}
-      </AbsoluteFill>
-      <AbsoluteFill style={{background: 'linear-gradient(180deg, #04122AE6 0%, #04122A99 22%, #04122A00 42%)'}} />
-      <Bokeh f={f} n={12} op={0.7} />
-      <AbsoluteFill style={{opacity: 1 - mergulho}}>
-        <Tag f={f} text="APROVEITE PARA GARANTIR" at={W('Aproveite')} top={200} color={C.gold} />
-        <Mega f={f} text="SEUS PRESENTES" at={W('seus2')} top={280} w={960} seed={17} />
-        <Mega f={f} text="de Natal," at={W('Natal') - 4} top={420} size={250} color={C.gold} font={SERIF} peso={700} italic track={-0.01} seed={18} />
-      </AbsoluteFill>
+    <AbsoluteFill style={{background: '#F2F2F2'}}>
+      <Foto src="foto/cuidados.jpg" f={f} de={de - 20} ate={ate + 20} s0={1.14} s1={1.02} x0={-30} x1={10} y0={-120} y1={-150} origem="50% 40%" />
+      <AbsoluteFill style={{background: 'linear-gradient(180deg, #F2F2F200 50%, #F2F2F2E8 66%, #F2F2F2 80%)'}} />
+      <Olho f={f} at={W('produtos')} out={troca} text="SEUS PRODUTOS DE" top={1300} cor={C.blue} />
+      <Titulo f={f} palavras="beleza," at={[W('beleza')]} out={troca} top={1360} size={112} cor={C.royal} />
+      <Titulo f={f} palavras="cuidados pessoais" at={[W('cuidados'), W('pessoais')]} out={troca} top={1495} size={80} cor={C.blue} peso={700} />
+      <Olho f={f} at={W('tudo')} text="E TUDO O QUE VOCÊ PRECISA" top={1300} cor={C.blue} />
+      <Titulo f={f} palavras="para o" at={[W('para2'), W('o2')]} top={1360} size={112} cor={C.royal} />
+      <Titulo f={f} palavras="dia a dia." at={[W('dia'), W('a'), W('dia2')]} top={1490} size={112} cor={C.blue} />
     </AbsoluteFill>
   );
 };
 
-/* ================= S6 — beleza, cuidados, dia a dia ================= */
-const S6: Cena = ({f}) => {
-  const de = W('comprar') - 8;
-  const abre = settle(f, de, 60);
-  const pu = punch(f, [W('beleza'), W('cuidados'), W('tudo'), W('para2')], 0.045);
-  const dx = Math.sin((f - de) * 0.012) * 18;
-  const linha = (a: string, b: string | null, at: number, at2: number, out: number | undefined, cor2: string, seed: number) => (
-    <>
-      <Mega f={f} text={a} at={at} out={out} top={250} w={940} max={230} seed={seed} />
-      {b && <Mega f={f} text={b} at={at2} out={out} top={450} w={940} max={200} color={cor2} seed={seed + 1} />}
-    </>
-  );
-  return (
-    <AbsoluteFill style={{background: C.royal, overflow: 'hidden'}}>
-      <AbsoluteFill style={{transform: `translate(${dx}px, 120px) scale(${lerp(1.4, 1.04, abre) + pu}) rotate(${lerp(-4, 0, abre)}deg)`, transformOrigin: '50% 62%'}}>
-        <Img src={staticFile('flow/caixa-aberta.jpg')} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
-      </AbsoluteFill>
-      <AbsoluteFill style={{background: `linear-gradient(180deg, ${C.deep}F0 0%, ${C.deep}B0 26%, ${C.deep}00 46%)`}} />
-      <Tag f={f} text="SEUS PRODUTOS DE" at={W('produtos')} out={W('tudo') - 2} top={170} color={C.gold} />
-      {linha('BELEZA,', null, W('beleza'), 0, W('cuidados') - 2, C.cyan, 20)}
-      {linha('CUIDADOS', 'PESSOAIS', W('cuidados'), W('pessoais'), W('tudo') - 2, C.gold, 22)}
-      {linha('TUDO O QUE', 'VOCÊ PRECISA', W('tudo'), W('voce'), W('para2') - 2, C.cyan, 24)}
-      {linha('PARA O', 'DIA A DIA.', W('para2'), W('dia'), undefined, C.cyan, 26)}
-    </AbsoluteFill>
-  );
-};
-
-/* ================= S7 — variedade. economia. facilidade. (virada de cor a cada palavra) ================= */
+/* ================= 7 — variedade, economia e facilidade ================= */
 const S7: Cena = ({f}) => {
-  const ps = [
-    {t: 'VARIEDADE.', at: W('variedade'), bg: C.deep, tx: C.white, card: 0},
-    {t: 'ECONOMIA.', at: W('economia'), bg: C.cyan, tx: C.deep, card: 2},
-    {t: 'FACILIDADE.', at: W('facilidade'), bg: C.ice, tx: C.royal, card: 1},
-    {t: '', at: W('na2'), bg: C.royal, tx: C.white, card: 3},
+  const itens = [
+    {t: 'Variedade,', at: [W('variedade')]},
+    {t: 'economia', at: [W('economia')]},
+    {t: 'e facilidade', at: [W('e3'), W('facilidade')]},
   ];
-  const fase = ps.reduce((a, p, i) => (f >= p.at - 3 ? i : a), -1);
-  const bg = fase >= 0 ? ps[fase].bg : C.deep;
-  const clara = bg === C.cyan || bg === C.ice;
-  const {idx, ang} = vira(f, ps.slice(1).map((p) => p.at - 3), 16);
-  const cb = BANDEIRAS[ps[Math.min(idx, 3)].card];
-  const cEnt = settle(f, W('variedade') - 10, 120);
-  const toque = prog(f, W('pagar') - 10, W('pagar') + 4, EASE.inOut);
-  const flut = Math.sin(f * 0.05);
-  const frente = 'polygon(58% 0, 100% 0, 100% 100%, 50% 100%)';
-  const blend = clara ? 'multiply' : 'screen';
+  const ativo = itens.reduce((a, it, i) => (f >= it.at[0] - 2 ? i : a), -1);
   return (
-    <AbsoluteFill style={{background: bg, overflow: 'hidden'}}>
-      <Pontos f={f} cor={clara ? C.royal : '#FFFFFF'} op={0.1} />
-      <Mega f={f} text="AQUI VOCÊ" at={W('Aqui')} out={W('variedade') - 4} top={720} w={940} seed={30} />
-      <Mega f={f} text="ENCONTRA" at={W('encontra')} out={W('variedade') - 4} top={880} w={940} color={C.cyan} seed={31} />
-      {fase >= 0 && <Tag f={f} text="AQUI VOCÊ ENCONTRA" at={W('variedade') - 3} top={420} color={clara ? C.royal : C.cyan} blend={blend} />}
-      {ps.slice(0, 3).map((p, i) => (
-        <Mega key={p.t} f={f} text={p.t} at={p.at} out={ps[i + 1].at - 3} top={1170} w={990} color={p.tx} blend={blend} seed={32 + i} />
-      ))}
-      <Mega f={f} text="NA HORA" at={W('na2')} top={1140} w={760} seed={36} />
-      <Mega f={f} text="DE PAGAR!" at={W('de4')} top={1310} w={900} color={C.cyan} seed={37} />
-      {[0, 1, 2, 3].map((i) => {
-        const t = clamp01((f - W('pagar') - i * 9) / 42);
-        return t > 0 && t < 1 ? (
-          <div key={i} style={{position: 'absolute', left: 540 - 260, top: 820 - 260, width: 520, height: 520, borderRadius: '50%', border: `6px solid ${C.cyan}`, transform: `scale(${0.3 + t * 1.6})`, opacity: (1 - t) * 0.8}} />
-        ) : null;
+    <AbsoluteFill>
+      <FundoAzul f={f} tom="royal" />
+      <Olho f={f} at={W('Aqui')} text="AQUI VOCÊ ENCONTRA" top={600} />
+      {itens.map((it, i) => {
+        const top = 670 + i * 150;
+        const on = i === ativo && f < W('na2') - 4;
+        const g = prog(f, it.at[0], it.at[0] + 30, EASE.out);
+        return (
+          <React.Fragment key={it.t}>
+            <Titulo f={f} palavras={it.t} at={it.at} top={top} size={118} cor={on || f >= W('na2') - 4 ? C.white : 'rgba(255,255,255,0.45)'} />
+            <div style={{position: 'absolute', left: 96, top: top + 136, height: 4, width: 140 * g, background: C.cyan, borderRadius: 2, opacity: on ? 1 : 0.35}} />
+          </React.Fragment>
+        );
       })}
-      {f >= W('variedade') - 10 && (
-        <div style={{position: 'absolute', left: lerp(1300, 540, cEnt) - 300, top: 790 + flut * 10 - toque * 130}}>
-          <Cartao3D w={600} cor={cb.cor} nome={cb.nome} ry={ang + flut * 7 - 12 + toque * 12} rx={14 + toque * 10} rz={lerp(-34, -14, cEnt) + toque * 14} luz={ang / 180} />
-        </div>
-      )}
-      {/* letras da direita passam NA FRENTE do cartão */}
-      {ps.slice(0, 3).map((p, i) => (
-        <Mega key={p.t + 'f'} f={f} text={p.t} at={p.at} out={ps[i + 1].at - 3} top={1170} w={990} color={p.tx} blend={blend} seed={32 + i} clip={frente} />
-      ))}
-      <AbsoluteFill style={{background: '#FFFFFF', opacity: ps.slice(1).reduce((a, p) => Math.max(a, 1 - Math.abs(f - (p.at - 3)) / 4), 0) * 0.85}} />
+      <Titulo f={f} palavras="na hora de pagar!" at={[W('na2'), W('hora'), W('de4'), W('pagar')]} top={1170} size={84} cor={C.cyan} peso={700} />
     </AbsoluteFill>
   );
 };
 
-/* ================= S8 — venha + fechamento ================= */
+/* ================= 8 — venha + fechamento ================= */
 const IgIcone: React.FC<{size: number; cor: string}> = ({size, cor}) => (
   <svg width={size} height={size} viewBox="0 0 24 24">
     <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke={cor} strokeWidth="2.2" />
@@ -394,44 +186,29 @@ const IgIcone: React.FC<{size: number; cor: string}> = ({size, cor}) => (
 );
 
 const S8: Cena = ({f}) => {
-  const lg = settle(f, W('Farmacia2') - 4, 120);
-  const wipe = prog(f, W('Farmacia2') - 4, W('Niteroi2') + 6, EASE.inOut);
-  const sheen = prog(f, W('Niteroi2') + 6, W('Niteroi2') + 40, EASE.inOut);
-  const fim = prog(f, FECHA, FECHA + 20, EASE.inOut);
-  const insta = pop(f, FECHA + 10, {damping: 14});
+  const fim = prog(f, FECHA, FECHA + 26, EASE.inOut);
+  const troca = W('Estamos') - 2;
+  const insta = prog(f, FECHA + 10, FECHA + 34, EASE.out);
+  const cid = prog(f, FECHA + 22, FECHA + 46, EASE.out);
   return (
-    <AbsoluteFill style={{background: `radial-gradient(110% 65% at 50% 40%, ${C.blue} 0%, ${C.royal} 48%, ${C.deep} 100%)`, overflow: 'hidden'}}>
-      <div
-        style={{
-          position: 'absolute',
-          left: 540 - 1300,
-          top: 700 - 1300,
-          width: 2600,
-          height: 2600,
-          background: `repeating-conic-gradient(from ${f * 0.15}deg, rgba(255,255,255,0.06) 0deg 6deg, transparent 6deg 18deg)`,
-          maskImage: 'radial-gradient(circle, black 0%, transparent 55%)',
-          WebkitMaskImage: 'radial-gradient(circle, black 0%, transparent 55%)',
-        }}
-      />
-      <Bokeh f={f} n={16} op={0.8} />
-      <AbsoluteFill style={{transform: `translateY(${-fim * 110}px)`}}>
-        <Tag f={f} text="VENHA PARA A" at={W('Venha')} top={500} color={C.white} />
-        <div style={{position: 'absolute', left: 0, right: 0, top: 575, display: 'flex', justifyContent: 'center'}}>
-          <div style={{position: 'relative', clipPath: `inset(0 ${(1 - wipe) * 100}% 0 0)`, transform: `scale(${lerp(0.9, 1, lg)})`}}>
-            <LogoBrilho w={920} sheen={sheen} />
-          </div>
+    <AbsoluteFill>
+      <FundoAzul f={f} />
+      <AbsoluteFill style={{transform: `translateY(${-fim * 120}px)`}}>
+        <Olho f={f} at={W('Venha')} text="VENHA PARA A" top={600} align="center" cor={C.white} />
+        <div style={{position: 'absolute', left: 0, right: 0, top: 668, display: 'flex', justifyContent: 'center'}}>
+          <Logo w={820} f={f} at={W('Farmacia2') - 4} />
         </div>
-        <Tag f={f} text="E APROVEITE OS BENEFÍCIOS" at={W('e4')} out={W('Estamos') - 3} top={940} color={C.white} size={46} />
-        <Mega f={f} text="DO SEU CARTÃO." at={W('do')} out={W('Estamos') - 3} top={1020} w={960} color={C.cyan} seed={40} />
-        <Mega f={f} text="ESTAMOS ESPERANDO" at={W('Estamos')} top={950} w={940} seed={41} />
-        <Mega f={f} text="por você!" at={W('por')} top={1070} size={210} color={C.gold} font={SERIF} peso={700} italic track={-0.01} seed={42} />
+        <Olho f={f} at={W('e4')} out={troca} text="E APROVEITE OS BENEFÍCIOS" top={1020} align="center" />
+        <Titulo f={f} palavras="do seu cartão." at={[W('do'), W('seu'), W('cartao')]} out={troca} top={1080} size={96} align="center" />
+        <Titulo f={f} palavras="Estamos esperando" at={[W('Estamos'), W('esperando')]} top={1010} size={74} align="center" peso={700} />
+        <Titulo f={f} palavras="por você!" at={[W('por'), W('voce3')]} top={1110} size={118} align="center" cor={C.gold} />
       </AbsoluteFill>
-      {f >= FECHA + 6 && (
+      {f >= FECHA + 8 && (
         <>
-          <div style={{position: 'absolute', left: 0, right: 0, top: 1300, display: 'flex', justifyContent: 'center'}}>
-            <div style={{display: 'flex', alignItems: 'center', gap: 18, padding: '20px 44px 20px 26px', borderRadius: 999, background: C.white, transform: `scale(${insta})`, boxShadow: '0 18px 40px rgba(3,14,45,0.35)'}}>
-              <IgIcone size={58} cor={C.royal} />
-              <div style={{fontFamily: SANS, fontWeight: 800, fontSize: 52, color: C.royal, letterSpacing: '-0.01em'}}>{INFO.insta}</div>
+          <div style={{position: 'absolute', left: 0, right: 0, top: 1300, display: 'flex', justifyContent: 'center', opacity: insta, transform: `translateY(${(1 - insta) * 30}px)`}}>
+            <div style={{display: 'flex', alignItems: 'center', gap: 16, padding: '18px 40px 18px 26px', borderRadius: 999, background: C.white, boxShadow: '0 20px 50px rgba(2,10,35,0.35)'}}>
+              <IgIcone size={50} cor={C.royal} />
+              <div style={{fontFamily: BODY, fontWeight: 800, fontSize: 44, color: C.royal}}>{INFO.insta}</div>
             </div>
           </div>
           <div
@@ -439,20 +216,20 @@ const S8: Cena = ({f}) => {
               position: 'absolute',
               left: 0,
               right: 0,
-              top: 1435,
+              top: 1430,
               display: 'flex',
               justifyContent: 'center',
               alignItems: 'center',
               gap: 12,
-              fontFamily: SANS,
+              fontFamily: BODY,
               fontWeight: 700,
-              fontSize: 40,
-              letterSpacing: '0.06em',
+              fontSize: 32,
+              letterSpacing: '0.14em',
               color: C.white,
-              opacity: prog(f, FECHA + 24, FECHA + 40),
+              opacity: cid,
             }}
           >
-            <Pin size={46} />
+            <Pin size={38} />
             {INFO.cidade.toUpperCase()}
           </div>
         </>
@@ -461,80 +238,39 @@ const S8: Cena = ({f}) => {
   );
 };
 
-/* ================= montagem ================= */
-type Tipo = 'chicoteX' | 'chicoteY' | 'flash';
-const CORTES: {at: number; tipo: Tipo; cor?: string}[] = [
-  {at: W('sabia') - 6, tipo: 'chicoteY'},
-  {at: W('aqui') - 8, tipo: 'flash', cor: '#FFFFFF'},
-  {at: W('Aceitamos') - 8, tipo: 'chicoteX'},
-  {at: W('Aproveite') - 6, tipo: 'flash', cor: '#FFFFFF'},
-  {at: W('comprar') - 8, tipo: 'flash', cor: '#FFF4DC'},
-  {at: W('Aqui') - 8, tipo: 'chicoteY'},
-  {at: W('Venha') - 8, tipo: 'chicoteX'},
-];
+/* ================= montagem: cortina azul diagonal + leve zoom ================= */
+const CORTES = [W('sabia') - 6, W('aqui') - 8, W('Aceitamos') - 8, W('Aproveite') - 8, W('comprar') - 8, W('Aqui') - 8, W('Venha') - 8];
 const CENAS: Cena[] = [S1, S2, S3, S4, S5, S6, S7, S8];
-const T = 9;
+const T = 14;
 
 const Palco: React.FC = () => {
   const f = useCurrentFrame();
-  const lim = [0, ...CORTES.map((c) => c.at), DURATION + 1];
+  const lim = [0, ...CORTES, DURATION + 1];
   return (
     <AbsoluteFill style={{background: C.deep, overflow: 'hidden'}}>
       {CENAS.map((Comp, i) => {
         const de = lim[i];
         const ate = lim[i + 1];
-        const cin = i > 0 ? CORTES[i - 1] : null;
-        const cout = i < CORTES.length ? CORTES[i] : null;
-        const tin = cin && cin.tipo !== 'flash' ? T : 0;
-        const tout = cout && cout.tipo !== 'flash' ? T : 0;
-        if (f < de - tin || f >= ate + tout) return null;
+        if (f < de || f >= ate) return null;
+        const ent = i > 0 ? prog(f, de, de + 30, EASE.out) : 1;
         const vida = clamp01((f - de) / Math.max(1, ate - de));
-        let tf = `scale(${1 + vida * 0.05}) rotate(${Math.sin(f * 0.01 + i) * 0.6}deg)`;
-        let blur = 0;
-        if (cin && tin && f < de + tin) {
-          const p = prog(f, de - tin, de + tin, EASE.inOut);
-          tf = cin.tipo === 'chicoteX' ? `translateX(${(1 - p) * 1150}px) ${tf}` : `translateY(${(1 - p) * 2000}px) ${tf}`;
-          blur = (1 - p) * 26;
-        }
-        if (cout && tout && f >= ate - tout) {
-          const p = prog(f, ate - tout, ate + tout, EASE.inOut);
-          tf = cout.tipo === 'chicoteX' ? `translateX(${-p * 1150}px) ${tf}` : `translateY(${-p * 2000}px) ${tf}`;
-          blur = p * 26;
-        }
-        if (cin && cin.tipo === 'flash' && f < de + 14) {
-          const p = prog(f, de, de + 14, EASE.out);
-          tf = `scale(${lerp(1.12, 1, p)}) ${tf}`;
-        }
         return (
-          <AbsoluteFill key={i} style={{transform: tf, filter: blur > 0.3 ? `blur(${blur}px)` : undefined, zIndex: i}}>
-            <Comp f={f} />
+          <AbsoluteFill key={i} style={{transform: `scale(${lerp(1.06, 1, ent) * (1 + vida * 0.025)})`}}>
+            <Comp f={f} de={de} ate={ate} />
           </AbsoluteFill>
         );
       })}
+      {/* cortina: painel azul da marca com borda ciano atravessa em diagonal; o corte acontece por trás */}
       {CORTES.map((c, i) => {
-        if (c.tipo === 'flash') return null;
-        const p = clamp01((f - (c.at - 10)) / 20);
+        const p = prog(f, c - T, c + T, EASE.inOut);
         if (p <= 0 || p >= 1) return null;
-        const hor = c.tipo === 'chicoteX';
+        const y = lerp(2300, -2600, p);
         return (
-          <div
-            key={i}
-            style={{
-              position: 'absolute',
-              left: hor ? lerp(1300, -500, p) : -200,
-              top: hor ? -200 : lerp(2100, -400, p),
-              width: hor ? 220 : 1480,
-              height: hor ? 2320 : 200,
-              background: `linear-gradient(${hor ? 90 : 180}deg, transparent, ${C.cyan}66 40%, #FFFFFFCC 50%, ${C.cyan}66 60%, transparent)`,
-              filter: 'blur(16px)',
-              zIndex: 20,
-            }}
-          />
+          <div key={i} style={{position: 'absolute', left: -400, top: y, width: 1880, height: 2400, transform: 'rotate(-12deg)', zIndex: 30}}>
+            <div style={{position: 'absolute', inset: 0, background: `linear-gradient(180deg, ${C.cyan} 0px, ${C.blue} 26px, ${C.royal} 240px, ${C.royal} 2160px, ${C.blue} 2374px, ${C.cyan} 2400px)`}} />
+          </div>
         );
       })}
-      {CORTES.map((c, i) =>
-        c.tipo === 'flash' ? <AbsoluteFill key={`fl${i}`} style={{background: c.cor, zIndex: 21, opacity: Math.max(0, 1 - Math.abs(f - c.at) / 8) * 0.95}} /> : null,
-      )}
     </AbsoluteFill>
   );
 };
@@ -547,9 +283,10 @@ export const Main: React.FC = () => {
       <AbsoluteFill
         style={{
           backgroundImage: `url(${staticFile('img/grain.png')})`,
-          backgroundPosition: `${Math.floor(hash(f) * 300)}px ${Math.floor(hash(f + 9) * 300)}px`,
-          opacity: 0.05,
+          backgroundPosition: `${(f * 37) % 300}px ${(f * 53) % 300}px`,
+          opacity: 0.035,
           mixBlendMode: 'overlay',
+          pointerEvents: 'none',
         }}
       />
       <Sequence from={s(N0)}>

@@ -20,8 +20,8 @@ export const C = {
   gold: '#E9B957',
   goldDeep: '#B9862E',
 } as const;
-export const SANS = '"Plus Jakarta Sans", sans-serif';
-export const SERIF = '"Playfair Display", serif';
+export const SANS = '"Montserrat", sans-serif';
+export const BODY = '"Manrope", sans-serif';
 /* Bandeiras citadas no roteiro: só o nome, na cor de cada marca (sem logo desenhado). */
 export const BANDEIRAS = [
   {nome: 'Alelo', cor: '#00A65A', tinta: '#FFFFFF', key: 'Alelo'},
@@ -30,3 +30,6 @@ export const BANDEIRAS = [
   {nome: 'Green', cor: '#3DB54A', tinta: '#FFFFFF', key: 'Green'},
 ] as const;
 export const INFO = {insta: '@farmacianiteroipg', cidade: 'Presidente Getúlio - SC'};
+/* Imagens OFICIAIS dos cartões (frente). Ficam vazias até o cliente/usuário enviar os arquivos
+   em public/cartoes/. Enquanto vazias, a cena mostra só o nome da bandeira — nunca um cartão inventado. */
+export const CARTOES_REAIS: Partial<Record<'Alelo' | 'Coopercerto' | 'Visa' | 'Green', string>> = {};

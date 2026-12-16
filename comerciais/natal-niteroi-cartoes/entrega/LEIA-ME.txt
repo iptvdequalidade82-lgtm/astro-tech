@@ -30,3 +30,10 @@ PENDENTE / CONFIRMAR COM O CLIENTE
 - Transição por close: câmera mergulha no símbolo de aproximação do cartão; mergulho no laço do presente.
 - Chicotes com risco de luz, punch-in de câmera nas batidas, rota tracejada + pin no mapa.
 - v1 guardada em versoes/v1.
+
+== v3 (refeito, padrão agência) ==
+- Tipografia: Montserrat (títulos) + Manrope (apoio), licença OFL.
+- Fotos reais em alta (Unsplash, licença livre para uso comercial): SumUp/fo7lMWD9h98, Tony Litvyak/c9Pwi-BN7hQ, Birgith Roosipuu/W71jxsXrwyQ.
+- Sem cartões inventados: as bandeiras aparecem pelo nome até chegarem as imagens oficiais (pasta public/cartoes + CARTOES_REAIS em src/config.ts).
+- Transição: cortina azul da marca em diagonal; câmera lenta contínua; texto por máscara no tempo da fala.
+- Backup da v2 em versoes/v2.
