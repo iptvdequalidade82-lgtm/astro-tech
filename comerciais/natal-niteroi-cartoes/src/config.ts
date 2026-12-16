@@ -20,7 +20,7 @@ export const C = {
   gold: '#E9B957',
   goldDeep: '#B9862E',
 } as const;
-export const SANS = '"Inter Tight", sans-serif';
+export const SANS = '"Nunito", sans-serif';
 export const BODY = SANS;
 /* Bandeiras citadas no roteiro: só o nome, na cor de cada marca (sem logo desenhado). */
 export const BANDEIRAS = [

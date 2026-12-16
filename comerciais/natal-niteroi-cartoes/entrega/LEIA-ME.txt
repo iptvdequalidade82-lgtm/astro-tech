@@ -44,3 +44,10 @@ PENDENTE / CONFIRMAR COM O CLIENTE
 - Transições: chicote com desfoque, mergulho no símbolo de aproximação, mergulho no ícone, flashes de cor.
 - Bandeiras trocando no mesmo lugar, cada uma com a cor da marca; sem cartão inventado.
 - Backup da v3 em versoes/v3.
+
+== v5 (estilo chapado de varejo, menos elementos) ==
+- Fonte: Nunito 900 (OFL), mesma família visual arredondada do logo.
+- Fundo de cor sólida por cena, selos em pílula, produto recortado das fotos reais (Unsplash), entrada com mola.
+- Bandeiras como selos coloridos (nome + cor de cada marca), sem cartão inventado.
+- Transições: círculo de cor e empurrão. Sem glitch, sem anel, sem partícula, sem granulado.
+- Backup da v4 em versoes/v4.
