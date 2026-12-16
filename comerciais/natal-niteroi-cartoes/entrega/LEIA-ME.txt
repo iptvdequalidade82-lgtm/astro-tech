@@ -37,3 +37,10 @@ PENDENTE / CONFIRMAR COM O CLIENTE
 - Sem cartões inventados: as bandeiras aparecem pelo nome até chegarem as imagens oficiais (pasta public/cartoes + CARTOES_REAIS em src/config.ts).
 - Transição: cortina azul da marca em diagonal; câmera lenta contínua; texto por máscara no tempo da fala.
 - Backup da v2 em versoes/v2.
+
+== v4 (motion das referências Zuno/Nomad + acabamento da v3) ==
+- Fonte: Inter Tight (OFL). Palavra grande por batida, entrada com rastro + separação RGB.
+- Herói: o ícone da própria marca (cápsula-coração) em 3D, girando a cada batida, com anel HUD.
+- Transições: chicote com desfoque, mergulho no símbolo de aproximação, mergulho no ícone, flashes de cor.
+- Bandeiras trocando no mesmo lugar, cada uma com a cor da marca; sem cartão inventado.
+- Backup da v3 em versoes/v3.
