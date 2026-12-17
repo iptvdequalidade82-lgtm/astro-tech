@@ -40,3 +40,12 @@ v3 (pedido: "muita cara de IA — relógio, sirene"): imagens reais enviadas pel
 
 v4: cliente achou que a v3 misturou realismo com animação e preferiu a animação. Voltou a v2 (animada)
 como versão atual. A v3 (fotos reais) ficou guardada em versoes/v3.
+
+v5 (pedido: "melhora o relógio e a sirene na animação"), tudo em animação:
+- Sirene redesenhada: cúpula com frisos de lente, espelho girando por dentro (fica largo e acende quando
+  passa de frente), lâmpada, aro cromado e base com o símbolo; cai com amassadinho no impacto, pisca e
+  firma ao acender; clarão horizontal quando o espelho passa de frente; luz no chão. Maior na tela.
+- Relógio redesenhado: relógio de parede na cor da marca (caixa verde, mostrador com minutos, 12/3/6/9,
+  símbolo laranja, reflexo do vidro), ponteiros correm das 7h às 19h com rastro; atrás, o céu vai de dia
+  a entardecer e noite, o sol se põe, a lua sobe e as estrelas aparecem.
+- Backup da v4 (= v2 restaurada) em versoes/v4.
