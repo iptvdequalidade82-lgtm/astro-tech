@@ -37,3 +37,6 @@ v3 (pedido: "muita cara de IA — relógio, sirene"): imagens reais enviadas pel
 - Sem a lâmpada desenhada, sem fitas de aviso, sem sol/lua desenhados. Backup da v2 em versoes/v2.
 - Ainda desenhados: ícones dos cartões (medicamentos / produtos de saúde / cuidados pessoais) — aguardando
   fotos de produtos.
+
+v4: cliente achou que a v3 misturou realismo com animação e preferiu a animação. Voltou a v2 (animada)
+como versão atual. A v3 (fotos reais) ficou guardada em versoes/v3.
