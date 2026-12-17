@@ -49,3 +49,11 @@ v5 (pedido: "melhora o relógio e a sirene na animação"), tudo em animação:
   símbolo laranja, reflexo do vidro), ponteiros correm das 7h às 19h com rastro; atrás, o céu vai de dia
   a entardecer e noite, o sol se põe, a lua sobe e as estrelas aparecem.
 - Backup da v4 (= v2 restaurada) em versoes/v4.
+
+v6 — elementos animados
+- Mantém a v5 (sirene e relógio animados), 100% animação, sem foto.
+- Elementos de farmácia em ilustração flat nas cores da marca: cápsulas, comprimidos,
+  cruz de farmácia, curativo, gota, corações e brilhos, entrando com pop e flutuando nas bordas.
+- Estouros de impacto em PRETA!, PLANTÃO!, 20, JÁ SABE:, PEDRA PRETA! e FAMÍLIA!.
+- Corações subindo atrás dos mascotes na cena "cuidando da sua saúde".
+- Áudio igual à v5 (loudness -15,1 LUFS, pico -1,2 dBFS). 29,3 s, sem frame preto.

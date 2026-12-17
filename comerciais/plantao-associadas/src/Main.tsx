@@ -394,6 +394,167 @@ const Letras: React.FC<{f: number; at: number; text: string; step?: number; from
   </>
 );
 
+/* ------------------------------------------------------------------ elementos de farmácia (ilustração plana) */
+type Kind = 'capsula' | 'capsulaT' | 'comprimido' | 'cruz' | 'curativo' | 'gota' | 'coracao' | 'brilho' | 'burst';
+const sombra = 'drop-shadow(0 14px 18px rgba(6,35,31,0.28))';
+
+const Desenho: React.FC<{k: Kind; s: number; light?: boolean}> = ({k, s, light}) => {
+  const id = React.useId().replace(/:/g, '');
+  switch (k) {
+    case 'capsula':
+    case 'capsulaT': {
+      const c1 = k === 'capsula' ? C.orange : C.teal;
+      const c2 = k === 'capsula' ? '#C9440B' : C.tealDeep;
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100" style={{overflow: 'visible'}}>
+          <defs>
+            <linearGradient id={`a${id}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor={c1} />
+              <stop offset="1" stopColor={c2} />
+            </linearGradient>
+            <linearGradient id={`b${id}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#FFFFFF" />
+              <stop offset="1" stopColor="#D9DEDD" />
+            </linearGradient>
+          </defs>
+          <g transform="rotate(-38 50 50)">
+            <path d="M50 32 H30 a18 18 0 0 0 0 36 H50 Z" fill={`url(#a${id})`} />
+            <path d="M50 32 H70 a18 18 0 0 1 0 36 H50 Z" fill={`url(#b${id})`} />
+            <rect x="16" y="37" width="66" height="5" rx="2.5" fill="#fff" opacity="0.55" />
+          </g>
+        </svg>
+      );
+    }
+    case 'comprimido':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <ellipse cx="50" cy="56" rx="34" ry="30" fill="#C9D2D0" />
+          <ellipse cx="50" cy="50" rx="34" ry="30" fill="#FFFFFF" />
+          <ellipse cx="50" cy="50" rx="28" ry="24" fill="#F1F4F3" />
+          <rect x="47.5" y="28" width="5" height="44" rx="2.5" fill="#CBD3D1" />
+          <path d="M30 40 Q38 28 52 26" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" />
+        </svg>
+      );
+    case 'cruz':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <defs>
+            <linearGradient id={`c${id}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor={light ? '#FFFFFF' : '#3FCBBB'} />
+              <stop offset="1" stopColor={light ? '#E4ECEA' : C.tealDeep} />
+            </linearGradient>
+          </defs>
+          <rect x="10" y="10" width="80" height="80" rx="24" fill={`url(#c${id})`} />
+          <path d="M42 26 h16 v16 h16 v16 h-16 v16 h-16 v-16 h-16 v-16 h16 Z" fill={light ? C.orange : '#FFFFFF'} />
+          <path d="M22 30 Q24 18 38 16" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity="0.5" />
+        </svg>
+      );
+    case 'curativo':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <g transform="rotate(32 50 50)">
+            <rect x="6" y="34" width="88" height="32" rx="16" fill="#F7C9A6" />
+            <rect x="36" y="34" width="28" height="32" fill="#EFB08A" />
+            {[42, 50, 58].map((x) => [42, 50, 58].map((y) => <circle key={`${x}${y}`} cx={x} cy={y} r="1.8" fill="#D98E63" />))}
+            <rect x="12" y="39" width="20" height="4" rx="2" fill="#fff" opacity="0.6" />
+          </g>
+        </svg>
+      );
+    case 'gota':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <defs>
+            <linearGradient id={`g${id}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#6FE0D2" />
+              <stop offset="1" stopColor={C.tealDeep} />
+            </linearGradient>
+          </defs>
+          <path d="M50 8 C50 8 20 44 20 64 a30 30 0 0 0 60 0 C80 44 50 8 50 8 Z" fill={`url(#g${id})`} />
+          <path d="M36 62 a14 14 0 0 0 10 16" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" opacity="0.7" />
+        </svg>
+      );
+    case 'coracao':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <defs>
+            <linearGradient id={`h${id}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#FF8A4C" />
+              <stop offset="1" stopColor="#D8440E" />
+            </linearGradient>
+          </defs>
+          <path d="M50 86 C20 66 8 50 8 34 a21 21 0 0 1 42 -8 a21 21 0 0 1 42 8 C92 50 80 66 50 86 Z" fill={`url(#h${id})`} />
+          <path d="M22 30 a10 10 0 0 1 12 -8" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" opacity="0.6" />
+        </svg>
+      );
+    case 'brilho':
+      return (
+        <svg width={s} height={s} viewBox="0 0 100 100">
+          <path d="M50 4 C54 38 62 46 96 50 C62 54 54 62 50 96 C46 62 38 54 4 50 C38 46 46 38 50 4 Z" fill={light ? '#FFFFFF' : '#FFC25A'} />
+        </svg>
+      );
+    default:
+      return null;
+  }
+};
+
+type El = {k: Kind; x: number; y: number; s: number; at: number; r?: number; light?: boolean; color?: string};
+
+/** Elemento que entra com pulo e fica flutuando. 'burst' = explosão de traços (impacto de palavra). */
+const Elem: React.FC<{f: number; e: El; i: number}> = ({f, e, i}) => {
+  if (f < e.at) return null;
+  if (e.k === 'burst') {
+    const t = prog(f, e.at, e.at + 20, EASE.out);
+    if (t >= 1) return null;
+    const n = 12;
+    return (
+      <svg width={1080} height={1920} style={{position: 'absolute', inset: 0, overflow: 'visible', pointerEvents: 'none'}}>
+        {Array.from({length: n}).map((_, j) => {
+          const an = (j / n) * Math.PI * 2 + 0.2;
+          const r0 = e.s * (0.55 + t * 0.6);
+          const r1 = e.s * (0.62 + t * 0.95);
+          return <line key={j} x1={e.x + Math.cos(an) * r0} y1={e.y + Math.sin(an) * r0 * 0.75} x2={e.x + Math.cos(an) * r1} y2={e.y + Math.sin(an) * r1 * 0.75} stroke={e.color ?? C.white} strokeWidth={12 * (1 - t) + 2} strokeLinecap="round" opacity={1 - t} />;
+        })}
+      </svg>
+    );
+  }
+  const p = pop(f, e.at, {damping: 10, stiffness: 190, mass: 0.8});
+  const bob = Math.sin((f + i * 23) / 24) * 12;
+  const rot = (e.r ?? 0) + (1 - p) * -60 + Math.sin((f + i * 41) / 36) * 7;
+  return (
+    <div style={{position: 'absolute', left: e.x - e.s / 2, top: e.y - e.s / 2 + bob, width: e.s, height: e.s, transform: `scale(${p}) rotate(${rot}deg)`, filter: e.k === 'brilho' ? undefined : sombra, opacity: e.k === 'brilho' ? 0.6 + 0.4 * Math.abs(Math.sin((f + i * 17) / 10)) : 1}}>
+      <Desenho k={e.k} s={e.s} light={e.light} />
+    </div>
+  );
+};
+
+const Elementos: React.FC<{f: number; lista: El[]}> = ({f, lista}) => (
+  <AbsoluteFill style={{pointerEvents: 'none'}}>
+    {lista.map((e, i) => (
+      <Elem key={i} f={f} e={e} i={i} />
+    ))}
+  </AbsoluteFill>
+);
+
+/** Corações subindo atrás dos mascotes (cuidado com a família). */
+const Coracoes: React.FC<{f: number; from: number}> = ({f, from}) => (
+  <AbsoluteFill style={{pointerEvents: 'none'}}>
+    {Array.from({length: 9}).map((_, i) => {
+      const r = (n: number) => ((Math.sin((i + 1) * 77.1 + n * 5.3) + 1) / 2) % 1;
+      const start = from + i * 9;
+      if (f < start) return null;
+      const t = ((f - start) % 120) / 120;
+      const x = 330 + r(1) * 420 + Math.sin(t * 6 + i) * 30;
+      const y = 1500 - t * 820;
+      const s = 50 + r(2) * 50;
+      return (
+        <div key={i} style={{position: 'absolute', left: x - s / 2, top: y, opacity: Math.sin(t * Math.PI) * 0.9, transform: `scale(${0.6 + t * 0.5}) rotate(${Math.sin(t * 5 + i) * 15}deg)`}}>
+          <Desenho k="coracao" s={s} />
+        </div>
+      );
+    })}
+  </AbsoluteFill>
+);
+
 /* ================================================================== CENAS */
 
 /** S1 — fitas de aviso entram, a sirene cai e acende, varre a tela: "ATENÇÃO, PEDRA PRETA!" */
@@ -447,6 +608,7 @@ const S1: React.FC<{f: number}> = ({f}) => {
       <Fita f={f} y={1810} h={150} dir={-1} enter={fitas} rot={-4} />
       <AbsoluteFill style={{background: 'radial-gradient(130% 90% at 50% 50%, transparent 55%, rgba(0,0,0,0.55) 100%)'}} />
       <AbsoluteFill style={{background: '#FFE7D2', opacity: flash}} />
+      <Elementos f={f} lista={[{k: 'burst', x: 540, y: 1360, s: 380, at: W('preta') + 8, color: C.white}]} />
     </AbsoluteFill>
   );
 };
@@ -483,6 +645,7 @@ const S2: React.FC<{f: number}> = ({f}) => {
         <Fita f={f} y={1700} h={110} enter={prog(f, W('plantao'), W('plantao') + 16, EASE.snap)} rot={-4} />
       </div>
       <AbsoluteFill style={{background: '#fff', opacity: tw(f, a, a + 10, 0.9, 0)}} />
+      <Elementos f={f} lista={[{k: 'burst', x: 540, y: 940, s: 420, at: W('plantao') + 10, color: C.orange}]} />
     </AbsoluteFill>
   );
 };
@@ -560,6 +723,14 @@ const S3: React.FC<{f: number}> = ({f}) => {
         </div>
       </div>
       <Grao />
+      <Elementos f={f} lista={[
+    {k: 'capsula', x: 115, y: 1520, s: 225, at: CUT.s3 + 10, r: 10},
+    {k: 'comprimido', x: 105, y: 820, s: 165, at: CUT.s3 + 16},
+    {k: 'cruz', x: 970, y: 1470, s: 195, at: CUT.s3 + 22, r: -8},
+    {k: 'brilho', x: 900, y: 640, s: 104, at: W('vinte')},
+    {k: 'brilho', x: 190, y: 1180, s: 72, at: W('vinte') + 4},
+    {k: 'burst', x: 540, y: 1125, s: 330, at: W('vinte'), color: C.orange},
+  ]} />
     </AbsoluteFill>
   );
 };
@@ -594,6 +765,15 @@ const S4: React.FC<{f: number}> = ({f}) => {
           </div>
         </Center>
       </div>
+      <Elementos f={f} lista={[
+    {k: 'capsula', x: 135, y: 430, s: 210, at: CUT.s4 + 6, r: 20},
+    {k: 'cruz', x: 945, y: 440, s: 180, at: CUT.s4 + 12, light: true, r: 8},
+    {k: 'coracao', x: 125, y: 1620, s: 195, at: CUT.s4 + 18, r: -10},
+    {k: 'gota', x: 955, y: 1640, s: 180, at: CUT.s4 + 24, r: 12},
+    {k: 'brilho', x: 870, y: 1010, s: 91, at: W('associadas'), light: true},
+    {k: 'brilho', x: 210, y: 980, s: 65, at: W('associadas') + 6, light: true},
+    {k: 'burst', x: 540, y: 1390, s: 300, at: W('plantao2'), color: C.white},
+  ]} />
     </AbsoluteFill>
   );
 };
@@ -789,6 +969,13 @@ const S6: React.FC<{f: number}> = ({f}) => {
           <Letras f={f} at={W('jaSabe') - 3} text="JÁ SABE:" step={2} from={90} />
         </Txt>
       </Center>
+      <Elementos f={f} lista={[
+    {k: 'comprimido', x: 145, y: 1360, s: 195, at: W('jaSabe') + 4},
+    {k: 'capsulaT', x: 935, y: 1320, s: 225, at: W('jaSabe') + 8, r: -20},
+    {k: 'cruz', x: 905, y: 520, s: 180, at: CUT.s6 + 6, light: true, r: 10},
+    {k: 'brilho', x: 210, y: 540, s: 91, at: CUT.s6 + 10, light: true},
+    {k: 'burst', x: 540, y: 990, s: 420, at: W('jaSabe') + 2, color: C.white},
+  ]} />
     </AbsoluteFill>
   );
 };
@@ -852,6 +1039,14 @@ const S7: React.FC<{f: number}> = ({f}) => {
         );
       })}
       <Grao />
+      <Elementos f={f} lista={[
+    {k: 'capsula', x: 985, y: 575, s: 180, at: W('medicamentos') + 4, r: 15},
+    {k: 'comprimido', x: 905, y: 540, s: 120, at: W('medicamentos') + 8},
+    {k: 'curativo', x: 985, y: 900, s: 195, at: W('produtos') + 4},
+    {k: 'cruz', x: 895, y: 870, s: 126, at: W('produtos') + 8, r: -10},
+    {k: 'gota', x: 990, y: 1230, s: 165, at: W('cuidados') + 4, r: 10},
+    {k: 'brilho', x: 870, y: 1200, s: 78, at: W('cuidados') + 8},
+  ]} />
     </AbsoluteFill>
   );
 };
@@ -887,6 +1082,14 @@ const S8: React.FC<{f: number}> = ({f}) => {
           </div>
         </Center>
       </div>
+      <Elementos f={f} lista={[
+    {k: 'capsula', x: 125, y: 420, s: 210, at: CUT.s8 + 8, r: 25},
+    {k: 'cruz', x: 955, y: 450, s: 186, at: CUT.s8 + 14, r: -8},
+    {k: 'coracao', x: 135, y: 1600, s: 189, at: W('pedra2'), r: -12},
+    {k: 'comprimido', x: 945, y: 1610, s: 165, at: W('pedra2') + 6},
+    {k: 'brilho', x: 880, y: 1150, s: 85, at: W('farmacias2') + 20},
+    {k: 'burst', x: 540, y: 1360, s: 320, at: W('pedra2'), color: C.orange},
+  ]} />
     </AbsoluteFill>
   );
 };
@@ -941,6 +1144,7 @@ const S9: React.FC<{f: number}> = ({f}) => {
           </Txt>
         </Center>
       )}
+      <Coracoes f={f} from={W('cuidando')} />
       {/* chão de luz */}
       <div style={{position: 'absolute', left: -100, right: -100, bottom: -260, height: 620, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(255,255,255,0.22), rgba(255,255,255,0))'}} />
       <Img
@@ -951,6 +1155,11 @@ const S9: React.FC<{f: number}> = ({f}) => {
         src={staticFile('img/ele-joinha.webp')}
         style={{position: 'absolute', height: 1130, left: lerp(1100, 360, ele), bottom: -130 + bob(30), filter: 'drop-shadow(0 30px 40px rgba(6,35,31,0.35))'}}
       />
+      <Elementos f={f} lista={[
+    {k: 'brilho', x: 930, y: 760, s: 83, at: W('sempre') + 6, light: true},
+    {k: 'brilho', x: 140, y: 700, s: 62, at: W('perto'), light: true},
+    {k: 'burst', x: 540, y: 575, s: 330, at: W('familia') + 6, color: C.white},
+  ]} />
     </AbsoluteFill>
   );
 };
@@ -1000,6 +1209,12 @@ const S10: React.FC<{f: number}> = ({f}) => {
           </Txt>
         </div>
       </Center>
+      <Elementos f={f} lista={[
+    {k: 'capsula', x: 115, y: 1730, s: 195, at: CUT.s10 + 40, r: 15},
+    {k: 'cruz', x: 975, y: 1740, s: 165, at: CUT.s10 + 46, r: -10},
+    {k: 'brilho', x: 920, y: 210, s: 85, at: CUT.s10 + 30, light: true},
+    {k: 'brilho', x: 160, y: 250, s: 59, at: CUT.s10 + 36, light: true},
+  ]} />
     </AbsoluteFill>
   );
 };
