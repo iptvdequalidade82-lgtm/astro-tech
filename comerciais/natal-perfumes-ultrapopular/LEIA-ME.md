@@ -1,0 +1,35 @@
+# Natal de Ofertas de Perfumes — Ultra Popular Amazonas (Reel 30 s, 1080×1920, 60 fps)
+
+## Estrutura
+| Tempo | Cena | Locução |
+|---|---|---|
+| 0–2,9 s | Presente dourado abre, perfumes sobem, selo NATAL DE OFERTAS, logo | "É Natal de ofertas na Ultra Popular!" |
+| 2,9–13,5 s | Esteira de preços: etiqueta amarela fixa, caixas deslizam, caixa registradora a cada troca (89,99 → 150,00) | "Perfumes a partir de... pagando muito menos!" |
+| 13,5–16,4 s | Quebra da música + impacto: AGORA SEGURA ESSAS OFERTAS! | "E olha essas oportunidades imperdíveis!" |
+| 16,4–26,6 s | Destaques no palco dourado: 235 / 225 / 205 / 185 / 167 com selos do briefing | "Perfumes incríveis..." / "Mas corre, porque é só enquanto durarem os estoques!" |
+| 26,6–30 s | Vitrine em forma de árvore de Natal + GARANTA JÁ SEU PRESENTE DE NATAL! + logo | "Neste Natal, vem pra Ultra Popular!" |
+
+## Produtos (23, frente real recortada das fotos do cliente)
+- 89,99: Princess Dreaming, Shakira Dance Midnight 50ml, Power of Seduction 50ml
+- 99,99: Eudora Lyra, Eudora Volpe, Gabriela Sabatini
+- 115,00: The Golden Secret, I Love Mont'Anne Luxe, GL Embaixador Miami 305
+- 130,00: Power of Seduction 100ml, The Icon, Dance Midnight Muse
+- 140,00: La Victorie, Eudora 75ml, Her Secret Temptation
+- 150,00: Azzaro Pour Homme · 167,00: Mercedes-Benz Air
+- 185,00: Khadlaj Aura, Shiyaaka Blue · 205,00: Island Dreams, Zayaan Gold · 225,00: Lapidus Cool Night · 235,00: Khadlaj Sara
+
+## Pendências com o cliente (não inventado nada)
+- Scandal R$ 285 (IMPERDÍVEL!): sem foto — fora do vídeo.
+- Zayaan Gold: briefing diz 205, planilha também lista 185 — usado 205.
+- Sem foto: GL Embaixador 100ml, Kit Eudora Intention, Hola New Brand — fora.
+- Khadlaj Nuha: tem foto mas não está na planilha — fora.
+- Validade da oferta: não informada — não aparece no vídeo.
+
+## Áudio
+Locução, trilha natalina e SFX (sinos, caixa registradora, impacto, whoosh, presente) gerados no ElevenLabs com autorização do cliente.
+Mix: scripts/mix.py → loudnorm -14 LUFS / TP -1,2.
+
+## Arquivos
+- entrega/natal-perfumes-ultrapopular.mp4 — final
+- entrega/preview-leve.mp4 — prévia leve para WhatsApp
+- Recortes: scripts/quads*.json + scripts/warp.py → public/prod/

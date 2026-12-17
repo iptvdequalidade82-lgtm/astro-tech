@@ -1,0 +1,6 @@
+{
+  "name": "natal-perfumes-ultrapopular",
+  "private": true,
+  "description": "Reel 'Natal de Ofertas de Perfumes' — Ultra Popular Amazonas. Remotion; node_modules compartilhado com ../mult-farma (symlink).",
+  "scripts": {"studio": "remotion studio src/index.ts", "render": "remotion render src/index.ts NatalPerfumes out/render-bruto.mp4 --muted"}
+}
