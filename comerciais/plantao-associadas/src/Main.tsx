@@ -557,49 +557,81 @@ const Coracoes: React.FC<{f: number; from: number}> = ({f, from}) => (
 
 /* ================================================================== CENAS */
 
-/** S1 — fitas de aviso entram, a sirene cai e acende, varre a tela: "ATENÇÃO, PEDRA PRETA!" */
+/** Ícone flat de sirene (pictograma, mesma linguagem dos ícones dos cards). */
+const IconeSirene: React.FC<{s: number; color: string; st?: number}> = ({s, color, st = 0}) => (
+  <svg width={s} height={s} viewBox="0 0 100 100" style={{overflow: 'visible'}}>
+    <g stroke={color} strokeWidth={7} strokeLinecap="round" opacity={0.55 + st * 0.45}>
+      <line x1="50" y1="4" x2="50" y2="14" />
+      <line x1="18" y1="16" x2="25" y2="24" />
+      <line x1="82" y1="16" x2="75" y2="24" />
+      <line x1="4" y1="44" x2="14" y2="45" />
+      <line x1="96" y1="44" x2="86" y2="45" />
+    </g>
+    <path d="M28 76 L28 56 Q28 32 50 32 Q72 32 72 56 L72 76 Z" fill={color} />
+    <rect x="18" y="78" width="64" height="12" rx="5" fill={color} />
+    <path d="M40 70 L40 56 Q40 44 50 43" stroke={C.tealInk} strokeWidth={6} strokeLinecap="round" fill="none" opacity={0.5} />
+  </svg>
+);
+
+/** Luz de giroflex: as duas metades da tela piscam alternadas (laranja / âmbar). */
+const LuzAlerta: React.FC<{f: number; on: number; k?: number}> = ({f, on, k = 1}) => {
+  const ph = Math.sin(f * 0.42);
+  const L = Math.pow(Math.max(0, ph), 3) * on * k;
+  const R = Math.pow(Math.max(0, -ph), 3) * on * k;
+  return (
+    <>
+      <AbsoluteFill style={{background: `radial-gradient(110% 80% at 0% 45%, rgba(255,110,40,${L * 1}) 0%, rgba(242,92,25,${L * 0.5}) 50%, rgba(242,92,25,0) 75%)`, mixBlendMode: 'screen'}} />
+      <AbsoluteFill style={{background: `radial-gradient(110% 80% at 100% 45%, rgba(255,200,130,${R * 0.85}) 0%, rgba(255,150,70,${R * 0.38}) 50%, rgba(255,150,70,0) 75%)`, mixBlendMode: 'screen'}} />
+    </>
+  );
+};
+
+/** Anéis de alerta saindo do centro do texto, um a cada pulso. */
+const Aneis: React.FC<{f: number; from: number; y: number; every?: number; color?: string}> = ({f, from, y, every = 30, color = '242,92,25'}) => (
+  <>
+    {[0, 1, 2].map((i) => {
+      const t0 = from + i * every;
+      if (f < t0) return null;
+      const t = ((f - t0) % (every * 3)) / (every * 3);
+      const r = 120 + t * 900;
+      return <div key={i} style={{position: 'absolute', left: 540 - r, top: y - r, width: r * 2, height: r * 2, borderRadius: '50%', border: `${6 - t * 4}px solid rgba(${color},${(1 - t) * 0.55})`}} />;
+    })}
+  </>
+);
+
+/** S1 — tela escura, fitas entram, a luz do giroflex acende pelas bordas: "ATENÇÃO, PEDRA PRETA!" */
 const S1: React.FC<{f: number}> = ({f}) => {
   const LIGA = 22;
   const on = (f >= LIGA && f < LIGA + 3) || f >= LIGA + 7 ? 1 : 0; // pisca e firma
-  const st = strobe(f) * on;
-  const queda = pop(f, 4, {damping: 11, stiffness: 150, mass: 1});
   const shake = (at: number, k = 1.4) => (f >= at && f < at + 12 ? Math.sin((f - at) * 2.6) * (12 - (f - at)) * k : 0);
-  const sx = shake(LIGA, 1) + shake(W('atencao')) + shake(W('pedra')) + shake(W('preta'));
-  const push = tw(f, 0, CUT.s2, 1, 1.04, EASE.soft);
+  const sx = shake(W('atencao')) + shake(W('pedra')) + shake(W('preta'));
+  const push = tw(f, 0, CUT.s2, 1, 1.05, EASE.soft);
   const fitas = prog(f, 0, 18, EASE.snap);
-  const lampY = lerp(-640, 230, queda);
-  const imp = Math.max(0, queda - 1);
-  const sqY = 1 - Math.min(0.18, imp * 1.2);
-  const sqX = 1 + Math.min(0.12, imp * 0.8);
-  const flare = on ? strobe(f) : 0;
-  const flash = on ? tw(f, LIGA, LIGA + 10, 0.85, 0) : 0;
+  const flash = on ? tw(f, LIGA, LIGA + 8, 0.7, 0) : 0;
+  const ph = Math.sin(f * 0.42);
+  const flare = Math.pow(Math.abs(ph), 12) * on;
   return (
-    <AbsoluteFill style={{background: `radial-gradient(120% 80% at 50% 28%, #0B3A34 0%, ${C.night} 55%, #020F0D 100%)`, overflow: 'hidden'}}>
+    <AbsoluteFill style={{background: `radial-gradient(120% 80% at 50% 40%, #0B3A34 0%, ${C.night} 55%, #020F0D 100%)`, overflow: 'hidden'}}>
       <div style={{position: 'absolute', inset: 0, transform: `translateX(${sx}px) scale(${push})`}}>
-        {on > 0 && <Feixes f={f} x={540} y={lampY + 250} alpha={0.5} />}
-        {on > 0 && <Feixes f={f + 13} x={540} y={lampY + 250} color="255,235,200" alpha={0.16} />}
-        <AbsoluteFill style={{background: `rgba(242,92,25,${st * 0.2})`}} />
-        {/* halo da sirene */}
-        <div style={{position: 'absolute', left: 540 - 420, top: lampY + 250 - 420, width: 840, height: 840, borderRadius: '50%', background: `radial-gradient(circle, rgba(255,140,70,${on * (0.4 + st * 0.45)}) 0%, rgba(242,92,25,${on * (0.18 + st * 0.2)}) 35%, rgba(242,92,25,0) 68%)`}} />
-        {/* luz no chão */}
-        <div style={{position: 'absolute', left: 540 - 420, top: lampY + 520, width: 840, height: 130, borderRadius: '50%', background: `radial-gradient(closest-side, rgba(255,150,70,${on * (0.35 + st * 0.35)}), rgba(255,120,40,0))`}} />
-        <div style={{position: 'absolute', left: 540 - 235, top: lampY, transformOrigin: '235px 587px', transform: `scale(${sqX}, ${sqY})`, filter: on ? `drop-shadow(0 0 ${24 + st * 40}px rgba(255,150,80,0.85))` : 'drop-shadow(0 20px 30px rgba(0,0,0,0.6))'}}>
-          <Sirene f={f} w={470} on={on} />
-        </div>
-        {/* clarão horizontal quando o espelho passa de frente */}
-        <div style={{position: 'absolute', left: 540 - 700, top: lampY + 250 - 9, width: 1400, height: 18, borderRadius: 9, background: 'linear-gradient(90deg, rgba(255,170,90,0), rgba(255,236,200,0.95) 50%, rgba(255,170,90,0))', opacity: flare * 0.9, filter: 'blur(2px)', mixBlendMode: 'screen'}} />
-        <Center y={940}>
+        <Padrao f={f} color={C.white} opacity={0.04} />
+        {on > 0 && <Feixes f={f} x={540} y={-260} alpha={0.55} size={4200} speed={5} />}
+        {on > 0 && <Feixes f={f + 18} x={540} y={2180} color="255,214,170" alpha={0.26} size={4200} speed={-5} />}
+        <LuzAlerta f={f} on={on} />
+        <Aneis f={f} from={W('atencao')} y={960} />
+        {/* clarão horizontal no pico de cada lado */}
+        <div style={{position: 'absolute', left: -100, top: 960 - 7, width: 1280, height: 14, borderRadius: 7, background: 'linear-gradient(90deg, rgba(255,170,90,0), rgba(255,236,200,0.9) 50%, rgba(255,170,90,0))', opacity: flare * 0.55, filter: 'blur(2px)', mixBlendMode: 'screen'}} />
+        <Center y={660}>
           <Slam f={f} at={W('atencao')}>
-            <Txt size={128} extrude={C.tealDeep} rim={C.orange}>
+            <Txt size={140} extrude={C.tealDeep} rim={C.orange}>
               ATENÇÃO,
             </Txt>
           </Slam>
-          <div style={{height: 26}} />
-          <Txt size={186} color={C.orange} extrude={C.orangeDeep} rim={C.white}>
+          <div style={{height: 30}} />
+          <Txt size={200} color={C.orange} extrude={C.orangeDeep} rim={C.white}>
             <Letras f={f} at={W('pedra') - 2} text="PEDRA" step={2} />
           </Txt>
-          <div style={{height: 10}} />
-          <Txt size={186} color={C.orange} extrude={C.orangeDeep} rim={C.white}>
+          <div style={{height: 12}} />
+          <Txt size={200} color={C.orange} extrude={C.orangeDeep} rim={C.white}>
             <Letras f={f} at={W('preta') - 2} text="PRETA!" step={2} />
           </Txt>
         </Center>
@@ -608,31 +640,28 @@ const S1: React.FC<{f: number}> = ({f}) => {
       <Fita f={f} y={1810} h={150} dir={-1} enter={fitas} rot={-4} />
       <AbsoluteFill style={{background: 'radial-gradient(130% 90% at 50% 50%, transparent 55%, rgba(0,0,0,0.55) 100%)'}} />
       <AbsoluteFill style={{background: '#FFE7D2', opacity: flash}} />
-      <Elementos f={f} lista={[{k: 'burst', x: 540, y: 1360, s: 380, at: W('preta') + 8, color: C.white}]} />
+      <Elementos f={f} lista={[{k: 'burst', x: 540, y: 1120, s: 400, at: W('preta') + 8, color: C.white}]} />
     </AbsoluteFill>
   );
 };
 
-/** S2 — a luz da sirene invade a tela: "AVISO DE PLANTÃO!" */
+/** S2 — a luz invade a tela em verde-água: "AVISO DE PLANTÃO!" com o ícone de sirene no selo. */
 const S2: React.FC<{f: number}> = ({f}) => {
   const a = CUT.s2;
   const flood = prog(f, a, a + 18, EASE.out);
   const z = tw(f, a, CUT.s3, 1, 1.06, EASE.soft);
-  const lamp = prog(f, a, a + 22, EASE.snap);
-  const st = strobe(f);
+  const st = Math.pow(Math.abs(Math.sin(f * 0.42)), 6);
   return (
     <AbsoluteFill style={{background: C.night, overflow: 'hidden'}}>
-      <div style={{position: 'absolute', inset: 0, clipPath: `circle(${flood * 130}% at 50% 25%)`, background: `radial-gradient(110% 70% at 50% 25%, ${C.teal} 0%, ${C.tealDeep} 55%, ${C.tealInk} 100%)`}}>
+      <div style={{position: 'absolute', inset: 0, clipPath: `circle(${flood * 130}% at 50% 40%)`, background: `radial-gradient(110% 70% at 50% 40%, ${C.teal} 0%, ${C.tealDeep} 55%, ${C.tealInk} 100%)`}}>
         <Padrao f={f} color={C.white} opacity={0.07} />
-        <Feixes f={f} x={540} y={480} color="255,255,255" alpha={0.24} />
-        <Feixes f={f} x={540} y={480} alpha={0.3} />
-        <div style={{position: 'absolute', left: 540 - 140, top: lerp(280, 330, lamp), filter: `drop-shadow(0 0 ${20 + st * 36}px rgba(255,150,80,0.9))`, transform: `scale(${lerp(1.4, 1, lamp)})`}}>
-          <Sirene f={f} w={280} on={1} />
-        </div>
+        <Feixes f={f} x={540} y={-260} color="255,255,255" alpha={0.16} size={4200} speed={5} />
+        <LuzAlerta f={f} on={1} k={0.55} />
+        <Aneis f={f} from={W('aviso')} y={940} color="255,255,255" every={28} />
         <div style={{position: 'absolute', inset: 0, transform: `scale(${z})`}}>
           <Center y={700}>
             <Slam f={f} at={W('aviso')} from={0.6}>
-              <Pilula bg={C.tealInk} color={C.white} border={C.orange} size={78}>
+              <Pilula bg={C.tealInk} color={C.white} border={C.orange} size={78} icon={<IconeSirene s={78} color={C.orange} st={st} />}>
                 AVISO DE
               </Pilula>
             </Slam>

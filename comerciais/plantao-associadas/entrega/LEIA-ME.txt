@@ -57,3 +57,10 @@ v6 — elementos animados
 - Estouros de impacto em PRETA!, PLANTÃO!, 20, JÁ SABE:, PEDRA PRETA! e FAMÍLIA!.
 - Corações subindo atrás dos mascotes na cena "cuidando da sua saúde".
 - Áudio igual à v5 (loudness -15,1 LUFS, pico -1,2 dBFS). 29,3 s, sem frame preto.
+
+v7 — novo começo
+- Sai o desenho da sirene. A sirene agora é luz e som: feixes girando vindos de fora da tela,
+  as duas metades piscando alternadas (laranja / âmbar) como giroflex, anéis de alerta.
+- Texto "ATENÇÃO, PEDRA PRETA!" maior e centralizado como protagonista.
+- Em "AVISO DE" a sirene vira um ícone flat no selo, na mesma linguagem dos ícones dos cards.
+- Resto igual à v6. Backup da v6 em versoes/v6.
