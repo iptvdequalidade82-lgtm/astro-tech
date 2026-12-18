@@ -33,3 +33,13 @@ Mix: scripts/mix.py → loudnorm -14 LUFS / TP -1,2.
 - entrega/natal-perfumes-ultrapopular.mp4 — final
 - entrega/preview-leve.mp4 — prévia leve para WhatsApp
 - Recortes: scripts/quads*.json + scripts/warp.py → public/prod/
+
+## v2 — packshots oficiais + motion novo
+- 7 produtos trocados por foto oficial de estúdio (caixa + frasco), recortada e conferida com a caixa do cliente:
+  Sara, Island Dreams, Zayaan Gold, Shiyaaka Blue, Her Secret Temptation, Azzaro Pour Homme 50ml, Power of Seduction 100ml.
+  Origem: assets/oficial/ (varejista tripletraders.com) → scripts/kit_cut.py → public/kit/.
+- Demais produtos seguem com a foto do cliente (não havia packshot acessível que batesse com a embalagem;
+  Power 50ml mantém a foto do cliente para não mostrar caixa de 100ml no preço de 89,99).
+- Motion: faixa dourada na transição de abertura, glitter caindo, esteira com luz correndo e etiqueta que balança a cada troca,
+  destaques com produto subindo e girando no pedestal, raios, selo girando com anel de impacto, etiqueta entrando e balançando pelo furo,
+  transições com desfoque de movimento, árvore final com luzinhas piscando.

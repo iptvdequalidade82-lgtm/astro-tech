@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, Img, random, staticFile, useCurrentFrame} from 'remotion';
-import {AR, ARVORE, C, DEST_INI, DEST_LEN, DESTAQUES, ESTEIRA, ESTEIRA_T, s} from './config';
+import {AR, ARVORE, arOf, C, DEST_INI, DEST_LEN, DESTAQUES, ESTEIRA, ESTEIRA_T, KIT, s} from './config';
 import {EASE, pop, prog, settle, tw} from './lib/motion';
 
 const FONT: React.CSSProperties = {fontFamily: 'Montserrat', fontWeight: 900, fontStyle: 'italic'};
@@ -54,6 +54,53 @@ const Produto: React.FC<{id: string; h: number; x: number; y: number; ry?: numbe
     </div>
   );
 };
+
+/* Packshot oficial (caixa + frasco) recortado, com sombra, reflexo e brilho que passa. */
+const Kit: React.FC<{id: string; h: number; x: number; y: number; ry?: number; rz?: number; sweep?: number; op?: number; sc?: number; reflexo?: number; sombra?: number}> = ({id, h, x, y, ry = 0, rz = 0, sweep = -1, op = 1, sc = 1, reflexo = 0, sombra = 1}) => {
+  const w = h * KIT[id];
+  const src = staticFile(`kit/${id}.png`);
+  const sp = sweep * 140 - 20;
+  const msk: React.CSSProperties = {maskImage: `url(${src})`, WebkitMaskImage: `url(${src})`, maskSize: '100% 100%', WebkitMaskSize: '100% 100%'};
+  return (
+    <div style={{position: 'absolute', left: x - w / 2, top: y - h, width: w, height: h, opacity: op, transform: `scale(${sc}) rotate(${rz}deg)`, transformOrigin: '50% 100%'}}>
+      <div style={{position: 'absolute', left: -w * 0.12, width: w * 1.24, top: h - h * 0.06, height: h * 0.12, background: 'radial-gradient(ellipse at center, rgba(0,0,0,.55), rgba(0,0,0,0) 70%)', opacity: sombra}} />
+      {reflexo > 0 ? (
+        <div style={{position: 'absolute', left: 0, top: h, width: w, height: h * 0.3, overflow: 'hidden', opacity: reflexo,
+          maskImage: 'linear-gradient(180deg, rgba(0,0,0,1), rgba(0,0,0,0))', WebkitMaskImage: 'linear-gradient(180deg, rgba(0,0,0,1), rgba(0,0,0,0))'}}>
+          <Img src={src} style={{position: 'absolute', left: 0, top: 0, width: w, height: h, transform: `perspective(1600px) rotateY(${ry}deg) scaleY(-1)`}} />
+        </div>
+      ) : null}
+      <div style={{position: 'absolute', inset: 0, transform: `perspective(1600px) rotateY(${ry}deg)`}}>
+        <Img src={src} style={{width: '100%', height: '100%', display: 'block', filter: 'drop-shadow(0 10px 18px rgba(40,0,4,.35))'}} />
+        <div style={{position: 'absolute', inset: 0, ...msk, background: `linear-gradient(115deg, rgba(255,255,255,0) ${sp}%, rgba(255,255,255,.5) ${sp + 10}%, rgba(255,255,255,0) ${sp + 20}%)`}} />
+      </div>
+    </div>
+  );
+};
+
+/** Usa o packshot oficial quando existe; senão a caixa 3D da foto do cliente. */
+const Item: React.FC<{id: string; h: number; x: number; y: number; ry?: number; rz?: number; sweep?: number; op?: number; sombra?: number; sc?: number; reflexo?: number}> = (p) =>
+  KIT[p.id] ? <Kit {...p} ry={(p.ry ?? 0) * 0.35} /> : (
+    <div style={{position: 'absolute', inset: 0, transform: `scale(${p.sc ?? 1})`, transformOrigin: `${p.x}px ${p.y}px`}}>
+      <Produto {...p} />
+    </div>
+  );
+
+/* Brilho dourado caindo (camada global, bem sutil). */
+const Glitter: React.FC<{f: number}> = ({f}) => (
+  <AbsoluteFill style={{pointerEvents: 'none'}}>
+    {Array.from({length: 34}, (_, i) => {
+      const x0 = random(`gx${i}`) * 1080;
+      const v = 1.1 + random(`gv${i}`) * 1.6;
+      const y = ((random(`gy${i}`) * 2000 + f * v) % 2000) - 40;
+      const x = x0 + Math.sin(f / (30 + i) + i) * 22;
+      const sz = 3 + random(`gs${i}`) * 6;
+      const a = (0.35 + 0.4 * random(`ga${i}`)) * (0.55 + 0.45 * Math.sin(f / 7 + i * 1.7));
+      return <div key={i} style={{position: 'absolute', left: x, top: y, width: sz, height: sz, borderRadius: '50%', opacity: a,
+        background: i % 4 === 0 ? 'radial-gradient(circle, #FFFFFF, rgba(255,255,255,0) 70%)' : `radial-gradient(circle, ${C.goldLight}, rgba(233,185,73,0) 70%)`}} />;
+    })}
+  </AbsoluteFill>
+);
 
 /* ───────────────────────── Fundo vermelho com bokeh dourado ───────────────────────── */
 const Fundo: React.FC<{f: number; luz?: number}> = ({f, luz = 1}) => {
@@ -189,7 +236,7 @@ const Cena1: React.FC<{f: number}> = ({f}) => {
   const cx = 540;
   const bodyTop = 1170;
   return (
-    <AbsoluteFill style={{transform: `scale(${1 + saida * 0.35}) translateY(${impacto}px)`, opacity: 1 - saida}}>
+    <AbsoluteFill style={{transform: `scale(${1 + saida * 0.35}) translateY(${impacto}px)`, opacity: 1}}>
       <Fundo f={f} luz={0.4 + brilho * 0.6} />
       {/* raios de luz saindo da caixa */}
       <div style={{position: 'absolute', left: cx - 900, top: bodyTop - 900, width: 1800, height: 1800, opacity: brilho * 0.85, transform: `rotate(${f * 0.25}deg)`,
@@ -236,7 +283,7 @@ const Cena1: React.FC<{f: number}> = ({f}) => {
 const Esteira: React.FC<{f: number}> = ({f}) => {
   const base = 1110;
   const T = ESTEIRA_T.map(s);
-  const ent = prog(f, T[0] - 6, T[0] + 18);
+  const ent = prog(f, 160, 172);
   // velocidade da esteira (anda durante as trocas)
   let desl = 0;
   for (let i = 0; i < T.length; i++) desl += tw(f, T[i] - 8, T[i] + 26, 0, 260, EASE.inOut);
@@ -245,13 +292,13 @@ const Esteira: React.FC<{f: number}> = ({f}) => {
     const t0 = T[i];
     const t1 = T[i + 1];
     if (f < t0 - 10 || f > t1 + 30) return;
-    const ars = faixa.ids.map((id) => AR[id]);
-    const gap = 46;
-    const h = Math.min(faixa.ids.length === 1 ? 600 : 520, (960 - gap * (faixa.ids.length - 1)) / ars.reduce((a, b) => a + b, 0));
+    const ars = faixa.ids.map((id) => arOf(id));
+    const gap = 34;
+    const h = Math.min(faixa.ids.length === 1 ? 600 : 520, (1000 - gap * (faixa.ids.length - 1)) / ars.reduce((a, b) => a + b, 0));
     const tot = ars.reduce((a, b) => a + b * h, 0) + gap * (faixa.ids.length - 1);
     let x = 540 - tot / 2;
     faixa.ids.forEach((id, k) => {
-      const w = AR[id] * h;
+      const w = arOf(id) * h;
       const cx = x + w / 2;
       x += w + gap;
       const kin = faixa.ids.length - 1 - k; // o da direita entra antes? não: entra o da esquerda primeiro
@@ -261,7 +308,7 @@ const Esteira: React.FC<{f: number}> = ({f}) => {
       const mov = (1 - pIn) * 22 + pOut * 22;
       const flut = Math.sin((f + k * 23) / 28) * 5;
       caixas.push(
-        <Produto key={`${i}-${id}`} id={id} h={h} x={cx + dx} y={base + flut * 0.3} ry={-16 - mov} rz={-(1 - pIn) * 4 + pOut * 4}
+        <Item key={`${i}-${id}`} id={id} h={h} x={cx + dx} y={base + flut * 0.3} ry={-16 - mov} rz={-(1 - pIn) * 4 + pOut * 4}
           sweep={tw(f, t0 + 30 + k * 6, t0 + 80 + k * 6, -0.2, 1.25)} />,
       );
     });
@@ -274,9 +321,11 @@ const Esteira: React.FC<{f: number}> = ({f}) => {
   let anterior: string | undefined;
   let roll = 1;
   let bump = 0;
+  let tcAt = p0;
   for (let i = 1; i < ESTEIRA.length; i++) {
     const tc = T[i] + 15;
     if (f >= tc - 1) {
+      tcAt = tc;
       atual = ESTEIRA[i].preco;
       anterior = ESTEIRA[i - 1].preco;
       roll = prog(f, tc, tc + 14, EASE.inOut);
@@ -284,18 +333,32 @@ const Esteira: React.FC<{f: number}> = ({f}) => {
     }
   }
   const precoVis = f >= p0;
+  const tt = f - tcAt;
+  const balanco = tt >= 0 ? 7 * Math.exp(-tt / 16) * Math.sin(tt * 0.32) : 0;
+  const anel = prog(f, tcAt, tcAt + 26);
+  // luz que corre pela esteira a cada troca
+  let corre = -1;
+  for (let i = 1; i < T.length - 1; i++) if (f >= T[i] - 6 && f < T[i] + 30) corre = prog(f, T[i] - 6, T[i] + 30, EASE.inOut);
+  const push = 1 + Math.max(0, f - T[0]) * 0.00009;
   const topoOp = prog(f, s(3.9), s(3.9) + 12) * (1 - prog(f, T[1] - 4, T[1] + 8));
   return (
     <AbsoluteFill style={{opacity: ent}}>
       <Fundo f={f} />
+      <AbsoluteFill style={{transform: `scale(${push})`, transformOrigin: '50% 58%'}}>
       <Holofote x={540} topo={180} base={base + 40} larg={1300} op={0.9} />
       {/* esteira dourada */}
       <div style={{position: 'absolute', left: -20, right: -20, top: base - 6, height: 52, background: `linear-gradient(180deg, ${C.goldLight} 0%, ${C.gold} 30%, ${C.goldDeep} 100%)`, boxShadow: '0 22px 40px rgba(40,0,4,.6)'}}>
         <div style={{position: 'absolute', inset: '10px 0 8px 0', background: `repeating-linear-gradient(90deg, rgba(90,50,0,.35) 0 6px, rgba(255,240,200,0) 6px 46px)`, backgroundPosition: `${-desl}px 0`}} />
+        {corre >= 0 ? <div style={{position: 'absolute', top: -30, height: 110, width: 420, left: -420 + corre * 1540, background: 'radial-gradient(ellipse at center, rgba(255,250,225,.95), rgba(255,230,160,.35) 35%, rgba(255,230,160,0) 70%)'}} /> : null}
       </div>
       <div style={{position: 'absolute', left: 0, right: 0, top: base + 46, height: 140, background: 'linear-gradient(180deg, rgba(40,0,4,.55), rgba(40,0,4,0))'}} />
       {caixas}
-      <div style={{position: 'absolute', left: 540 - 380, top: 1270, transform: `translateY(${(1 - tagIn) * 700}px) scale(${1 + bump}) rotate(-3deg)`}}>
+      </AbsoluteFill>
+      {f >= p0 && anel < 1 ? (
+        <div style={{position: 'absolute', left: 580 - 260 - anel * 260, top: 1405 - 150 - anel * 150, width: 520 + anel * 520, height: 300 + anel * 300, borderRadius: '50%',
+          border: `${10 * (1 - anel)}px solid rgba(255,230,140,${0.8 * (1 - anel)})`}} />
+      ) : null}
+      <div style={{position: 'absolute', left: 540 - 380, top: 1270, transform: `translateY(${(1 - tagIn) * 700}px) scale(${1 + bump}) rotate(${-3 + balanco}deg)`, transformOrigin: '8% 50%'}}>
         {precoVis ? (
           <div style={{transform: `scale(${1.5 - 0.5 * stamp})`, transformOrigin: '55% 50%'}}>
             <Etiqueta atual={atual} anterior={anterior} roll={roll} topo="A PARTIR DE" topoOp={topoOp} />
@@ -377,36 +440,74 @@ const Slot: React.FC<{f: number; i: number}> = ({f, i}) => {
   const d = DESTAQUES[i];
   const t0 = DEST_INI + i * DEST_LEN;
   const t = f - t0;
-  const push = 1 + Math.max(0, t) * 0.0006;
-  const base = 1120;
+  const push = 1 + Math.max(0, t) * 0.0007;
+  const base = 1110;
   const dois = d.ids.length === 2;
-  const h = dois ? 500 : 640;
-  const seloP = pop(f, t0 + 6, {damping: 12, stiffness: 200});
-  const tagP = pop(f, t0 + 22, {damping: 12, stiffness: 230});
-  const ry = tw(t, -20, DEST_LEN + 20, -30, -8, (x) => x);
-  const ent = i === 0 ? settle(f, t0 - 6, 170) : 1;
+  // entrada do produto: sobe do pedestal girando até ficar de frente
+  const sobe = settle(f, t0 - 12, 150);
+  const giro = tw(t, -12, 34, -34, 0, EASE.out) + Math.sin((t + 20) / 32) * 2.5;
+  const flash = Math.max(0, 1 - Math.abs(t - 2) / 14);
+  // selo gira e assenta com anel de impacto
+  const seloP = pop(f, t0 + 8, {damping: 11, stiffness: 190});
+  const seloAnel = prog(f, t0 + 12, t0 + 36);
+  // etiqueta entra pela esquerda e balança presa pelo furo
+  const tagP = settle(f, t0 + 24, 210);
+  const tt = t - 30;
+  const balanco = tt >= 0 ? 11 * Math.exp(-tt / 20) * Math.sin(tt * 0.3) : 0;
+  // layout
+  type Pos = {id: string; h: number; x: number; y: number; z: number};
+  let pos: Pos[] = [];
+  if (!dois) {
+    const id = d.ids[0];
+    pos = [{id, h: KIT[id] ? 600 : 640, x: 540, y: base + 26, z: 0}];
+  } else if (KIT[d.ids[0]] && KIT[d.ids[1]]) {
+    // os dois são packshots: composição em profundidade
+    pos = [
+      {id: d.ids[1], h: 420, x: 540 + 222, y: base - 6, z: -1},
+      {id: d.ids[0], h: 460, x: 540 - 222, y: base + 30, z: 0},
+    ];
+  } else {
+    const h = 500;
+    const ws = d.ids.map((id) => arOf(id) * h);
+    const gap = 34;
+    let x = 540 - (ws[0] + ws[1] + gap) / 2;
+    pos = d.ids.map((id, k) => {
+      const p = {id, h, x: x + ws[k] / 2, y: base + 26, z: 0};
+      x += ws[k] + gap;
+      return p;
+    });
+  }
   return (
     <AbsoluteFill>
       <Holofote x={540} topo={0} base={base + 60} larg={1250} op={0.95} />
-      <div style={{position: 'absolute', left: 540 - 420, top: base - 330, width: 840, height: 520, background: 'radial-gradient(ellipse at 50% 60%, rgba(255,220,140,.35), rgba(255,220,140,0) 65%)'}} />
-      <Pedestal y={base} larg={dois ? 820 : 640} />
+      {/* raios girando atrás do produto */}
+      <div style={{position: 'absolute', left: 540 - 800, top: base - 330 - 800, width: 1600, height: 1600, opacity: 0.55 * sobe, transform: `rotate(${t * 0.3}deg)`,
+        background: 'repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,222,140,.22) 0deg 6deg, rgba(255,222,140,0) 6deg 18deg)',
+        maskImage: 'radial-gradient(circle, rgba(0,0,0,1) 10%, rgba(0,0,0,0) 58%)', WebkitMaskImage: 'radial-gradient(circle, rgba(0,0,0,1) 10%, rgba(0,0,0,0) 58%)'}} />
+      <div style={{position: 'absolute', left: 540 - 460, top: base - 380, width: 920, height: 600, background: 'radial-gradient(ellipse at 50% 60%, rgba(255,220,140,.38), rgba(255,220,140,0) 65%)'}} />
+      <Pedestal y={base} larg={dois ? 860 : 660} />
+      <div style={{position: 'absolute', left: 540 - 400, top: base - 500, width: 800, height: 700, opacity: flash, background: 'radial-gradient(ellipse at 50% 70%, rgba(255,250,230,.9), rgba(255,220,140,.3) 35%, rgba(255,220,140,0) 65%)'}} />
       <AbsoluteFill style={{transform: `scale(${push})`, transformOrigin: '50% 60%'}}>
-        {d.ids.map((id, k) => {
-          const w = AR[id] * h;
-          const off = dois ? (k === 0 ? -1 : 1) * (Math.max(w, AR[d.ids[1 - k]] * h) / 2 + 26) : 0;
-          return (
-            <Produto key={id} id={id} h={h} x={540 + off} y={base + 26 - (1 - ent) * 60} ry={ry + (dois ? (k === 0 ? 8 : -6) : 0)} op={ent}
-              sweep={tw(t, 16 + k * 8, 66 + k * 8, -0.2, 1.25)} />
-          );
-        })}
+        {pos.map((p, k) => (
+          <Item key={p.id} id={p.id} h={p.h} x={p.x} y={p.y + (1 - sobe) * 140} sc={0.82 + 0.18 * sobe} op={Math.min(1, sobe * 1.6)}
+            ry={giro + (KIT[p.id] ? 0 : -14) + (dois ? (k === 0 ? 4 : -4) : 0)} reflexo={0.2} sombra={sobe}
+            sweep={tw(t, 18 + k * 8, 64 + k * 8, -0.2, 1.25)} />
+        ))}
       </AbsoluteFill>
-      <div style={{position: 'absolute', left: 0, right: 0, top: dois ? 420 : 300}}>
-        <Selo txt={d.selo} p={t >= 6 ? seloP : 0} t={t} />
+      <div style={{position: 'absolute', left: 0, right: 0, top: dois ? 400 : 300}}>
+        {seloAnel > 0 && seloAnel < 1 ? (
+          <div style={{position: 'absolute', left: 540 - 200 - seloAnel * 300, top: 60 - 90 - seloAnel * 140, width: 400 + seloAnel * 600, height: 180 + seloAnel * 280, borderRadius: '50%',
+            border: `${12 * (1 - seloAnel)}px solid rgba(255,226,120,${0.85 * (1 - seloAnel)})`}} />
+        ) : null}
+        <div style={{transform: `rotate(${t >= 8 ? (1 - seloP) * -70 : 0}deg)`}}>
+          <Selo txt={d.selo} p={t >= 8 ? seloP : 0} t={t} />
+        </div>
       </div>
-      <div style={{position: 'absolute', left: 540 - 380, top: 1255, transform: `scale(${t >= 22 ? 1.45 - 0.45 * tagP : 0}) rotate(-3deg)`, transformOrigin: '55% 50%'}}>
+      <Faiscas f={f} f0={t0 + 12} cx={540} cy={dois ? 470 : 370} n={26} forca={0.8} seed={`s${i}`} />
+      <div style={{position: 'absolute', left: 540 - 380, top: 1255, transform: `translateX(${(1 - tagP) * -1100}px) rotate(${-3 + balanco}deg)`, transformOrigin: '8% 50%', opacity: t >= 24 ? 1 : 0}}>
         <Etiqueta atual={d.preco} />
       </div>
-      <Faiscas f={f} f0={t0 + 22} cx={600} cy={1390} n={24} forca={0.85} seed={`d${i}`} />
+      <Faiscas f={f} f0={t0 + 30} cx={600} cy={1390} n={22} forca={0.8} seed={`d${i}`} />
     </AbsoluteFill>
   );
 };
@@ -424,7 +525,7 @@ const Destaques: React.FC<{f: number}> = ({f}) => {
     const x = (1 - pin) * 1080 - pout * 1080;
     const blur = Math.sin(pin * Math.PI) * (i === 0 ? 0 : 1) + Math.sin(pout * Math.PI);
     slots.push(
-      <AbsoluteFill key={i} style={{transform: `translateX(${x}px) skewX(${-blur * 6}deg)`}}>
+      <AbsoluteFill key={i} style={{transform: `translateX(${x}px) skewX(${-blur * 5}deg)`, filter: blur > 0.05 ? `blur(${blur * 9}px)` : undefined}}>
         <Slot f={f} i={i} />
       </AbsoluteFill>,
     );
@@ -495,6 +596,21 @@ const Vitrine: React.FC<{f: number}> = ({f}) => {
       {/* base da árvore */}
       <div style={{position: 'absolute', left: 540 - 520, top: topo + 5 * (rowH + 12) - 10, width: 1040, height: 34, borderRadius: '50%', background: `radial-gradient(ellipse, ${C.goldLight} 0%, ${C.gold} 40%, rgba(138,90,18,0) 72%)`, opacity: prog(f, t0 + 10, t0 + 40)}} />
       {caixas}
+      {ARVORE.map((_, r) => {
+        const yb = topo + (r + 1) * (rowH + 12) + 4;
+        const half = larg[r] / 2 + 18;
+        const n = 5 + r * 3;
+        const on = prog(f, t0 + 30 + r * 4, t0 + 40 + r * 4);
+        return Array.from({length: n}, (__, k) => {
+          const u = k / (n - 1);
+          const x = 540 - half + u * half * 2;
+          const y = yb - 10 + Math.sin(u * Math.PI) * 10;
+          const tw2 = 0.55 + 0.45 * Math.sin(f / 6 + k * 1.9 + r);
+          const cor = (k + r) % 3 === 0 ? '#FFFFFF' : (k + r) % 3 === 1 ? C.yellowHot : C.goldLight;
+          return <div key={`${r}-${k}`} style={{position: 'absolute', left: x - 7, top: y - 7, width: 14, height: 14, borderRadius: '50%', opacity: on * tw2,
+            background: `radial-gradient(circle, ${cor} 0%, ${cor} 30%, rgba(255,220,120,0) 72%)`, boxShadow: `0 0 14px ${cor}`}} />;
+        });
+      })}
       <Estrela p={t >= 52 ? estrelaP : 0} f={f} />
       <Faiscas f={f} f0={t0 + 52} cx={540} cy={230} n={40} forca={0.9} seed="es" />
       <div style={{position: 'absolute', left: 0, right: 0, top: 1100, textAlign: 'center'}}>
@@ -513,15 +629,21 @@ const Vitrine: React.FC<{f: number}> = ({f}) => {
 /* ───────────────────────── Montagem ───────────────────────── */
 export const Main: React.FC = () => {
   const f = useCurrentFrame();
-  const flash1 = Math.max(0, 1 - Math.abs(f - 176) / 10);
+  // faixa dourada diagonal que passa do presente para a esteira
+  const faixa = tw(f, 156, 190, -2300, 2300, EASE.inOut);
   return (
     <AbsoluteFill style={{background: C.redDeep}}>
       {f >= 168 && f < s(13.55) ? <Esteira f={f} /> : null}
-      {f < 182 ? <Cena1 f={f} /> : null}
+      {f < 173 ? <Cena1 f={f} /> : null}
       {f >= s(13.55) && f < DEST_INI + 4 ? <Quebra f={f} /> : null}
       {f >= DEST_INI - 16 && f < s(26.6) ? <Destaques f={f} /> : null}
       {f >= s(26.6) - 12 ? <Vitrine f={f} /> : null}
-      <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 50%, rgba(255,246,214,1), rgba(255,214,120,.75) 50%, rgba(255,214,120,0) 85%)', opacity: flash1, pointerEvents: 'none'}} />
+      <Glitter f={f} />
+      {f >= 156 && f < 190 ? (
+        <div style={{position: 'absolute', left: 540 - 800 + faixa, top: -700, width: 1600, height: 3300, transform: 'rotate(-18deg)',
+          background: `linear-gradient(90deg, rgba(233,185,73,0) 0%, ${C.goldDeep} 8%, ${C.gold} 22%, ${C.goldLight} 44%, #FFF6D8 50%, ${C.goldLight} 56%, ${C.gold} 78%, ${C.goldDeep} 92%, rgba(233,185,73,0) 100%)`,
+          boxShadow: '0 0 120px rgba(255,220,140,.6)'}} />
+      ) : null}
     </AbsoluteFill>
   );
 };

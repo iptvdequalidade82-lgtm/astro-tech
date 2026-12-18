@@ -51,3 +51,10 @@ export const DEST_LEN = 122;
 
 // Vitrine final (Cena 5): árvore de Natal de caixas.
 export const ARVORE = [['21'], ['15', '20'], ['05', '12', '19'], ['26', '03', '22', '02'], ['01', '27', '24', '10', '23']];
+
+// Packshots oficiais (caixa + frasco) recortados em public/kit/<id>.png — proporção largura/altura.
+// Fonte: fotos de estúdio do fabricante (via varejista), conferidas com a caixa fotografada pelo cliente.
+export const KIT: Record<string, number> = {
+  '21': 1357 / 1400, '20': 1770 / 1400, '05': 1095 / 1084, '01': 1175 / 833, '03': 682 / 680, '04': 1000 / 846, '26': 600 / 567,
+};
+export const arOf = (id: string) => KIT[id] ?? AR[id];
