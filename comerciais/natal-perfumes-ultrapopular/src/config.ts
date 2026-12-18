@@ -28,7 +28,7 @@ export const AR: Record<string, number> = {
 
 // Esteira de preços (Cena 2) — preço por foto conferido com a planilha do cliente.
 export const ESTEIRA = [
-  {preco: '89,99', ids: ['10', '06', '23']},
+  {preco: '89,99', ids: ['10', '23', '06']},
   {preco: '99,99', ids: ['27', '02', '25']},
   {preco: '115,00', ids: ['24', '11', '16']},
   {preco: '130,00', ids: ['04', '22', '13']},
@@ -36,10 +36,13 @@ export const ESTEIRA = [
   {preco: '150,00', ids: ['03']},
 ];
 // Início de cada faixa (s). A 1ª é mais longa para casar com "a partir de... 89,99".
+// 2ª prateleira do 89,99 (atrás, mais alta): Hola New Brand + Kit Eudora Intention.
+export const ESTEIRA_FUNDO = ['29', '30'];
 export const ESTEIRA_T = [2.9, 5.6, 7.18, 8.76, 10.34, 11.92, 13.55];
 
 // Destaques (Cena 4) — chamadas do briefing.
 export const DESTAQUES = [
+  {preco: '285,00', ids: ['28'], selo: 'IMPERDÍVEL!'},
   {preco: '235,00', ids: ['21'], selo: 'PREÇO DE OPORTUNIDADE!'},
   {preco: '225,00', ids: ['15'], selo: 'OLHA ESSE PREÇO!'},
   {preco: '205,00', ids: ['05', '20'], selo: 'SUPEROFERTA!'},
@@ -47,7 +50,8 @@ export const DESTAQUES = [
   {preco: '167,00', ids: ['12'], selo: 'É PRA LEVAR!'},
 ];
 export const DEST_INI = 987; // frame do 1º destaque
-export const DEST_LEN = 122;
+export const DEST_LEN = 102;
+export const DEST_FIM = DEST_INI + DESTAQUES.length * DEST_LEN; // início da cena final
 
 // Vitrine final (Cena 5): árvore de Natal de caixas.
 export const ARVORE = [['21'], ['15', '20'], ['05', '12', '19'], ['26', '03', '22', '02'], ['01', '27', '24', '10', '23']];
@@ -55,6 +59,6 @@ export const ARVORE = [['21'], ['15', '20'], ['05', '12', '19'], ['26', '03', '2
 // Packshots oficiais (caixa + frasco) recortados em public/kit/<id>.png — proporção largura/altura.
 // Fonte: fotos de estúdio do fabricante (via varejista), conferidas com a caixa fotografada pelo cliente.
 export const KIT: Record<string, number> = {
-  '21': 1357 / 1400, '20': 1770 / 1400, '05': 1095 / 1084, '01': 1175 / 833, '03': 682 / 680, '04': 1000 / 846, '26': 600 / 567, '10': 906 / 1100, '06': 913 / 1200, '25': 802 / 1151, '24': 1089 / 1113, '11': 1127 / 632, '16': 807 / 1086, '22': 482 / 1127, '13': 852 / 1184, '27': 870 / 889, '15': 863 / 908, '19': 623 / 482, '12': 550 / 556,
+  '01': 1173 / 831, '02': 470 / 832, '03': 680 / 706, '04': 999 / 684, '05': 1093 / 1082, '06': 911 / 1200, '08': 310 / 647, '10': 906 / 1100, '11': 1120 / 627, '12': 545 / 550, '13': 851 / 1184, '15': 861 / 894, '16': 805 / 1084, '18': 382 / 388, '19': 621 / 480, '20': 1727 / 1400, '21': 1357 / 1400, '22': 477 / 1123, '23': 874 / 1354, '24': 1018 / 1139, '25': 802 / 1160, '26': 599 / 565, '27': 711 / 885, '28': 1344 / 1291, '29': 1400 / 1081, '30': 422 / 601,
 };
 export const arOf = (id: string) => KIT[id] ?? AR[id];

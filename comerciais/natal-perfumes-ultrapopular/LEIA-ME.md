@@ -72,3 +72,10 @@ Mix: scripts/mix.py → loudnorm -14 LUFS / TP -1,2.
 - Neve discreta caindo no vídeo todo (Neve), com profundidade (flocos perto maiores/rápidos, longe desfocados).
 - Bolas de Natal douradas e brancas penduradas balançando na abertura e nas laterais do final (Bola).
 - Backup antes da mudança: versoes/v3/src_pre_natal.
+
+## v3.3 — recortes refeitos + produtos novos
+- Todos os packshots recortados de novo com `scripts/kit_cut2.py` (flood + máscara rembg, buracos internos preenchidos, borda sem halo branco). 10 Princess manteve o recorte antigo (o novo comia a caixa).
+- Novos: 02 Volpe, 08 La Victorie, 18 Eudora EDP (foto de fundo escuro, mais nítida), 23 Power só frasco, 28 Scandal, 29 Hola, 30 Kit Intention.
+- 89,99 virou vitrine de 2 prateleiras: atrás Hola + Kit Intention (`ESTEIRA_FUNDO`), na frente Princess, Power, Dance.
+- 6º destaque: Scandal R$ 285,00 "IMPERDÍVEL!" (primeiro, como no briefing). Destaques com 102 frames cada; `DEST_FIM` = início do final. SFX dos destaques retimados no mix.py.
+- Conferência: 30,0 s, -14,4 LUFS, pico -1,2 dB, 0 frame preto.

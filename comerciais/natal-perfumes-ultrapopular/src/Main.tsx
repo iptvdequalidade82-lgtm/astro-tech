@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, random, useCurrentFrame} from 'remotion';
-import {arOf, C, DEST_INI, DEST_LEN, DESTAQUES, ESTEIRA, KIT, s} from './config';
+import {arOf, C, DEST_FIM, DEST_INI, DEST_LEN, DESTAQUES, ESTEIRA, ESTEIRA_FUNDO, KIT, s} from './config';
 import {EASE, pop, prog, tw} from './lib/motion';
 import {Bola, Faiscas, Item, Logo, Neve} from './lib/pecas';
 
@@ -154,10 +154,10 @@ const Abertura: Cena = ({f}) => (
 );
 
 /* fileira de produtos que sobem de baixo, alinhados pela base */
-const Linha: React.FC<{f: number; at: number; ids: string[]; base: number; hMax: number}> = ({f, at, ids, base, hMax}) => {
+const Linha: React.FC<{f: number; at: number; ids: string[]; base: number; hMax: number; gap0?: number}> = ({f, at, ids, base, hMax, gap0 = 40}) => {
   const soma = ids.reduce((a, id) => a + arOf(id), 0);
   // fileira apertada: produtos se sobrepõem um pouco (o do meio na frente) para não ficarem miúdos
-  let gap = 40;
+  let gap = gap0;
   let h = Math.min(ids.length === 1 ? 600 : hMax, (980 - gap * (ids.length - 1)) / soma);
   if (h < 380 && ids.length > 1) {
     gap = -70;
@@ -187,7 +187,8 @@ const APartir: Cena = ({f}) => (
     <Solido bg="yellow" cy={860} />
     <Palavra f={f} at={199} txt="PERFUMES" size={fit('PERFUMES', 190)} cor={C.red} top={170} />
     <Palavra f={f} at={235} txt="A PARTIR DE" size={84} cor={PRETO} top={370} />
-    <Linha f={f} at={248} ids={ESTEIRA[0].ids} base={1150} hMax={500} />
+    <Linha f={f} at={258} ids={ESTEIRA_FUNDO} base={830} hMax={330} gap0={120} />
+    <Linha f={f} at={248} ids={ESTEIRA[0].ids} base={1150} hMax={420} />
     <PrecoG f={f} at={295} v={ESTEIRA[0].preco} cor={C.red} corRS={PRETO} top={1175} />
     <Faiscas f={f} f0={295} cx={540} cy={1320} n={30} forca={0.9} seed="ap" />
   </AbsoluteFill>
@@ -279,8 +280,8 @@ const Quebra: Cena = ({f}) => {
 };
 
 /* 16,45–26,6 s — destaques (herói + chamada em cima + preço gigante embaixo) */
-const SELOS: string[][] = [['PREÇO DE', 'OPORTUNIDADE!'], ['OLHA ESSE', 'PREÇO!'], ['SUPEROFERTA!'], ['APROVEITE!'], ['É PRA', 'LEVAR!']];
-const DEST_BG: Bg[] = ['red', 'black', 'red', 'black', 'red'];
+const SELOS: string[][] = [['IMPERDÍVEL!'], ['PREÇO DE', 'OPORTUNIDADE!'], ['OLHA ESSE', 'PREÇO!'], ['SUPEROFERTA!'], ['APROVEITE!'], ['É PRA', 'LEVAR!']];
+const DEST_BG: Bg[] = ['red', 'black', 'red', 'black', 'red', 'black'];
 const Destaque = (i: number): Cena => {
   const Comp: Cena = ({f, t0}) => {
     const d = DESTAQUES[i];
@@ -332,7 +333,7 @@ const Destaque = (i: number): Cena => {
 /* "Mas corre, porque é só enquanto durarem os estoques!" — faixa por cima dos destaques 4 e 5 */
 const Estoques: React.FC<{f: number}> = ({f}) => {
   const a = s(22.36);
-  if (f < a || f >= 1597) return null;
+  if (f < a || f >= DEST_FIM) return null;
   const p = pop(f, a, {damping: 14, stiffness: 200});
   const corre = f >= s(22.6);
   return (
@@ -358,7 +359,7 @@ const VITRINE = [
   {id: '21', h: 520, x: 540, base: 1170, at: 1600},
 ];
 const Final: Cena = ({f}) => (
-  <AbsoluteFill style={{transform: `scale(${1 + (f - 1597) * 0.0004})`}}>
+  <AbsoluteFill style={{transform: `scale(${1 + (f - DEST_FIM) * 0.0004})`}}>
     <Solido bg="red" cy={900} />
     <Raios f={f} at={1600} cx={540} cy={900} cor={C.white} op={0.08} />
     <Bola f={f} at={1600} x={32} comp={600} r={34} cor="ouro" />
@@ -381,8 +382,8 @@ const CENAS: {de: number; c: Cena; sai: Corte; foco?: [number, number]}[] = [
   {de: 174, c: APartir, sai: 'chicote'},
   ...TIER_T.slice(0, 5).map((t, k) => ({de: t, c: Faixa(k), sai: (k === 4 ? 'flash' : 'chicote') as Corte})),
   {de: 813, c: Quebra, sai: 'flash'},
-  ...DESTAQUES.map((_, i) => ({de: DEST_INI + i * DEST_LEN, c: Destaque(i), sai: (i === 4 ? 'flash' : i % 2 === 0 ? 'mergulho' : 'chicote') as Corte, foco: [540, 900] as [number, number]})),
-  {de: DEST_INI + 5 * DEST_LEN, c: Final, sai: 'seco'},
+  ...DESTAQUES.map((_, i) => ({de: DEST_INI + i * DEST_LEN, c: Destaque(i), sai: (i === DESTAQUES.length - 1 ? 'flash' : i % 2 === 0 ? 'mergulho' : 'chicote') as Corte, foco: [540, 900] as [number, number]})),
+  {de: DEST_FIM, c: Final, sai: 'seco'},
 ];
 const D = 12;
 
