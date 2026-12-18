@@ -151,18 +151,28 @@ const Abertura: Cena = ({f}) => (
 
 /* fileira de produtos que sobem de baixo, alinhados pela base */
 const Linha: React.FC<{f: number; at: number; ids: string[]; base: number; hMax: number}> = ({f, at, ids, base, hMax}) => {
-  const gap = 40;
   const soma = ids.reduce((a, id) => a + arOf(id), 0);
-  const h = Math.min(ids.length === 1 ? 600 : hMax, (980 - gap * (ids.length - 1)) / soma);
+  // fileira apertada: produtos se sobrepõem um pouco (o do meio na frente) para não ficarem miúdos
+  let gap = 40;
+  let h = Math.min(ids.length === 1 ? 600 : hMax, (980 - gap * (ids.length - 1)) / soma);
+  if (h < 380 && ids.length > 1) {
+    gap = -70;
+    h = Math.min(hMax, (1030 - gap * (ids.length - 1)) / soma);
+  }
   let x = 540 - (soma * h + gap * (ids.length - 1)) / 2;
+  const pos = ids.map((id, k) => {
+    const w = arOf(id) * h;
+    const cx = x + w / 2;
+    x += w + gap;
+    return {id, k, cx};
+  });
+  const meio = Math.floor(ids.length / 2);
+  const ordem = [...pos.filter((p) => p.k !== meio), ...pos.filter((p) => p.k === meio)];
   return (
     <>
-      {ids.map((id, k) => {
-        const w = arOf(id) * h;
-        const cx = x + w / 2;
-        x += w + gap;
-        return <Heroi key={id} f={f} at={at + k * 5} id={id} h={h} x={cx} base={base} de="baixo" refl={0.22} />;
-      })}
+      {ordem.map(({id, k, cx}) => (
+        <Heroi key={id} f={f} at={at + k * 5} id={id} h={h} x={cx} base={base} de="baixo" refl={0.22} />
+      ))}
     </>
   );
 };

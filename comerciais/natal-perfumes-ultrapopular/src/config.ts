@@ -55,6 +55,6 @@ export const ARVORE = [['21'], ['15', '20'], ['05', '12', '19'], ['26', '03', '2
 // Packshots oficiais (caixa + frasco) recortados em public/kit/<id>.png — proporção largura/altura.
 // Fonte: fotos de estúdio do fabricante (via varejista), conferidas com a caixa fotografada pelo cliente.
 export const KIT: Record<string, number> = {
-  '21': 1357 / 1400, '20': 1770 / 1400, '05': 1095 / 1084, '01': 1175 / 833, '03': 682 / 680, '04': 1000 / 846, '26': 600 / 567,
+  '21': 1357 / 1400, '20': 1770 / 1400, '05': 1095 / 1084, '01': 1175 / 833, '03': 682 / 680, '04': 1000 / 846, '26': 600 / 567, '10': 906 / 1100, '06': 913 / 1200, '25': 802 / 1151, '24': 1089 / 1113, '11': 1127 / 632, '16': 807 / 1086, '22': 482 / 1127, '13': 852 / 1184, '27': 870 / 889, '15': 863 / 908, '19': 623 / 482, '12': 550 / 556,
 };
 export const arOf = (id: string) => KIT[id] ?? AR[id];

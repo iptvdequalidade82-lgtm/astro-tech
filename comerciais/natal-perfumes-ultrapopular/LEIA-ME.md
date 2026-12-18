@@ -54,3 +54,15 @@ Mix: scripts/mix.py → loudnorm -14 LUFS / TP -1,2.
 - Faixa "CORRE! SÓ ENQUANTO DURAREM OS ESTOQUES!" sincronizada com a fala (22,36 s).
 - SFX re-sincronizados em scripts/mix.py. Conferido: 30,0 s, -14,3 LUFS, pico -1,2 dBTP, 0 frame preto.
 - Componentes reaproveitáveis em src/lib/pecas.tsx. Backups: versoes/v2b (v2), versoes/v3.
+
+## v3.1 — packshots oficiais para mais 12 produtos
+- Novos recortes em public/kit (fonte em assets/oficial): 10 Princess Dreaming, 06 Dance Midnight, 25 Gabriela Sabatini,
+  24 The Golden Secret, 11 I Love Mont'Anne Luxe, 16 GL Embaixador Miami 305, 22 The Icon The Perfume (só frasco),
+  13 Dance Midnight Muse, 27 Eudora Lyra (só frasco) — Pague Menos / Extrafarma / Drogal (API pública VTEX, scripts/busca_vtex.py);
+  15 Lapidus Cool Night, 19 Aura Crisp Flower, 12 Mercedes-Benz Air 100ml — imagens enviadas pelo usuário.
+- Atenção: as imagens de 06 (Dance Midnight) e 24 (Golden Secret) mostram a caixa de 80ml/100ml; o cliente vende 50ml.
+  O texto do tamanho fica ilegível no vídeo, mas está registrado.
+- Continuam com a foto do cliente: 02 Volpe, 08 La Victorie EDP, 18 Eudora EDP 75ml (não achados em loja liberada;
+  Drogasil e Beleza na Web bloqueiam acesso automático) e 23 Power 50ml (evita repetir a mesma imagem do 04 em outro preço).
+- kit_cut.py aceita n:corte:limiar (limiar menor remove a sombra cinza do chão).
+- Fileira apertada (Linha) agora sobrepõe os produtos com o do meio na frente.

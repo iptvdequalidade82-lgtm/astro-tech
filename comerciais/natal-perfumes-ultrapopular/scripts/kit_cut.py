@@ -6,8 +6,9 @@ CORTE_BASE={}  # n -> fração da altura a manter (remove reflexo no chão)
 for arg in sys.argv[1:]:
     n,*c=arg.split(':')
     im=cv2.imread(f'assets/oficial/{n}.jpg'); h,w=im.shape[:2]
-    if c: im=im[:int(h*float(c[0]))]; h=im.shape[0]
-    near=(im.min(axis=2)>238).astype(np.uint8)
+    if c and float(c[0])<1: im=im[:int(h*float(c[0]))]; h=im.shape[0]
+    thr=int(c[1]) if len(c)>1 else 238  # limiar do branco (menor = come sombra cinza do chão)
+    near=(im.min(axis=2)>thr).astype(np.uint8)
     ff=near.copy(); mask=np.zeros((h+2,w+2),np.uint8)
     bg=np.zeros((h,w),np.uint8)
     num,lab=cv2.connectedComponents(near)
