@@ -79,3 +79,7 @@ Mix: scripts/mix.py → loudnorm -14 LUFS / TP -1,2.
 - 89,99 virou vitrine de 2 prateleiras: atrás Hola + Kit Intention (`ESTEIRA_FUNDO`), na frente Princess, Power, Dance.
 - 6º destaque: Scandal R$ 285,00 "IMPERDÍVEL!" (primeiro, como no briefing). Destaques com 102 frames cada; `DEST_FIM` = início do final. SFX dos destaques retimados no mix.py.
 - Conferência: 30,0 s, -14,4 LUFS, pico -1,2 dB, 0 frame preto.
+
+## v3.4
+- Zayaan Gold (20) fora (preço duplicado na planilha: 205/185). 205 só com Island Dreams. Vitrine final: Scandal no lugar do Zayaan.
+- Nuha fora (não está na planilha). GL Embaixador = Miami 305 100ml (16), já no 115.

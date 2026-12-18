@@ -45,7 +45,7 @@ export const DESTAQUES = [
   {preco: '285,00', ids: ['28'], selo: 'IMPERDÍVEL!'},
   {preco: '235,00', ids: ['21'], selo: 'PREÇO DE OPORTUNIDADE!'},
   {preco: '225,00', ids: ['15'], selo: 'OLHA ESSE PREÇO!'},
-  {preco: '205,00', ids: ['05', '20'], selo: 'SUPEROFERTA!'},
+  {preco: '205,00', ids: ['05'], selo: 'SUPEROFERTA!'},
   {preco: '185,00', ids: ['19', '26'], selo: 'APROVEITE!'},
   {preco: '167,00', ids: ['12'], selo: 'É PRA LEVAR!'},
 ];
