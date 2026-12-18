@@ -66,3 +66,9 @@ Mix: scripts/mix.py → loudnorm -14 LUFS / TP -1,2.
   Drogasil e Beleza na Web bloqueiam acesso automático) e 23 Power 50ml (evita repetir a mesma imagem do 04 em outro preço).
 - kit_cut.py aceita n:corte:limiar (limiar menor remove a sombra cinza do chão).
 - Fileira apertada (Linha) agora sobrepõe os produtos com o do meio na frente.
+
+## v3.2 — clima natalino
+- Gorro de Papai Noel em vetor (Gorro em src/lib/pecas.tsx) sobre a cruz da logo, na abertura e no final, entrando com balanço.
+- Neve discreta caindo no vídeo todo (Neve), com profundidade (flocos perto maiores/rápidos, longe desfocados).
+- Bolas de Natal douradas e brancas penduradas balançando na abertura e nas laterais do final (Bola).
+- Backup antes da mudança: versoes/v3/src_pre_natal.

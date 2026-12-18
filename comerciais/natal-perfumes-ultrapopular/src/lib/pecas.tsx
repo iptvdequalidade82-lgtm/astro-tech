@@ -119,8 +119,91 @@ export const Faiscas: React.FC<{f: number; f0: number; cx: number; cy: number; n
   );
 };
 
-export const Logo: React.FC<{w: number; x?: number; y: number; op?: number; sc?: number}> = ({w, x = 540, y, op = 1, sc = 1}) => (
-  <Img src={LOGO} style={{position: 'absolute', width: w, left: x - w / 2, top: y, opacity: op, transform: `scale(${sc})`, filter: 'drop-shadow(0 6px 14px rgba(60,0,6,.45))'}} />
+/* Gorro de Papai Noel em vetor (veludo vermelho + pelúcia branca), ponta caída para a direita. */
+export const Gorro: React.FC<{w: number; balanco?: number}> = ({w, balanco = 0}) => (
+  <svg width={w} height={w * 0.86} viewBox="0 0 300 258" style={{overflow: 'visible', display: 'block'}}>
+    <defs>
+      <linearGradient id="gv" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#F2343F" />
+        <stop offset="0.55" stopColor="#C20E1A" />
+        <stop offset="1" stopColor="#6E040C" />
+      </linearGradient>
+      <radialGradient id="gp" cx="0.38" cy="0.32" r="0.75">
+        <stop offset="0" stopColor="#FFFFFF" />
+        <stop offset="0.7" stopColor="#F1EEEA" />
+        <stop offset="1" stopColor="#CFC8C2" />
+      </radialGradient>
+      <linearGradient id="gf" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#FFFFFF" />
+        <stop offset="0.6" stopColor="#F2EFEB" />
+        <stop offset="1" stopColor="#C9C1BA" />
+      </linearGradient>
+    </defs>
+    <g transform={`rotate(${balanco} 150 200)`}>
+      <path d="M38 200 C52 112 112 30 204 14 C252 6 286 36 292 96 C295 122 292 140 286 152 C272 116 252 94 230 88 C244 126 254 166 262 200 Z" fill="url(#gv)" stroke="#4A0207" strokeWidth="4" strokeLinejoin="round" />
+      <path d="M204 14 C252 6 286 36 292 96 C282 66 254 42 214 42 C180 42 146 62 116 98 C136 56 166 24 204 14 Z" fill="#FFFFFF" opacity="0.2" />
+      <path d="M230 88 C244 126 254 166 262 200 L230 200 C224 166 214 130 204 104 Z" fill="#000" opacity="0.2" />
+      <circle cx="286" cy="164" r="32" fill="url(#gp)" stroke="rgba(0,0,0,.15)" strokeWidth="3" />
+      {[[272, 154], [294, 150], [282, 176], [300, 170], [268, 172]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="9" fill="#FFFFFF" opacity="0.55" />)}
+    </g>
+    <rect x="14" y="190" width="272" height="62" rx="31" fill="url(#gf)" />
+    {Array.from({length: 11}, (_, i) => <circle key={i} cx={36 + i * 23} cy={196 + (i % 2) * 6} r="12" fill="#FFFFFF" opacity="0.7" />)}
+    <rect x="14" y="190" width="272" height="62" rx="31" fill="none" stroke="rgba(60,0,6,.35)" strokeWidth="3" />
+  </svg>
 );
+
+/** Logo com gorro opcional sobre a cruz. Logo 1246×556; topo da cruz em (170, 92). */
+export const Logo: React.FC<{w: number; x?: number; y: number; op?: number; sc?: number; gorro?: number; balanco?: number}> = ({w, x = 540, y, op = 1, sc = 1, gorro = 0, balanco = 0}) => {
+  const k = w / 1246;
+  const gw = 430 * k;
+  return (
+    <div style={{position: 'absolute', width: w, height: 556 * k, left: x - w / 2, top: y, opacity: op, transform: `scale(${sc})`}}>
+      <Img src={LOGO} style={{position: 'absolute', inset: 0, width: w, filter: 'drop-shadow(0 6px 14px rgba(60,0,6,.45))'}} />
+      {gorro > 0 ? (
+        <div style={{position: 'absolute', left: 170 * k - gw / 2, top: 104 * k - gw * 0.86 + gw * 0.22 - (1 - gorro) * 220 * k, width: gw, opacity: Math.min(1, gorro * 1.5),
+          transform: `rotate(-14deg)`, transformOrigin: '50% 90%', filter: 'drop-shadow(0 8px 10px rgba(40,0,4,.4))'}}>
+          <Gorro w={gw} balanco={balanco} />
+        </div>
+      ) : null}
+    </div>
+  );
+};
+
+/* Neve caindo (camada global, discreta). */
+export const Neve: React.FC<{f: number; n?: number; op?: number}> = ({f, n = 70, op = 0.8}) => (
+  <>
+    {Array.from({length: n}, (_, i) => {
+      const r1 = random(`nv${i}`), r2 = random(`nw${i}`), r3 = random(`nz${i}`);
+      const prof = 0.35 + r3 * 0.65; // profundidade: perto = maior e mais rápido
+      const sz = 4 + prof * 12;
+      const v = 1.2 + prof * 2.6;
+      const y = ((r2 * 2100 + f * v) % 2100) - 90;
+      const x = r1 * 1080 + Math.sin(f / (40 + r2 * 30) + i) * 26 * prof;
+      return <div key={i} style={{position: 'absolute', left: x, top: y, width: sz, height: sz, borderRadius: '50%', background: '#FFFFFF',
+        opacity: op * (0.35 + prof * 0.6), filter: prof < 0.6 ? 'blur(1.5px)' : undefined, boxShadow: '0 0 6px rgba(255,255,255,.6)'}} />;
+    })}
+  </>
+);
+
+/* Bola de Natal pendurada, balançando. x = ponto de fixação no topo, comp = comprimento do fio. */
+export const Bola: React.FC<{f: number; at: number; x: number; comp: number; r: number; cor: 'ouro' | 'vermelha' | 'branca'; fase?: number}> = ({f, at, x, comp, r, cor, fase = 0}) => {
+  if (f < at) return null;
+  const t = f - at;
+  const desce = Math.min(1, t / 26);
+  const e = 1 - Math.pow(1 - desce, 3);
+  const ang = Math.sin(t / 34 + fase) * 6 * (0.6 + 0.4 * Math.exp(-t / 90)) + (1 - e) * 18;
+  const G = {ouro: ['#FFF3C4', '#E9B949', '#8A5A12'], vermelha: ['#FF8A8F', '#E3172A', '#6E040C'], branca: ['#FFFFFF', '#E9E4DF', '#A8A09A']}[cor];
+  const L = comp * e;
+  return (
+    <div style={{position: 'absolute', left: x, top: -10, width: 0, height: 0, transform: `rotate(${ang}deg)`, transformOrigin: '0 0'}}>
+      <div style={{position: 'absolute', left: -1.5, top: 0, width: 3, height: L, background: 'linear-gradient(180deg, rgba(233,185,73,.4), #E9B949)'}} />
+      <div style={{position: 'absolute', left: -r * 0.28, top: L - 2, width: r * 0.56, height: r * 0.32, borderRadius: 4, background: 'linear-gradient(90deg,#8A5A12,#FFE6A3,#8A5A12)'}} />
+      <div style={{position: 'absolute', left: -r, top: L + r * 0.22, width: r * 2, height: r * 2, borderRadius: '50%',
+        background: `radial-gradient(circle at 34% 30%, ${G[0]} 0%, ${G[1]} 38%, ${G[2]} 100%)`, boxShadow: '0 14px 26px rgba(30,0,4,.45)'}}>
+        <div style={{position: 'absolute', left: '22%', top: '14%', width: '26%', height: '16%', borderRadius: '50%', background: 'rgba(255,255,255,.75)', filter: 'blur(2px)', transform: 'rotate(-30deg)'}} />
+      </div>
+    </div>
+  );
+};
 
 /* Texto extrudado (3D chapado). */

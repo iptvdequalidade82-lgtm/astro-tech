@@ -2,7 +2,7 @@ import React from 'react';
 import {AbsoluteFill, random, useCurrentFrame} from 'remotion';
 import {arOf, C, DEST_INI, DEST_LEN, DESTAQUES, ESTEIRA, KIT, s} from './config';
 import {EASE, pop, prog, tw} from './lib/motion';
-import {Faiscas, Item, Logo} from './lib/pecas';
+import {Bola, Faiscas, Item, Logo, Neve} from './lib/pecas';
 
 /* v3 — linguagem das referências enviadas (energético "Zuno" + cartão "Nomad"):
    produto herói no centro com reflexo e sombra, cor chapada (vermelho / preto / amarelo) que vira no corte,
@@ -145,7 +145,11 @@ const Abertura: Cena = ({f}) => (
     <Pouso f={f} at={18} x={540} base={1230} cor="rgba(255,255,255,.8)" />
     <Palavra f={f} at={62} txt="DE OFERTAS." size={fit('DE OFERTAS.', 150)} cor={C.yellow} top={1300} />
     <Faiscas f={f} f0={62} cx={540} cy={1360} n={30} forca={0.8} seed="ab" />
-    {f >= 116 ? <Logo w={360} y={90} sc={pop(f, 116, {damping: 11, stiffness: 180})} /> : null}
+    {f >= 116 ? <Logo w={360} y={110} sc={pop(f, 116, {damping: 11, stiffness: 180})} gorro={prog(f, 124, 142, EASE.out)} balanco={Math.sin(f / 9) * 4 * Math.exp(-(f - 142) / 30)} /> : null}
+    <Bola f={f} at={8} x={110} comp={150} r={44} cor="ouro" />
+    <Bola f={f} at={14} x={205} comp={70} r={30} cor="branca" fase={1.4} />
+    <Bola f={f} at={11} x={970} comp={190} r={50} cor="ouro" fase={2.1} />
+    <Bola f={f} at={17} x={870} comp={90} r={32} cor="branca" fase={0.7} />
   </AbsoluteFill>
 );
 
@@ -357,13 +361,15 @@ const Final: Cena = ({f}) => (
   <AbsoluteFill style={{transform: `scale(${1 + (f - 1597) * 0.0004})`}}>
     <Solido bg="red" cy={900} />
     <Raios f={f} at={1600} cx={540} cy={900} cor={C.white} op={0.08} />
+    <Bola f={f} at={1600} x={32} comp={600} r={34} cor="ouro" />
+    <Bola f={f} at={1604} x={1048} comp={560} r={34} cor="ouro" fase={1.9} />
     <Palavra f={f} at={1606} txt="GARANTA JÁ SEU" size={fit('GARANTA JÁ SEU', 96)} cor={C.white} top={150} />
     <Palavra f={f} at={1616} txt="PRESENTE" size={fit('PRESENTE', 170)} cor={C.yellow} top={250} />
     <Palavra f={f} at={1628} txt="DE NATAL!" size={fit('DE NATAL!', 150)} cor={C.yellow} top={410} />
     {VITRINE.map((v) => (
       <Heroi key={v.id} f={f} at={v.at} id={v.id} h={v.h} x={v.x} base={v.base} de="baixo" refl={0.25} />
     ))}
-    {f >= 1700 ? <Logo w={620} y={1290} sc={pop(f, 1700, {damping: 11, stiffness: 170})} /> : null}
+    {f >= 1700 ? <Logo w={620} y={1330} sc={pop(f, 1700, {damping: 11, stiffness: 170})} gorro={prog(f, 1710, 1730, EASE.out)} balanco={Math.sin(f / 9) * 4 * Math.exp(-(f - 1730) / 30)} /> : null}
     <Faiscas f={f} f0={1700} cx={540} cy={1420} n={36} forca={1} seed="fi" />
   </AbsoluteFill>
 );
@@ -428,6 +434,7 @@ export const Main: React.FC = () => {
     <AbsoluteFill style={{background: PRETO, overflow: 'hidden'}}>
       {nodes}
       {f >= 420 && f < 813 ? <Frases f={f} /> : null}
+      <Neve f={f} op={0.75} />
       <Estoques f={f} />
       <AbsoluteFill style={{background: '#FFFFFF', opacity: Math.max(0, branco)}} />
     </AbsoluteFill>
