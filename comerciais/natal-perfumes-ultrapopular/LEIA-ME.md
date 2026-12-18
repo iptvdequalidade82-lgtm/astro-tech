@@ -43,3 +43,14 @@ Mix: scripts/mix.py → loudnorm -14 LUFS / TP -1,2.
 - Motion: faixa dourada na transição de abertura, glitter caindo, esteira com luz correndo e etiqueta que balança a cada troca,
   destaques com produto subindo e girando no pedestal, raios, selo girando com anel de impacto, etiqueta entrando e balançando pelo furo,
   transições com desfoque de movimento, árvore final com luzinhas piscando.
+
+## v3 — refeito seguindo as referências enviadas (Zuno + Nomad)
+- Saiu: fundo degradê/bokeh, cone de luz de cima, etiqueta de preço recortada, faixa dourada.
+- Entrou: cor chapada que vira no corte (vermelho / preto / amarelo), só um halo leve atrás do produto;
+  tipografia gigante 1–2 palavras por batida com entrada glitch (RGB + desfoque); "NATAL." atrás do produto e
+  "DE OFERTAS." na frente; preço como tipografia gigante; herói cai, assenta e tem reflexo no chão;
+  um elemento de apoio por vez (anel HUD ou raios discretos); transições de mergulho no produto + flash e chicote com desfoque.
+- Quebra "AGORA / SEGURA / ESSAS / OFERTAS!" uma palavra por batida com troca de cor.
+- Faixa "CORRE! SÓ ENQUANTO DURAREM OS ESTOQUES!" sincronizada com a fala (22,36 s).
+- SFX re-sincronizados em scripts/mix.py. Conferido: 30,0 s, -14,3 LUFS, pico -1,2 dBTP, 0 frame preto.
+- Componentes reaproveitáveis em src/lib/pecas.tsx. Backups: versoes/v2b (v2), versoes/v3.
