@@ -1,7 +1,7 @@
 import React from 'react';
 import {Img, random, staticFile} from 'remotion';
 import {AR, C} from '../config';
-import {EASE, clamp01, prog} from './motion';
+import {EASE, clamp01, lerp, prog} from './motion';
 
 export const TIPO: React.CSSProperties = {fontFamily: 'Montserrat', fontWeight: 900, whiteSpace: 'nowrap', lineHeight: 0.92, letterSpacing: '-0.035em'};
 
@@ -137,3 +137,109 @@ export const Gorro: React.FC<{w: number; balanco?: number}> = ({w, balanco = 0})
     <rect x="14" y="190" width="272" height="62" rx="31" fill="none" stroke="rgba(60,0,6,.35)" strokeWidth="3" />
   </svg>
 );
+
+/* ===================== v2 — objetos reais ===================== */
+import {OAR} from '../config';
+import {pop} from './motion';
+
+type De = 'cima' | 'baixo' | 'esq' | 'dir' | 'zoom';
+const DESL: Record<De, [number, number]> = {cima: [0, -900], baixo: [0, 900], esq: [-900, 0], dir: [900, 0], zoom: [0, 0]};
+
+/**
+ * Objeto fotográfico recortado. Centro em (cx, cy), altura h.
+ * Entra com mola a partir de uma direção, flutua, tem paralaxe por profundidade (z)
+ * e desfoque de profundidade opcional (primeiro plano / fundo).
+ */
+export const Obj: React.FC<{f: number; id: string; h: number; cx: number; cy: number; at: number; out?: number; de?: De; sai?: De; rot?: number; rot0?: number; z?: number; dof?: number; float?: number; sombra?: boolean; mola?: number; op?: number; escala?: number}> = ({f, id, h, cx, cy, at, out = 1e9, de = 'baixo', sai = 'zoom', rot = 0, rot0, z = 1, dof = 0, float = 1, sombra = false, mola = 150, op = 1, escala = 1}) => {
+  if (f < at) return null;
+  const p = pop(f, at, {damping: 14, stiffness: mola});
+  const pl = clamp01(prog(f, at, at + 10));
+  const q = prog(f, out, out + 12, EASE.in);
+  if (q >= 1) return null;
+  const w = OAR[id] * h;
+  const [dx0, dy0] = DESL[de];
+  const [dx1, dy1] = DESL[sai];
+  const t = f - at;
+  const fy = Math.sin(t / 34 + cx) * 9 * float;
+  const fr = Math.sin(t / 47 + cy) * 1.8 * float;
+  const par = Math.sin(f / 110) * 22 * (z - 1);
+  const x = cx + dx0 * (1 - p) + dx1 * q + par;
+  const y = cy + dy0 * (1 - p) + dy1 * q + fy;
+  const r = (rot0 ?? rot + (de === 'esq' ? -25 : de === 'dir' ? 25 : -10)) * (1 - p) + rot * p + fr;
+  const sc = (de === 'zoom' ? 0.3 + 0.7 * p : 1) * (sai === 'zoom' ? 1 + q * 0.6 : 1) * escala * (1 + t * 0.0004);
+  const vel = Math.abs(1 - p) * 16 + q * 22;
+  const bl = dof + (vel > 0.6 ? vel : 0);
+  return (
+    <div style={{position: 'absolute', left: x - w / 2, top: y - h / 2, width: w, height: h, opacity: op * pl * (1 - q), transform: `rotate(${r}deg) scale(${sc})`, filter: bl > 0.4 ? `blur(${bl}px)` : undefined}}>
+      {sombra ? <div style={{position: 'absolute', left: '10%', right: '10%', bottom: -h * 0.03, height: h * 0.07, borderRadius: '50%', background: 'rgba(0,0,0,.42)', filter: `blur(${h * 0.03}px)`}} /> : null}
+      <Img src={staticFile(`obj/${id}.png`)} style={{position: 'absolute', inset: 0, width: '100%', height: '100%', filter: 'drop-shadow(0 24px 30px rgba(0,0,0,.30))'}} />
+    </div>
+  );
+};
+
+/** Bola de Natal pendurada num cordão dourado: desce com mola, balança e reage a impactos. */
+export const Pendente: React.FC<{f: number; id: string; h: number; x: number; len: number; at: number; imp?: number[]; out?: number; dof?: number; topo?: number}> = ({f, id, h, x, len, at, imp = [], out = 1e9, dof = 0, topo = -30}) => {
+  if (f < at) return null;
+  const q = prog(f, out, out + 12, EASE.in);
+  if (q >= 1) return null;
+  const d = pop(f, at, {damping: 8, stiffness: 85});
+  const t = f - at;
+  let ang = 16 * Math.exp(-t / 45) * Math.sin(t / 8) + 2.2 * Math.sin(f / 36 + x);
+  for (const i of imp) if (f >= i) ang += 9 * Math.exp(-(f - i) / 28) * Math.sin((f - i) / 6);
+  const L = len * d - q * len;
+  const w = OAR[id] * h;
+  return (
+    <div style={{position: 'absolute', left: x, top: topo, width: 0, height: 0, transform: `rotate(${ang}deg)`, transformOrigin: '0 0', filter: dof ? `blur(${dof}px)` : undefined, opacity: 1 - q}}>
+      <div style={{position: 'absolute', left: -1.5, top: 0, width: 3, height: Math.max(0, L) + 12, background: 'linear-gradient(90deg,#8C6420,#F3D27A,#8C6420)'}} />
+      <Img src={staticFile(`obj/${id}.png`)} style={{position: 'absolute', left: -w / 2, top: L, width: w, height: h, filter: 'drop-shadow(0 20px 24px rgba(0,0,0,.35))'}} />
+    </div>
+  );
+};
+
+/** Luzes do galho de pinheiro piscando (posições normalizadas na foto). */
+const BULBOS: [number, number][] = [[0.09, 0.5], [0.225, 0.45], [0.235, 0.56], [0.285, 0.42], [0.327, 0.5], [0.43, 0.41], [0.517, 0.77], [0.484, 0.32], [0.576, 0.33], [0.62, 0.4], [0.673, 0.47], [0.78, 0.37], [0.855, 0.3], [0.885, 0.48], [0.37, 0.56]];
+export const Luzes: React.FC<{f: number; w: number; h: number; seed?: string; forca?: number}> = ({f, w, h, seed = 'lz', forca = 1}) => (
+  <>
+    {BULBOS.map(([nx, ny], i) => {
+      const fase = random(`${seed}${i}`) * 6.28;
+      const b = 0.45 + 0.55 * Math.max(0, Math.sin(f / (9 + (i % 4) * 3) + fase));
+      const sz = w * 0.05;
+      return <div key={i} style={{position: 'absolute', left: nx * w - sz / 2, top: ny * h - sz / 2, width: sz, height: sz, borderRadius: '50%', mixBlendMode: 'screen', opacity: b * forca,
+        background: 'radial-gradient(circle, rgba(255,246,200,1) 0%, rgba(255,205,90,.75) 25%, rgba(255,170,40,0) 70%)'}} />;
+    })}
+  </>
+);
+
+/** Galho de pinheiro com luzes acesas. */
+export const Galho: React.FC<{f: number; w: number; cx: number; cy: number; at: number; de?: 'esq' | 'dir' | 'cima'; rot?: number; out?: number; dof?: number; espelho?: boolean}> = ({f, w, cx, cy, at, de = 'esq', rot = 0, out = 1e9, dof = 0, espelho = false}) => {
+  if (f < at) return null;
+  const p = prog(f, at, at + 22, EASE.out);
+  const q = prog(f, out, out + 12, EASE.in);
+  if (q >= 1) return null;
+  const h = w / OAR.galho;
+  const dx = de === 'esq' ? -1100 : de === 'dir' ? 1100 : 0;
+  const dy = de === 'cima' ? -500 : 0;
+  const bl = dof + (1 - p) * 14 + q * 16;
+  return (
+    <div style={{position: 'absolute', left: cx - w / 2 + dx * (1 - p), top: cy - h / 2 + dy * (1 - p) - q * 200, width: w, height: h, opacity: clamp01(p * 2) * (1 - q),
+      transform: `rotate(${rot + Math.sin(f / 50) * 0.8}deg) scaleX(${espelho ? -1 : 1})`, filter: bl > 0.4 ? `blur(${bl}px)` : undefined}}>
+      <Img src={staticFile('obj/galho.png')} style={{position: 'absolute', inset: 0, width: '100%', height: '100%', filter: 'drop-shadow(0 16px 20px rgba(0,0,0,.35))'}} />
+      <Luzes f={f} w={w} h={h} forca={clamp01(p * 1.5)} />
+    </div>
+  );
+};
+
+/** Fita de cetim dourada atravessando a tela — transição entre cenas. */
+export const FitaWipe: React.FC<{f: number; at: number; dur?: number; inv?: boolean}> = ({f, at, dur = 18, inv = false}) => {
+  const t = (f - at) / dur;
+  if (t < 0 || t > 1) return null;
+  const e = EASE.inOut(t);
+  const vel = Math.sin(t * Math.PI);
+  const h = 2900, w = OAR.fita * h;
+  const x = lerp(-1500, 2300, e), y = lerp(2500, -1500, e);
+  return (
+    <div style={{position: 'absolute', left: (inv ? 1080 - x : x) - w / 2, top: y - h / 2, width: w, height: h, transform: `rotate(${inv ? 25 : -25}deg) scaleX(${inv ? -1 : 1})`, filter: `blur(${vel * 10}px)`}}>
+      <Img src={staticFile('obj/fita.png')} style={{width: '100%', height: '100%'}} />
+    </div>
+  );
+};
