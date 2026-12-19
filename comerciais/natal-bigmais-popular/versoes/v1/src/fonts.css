@@ -1,0 +1,4 @@
+/* Montserrat (OFL) — mesma família geométrica do post da BIG+. Fraunces (OFL) para o slogan serifado. */
+@font-face { font-family: 'Montserrat'; font-style: normal; font-weight: 900; font-display: block; src: url('../public/fonts/montserrat-latin-900-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Montserrat'; font-style: normal; font-weight: 800; font-display: block; src: url('../public/fonts/montserrat-latin-800-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 100 900; font-display: block; src: url('../public/fonts/fraunces-latin-full-normal.woff2') format('woff2'); }
