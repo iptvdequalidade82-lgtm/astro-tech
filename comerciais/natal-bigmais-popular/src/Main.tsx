@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame} from 'remotion';
 import {C, OAR, T, s} from './config';
-import {Bola, Burst, FitaWipe, Forma, Fundo, FundoAzul, Galho, Palavra, PalavraDir, Particulas, Peca, Pilula, TIPO, fit} from './lib/pecas';
+import {Bola, Burst, EscudoNatal, FitaWipe, Forma, Fundo, FundoAzul, Galho, Palavra, PalavraDir, Particulas, Peca, Pilula, TIPO, fit} from './lib/pecas';
 import {EASE, clamp01, lerp, pop, prog, tw} from './lib/motion';
 
 const F = (k: number) => s(k);
@@ -11,7 +11,7 @@ const F = (k: number) => s(k);
  * Safe zones 1080×1920: nada essencial acima de y 280 nem abaixo de y 1580.
  * Logo fixa: 30% da largura (324 px), centrada na base, topo em y 1356.
  */
-const LOGO = {w: 324, top: 1356};
+const LOGO = {w: 324, top: 1386};
 const LOGO_AR = 1959 / 1010;
 const NAVY_TXT = '#14246B';
 
@@ -28,7 +28,7 @@ const Rodape: React.FC<{f: number; de: number; ate?: number}> = ({f, de, ate = 1
   const o = prog(f, de, de + 14) * (1 - prog(f, ate, ate + 8));
   if (o <= 0) return null;
   return (
-    <div style={{position: 'absolute', left: 0, right: 0, top: 1540, display: 'flex', justifyContent: 'center', opacity: o}}>
+    <div style={{position: 'absolute', left: 0, right: 0, top: 1566, display: 'flex', justifyContent: 'center', opacity: o}}>
       <div style={{background: C.navyDeep, borderRadius: 14, padding: '8px 22px'}}>
         <span style={{...TIPO, fontWeight: 800, fontSize: 31, color: '#FFFFFF', letterSpacing: '0.005em'}}>*Consulte os produtos participantes na loja.</span>
       </div>
@@ -290,23 +290,25 @@ const Final: React.FC<{f: number}> = ({f}) => {
       <Bola f={f} id="bolas_0" h={160} x={105} len={300} at={a + 8} topo={30} />
       <Bola f={f} id="bolas_1" h={150} x={975} len={250} at={a + 14} topo={30} />
       {f >= F(T.natal) - 6 ? (
-        <Img src={staticFile('brand/escudo.png')} style={{position: 'absolute', left: 540 - esW / 2, top: 290, width: esW, opacity: clamp01(es * 2),
-          transform: `scale(${0.4 + es * 0.6}) rotate(${(1 - es) * -8}deg)`, filter: `blur(${(1 - clamp01(es)) * 10}px) drop-shadow(0 12px 24px rgba(0,0,0,.45))`}} />
+        <div style={{position: 'absolute', left: 540 - esW / 2, top: 300, opacity: clamp01(es * 2),
+          transform: `scale(${0.4 + es * 0.6}) rotate(${(1 - es) * -8}deg)`, filter: es < 0.98 ? `blur(${(1 - clamp01(es)) * 10}px)` : undefined}}>
+          <EscudoNatal w={esW} f={f} />
+        </div>
       ) : null}
-      <div style={{position: 'absolute', left: 0, right: 0, top: 765, textAlign: 'center', opacity: sl, filter: `blur(${(1 - sl) * 12}px)`, transform: `translateY(${(1 - sl) * 30}px)`}}>
+      <div style={{position: 'absolute', left: 0, right: 0, top: 812, textAlign: 'center', opacity: sl, filter: `blur(${(1 - sl) * 12}px)`, transform: `translateY(${(1 - sl) * 30}px)`}}>
         <span style={{...TIPO, fontWeight: 800, fontSize: 62, color: C.white, letterSpacing: '-0.02em'}}>Mais amor, mais economia.</span>
       </div>
-      <div style={{position: 'absolute', left: 540 - lerp(120, 800, wpp) / 2, top: 875, width: lerp(120, 800, wpp), height: 120, borderRadius: 60, background: C.yellow, overflow: 'hidden',
+      <div style={{position: 'absolute', left: 540 - lerp(120, 800, wpp) / 2, top: 912, width: lerp(120, 800, wpp), height: 120, borderRadius: 60, background: C.yellow, overflow: 'hidden',
         display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 18, opacity: clamp01(wpp * 2), boxShadow: '0 12px 24px rgba(0,0,0,.35)'}}>
         <svg width="60" height="60" viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#25D366" /><path d="M10 22l1-3.5a7 7 0 1 1 2.6 2.5z" fill="none" stroke="#fff" strokeWidth="2" /><path d="M13.5 12.5c.3 2 2.2 4.2 4.5 5l1-1.2 1.6.8c-.4 1.4-1.6 1.9-2.6 1.6-2.7-.8-5-3.3-5.4-5.6-.2-1 .4-2.1 1.7-2.4l.7 1.6z" fill="#fff" /></svg>
         <span style={{...TIPO, fontSize: 58, color: NAVY_TXT, letterSpacing: '-0.02em'}}>(66) 98436-0562</span>
       </div>
-      <div style={{position: 'absolute', left: 60, right: 60, top: 1030, textAlign: 'center', opacity: prog(f, tel + 8, tel + 24)}}>
+      <div style={{position: 'absolute', left: 60, right: 60, top: 1062, textAlign: 'center', opacity: prog(f, tel + 8, tel + 24)}}>
         <div style={{...TIPO, fontWeight: 800, fontSize: 50, color: C.yellow, letterSpacing: '0.02em'}}>MATRIZ – CENTRO</div>
         <div style={{...TIPO, fontWeight: 800, fontSize: 44, color: C.white, letterSpacing: '0.01em', marginTop: 14}}>AV. BRASIL · VILA RICA – MT</div>
       </div>
-      <Peca f={f} id="presente_amarelo" h={240} cx={95} cy={1230} at={a + 20} de="esq" dof={6} giro={10} />
-      <Peca f={f} id="presente_azul" h={260} cx={985} cy={1230} at={a + 26} de="dir" dof={6} giro={10} />
+      <Peca f={f} id="presente_amarelo" h={240} cx={80} cy={1300} at={a + 20} de="esq" dof={6} giro={10} />
+      <Peca f={f} id="presente_azul" h={260} cx={1000} cy={1300} at={a + 26} de="dir" dof={6} giro={10} />
       <Rodape f={f} de={tel + 10} />
     </AbsoluteFill>
   );

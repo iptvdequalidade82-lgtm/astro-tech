@@ -21,12 +21,12 @@ A narração é a do cliente, sem alteração. Ela tem 23,4 s e fixa o tempo de 
 | 7 | A gente espera por você! | 18,06 – 20,22 | O fundo vermelho chapado foi trocado por um arco creme sobre o azul (curva 0.76,0,0.24,1 em 0,5 s). Presente aberto com estrela subindo de dentro. O arco desce em 19,72 – 20,20 e revela o fecho. |
 | 8 | Fecho — Natal da BIG+ | 20,10 – 25,00 | Escudo em 20,0 s, slogan em 21,5 s. **Telefone e endereço entram em 21,5 s e ficam 3,5 s.** O endereço está em duas linhas com margem lateral de 60 px. Rodapé legal em fundo azul sólido. Os presentes foram recuados para não serem cortados na base. Partículas, bolas e câmera continuam em movimento até o fim. |
 
-**Logo:** depois da revelação, fica fixa em todas as cenas com 324 px de largura (30% do quadro), centralizada, ocupando y 1356 a 1523. Dá um pulso de escala 1,06 em "BIG+ Popular" (14,8 s) e "BIG+" (20,7 s).
+**Logo:** depois da revelação, fica fixa em todas as cenas com 324 px de largura (30% do quadro), centralizada, ocupando y 1386 a 1553. Dá um pulso de escala 1,06 em "BIG+ Popular" (14,8 s) e "BIG+" (20,7 s).
 
 **Safe zones:**
 - Os títulos começam em y ≥ 290.
 - Nada essencial fica abaixo de y 1580.
-- O rodapé fica em y 1540, com 31 px de texto sobre fundo azul sólido.
+- O rodapé fica em y 1566, com 31 px de texto sobre fundo azul sólido.
 
 ---
 
@@ -88,3 +88,14 @@ A narração é a do cliente, sem alteração. Ela tem 23,4 s e fixa o tempo de 
 | 18,06 s | Fita + arco creme | Whoosh |
 | 19,72 s | Arco desce para o fecho | Impacto em ~19,9 |
 | 23,30 s | Fim da narração | Sino de Natal com fade-out de 0,3 s |
+
+---
+
+## v3.1 — ajustes pedidos
+
+- **Logo BIG+ fixa:** desceu 30 px (topo em y 1386). O rodapé acompanhou, para y 1566.
+- **Escudo "Promoção Especial de Natal da BIG+":** redesenhado em vetor, porque o recorte do post tinha só ~220 px e ficava borrado e serrilhado.
+  - Mesma composição do original: borda dourada em bisel, fundo azul, "NATAL" em relevo e faixa amarela "DA BIG+".
+  - Estrela e pinheiros são as fotos reais recortadas.
+  - Fica nítido em qualquer tamanho; a estrela tem um brilho suave.
+- **Fecho:** slogan, telefone e endereço desceram para não encostar no escudo. Os presentes de borda foram afastados do endereço.

@@ -379,3 +379,75 @@ export const Burst: React.FC<{f: number; f0: number; cx: number; cy: number; n?:
     </>
   );
 };
+
+/**
+ * Escudo "Promoção Especial de Natal da BIG+" redesenhado em vetor (nítido em qualquer tamanho),
+ * fiel ao selo do post do cliente. Estrela e pinheiro são as fotos reais recortadas.
+ */
+export const EscudoNatal: React.FC<{w: number; f: number}> = ({w, f}) => {
+  const h = w * 0.78;
+  const brilho = 0.5 + 0.5 * Math.sin(f / 26);
+  const SHIELD = 'M130,150 Q130,100 180,100 L820,100 Q870,100 870,150 L890,450 Q896,540 812,598 L560,724 Q500,754 440,724 L188,598 Q104,540 110,450 Z';
+  const fonte = {fontFamily: 'Montserrat', fontWeight: 900} as const;
+  return (
+    <div style={{position: 'relative', width: w, height: h}}>
+      {/* pinheiros reais atrás do escudo */}
+      <Img src={staticFile('obj/galho.png')} style={{position: 'absolute', width: w * 0.5, left: w * 0.6, top: h * 0.02, transform: 'rotate(-14deg)', filter: 'drop-shadow(0 8px 12px rgba(0,0,0,.35))'}} />
+      <Img src={staticFile('obj/galho.png')} style={{position: 'absolute', width: w * 0.5, left: w * -0.1, top: h * 0.02, transform: 'scaleX(-1) rotate(-14deg)', filter: 'drop-shadow(0 8px 12px rgba(0,0,0,.35))'}} />
+      <svg viewBox="0 0 1000 780" width={w} height={h} style={{position: 'absolute', inset: 0, overflow: 'visible', filter: 'drop-shadow(0 12px 24px rgba(0,0,0,.45))'}}>
+        <defs>
+          <linearGradient id="ouro" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#FFF3B8" />
+            <stop offset="0.28" stopColor="#F2C14E" />
+            <stop offset="0.55" stopColor="#B57C1C" />
+            <stop offset="0.8" stopColor="#F7D57E" />
+            <stop offset="1" stopColor="#9C6A12" />
+          </linearGradient>
+          <linearGradient id="ouroH" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#B07A1E" />
+            <stop offset="0.5" stopColor="#FFE9A0" />
+            <stop offset="1" stopColor="#B07A1E" />
+          </linearGradient>
+          <radialGradient id="azulEsc" cx="0.5" cy="0.35" r="0.75">
+            <stop offset="0" stopColor="#2E57C8" />
+            <stop offset="0.55" stopColor="#173A9A" />
+            <stop offset="1" stopColor="#0B1A55" />
+          </radialGradient>
+          <linearGradient id="branco" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#FFFFFF" />
+            <stop offset="0.6" stopColor="#F1F3F8" />
+            <stop offset="1" stopColor="#C9CFDC" />
+          </linearGradient>
+          <linearGradient id="fita" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#FFE680" />
+            <stop offset="0.5" stopColor="#FFC928" />
+            <stop offset="1" stopColor="#D99A08" />
+          </linearGradient>
+          <path id="curvaFita" d="M230,680 Q500,728 770,680" />
+          <clipPath id="clipEsc"><path d={SHIELD} /></clipPath>
+        </defs>
+        {/* borda dourada em bisel */}
+        <path d={SHIELD} fill="url(#ouro)" stroke="#7A4E0A" strokeWidth="6" transform="translate(500 420) scale(1.07) translate(-500 -420)" />
+        <path d={SHIELD} fill="url(#azulEsc)" stroke="url(#ouroH)" strokeWidth="10" />
+        {/* reflexo suave no topo */}
+        <g clipPath="url(#clipEsc)">
+          <ellipse cx="500" cy="150" rx="420" ry="120" fill="#FFFFFF" opacity={0.08 + 0.04 * brilho} />
+        </g>
+        <text x="500" y="238" textAnchor="middle" style={{...fonte, fontSize: 82, letterSpacing: 1}} fill="url(#branco)" stroke="#0A1A55" strokeWidth="3" paintOrder="stroke">PROMOÇÃO</text>
+        <text x="500" y="330" textAnchor="middle" style={{...fonte, fontSize: 92, letterSpacing: 0}} fill="url(#branco)" stroke="#0A1A55" strokeWidth="3" paintOrder="stroke">ESPECIAL DE</text>
+        {/* NATAL extrudado */}
+        {Array.from({length: 12}, (_, i) => (
+          <text key={i} x="500" y={545 + i * 1.6} textAnchor="middle" style={{...fonte, fontSize: 232, letterSpacing: -6}} fill={i === 11 ? '#3A4566' : '#8E98B2'}>NATAL</text>
+        ))}
+        <text x="500" y="545" textAnchor="middle" style={{...fonte, fontSize: 232, letterSpacing: -6}} fill="url(#branco)">NATAL</text>
+        {/* faixa "DA BIG+" com pontas dobradas */}
+        <path d="M200,602 L95,618 L135,664 L95,714 L205,700 Z" fill="#C98A06" stroke="#8A5A00" strokeWidth="4" />
+        <path d="M800,602 L905,618 L865,664 L905,714 L795,700 Z" fill="#C98A06" stroke="#8A5A00" strokeWidth="4" />
+        <path d="M180,592 Q500,646 820,592 L820,698 Q500,752 180,698 Z" fill="url(#fita)" stroke="#9A6400" strokeWidth="5" />
+        <text style={{...fonte, fontSize: 80, letterSpacing: 2}} fill="#13235A" textAnchor="middle"><textPath href="#curvaFita" startOffset="50%">DA BIG+</textPath></text>
+      </svg>
+      {/* estrela real no topo */}
+      <Img src={staticFile('obj/estrela.png')} style={{position: 'absolute', width: w * 0.2, left: w * 0.4, top: -w * 0.085, filter: `drop-shadow(0 8px 14px rgba(0,0,0,.4)) brightness(${1 + 0.15 * brilho})`}} />
+    </div>
+  );
+};
