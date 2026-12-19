@@ -1,0 +1,5 @@
+_ref/*.pdf
+_ref/ig*.png
+_ref/full.png
+out/
+node_modules
