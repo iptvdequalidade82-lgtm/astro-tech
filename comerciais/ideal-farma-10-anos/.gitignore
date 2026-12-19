@@ -1,2 +1,5 @@
 node_modules
 assets/audio/
+out/st*/
+out/*.log
+out/*-bruto.mp4
