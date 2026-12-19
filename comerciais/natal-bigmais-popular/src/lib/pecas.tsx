@@ -69,7 +69,7 @@ export const Forma: React.FC<{cx: number; cy: number; w: number; h: number; r: n
 );
 
 export const Logo: React.FC<{w: number; x?: number; y: number; sc?: number; op?: number}> = ({w, x = 540, y, sc = 1, op = 1}) => (
-  <Img src={staticFile('brand/logo.png')} style={{position: 'absolute', left: x - w / 2, top: y, width: w, opacity: op, transform: `scale(${sc})`, filter: 'drop-shadow(0 16px 26px rgba(0,0,0,.35))'}} />
+  <Img src={staticFile('brand/logo3d.png')} style={{position: 'absolute', left: x - w / 2, top: y, width: w, opacity: op, transform: `scale(${sc})`, filter: 'drop-shadow(0 16px 26px rgba(0,0,0,.35))'}} />
 );
 
 export const Neve: React.FC<{f: number; n?: number; op?: number}> = ({f, n = 50, op = 0.6}) => (
@@ -241,5 +241,141 @@ export const FitaWipe: React.FC<{f: number; at: number; dur?: number; inv?: bool
     <div style={{position: 'absolute', left: (inv ? 1080 - x : x) - w / 2, top: y - h / 2, width: w, height: h, transform: `rotate(${inv ? 25 : -25}deg) scaleX(${inv ? -1 : 1})`, filter: `blur(${vel * 10}px)`}}>
       <Img src={staticFile('obj/fita.png')} style={{width: '100%', height: '100%'}} />
     </div>
+  );
+};
+
+/* ===================== v3 — briefing de revisão ===================== */
+
+/** Fundo azul com gradiente radial mais claro atrás do produto (cx, cy). */
+export const FundoAzul: React.FC<{cy?: number; cx?: number}> = ({cy = 1050, cx = 540}) => (
+  <div style={{position: 'absolute', inset: 0, background: `radial-gradient(ellipse 70% 40% at ${(cx / 1080) * 100}% ${(cy / 1920) * 100}%, #2B4BB0 0%, #1A2F78 45%, ${C.navy} 75%, ${C.navyDeep} 100%)`}} />
+);
+
+/** Três camadas de partículas (fundo desfocado lento, meio, frente grande e rápida). */
+export const Particulas: React.FC<{f: number; op?: number}> = ({f, op = 1}) => {
+  const camada = (n: number, seed: string, sz: [number, number], vel: number, blur: number, o: number) =>
+    Array.from({length: n}, (_, i) => {
+      const r1 = random(`${seed}x${i}`), r2 = random(`${seed}y${i}`), r3 = random(`${seed}z${i}`);
+      const d = sz[0] + r3 * (sz[1] - sz[0]);
+      const y = ((r2 * 2200 + f * vel) % 2200) - 140;
+      const x = r1 * 1080 + Math.sin(f / (50 + r2 * 40) + i) * 18 * vel;
+      return <div key={seed + i} style={{position: 'absolute', left: x, top: y, width: d, height: d, borderRadius: '50%', background: '#FFFFFF', opacity: o * op, filter: blur ? `blur(${blur}px)` : undefined}} />;
+    });
+  return (
+    <>
+      {camada(46, 'pa', [2, 4], 0.7, 1.2, 0.35)}
+      {camada(26, 'pb', [5, 8], 1.6, 0, 0.55)}
+      {camada(7, 'pc', [16, 26], 3.4, 5, 0.3)}
+    </>
+  );
+};
+
+const SOMBRA_FRENTE = 'drop-shadow(0 12px 24px rgba(0,0,0,.35))';
+
+/**
+ * Objeto real v3: entra com mola, depois "vive" (rotação lenta em Y ~15°, flutuação,
+ * sombra de contato que pulsa com a altura). `dof` = desfoque de profundidade (bordas 6 px).
+ */
+export const Peca: React.FC<{f: number; id: string; h: number; cx: number; cy: number; at: number; out?: number; de?: De; rot?: number; dof?: number; float?: number; chao?: boolean; mola?: number; op?: number; giro?: number; sai?: De}> = ({f, id, h, cx, cy, at, out = 1e9, de = 'baixo', rot = 0, dof = 0, float = 1, chao = false, mola = 150, op = 1, giro = 15, sai = 'zoom'}) => {
+  if (f < at) return null;
+  const p = pop(f, at, {damping: 15, stiffness: mola});
+  const pl = clamp01(prog(f, at, at + 10));
+  const q = prog(f, out, out + 14, EASE.in);
+  if (q >= 1) return null;
+  const w = OAR[id] * h;
+  const [dx0, dy0] = DESL[de];
+  const [dx1, dy1] = DESL[sai];
+  const t = f - at;
+  const fy = Math.sin(t / 38 + cx * 0.01) * 10 * float;
+  const ry = Math.sin(t / 70 + cy * 0.01) * (giro / 2) * float;
+  const fr = Math.sin(t / 52) * 1.2 * float;
+  const x = cx + dx0 * (1 - p) + dx1 * q;
+  const y = cy + dy0 * (1 - p) + dy1 * q + fy;
+  const r = (rot + (de === 'esq' ? -20 : de === 'dir' ? 20 : -8)) * (1 - p) + rot * p + fr;
+  const sc = (de === 'zoom' ? 0.3 + 0.7 * p : 1) * (sai === 'zoom' ? 1 + q * 0.5 : 1);
+  const bl = dof + Math.abs(1 - p) * 14 + q * 18;
+  const sombraK = 1 - (fy / (10 * Math.max(float, 0.01))) * 0.12; // sobe -> sombra menor/mais clara
+  return (
+    <>
+      {chao ? (
+        <div style={{position: 'absolute', left: cx - w * 0.42, width: w * 0.84, top: cy + h / 2 - h * 0.04, height: h * 0.08, borderRadius: '50%', background: 'rgba(0,0,0,.5)',
+          filter: `blur(${18 + dof}px)`, opacity: pl * (1 - q) * op * (0.75 + 0.25 * sombraK), transform: `scaleX(${sombraK})`}} />
+      ) : null}
+      <div style={{position: 'absolute', left: x - w / 2, top: y - h / 2, width: w, height: h, opacity: op * pl * (1 - q),
+        transform: `perspective(1400px) rotateY(${ry}deg) rotate(${r}deg) scale(${sc})`, filter: bl > 0.4 ? `blur(${bl}px)` : undefined}}>
+        <Img src={staticFile(`obj/${id}.png`)} style={{position: 'absolute', inset: 0, width: '100%', height: '100%', filter: SOMBRA_FRENTE}} />
+      </div>
+    </>
+  );
+};
+
+/** Bola pendurada v3: escala (0,7 atrás com blur), balanço contido para a corda não sair da tela. */
+export const Bola: React.FC<{f: number; id: string; h: number; x: number; len: number; at: number; imp?: number[]; out?: number; tras?: boolean; topo?: number}> = ({f, id, h, x, len, at, imp = [], out = 1e9, tras = false, topo = -20}) => {
+  if (f < at) return null;
+  const q = prog(f, out, out + 12, EASE.in);
+  if (q >= 1) return null;
+  const k = tras ? 0.7 : 1;
+  const d = pop(f, at, {damping: 9, stiffness: 90});
+  const t = f - at;
+  let ang = 7 * Math.exp(-t / 45) * Math.sin(t / 9) + 1.6 * Math.sin(f / 40 + x);
+  for (const i of imp) if (f >= i) ang += 5 * Math.exp(-(f - i) / 26) * Math.sin((f - i) / 6);
+  const L = (len * d - q * len) * k;
+  const hh = h * k, w = OAR[id] * hh;
+  return (
+    <div style={{position: 'absolute', left: x, top: topo, width: 0, height: 0, transform: `rotate(${ang}deg)`, transformOrigin: '0 0', opacity: (1 - q) * (tras ? 0.7 : 1), filter: tras ? 'blur(3.5px)' : undefined}}>
+      <div style={{position: 'absolute', left: -1.5, top: 0, width: 3, height: Math.max(0, L) + 12, background: 'linear-gradient(90deg,#8C6420,#F3D27A,#8C6420)'}} />
+      <Img src={staticFile(`obj/${id}.png`)} style={{position: 'absolute', left: -w / 2, top: L, width: w, height: hh, filter: tras ? undefined : SOMBRA_FRENTE}} />
+    </div>
+  );
+};
+
+/** Palavra com blur direcional (horizontal) que zera em 0,25 s, ease (0.16,1,0.3,1). */
+export const PalavraDir: React.FC<{f: number; at: number; out?: number; txt: string; size: number; cor: string; top: number; id: string}> = ({f, at, out = 1e9, txt, size, cor, top, id}) => {
+  if (f < at) return null;
+  const p = prog(f, at, at + 15, EASE.expo);
+  const q = prog(f, out, out + 12, EASE.in);
+  if (q >= 1) return null;
+  const b = (1 - p) * 34 + q * 40;
+  return (
+    <div style={{position: 'absolute', left: 0, right: 0, top, display: 'flex', justifyContent: 'center', opacity: clamp01(p * 1.5) * (1 - q),
+      transform: `translateX(${(1 - p) * -110 + q * 160}px) scaleY(${1 + q * 0.6})`, filter: b > 0.3 ? `url(#${id})` : undefined}}>
+      <svg width="0" height="0" style={{position: 'absolute'}}>
+        <filter id={id} x="-50%" y="-20%" width="200%" height="140%"><feGaussianBlur stdDeviation={`${b} 0`} /></filter>
+      </svg>
+      <span style={{...TIPO, fontSize: size, color: cor, textShadow: '0 14px 34px rgba(0,0,0,.3)'}}>{txt}</span>
+    </div>
+  );
+};
+
+/** Pílula branca de unidade (texto azul-marinho #14246B), estica ao entrar. */
+export const Pilula: React.FC<{f: number; at: number; txt: string; top: number; w: number; size?: number; out?: number}> = ({f, at, txt, top, w, size = 46, out = 1e9}) => {
+  if (f < at - 2) return null;
+  const p = prog(f, at, at + 16, EASE.expo);
+  const q = prog(f, out, out + 10, EASE.in);
+  const ww = lerp(110, w, p);
+  return (
+    <div style={{position: 'absolute', left: 540 - ww / 2, top, width: ww, height: size * 1.95, borderRadius: size, background: '#FFFFFF', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center',
+      opacity: clamp01(p * 2) * (1 - q), boxShadow: '0 12px 24px rgba(0,0,0,.35)', filter: q > 0 ? `blur(${q * 12}px)` : undefined}}>
+      <span style={{...TIPO, fontSize: size, color: '#14246B', letterSpacing: '-0.015em', opacity: prog(f, at + 6, at + 16)}}>{txt}</span>
+    </div>
+  );
+};
+
+/** Confete dourado (burst de partículas) a partir de um ponto. */
+export const Burst: React.FC<{f: number; f0: number; cx: number; cy: number; n?: number; seed: string}> = ({f, f0, cx, cy, n = 44, seed}) => {
+  const t = f - f0;
+  if (t < 0 || t > 70) return null;
+  return (
+    <>
+      {Array.from({length: n}, (_, i) => {
+        const a = -Math.PI / 2 + (random(`${seed}a${i}`) - 0.5) * Math.PI * 1.5;
+        const v = 14 + random(`${seed}v${i}`) * 22;
+        const x = cx + Math.cos(a) * v * t * 0.9;
+        const y = cy + Math.sin(a) * v * t * 0.9 + 0.32 * t * t;
+        const sz = 8 + random(`${seed}s${i}`) * 14;
+        const cor = [C.gold, '#F6DA8A', C.yellow, '#FFFFFF'][i % 4];
+        return <div key={i} style={{position: 'absolute', left: x, top: y, width: sz, height: sz * 0.55, background: cor, borderRadius: 2, opacity: 1 - t / 70, transform: `rotate(${t * (8 + i)}deg) rotateX(${t * 12}deg)`}} />;
+      })}
+    </>
   );
 };

@@ -8,6 +8,13 @@ export const EASE = {
   inOut: Easing.bezier(0.76, 0, 0.24, 1), // transições / morph
   snap: Easing.bezier(0.16, 1, 0.3, 1),
   soft: Easing.bezier(0.45, 0, 0.2, 1),
+  // curvas do briefing v3
+  expo: Easing.bezier(0.16, 1, 0.3, 1), // HO: blur direcional
+  arcoIn: Easing.bezier(0.65, 0, 0.35, 1), // arco creme: entrada 0,6 s
+  arcoOut: Easing.bezier(0.7, 0, 0.84, 0), // arco creme: saída 0,4 s
+  backOut: Easing.bezier(0.34, 1.56, 0.64, 1), // tampa da caixa 0,7 s
+  conta: Easing.bezier(0.22, 1, 0.36, 1), // contador 0,9 s
+  troca: Easing.bezier(0.76, 0, 0.24, 1), // transições de cena 0,5 s
 };
 
 type E = (t: number) => number;

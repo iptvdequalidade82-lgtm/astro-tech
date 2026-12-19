@@ -36,4 +36,4 @@ export const T = {
 };
 
 /** Proporção (largura/altura) dos objetos reais recortados (public/obj). */
-export const OAR: Record<string, number> = {aberto2_0: 1.3058, aberto2_1: 1.2824, aberto2_2: 1.2547, bolas_0: 0.7784, bolas_1: 0.7912, bolas_2: 0.7852, calendario: 0.8802, estrela: 0.9796, fita: 0.7451, galho: 2.1091, gorro: 1.2528, laco: 0.7236, presente_amarelo: 1.0412, presente_azul: 0.9338, sacola: 0.6103};
+export const OAR: Record<string, number> = {caixa_base: 1.3058, caixa_papel: 1.3058, aberto2_0: 1.3058, aberto2_1: 1.2824, aberto2_2: 1.2547, bolas_0: 0.7784, bolas_1: 0.7912, bolas_2: 0.7852, calendario: 0.8802, estrela: 0.9796, fita: 0.7451, galho: 2.1091, gorro: 1.2528, laco: 0.7236, presente_amarelo: 1.0412, presente_azul: 0.9338, sacola: 0.6103};
