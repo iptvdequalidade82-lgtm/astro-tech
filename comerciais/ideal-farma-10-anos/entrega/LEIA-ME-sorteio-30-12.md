@@ -18,7 +18,21 @@ Linguagem das referências de motion (Zuno / Nomad):
 - **Viradas de cor no corte**: azul-marinho → branco (É muito fácil participar / R$ 50 / 1 cupom) → azul (superpremiação) → vermelho (PARTICIPE., palavra atrás da moto) → azul.
 - Removido tudo que era improvisado ou gerado: laço/fita, nota fiscal, cupom, calendário, plaquetas, confete, "10" 3D, fundo de farmácia e vídeos 3D da moto.
 
-v1 guardada em `versoes/sorteio-v1/`.
+## v3 (feedback "motion muito comum, poucos elementos")
+Um elemento de apoio por batida, sempre ligado à frase (só luz, linha e tipografia):
+- "Tá chegando a hora": anel de relógio com 60 marcas acendendo em varredura + flare anamórfico.
+- 30 → 10: onda de choque e reflexos na moto; a câmera **atravessa o "0" do 10** para a cena seguinte.
+- "O presente é você!": leque de raios girando; "É VOCÊ!" bate com soco de câmera e onda.
+- "Moto elétrica novinha": linhas de velocidade na saída/volta da moto, rastro da moto, câmera inclinada, faíscas elétricas.
+- "É muito fácil": transição em faixas azul/vermelho, grade de prancheta e cantoneiras de visor; R$ 0 → R$ 50 em contador.
+- "Superpremiação": transição em íris, raios e fogos de luz.
+- "Anote na agenda: 30/12": círculo de caneta desenhado em volta da data.
+- "Venha fazer suas compras": letreiro IDEAL FARMA em contorno correndo atrás da moto; selo circular girando em volta da logo.
+- "Participe": transição em fatias, fitas diagonais com texto correndo atrás da moto.
+- "Celebrar / com a gente / comemorar": feixes de palco e fogos de luz; selo "10 anos de história" em volta do 10.
+- Textos com 4 entradas diferentes (letra a letra, impacto com tremor, barra que varre, RGB) e eco em contorno.
+
+v1 guardada em `versoes/sorteio-v1/`, v2 em `versoes/sorteio-v2/`.
 
 ## Conferir com o cliente
 - Rodapé final: "30/12 · A cada R$ 50,00 em compras, 1 cupom para concorrer" (texto do roteiro). Se houver texto legal obrigatório (nº de autorização, "imagem meramente ilustrativa"), enviar para incluir.

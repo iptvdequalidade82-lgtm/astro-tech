@@ -2,6 +2,7 @@ import React from 'react';
 import {AbsoluteFill, Img, random, staticFile} from 'remotion';
 import {TYPE} from '../config';
 import {EASE, clamp01, lerp, prog} from '../lib/motion';
+import {Estrela} from './extras';
 
 /* ======================================================================
  * Kit visual da peça 2 (v2). Regra: nenhum objeto improvisado em CSS.
@@ -101,32 +102,70 @@ export const ajusta = (txt: string, larg: number, max: number, k = 0.5) => Math.
 /**
  * Palavra grande: entra com separação RGB + motion blur + leve escala; sai em chicote lateral.
  */
+export type Modo = 'rgb' | 'letras' | 'slam' | 'mascara';
 export const Palavra: React.FC<{
   f: number; a: number; out?: number; txt: string; y: number; fs?: number; max?: number; cor: string; rgb: 'screen' | 'multiply';
-  dir?: 1 | -1; acento?: string; acentoCor?: string; label?: boolean; ls?: number;
-}> = ({f, a, out, txt, y, fs, max = 220, cor, rgb, dir = 1, acento, acentoCor = '#FF2E33', label, ls}) => {
-  const p = prog(f, a, a + 13, EASE.snap);
+  dir?: 1 | -1; acento?: string; acentoCor?: string; label?: boolean; ls?: number; modo?: Modo; eco?: number; barra?: string;
+}> = ({f, a, out, txt, y, fs, max = 220, cor, rgb, dir = 1, acento, acentoCor = '#FF2E33', label, ls, modo = 'rgb', eco = 0, barra = '#DE1011'}) => {
+  const dur = modo === 'slam' ? 10 : modo === 'letras' ? 13 + txt.length * 1.6 : modo === 'mascara' ? 20 : 13;
+  const p = prog(f, a, a + dur, modo === 'slam' ? EASE.out : EASE.snap);
   const o = out === undefined ? 0 : prog(f, out, out + 9, EASE.in);
   if (p <= 0 || o >= 1) return null;
   const size = fs ?? ajusta(txt, 980, max, label ? 0.82 : 0.5);
   const base = label ? TYPE.label : TYPE.display;
-  const sep = (1 - p) * 22 + o * 30;
-  const x = (1 - p) * 70 * dir - o * 160 * dir;
-  const bx = (1 - p) * 26 + o * 40;
-  const esc = lerp(1.14, 1, p);
+  const pe = modo === 'rgb' ? p : modo === 'slam' ? clamp01(p * 1.2) : 1;
+  let sep = (1 - pe) * 22 + o * 30;
+  let x = (1 - pe) * 70 * dir - o * 160 * dir;
+  let yy = 0;
+  let bx = (1 - pe) * 26 + o * 40;
+  let esc = modo === 'rgb' ? lerp(1.14, 1, p) : 1;
+  if (modo === 'slam') {
+    esc = lerp(2.5, 1, p);
+    sep = (1 - p) * 40 + o * 30;
+    x = -o * 160 * dir;
+    bx = (1 - p) * 10 + o * 40;
+    const t = f - (a + dur);
+    if (t > 0 && t < 24) {
+      const k = Math.exp(-t / 6);
+      x += Math.sin(t * 1.9) * 12 * k;
+      yy += Math.cos(t * 2.3) * 7 * k;
+    }
+  }
+  if (modo === 'letras' || modo === 'mascara') {
+    sep = o * 30;
+    x = -o * 160 * dir;
+    bx = o * 40;
+  }
   const spacing = label ? lerp(size * 0.55, size * 0.24, p) : (ls ?? -size * 0.012);
+  const pinta = (trecho: string, ini: number, c?: string) => {
+    if (modo !== 'letras') return trecho;
+    return trecho.split('').map((ch, k) => {
+      const i = ini + k;
+      const pc = prog(f, a + i * 1.6, a + i * 1.6 + 14, EASE.snap);
+      return (
+        <span key={i} style={{display: 'inline-block', transform: `translateY(${(1 - pc) * size * 0.95}px) rotate(${(1 - pc) * 8 * dir}deg)`, opacity: Math.min(1, pc * 2), filter: pc < 0.98 ? `blur(${(1 - pc) * 10}px)` : undefined, whiteSpace: 'pre', color: c}}>
+          {ch}
+        </span>
+      );
+    });
+  };
   const conteudo = (c?: string) => {
-    if (!acento || c) return txt;
+    if (!acento || c) return pinta(txt, 0, c);
     const i = txt.lastIndexOf(acento);
-    if (i < 0) return txt;
+    if (i < 0) return pinta(txt, 0);
     return (
       <>
-        {txt.slice(0, i)}
-        <span style={{color: acentoCor}}>{acento}</span>
-        {txt.slice(i + acento.length)}
+        {pinta(txt.slice(0, i), 0)}
+        <span style={{color: acentoCor}}>{pinta(acento, i)}</span>
+        {pinta(txt.slice(i + acento.length), i + acento.length)}
       </>
     );
   };
+  // máscara: barra de cor varre e a palavra sobe por trás dela
+  const barraA = modo === 'mascara' ? prog(f, a, a + 9, EASE.inOut) : 0;
+  const barraB = modo === 'mascara' ? prog(f, a + 9, a + 20, EASE.inOut) : 0;
+  const sobe = modo === 'mascara' ? prog(f, a + 7, a + 20, EASE.snap) : 1;
+  const larg = Math.min(1040, txt.length * size * (label ? 0.9 : 0.5) + 40);
   const camada = (c: string | undefined, dx: number, op: number, blend?: string) => (
     <div
       style={{
@@ -149,21 +188,58 @@ export const Palavra: React.FC<{
       {conteudo(c)}
     </div>
   );
+  const opBase = modo === 'rgb' || modo === 'slam' ? Math.min(1, p * (modo === 'slam' ? 3 : 1.6)) : 1;
+  const ecoP = prog(f, a + 4, a + 30, EASE.out);
   return (
-    <div style={{position: 'absolute', left: 0, top: y, width: 1080, height: size * 1.1, transform: `translateX(${x}px) scale(${esc})`, transformOrigin: '50% 50%', opacity: Math.min(1, p * 1.6) * (1 - o)}}>
-      <Blur bx={bx} style={{position: 'absolute', inset: 0}}>
-        {sep > 0.6 && camada('#FF2B35', sep, 0.85 * (1 - p + o), rgb)}
-        {sep > 0.6 && camada('#00C2FF', -sep, 0.85 * (1 - p + o), rgb)}
-        {camada(undefined, 0, 1)}
-      </Blur>
-    </div>
+    <>
+      {eco > 0 &&
+        new Array(eco).fill(0).map((_, j) => {
+          const k = j + 1;
+          const s = y < 960 ? -1 : 1; // eco cresce para fora do herói
+          return (
+            <div
+              key={`e${j}`}
+              style={{
+                position: 'absolute',
+                left: 0,
+                width: 1080,
+                top: y + s * k * size * 0.9 * lerp(0.2, 1, ecoP) + yy,
+                textAlign: 'center',
+                ...base,
+                fontSize: size,
+                lineHeight: `${size * 1.1}px`,
+                letterSpacing: spacing,
+                whiteSpace: 'nowrap',
+                color: 'transparent',
+                WebkitTextStroke: `2px ${cor}`,
+                opacity: (0.5 / k) * ecoP * (1 - o),
+                transform: `translateX(${x + s * k * 26 * (1 - ecoP)}px) scale(${esc})`,
+              }}
+            >
+              {txt}
+            </div>
+          );
+        })}
+      <div style={{position: 'absolute', left: 0, top: y + yy, width: 1080, height: size * 1.1, transform: `translateX(${x}px) scale(${esc})`, transformOrigin: '50% 50%', opacity: opBase * (1 - o), overflow: modo === 'letras' || modo === 'mascara' ? 'hidden' : undefined}}>
+        <div style={{position: 'absolute', inset: 0, transform: `translateY(${(1 - sobe) * size * 1.1}px)`}}>
+          <Blur bx={bx} style={{position: 'absolute', inset: 0}}>
+            {sep > 0.6 && camada('#FF2B35', sep, 0.85 * (1 - pe + o), rgb)}
+            {sep > 0.6 && camada('#00C2FF', -sep, 0.85 * (1 - pe + o), rgb)}
+            {camada(undefined, 0, 1)}
+          </Blur>
+        </div>
+        {modo === 'mascara' && barraB < 1 && (
+          <div style={{position: 'absolute', top: size * 0.12, height: size * 0.86, left: 540 - larg / 2 + larg * barraB, width: larg * (barraA - barraB), background: barra}} />
+        )}
+      </div>
+    </>
   );
 };
 
 /**
  * Número gigante atrás do herói. Cada caractere pode "rolar" (odômetro) ou sair encolhendo.
  */
-export type Car = {c: string[]; rolls?: number[]; sai?: number; acento?: boolean};
+export type Car = {c: string[]; rolls?: number[]; sai?: number; acento?: boolean; corre?: [number, number]};
 export const Gigante: React.FC<{f: number; a: number; out?: number; chars: Car[]; y: number; fs: number; tema: Tema; solido?: boolean}> = ({f, a, out, chars, y, fs, tema, solido}) => {
   const ent = prog(f, a, a + 18, EASE.snap);
   const o = out === undefined ? 0 : prog(f, out, out + 10, EASE.in);
@@ -192,8 +268,20 @@ export const Gigante: React.FC<{f: number; a: number; out?: number; chars: Car[]
             rolar = pr;
           }
         });
+        let velC = 0;
+        if (ch.corre) {
+          const pos = (ff: number) => prog(ff, ch.corre![0], ch.corre![1], EASE.inOut) * (ch.c.length - 1);
+          const pz = pos(f);
+          idx = Math.floor(pz);
+          rolar = pz - idx;
+          if (idx >= ch.c.length - 1) {
+            idx = ch.c.length - 1;
+            rolar = 0;
+          }
+          velC = Math.min(34, Math.abs(pos(f + 1) - pz) * fs * 0.25);
+        }
         const sai = ch.sai === undefined ? 0 : prog(f, ch.sai, ch.sai + 14, EASE.inOut);
-        const vel = Math.sin(rolar * Math.PI) * 16 + (1 - pe) * 18 + sai * 20;
+        const vel = (ch.corre ? velC : Math.sin(rolar * Math.PI) * 16) + (1 - pe) * 18 + sai * 20;
         return (
           <div key={i} style={{height: fs * 0.98, overflow: 'hidden', maxWidth: `${(1 - sai) * 0.75}em`, fontSize: fs, opacity: 1 - sai}}>
             <Blur by={vel} bx={sai * 24}>
@@ -225,10 +313,20 @@ export const VISTAS: Record<Vista, {src: string; w: number; h: number}> = {
 /** Altura de exibição padrão de cada vista (as de lado são limitadas pela largura). */
 export const ALT: Record<Vista, number> = {frente: 1010, tq: 975, tras: 820, pd: 820, pe: 800};
 
+/** Pontos de reflexo (farol, retrovisores) em fração da imagem de cada vista. */
+const BRILHOS: Record<Vista, [number, number][]> = {
+  frente: [[0.5, 0.53], [0.33, 0.115], [0.68, 0.1], [0.08, 0.01]],
+  tq: [[0.82, 0.54], [0.72, 0.27], [0.1, 0.02], [0.44, 0.4]],
+  tras: [[0.3, 0.32], [0.62, 0.1], [0.8, 0.5]],
+  pd: [[0.86, 0.36], [0.7, 0.05], [0.3, 0.42]],
+  pe: [[0.14, 0.36], [0.3, 0.05], [0.7, 0.42]],
+};
+
 /** Moto com sombra de contato, reflexo no piso e faixa de luz que percorre a carroceria. */
 export const Moto: React.FC<{
   vista: Vista; cx: number; h: number; tema: Tema; bx?: number; esc?: number; escX?: number; rot?: number; brilho?: number; luzFaixa?: number; dof?: number; op?: number;
-}> = ({vista, cx, h, tema, bx = 0, esc = 1, escX = 1, rot = 0, brilho = 1, luzFaixa, dof = 0, op = 1}) => {
+  rastro?: number; f?: number; estrelas?: number[];
+}> = ({vista, cx, h, tema, bx = 0, esc = 1, escX = 1, rot = 0, brilho = 1, luzFaixa, dof = 0, op = 1, rastro = 0, f = 0, estrelas = []}) => {
   const v = VISTAS[vista];
   const w = (h * v.w) / v.h;
   const t = TEMAS[tema];
@@ -244,10 +342,16 @@ export const Moto: React.FC<{
         </Blur>
       </div>
       <Blur bx={bx + dof} by={dof} style={{position: 'absolute', left: cx - w / 2, top: CONTATO - h, width: w, height: h, transform: `rotate(${rot}deg) scaleX(${escX})`, transformOrigin: '50% 98%'}}>
-        <Img src={staticFile(v.src)} style={{width: w, height: h, filter: `brightness(${brilho}) drop-shadow(0 0 26px ${tema === 'branco' ? 'rgba(0,40,100,0.10)' : 'rgba(0,128,192,0.28)'})`}} />
+        {Math.abs(rastro) > 4 &&
+          [3, 2, 1].map((k) => <Img key={k} src={staticFile(v.src)} style={{position: 'absolute', left: 0, top: 0, width: w, height: h, transform: `translateX(${-rastro * k * 0.5}px)`, opacity: 0.22 / k, filter: `brightness(${brilho * 1.3})`}} />)}
+        <Img src={staticFile(v.src)} style={{position: 'relative', width: w, height: h, filter: `brightness(${brilho}) drop-shadow(0 0 26px ${tema === 'branco' ? 'rgba(0,40,100,0.10)' : 'rgba(0,128,192,0.28)'})`}} />
         {luzFaixa !== undefined && luzFaixa > -0.3 && luzFaixa < 1.3 && (
           <div style={{position: 'absolute', inset: 0, ...mask, background: `linear-gradient(105deg, rgba(255,255,255,0) ${luzFaixa * 100 - 14}%, rgba(255,255,255,0.55) ${luzFaixa * 100}%, rgba(255,255,255,0) ${luzFaixa * 100 + 14}%)`, mixBlendMode: 'screen'}} />
         )}
+        {estrelas.map((a, k) => {
+          const pt = BRILHOS[vista][k % BRILHOS[vista].length];
+          return <Estrela key={k} f={f} a={a} x={pt[0] * w} y={pt[1] * h} s={h * 0.2} />;
+        })}
         {/* luz de recorte (rim) vinda da direita */}
         <div style={{position: 'absolute', inset: 0, ...mask, background: `linear-gradient(270deg, ${tema === 'branco' ? 'rgba(255,255,255,0.25)' : 'rgba(120,190,255,0.28)'} 0%, rgba(0,0,0,0) 26%)`, mixBlendMode: 'screen'}} />
       </Blur>
