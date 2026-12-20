@@ -2,7 +2,7 @@ import React from 'react';
 import {Composition, registerRoot} from 'remotion';
 import {DURATION, FPS, HEIGHT, WIDTH} from './config';
 import './fonts.css';
-import {Main} from './Main';
+import {Main} from './v2/Main';
 
 const Root: React.FC = () =>
   React.createElement(Composition, {id: 'BalsamoVital', component: Main as unknown as React.FC<Record<string, unknown>>, durationInFrames: DURATION, fps: FPS, width: WIDTH, height: HEIGHT});

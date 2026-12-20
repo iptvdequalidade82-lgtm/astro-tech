@@ -2,6 +2,36 @@
 
 Reel 1080×1920, 60 fps, H.264 + AAC, ~57 s. Remotion (`src/`), composição `BalsamoVital`.
 
+
+## v2 (atual) — identidade mista remédio + farmácia, motion nas referências
+Código em `src/v2/`. A v1 está guardada em `versoes/v1/` (código, config e mp4).
+
+**O que mudou em relação à v1 (diagnóstico: "não está seguindo as referências")**
+- O frasco é o herói desde o primeiro frame, sempre no centro, com sombra de contato, reflexo no piso,
+  luz de recorte (fria na dor, dourada na revelação, branca no creme, laranja na marca) e balanço contínuo.
+- Uma ou duas palavras gigantes por batida, em cima e embaixo do frasco. Algumas ficam ATRÁS do frasco
+  (INFLAMAÇÃO, VITAL vazado, FÍGADO, PRÓSTATA) para dar profundidade.
+- Texto entra com separação RGB + motion blur, queda com peso ("PESADO?") ou "slam" ("PODEROSA", "NOVO").
+- Câmera nunca parada: deriva e push lento; revelação abrindo do close no rótulo; chicote lateral com
+  motion blur entre os benefícios; mergulho no rótulo -> flash -> ingredientes.
+- Identidade mista: remédio = verde-floresta, dourado, creme do rótulo e serifa Fraunces;
+  farmácia = pílula laranja Rodocentro (#F47A10) em todos os "kickers", azul Rodocentro na assinatura.
+- Elementos de apoio mudam a cada batida e ligam-se à palavra: anéis de dor, brasa pulsando, toxinas que
+  implodem na tampa, anel com escala de progresso (fígado), onda caótica que vira senoide (intestino),
+  onda de choque (inflamatórios), arcos que fecham (próstata), ingredientes reais orbitando o frasco e
+  entrando nele em espiral, "+" que vira "−", pincelada laranja em "de verdade!".
+- Ingredientes agora são recortes reais (sem discos): graviola, hibisco (foto nova, Unsplash 9dtshcOhutM),
+  chicória e 14 cranberries recortadas uma a uma (Unsplash wIVK756L0VU).
+- Salsaparrilha continua sem foto confiável: aparece só o nome.
+- Cartela final: disco da logo Rodocentro limpo (o texto curvo "General Carneiro - Paraná" foi retirado
+  do disco e entra como pílula), frasco, cidade e WhatsApp.
+- Narração, roteiro e tempos idênticos à v1 (Isabela, atempo 1,06). Sem trilha e sem efeitos sonoros.
+
+Os avisos da seção "Atenção antes de publicar" abaixo continuam valendo.
+
+---
+### Histórico — conceito da v1
+
 ## Conceito: "Do peso à leveza"
 | Trecho | Tempo (vídeo) | O que acontece |
 |---|---|---|
