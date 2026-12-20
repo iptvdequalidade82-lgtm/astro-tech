@@ -38,3 +38,11 @@ v1 guardada em `versoes/sorteio-v1/`, v2 em `versoes/sorteio-v2/`.
 - Rodapé final: "30/12 · A cada R$ 50,00 em compras, 1 cupom para concorrer" (texto do roteiro). Se houver texto legal obrigatório (nº de autorização, "imagem meramente ilustrativa"), enviar para incluir.
 - Se houver foto real da loja/fachada, dá para incluir no trecho "Venha fazer suas compras".
 - Efeitos sonoros: não incluídos (somente narração), como combinado.
+
+## v4 — revisão com equipe de 10 agentes (20/12)
+- **Logo**: novo cartão branco oficial (`public/brand/logo-ideal-farma-cartao.png`, recorte da logo enviada), entrada por revelação e saída com desfoque. Aparece em 3 momentos: na abertura (3,1–4,7 s), no "Ideal Farma" (com varredura de luz) e na cartela final.
+- **Cartela final**: logo + 30/12 grande + regra "A cada R$ 50,00 em compras, você ganha 1 cupom para concorrer." centralizada; a moto sai de cena por trás da marca.
+- **Tipografia**: grade de área segura (nada cortado pela interface do Reels), entrada "stretch-slam" (letra estica e assenta), kickers maiores, travas de "R$ 50 → 1 cupom".
+- **Cena**: câmera 2.5D com planos de profundidade, sombras de contato por roda, luz de recorte, viradas de cor sempre por faixas; fogos só em "celebrar", raios só em "é você".
+- **Reprovado pelo CEO da equipe** (não entrou): máscara de texto como transição, match-cut FLIP, mergulho no farol, motion blur de câmera, light wrap.
+- Roteiro, narração (Diego) e duração (35 s) sem mudança. Conferido: −14,4 LUFS, pico −1,5 dBFS, sem frame preto.

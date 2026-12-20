@@ -74,7 +74,7 @@ export const Selo: React.FC<{f: number; a: number; out: number; cx: number; cy: 
         </defs>
         <circle r={r + fs * 0.95} fill="none" stroke={cor} strokeOpacity={0.4} strokeWidth={2} />
         <circle r={r - fs * 0.6} fill="none" stroke={cor} strokeOpacity={0.4} strokeWidth={2} />
-        <text style={{...TYPE.label, fontSize: fs, letterSpacing: fs * 0.22}} fill={cor}>
+        <text style={{...TYPE.label, fontSize: fs, letterSpacing: fs * 0.16}} fill={cor}>
           <textPath href={`#${id}`} textLength={2 * Math.PI * r - fs * 0.4} lengthAdjust="spacing">
             {txt}
           </textPath>
@@ -143,42 +143,24 @@ export const Velocidade: React.FC<{f: number; a: number; out: number; dir?: 1 | 
   );
 };
 
-/** Faíscas elétricas: arcos em zigue-zague que mudam a cada 3 quadros. "elétrica". */
-export const Faiscas: React.FC<{f: number; a: number; out: number; zonas: {x: number; y: number; w: number; h: number}[]; cor?: string}> = ({f, a, out, zonas, cor = '#7FD4FF'}) => {
-  const {p, o, on} = vida(f, a, out, 4, 8);
-  if (!on) return null;
-  const q = Math.floor(f / 3);
+/** Brilho que corre pela linha do horizonte (luz rasante no piso). "Moto elétrica". */
+export const BrilhoHorizonte: React.FC<{f: number; a: number; y: number; dur?: number; larg?: number}> = ({f, a, y, dur = 24, larg = 420}) => {
+  const t = prog(f, a, a + dur, EASE.inOut);
+  if (t <= 0 || t >= 1) return null;
+  const x = lerp(-200, 1280, t);
   return (
-    <AbsoluteFill style={{pointerEvents: 'none', opacity: (1 - o) * p}}>
-      <svg width={1080} height={1920} style={{position: 'absolute', inset: 0}}>
-        {zonas.map((z, zi) =>
-          [0, 1].map((k) => {
-            const r = (s: string) => random(`fa${zi}${k}${q}${s}`);
-            if (r('on') < 0.25) return null;
-            const ax = z.x + r('ax') * z.w;
-            const ay = z.y + r('ay') * z.h;
-            const ang = r('g') * Math.PI * 2;
-            const L = 90 + r('L') * 170;
-            const pts: string[] = [];
-            const N = 7;
-            for (let i = 0; i <= N; i++) {
-              const t = i / N;
-              const j = i === 0 || i === N ? 0 : (random(`fj${zi}${k}${q}${i}`) - 0.5) * 46;
-              const x = ax + Math.cos(ang) * L * t - Math.sin(ang) * j;
-              const y = ay + Math.sin(ang) * L * t + Math.cos(ang) * j;
-              pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
-            }
-            const d = pts.join(' ');
-            return (
-              <g key={`${zi}-${k}`}>
-                <polyline points={d} fill="none" stroke={cor} strokeWidth={9} strokeOpacity={0.35} strokeLinejoin="round" style={{filter: 'blur(6px)'}} />
-                <polyline points={d} fill="none" stroke="#FFFFFF" strokeWidth={2.6} strokeLinejoin="round" />
-              </g>
-            );
-          }),
-        )}
-      </svg>
-    </AbsoluteFill>
+    <div
+      style={{
+        position: 'absolute',
+        left: x - larg / 2,
+        top: y - 1,
+        width: larg,
+        height: 2,
+        pointerEvents: 'none',
+        mixBlendMode: 'screen',
+        background: 'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.8) 50%, rgba(255,255,255,0) 100%)',
+      }}
+    />
   );
 };
 
@@ -186,16 +168,20 @@ export const Faiscas: React.FC<{f: number; a: number; out: number; zonas: {x: nu
 export const Grade: React.FC<{f: number; a: number; out: number; cor: string; caixa: {x: number; y: number; w: number; h: number}; cantosAte?: number}> = ({f, a, out, cor, caixa, cantosAte = 1e9}) => {
   const {p, o, on} = vida(f, a, out, 24, 12);
   if (!on) return null;
+  // grade discreta, só dentro da faixa do visor (x 250–830), opacidade ≤ 0,06
+  const {x: gx, y: gy, w: gw, h: gh} = caixa;
   const linhas = [] as React.ReactNode[];
-  for (let i = 0; i <= 10; i++) {
-    const x = i * 108;
-    const e = clamp01(p * 1.6 - Math.abs(i - 5) * 0.08);
-    linhas.push(<div key={`v${i}`} style={{position: 'absolute', left: x, top: 960 - 960 * e, width: 1, height: 1920 * e, background: cor, opacity: i % 5 === 0 ? 0.22 : 0.1}} />);
+  const nV = 5;
+  const nH = 10;
+  for (let i = 0; i <= nV; i++) {
+    const x = gx + (gw / nV) * i;
+    const e = clamp01(p * 1.6 - Math.abs(i - nV / 2) * 0.1);
+    linhas.push(<div key={`v${i}`} style={{position: 'absolute', left: x, top: gy + (gh / 2) * (1 - e), width: 1, height: gh * e, background: cor, opacity: i === 0 || i === nV ? 0.06 : 0.04}} />);
   }
-  for (let j = 0; j <= 18; j++) {
-    const y = j * 108;
-    const e = clamp01(p * 1.6 - Math.abs(j - 9) * 0.05);
-    linhas.push(<div key={`h${j}`} style={{position: 'absolute', top: y, left: 540 - 540 * e, height: 1, width: 1080 * e, background: cor, opacity: j % 5 === 0 ? 0.22 : 0.1}} />);
+  for (let j = 0; j <= nH; j++) {
+    const y = gy + (gh / nH) * j;
+    const e = clamp01(p * 1.6 - Math.abs(j - nH / 2) * 0.05);
+    linhas.push(<div key={`h${j}`} style={{position: 'absolute', top: y, left: gx + (gw / 2) * (1 - e), height: 1, width: gw * e, background: cor, opacity: j === 0 || j === nH ? 0.06 : 0.04}} />);
   }
   // cantoneiras
   const snap = prog(f, a + 8, a + 22, EASE.snap);
@@ -233,32 +219,35 @@ export const Onda: React.FC<{f: number; a: number; cx: number; cy: number; cor: 
   );
 };
 
-/** Fogos de luz: estouro radial de rastros com gravidade (luz, não confete). */
+/** Fogos de luz: estouro radial de rastros (luz, não confete).
+ *  Abre rápido, chega ao pico em PICO quadros e some em SOME quadros (EASE.in), sem rastro caindo. */
+const FOGO_PICO = 12;
+const FOGO_SOME = 24;
 export const Fogos: React.FC<{f: number; a: number; cx: number; cy: number; cores: string[]; n?: number; raio?: number; seed: string}> = ({f, a, cx, cy, cores, n = 44, raio = 420, seed}) => {
-  const t = (f - a) / 60;
-  if (t <= 0 || t > 1.6) return null;
-  const flashC = clamp01(1 - t * 6);
+  const df = f - a;
+  if (df <= 0 || df >= FOGO_PICO + FOGO_SOME) return null;
+  const t = df / 60;
+  const fade = 1 - prog(f, a + FOGO_PICO, a + FOGO_PICO + FOGO_SOME, EASE.in);
+  const flashC = clamp01(1 - df / 10);
+  const abre = (tt: number) => 1 - Math.exp(-Math.max(0, tt) * 7);
   return (
-    <AbsoluteFill style={{pointerEvents: 'none', mixBlendMode: 'screen'}}>
+    <AbsoluteFill style={{pointerEvents: 'none', mixBlendMode: 'screen', opacity: fade}}>
       {flashC > 0 && <div style={{position: 'absolute', left: cx - 120, top: cy - 120, width: 240, height: 240, borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,255,255,0.95), rgba(255,255,255,0) 70%)', opacity: flashC}} />}
       <svg width={1080} height={1920} style={{position: 'absolute', inset: 0}}>
         {new Array(n).fill(0).map((_, i) => {
           const r = (k: string) => random(`fg${seed}${i}${k}`);
           const ang = (i / n) * Math.PI * 2 + (r('a') - 0.5) * 0.18;
           const v = raio * (0.65 + r('v') * 0.45);
-          const e = 1 - Math.exp(-t * 4.2);
-          const g = 260 * t * t;
+          const e = abre(t);
           const x = cx + Math.cos(ang) * v * e;
-          const y = cy + Math.sin(ang) * v * e + g;
-          const tr = 0.09;
-          const e2 = 1 - Math.exp(-Math.max(0, t - tr) * 4.2);
-          const g2 = 260 * Math.max(0, t - tr) ** 2;
+          const y = cy + Math.sin(ang) * v * e;
+          // cauda encolhe até virar ponto quando a partícula para
+          const e2 = abre(t - 0.07);
           const x2 = cx + Math.cos(ang) * v * e2;
-          const y2 = cy + Math.sin(ang) * v * e2 + g2;
-          const op = clamp01(1.5 - t * 1.1) * (r('tw') > 0.85 ? 0.5 + 0.5 * Math.sin(f * 1.3 + i) : 1);
+          const y2 = cy + Math.sin(ang) * v * e2;
           const cor = cores[i % cores.length];
           return (
-            <g key={i} opacity={op}>
+            <g key={i}>
               <line x1={x2} y1={y2} x2={x} y2={y} stroke={cor} strokeWidth={7} strokeOpacity={0.35} strokeLinecap="round" style={{filter: 'blur(4px)'}} />
               <line x1={x2} y1={y2} x2={x} y2={y} stroke={cor} strokeWidth={3} strokeLinecap="round" />
               <circle cx={x} cy={y} r={3.2} fill="#FFFFFF" />
@@ -293,7 +282,7 @@ export const Marcador: React.FC<{f: number; a: number; out: number; cx: number; 
 };
 
 /** Fitas diagonais com texto correndo (atrás do herói). "Participe". */
-export const Fitas: React.FC<{f: number; a: number; out: number; itens: {y: number; ang: number; txt: string; fundo: string; cor: string; vel: number}[]}> = ({f, a, out, itens}) => {
+export const Fitas: React.FC<{f: number; a: number; out: number; itens: {y: number; ang: number; txt: string; fundo: string; cor: string; vel: number; alt?: number}[]}> = ({f, a, out, itens}) => {
   const {p, o, on} = vida(f, a, out, 12, 10);
   if (!on) return null;
   return (
@@ -302,6 +291,7 @@ export const Fitas: React.FC<{f: number; a: number; out: number; itens: {y: numb
         const e = prog(f, a + i * 3, a + 14 + i * 3, EASE.snap);
         const desl = ((f - a) * it.vel) % 2000;
         const rep = new Array(8).fill(it.txt).join('');
+        const alt = it.alt ?? 124;
         return (
           <div
             key={i}
@@ -309,8 +299,8 @@ export const Fitas: React.FC<{f: number; a: number; out: number; itens: {y: numb
               position: 'absolute',
               left: -400,
               width: 1880,
-              top: it.y - 62,
-              height: 124,
+              top: it.y - alt / 2,
+              height: alt,
               background: it.fundo,
               transform: `rotate(${it.ang}deg) scaleX(${e})`,
               transformOrigin: i % 2 ? '100% 50%' : '0% 50%',
@@ -319,9 +309,11 @@ export const Fitas: React.FC<{f: number; a: number; out: number; itens: {y: numb
               opacity: 1 - o,
             }}
           >
-            <div style={{position: 'absolute', top: 0, left: (it.vel > 0 ? -2000 : 0) + desl, whiteSpace: 'nowrap', ...TYPE.display, fontSize: 92, lineHeight: '124px', color: it.cor, letterSpacing: 2}}>
-              {rep}
-            </div>
+            {it.txt !== '' && (
+              <div style={{position: 'absolute', top: 0, left: (it.vel > 0 ? -2000 : 0) + desl, whiteSpace: 'nowrap', ...TYPE.display, fontSize: 92, lineHeight: `${alt}px`, color: it.cor, letterSpacing: 2}}>
+                {rep}
+              </div>
+            )}
           </div>
         );
       })}
@@ -329,13 +321,13 @@ export const Fitas: React.FC<{f: number; a: number; out: number; itens: {y: numb
   );
 };
 
-/** Letreiro: palavra gigante só em contorno, correndo atrás do herói. */
-export const Letreiro: React.FC<{f: number; a: number; out: number; txt: string; y: number; fs: number; cor: string; vel: number}> = ({f, a, out, txt, y, fs, cor, vel}) => {
+/** Letreiro: palavra gigante em contorno (com preenchimento opcional), correndo atrás do herói. */
+export const Letreiro: React.FC<{f: number; a: number; out: number; txt: string; y: number; fs: number; cor: string; vel: number; preench?: string; traco?: number}> = ({f, a, out, txt, y, fs, cor, vel, preench = 'transparent', traco = 3}) => {
   const {p, o, on} = vida(f, a, out, 16, 12);
   if (!on) return null;
   const x = -((f - a) * vel) % 3000;
   return (
-    <div style={{position: 'absolute', left: x - 200, top: y, whiteSpace: 'nowrap', ...TYPE.display, fontSize: fs, lineHeight: `${fs}px`, color: 'transparent', WebkitTextStroke: `3px ${cor}`, opacity: p * (1 - o), letterSpacing: 4}}>
+    <div style={{position: 'absolute', left: x - 200, top: y, whiteSpace: 'nowrap', ...TYPE.display, fontSize: fs, lineHeight: `${fs}px`, color: preench, WebkitTextStroke: `${traco}px ${cor}`, opacity: p * (1 - o), letterSpacing: 4}}>
       {`${txt} · ${txt} · ${txt} · ${txt}`}
     </div>
   );

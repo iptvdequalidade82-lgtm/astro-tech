@@ -20,13 +20,13 @@ export const P = {
 
 export type Tema = 'navy' | 'branco' | 'vermelho';
 export const TEMAS: Record<Tema, {topo: string; parede: string; piso: string; pisoLonge: string; luz: string; sombra: string; refl: number; texto: string; kicker: string; gig: [string, string, string]; rgb: 'screen' | 'multiply'}> = {
-  navy: {topo: '#000A24', parede: '#00256B', piso: '#000E2C', pisoLonge: '#001C52', luz: 'rgba(80,160,235,0.55)', sombra: 'rgba(0,3,14,0.85)', refl: 0.2, texto: '#FFFFFF', kicker: '#8CC4EC', gig: ['#3D8BE0', '#1050A8', '#06307A'], rgb: 'screen'},
+  navy: {topo: '#000A24', parede: '#00256B', piso: '#000E2C', pisoLonge: '#001C52', luz: 'rgba(80,160,235,0.55)', sombra: 'rgba(0,3,14,0.85)', refl: 0.2, texto: '#FFFFFF', kicker: '#A9D4F2', gig: ['#8FCBFF', '#3A8FEA', '#1659C2'], rgb: 'screen'},
   branco: {topo: '#C9D8E8', parede: '#F6F9FC', piso: '#D5E0EC', pisoLonge: '#EDF2F8', luz: 'rgba(255,255,255,0.95)', sombra: 'rgba(0,22,70,0.42)', refl: 0.13, texto: '#002060', kicker: '#0060A0', gig: ['#2A62B8', '#0B3584', '#001C52'], rgb: 'multiply'},
   vermelho: {topo: '#6E030B', parede: '#D50E14', piso: '#7A040C', pisoLonge: '#B00A12', luz: 'rgba(255,120,110,0.5)', sombra: 'rgba(50,0,4,0.75)', refl: 0.16, texto: '#FFFFFF', kicker: '#FFD0CC', gig: ['#FF5A5A', '#C40A12', '#8A040C'], rgb: 'screen'},
 };
 
-export const CONTATO = 1365; // linha onde as rodas tocam o piso
-export const HORIZONTE = 1160;
+export const CONTATO = 1275; // linha onde as rodas tocam o piso (palco dentro da zona segura)
+export const HORIZONTE = 1075;
 
 let uid = 0;
 const novoId = (p: string) => `${p}${uid++}`;
@@ -106,7 +106,32 @@ export const VISTAS: Record<Vista, {src: string; w: number; h: number}> = {
   pe: {src: 'moto/perfil-esq.png', w: 1544, h: 1243},
 };
 /** Altura de exibição padrão de cada vista (as de lado são limitadas pela largura). */
-export const ALT: Record<Vista, number> = {frente: 1010, tq: 975, tras: 820, pd: 820, pe: 800};
+export const ALT: Record<Vista, number> = {frente: 930, tq: 897, tras: 754, pd: 754, pe: 736};
+
+/**
+ * Rodas de cada vista: [x, altura acima da base] em fração da imagem (medido no alfa dos recortes).
+ * A roda de trás nas vistas 3/4 toca o piso mais acima no quadro (perspectiva), por isso a altura.
+ */
+const RODAS: Record<Vista, [number, number][]> = {
+  frente: [[0.5, 0]],
+  tq: [[0.18, 0.138], [0.82, 0]],
+  tras: [[0.115, 0.106], [0.815, 0]],
+  pd: [[0.143, 0], [0.88, 0]],
+  pe: [[0.12, 0], [0.86, 0]],
+};
+
+/** Cor do rim (luz de recorte) por tema. */
+const RIM: Record<Tema, {cor: string; op: number}> = {
+  navy: {cor: '#BFE2FF', op: 1},
+  branco: {cor: '#FFFFFF', op: 0.7},
+  vermelho: {cor: '#FFC2BC', op: 1},
+};
+/** Gradiente vertical que tira o rim das rodas (a luz de recorte fica na carroceria). */
+const RIM_ALTURA = `data:image/svg+xml;utf8,${encodeURIComponent(
+  "<svg xmlns='http://www.w3.org/2000/svg' width='10' height='100' viewBox='0 0 10 100' preserveAspectRatio='none'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0.58' stop-color='#fff'/><stop offset='0.8' stop-color='#fff' stop-opacity='0'/></linearGradient></defs><rect width='10' height='100' fill='url(#g)'/></svg>",
+)}`;
+/** Opacidade da camada de base (pé da moto afunda na cor do estúdio). */
+const BASE: Record<Tema, number> = {navy: 0.35, branco: 0.12, vermelho: 0.3};
 
 /** Pontos de reflexo (farol, retrovisores) em fração da imagem de cada vista. */
 const BRILHOS: Record<Vista, [number, number][]> = {
@@ -117,19 +142,51 @@ const BRILHOS: Record<Vista, [number, number][]> = {
   pe: [[0.14, 0.36], [0.3, 0.05], [0.7, 0.42]],
 };
 
-/** Moto com sombra de contato, reflexo no piso e faixa de luz que percorre a carroceria. */
+/**
+ * Moto com look de estúdio: sombra de contato por roda + sombra ambiente, reflexo no piso,
+ * rim direcional (filtro SVG no recorte), base que afunda na cor do estúdio e faixa de luz.
+ * `rastro` = velocidade lateral: estica a sombra ambiente (o desfoque vem de `bx`).
+ */
 export const Moto: React.FC<{
   vista: Vista; cx: number; h: number; tema: Tema; bx?: number; esc?: number; escX?: number; rot?: number; brilho?: number; luzFaixa?: number; dof?: number; op?: number;
   rastro?: number; f?: number; estrelas?: number[];
 }> = ({vista, cx, h, tema, bx = 0, esc = 1, escX = 1, rot = 0, brilho = 1, luzFaixa, dof = 0, op = 1, rastro = 0, f = 0, estrelas = []}) => {
+  const rimId = React.useMemo(() => novoId('rim'), []);
   const v = VISTAS[vista];
   const w = (h * v.w) / v.h;
   const t = TEMAS[tema];
+  const rim = RIM[tema];
   const mask: React.CSSProperties = {maskImage: `url(${staticFile(v.src)})`, WebkitMaskImage: `url(${staticFile(v.src)})`, maskSize: '100% 100%', WebkitMaskSize: '100% 100%'};
+  const estica = 1 + Math.abs(rastro) / 400;
+  // luz principal vem de cima à direita; na vista 'pe' (foto espelhada) o rim troca de lado
+  const rimDx = vista === 'pe' ? 7 : -7;
   return (
     <div style={{position: 'absolute', left: 0, top: 0, width: 1080, height: 1920, opacity: op, transformOrigin: `${cx}px ${CONTATO}px`, transform: `scale(${esc})`}}>
-      {/* sombra de contato */}
-      <div style={{position: 'absolute', left: cx - w * 0.48, top: CONTATO - 22, width: w * 0.96, height: 44, borderRadius: '50%', background: `radial-gradient(ellipse at center, ${t.sombra} 0%, rgba(0,0,0,0) 70%)`, filter: 'blur(4px)'}} />
+      <svg width={0} height={0} style={{position: 'absolute'}}>
+        <filter id={rimId} x="-4%" y="-4%" width="108%" height="108%" colorInterpolationFilters="sRGB">
+          <feOffset in="SourceAlpha" dx={rimDx} dy={3} result="desloc" />
+          <feComposite in="SourceAlpha" in2="desloc" operator="out" result="borda" />
+          <feGaussianBlur in="borda" stdDeviation={1.6} result="bordaSuave" />
+          <feFlood floodColor={rim.cor} floodOpacity={rim.op} result="corRim" />
+          <feComposite in="corRim" in2="bordaSuave" operator="in" result="rimSolto" />
+          <feComposite in="rimSolto" in2="SourceAlpha" operator="in" result="rimTodo" />
+          <feImage href={RIM_ALTURA} x={0} y={0} width={w} height={h} preserveAspectRatio="none" result="altura" />
+          <feComposite in="rimTodo" in2="altura" operator="in" result="rim" />
+          <feMerge>
+            <feMergeNode in="SourceGraphic" />
+            <feMergeNode in="rim" />
+          </feMerge>
+        </filter>
+      </svg>
+      {/* sombra ambiente (oclusão larga e suave; estica com a velocidade) */}
+      <div style={{position: 'absolute', left: cx - w * 0.625, top: CONTATO - 30, width: w * 1.25, height: 90, borderRadius: '50%', background: `radial-gradient(closest-side, ${t.sombra} 0%, rgba(0,0,0,0) 100%)`, opacity: 0.5, filter: 'blur(18px)', transform: `scaleX(${estica})`}} />
+      {/* sombra de contato: uma elipse curta e densa por roda */}
+      {RODAS[vista].map(([rx, ry], k) => {
+        const ew = w * 0.11 * (ry > 0 ? 0.8 : 1);
+        const x = cx + (rx - 0.5) * w * escX;
+        const y = CONTATO - ry * h;
+        return <div key={k} style={{position: 'absolute', left: x - ew / 2, top: y - 6, width: ew, height: 12, borderRadius: '50%', background: `radial-gradient(closest-side, ${t.sombra} 0%, ${t.sombra} 45%, rgba(0,0,0,0) 100%)`, opacity: tema === 'branco' ? 0.6 : 0.95, filter: 'blur(2px)'}} />;
+      })}
       {/* reflexo */}
       <div style={{position: 'absolute', left: cx - w / 2, top: CONTATO - 6, width: w, height: h * 0.42, overflow: 'hidden', opacity: t.refl, maskImage: 'linear-gradient(180deg, rgba(0,0,0,1), rgba(0,0,0,0) 85%)', WebkitMaskImage: 'linear-gradient(180deg, rgba(0,0,0,1), rgba(0,0,0,0) 85%)'}}>
         <Blur bx={bx} by={3} style={{position: 'absolute', left: 0, top: 0, width: w, height: h, transform: `scaleY(-1) scaleX(${escX})`, transformOrigin: '50% 0%'}}>
@@ -137,9 +194,9 @@ export const Moto: React.FC<{
         </Blur>
       </div>
       <Blur bx={bx + dof} by={dof} style={{position: 'absolute', left: cx - w / 2, top: CONTATO - h, width: w, height: h, transform: `rotate(${rot}deg) scaleX(${escX})`, transformOrigin: '50% 98%'}}>
-        {Math.abs(rastro) > 4 &&
-          [3, 2, 1].map((k) => <Img key={k} src={staticFile(v.src)} style={{position: 'absolute', left: 0, top: 0, width: w, height: h, transform: `translateX(${-rastro * k * 0.5}px)`, opacity: 0.22 / k, filter: `brightness(${brilho * 1.3})`}} />)}
-        <Img src={staticFile(v.src)} style={{position: 'relative', width: w, height: h, filter: `brightness(${brilho}) drop-shadow(0 0 26px ${tema === 'branco' ? 'rgba(0,40,100,0.10)' : 'rgba(0,128,192,0.28)'})`}} />
+        <Img src={staticFile(v.src)} style={{position: 'relative', width: w, height: h, filter: `url(#${rimId}) brightness(${brilho}) contrast(1.05) saturate(0.92)`}} />
+        {/* base: o pé da moto afunda na cor do estúdio (pneu mais escuro que o piso, no mesmo tom) */}
+        <div style={{position: 'absolute', inset: 0, ...mask, background: `linear-gradient(180deg, rgba(0,0,0,0) 45%, ${t.topo} 100%)`, mixBlendMode: 'multiply', opacity: BASE[tema]}} />
         {luzFaixa !== undefined && luzFaixa > -0.3 && luzFaixa < 1.3 && (
           <div style={{position: 'absolute', inset: 0, ...mask, background: `linear-gradient(105deg, rgba(255,255,255,0) ${luzFaixa * 100 - 14}%, rgba(255,255,255,0.55) ${luzFaixa * 100}%, rgba(255,255,255,0) ${luzFaixa * 100 + 14}%)`, mixBlendMode: 'screen'}} />
         )}
@@ -147,8 +204,8 @@ export const Moto: React.FC<{
           const pt = BRILHOS[vista][k % BRILHOS[vista].length];
           return <Estrela key={k} f={f} a={a} x={pt[0] * w} y={pt[1] * h} s={h * 0.2} />;
         })}
-        {/* luz de recorte (rim) vinda da direita */}
-        <div style={{position: 'absolute', inset: 0, ...mask, background: `linear-gradient(270deg, ${tema === 'branco' ? 'rgba(255,255,255,0.25)' : 'rgba(120,190,255,0.28)'} 0%, rgba(0,0,0,0) 26%)`, mixBlendMode: 'screen'}} />
+        {/* luz ambiente do estúdio envolvendo o lado da luz (suave, dentro da silhueta) */}
+        <div style={{position: 'absolute', inset: 0, ...mask, background: `linear-gradient(${vista === 'pe' ? 90 : 270}deg, ${tema === 'branco' ? 'rgba(255,255,255,0.18)' : 'rgba(150,205,255,0.14)'} 0%, rgba(0,0,0,0) 24%)`, mixBlendMode: 'screen'}} />
       </Blur>
     </div>
   );

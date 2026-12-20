@@ -2,11 +2,14 @@ import React from 'react';
 import {AbsoluteFill, Audio, staticFile, useCurrentFrame} from 'remotion';
 import {EASE, clamp01, lerp, prog} from '../lib/motion';
 import {f, T} from '../sorteio/cues';
-import {ALT, CONTATO, Estudio, Feixes, Grain, Moto, Poeira, Vista} from './kit';
+import {ALT, CONTATO, Estudio, Feixes, Grain, HORIZONTE, Moto, Poeira, Tema, Vista} from './kit';
 import {Assinaturas} from './assinatura';
 import {Apoio, FitasParticipe, Flares, Frente, Impactos} from './cenas';
 import {ATRAS, Gigantes, PALAVRAS, Textos} from './textos';
 import {s, TEMA_SEG, temaEm} from './tema';
+
+/** Fim do filme: a moto recua para a marca assumir (end card). */
+const RECUO = 33.25;
 
 /* ======================================================================
  * IDEAL FARMA 10 ANOS — peça 2 "Sorteio 30/12" · v2
@@ -21,21 +24,21 @@ import {s, TEMA_SEG, temaEm} from './tema';
 type Tipo = 'chicote' | 'revela' | 'mergulho' | 'corrida' | 'flash';
 const PLANOS: {a: number; v: Vista; h?: number; tipo?: Tipo}[] = [
   {a: 0, v: 'frente', tipo: 'revela'},
-  {a: 1.48, v: 'tq', h: 900},
-  {a: 3.08, v: 'tras', h: 740},
-  {a: 5.82, v: 'frente', h: 1080, tipo: 'mergulho'},
+  {a: 1.48, v: 'tq', h: 828},
+  {a: 3.08, v: 'tras', h: 681},
+  {a: 5.82, v: 'frente', h: 940, tipo: 'mergulho'}, // 994 batia os retrovisores no kicker (KY 262)
   {a: 8.38, v: 'pe', tipo: 'corrida'},
   {a: T.facil, v: 'tq'},
   {a: T.cada, v: 'tras'},
   {a: T.cupom, v: 'pd'},
   {a: T.super, v: 'frente', tipo: 'flash'},
-  {a: T.anote, v: 'tq', h: 860},
+  {a: T.anote, v: 'tq', h: 790},
   {a: T.venha, v: 'pd'},
   {a: T.participe, v: 'tq'},
   {a: T.prepare, v: 'tras'},
   {a: T.momento, v: 'frente'},
-  {a: T.dezAnos, v: 'tq', h: 880},
-  {a: T.um, v: 'frente', h: 860, tipo: 'flash'},
+  {a: T.dezAnos, v: 'tq', h: 810},
+  {a: T.um, v: 'frente', h: 730, tipo: 'flash'},
 ];
 
 const Heroi: React.FC<{F: number}> = ({F}) => {
@@ -63,7 +66,8 @@ const Heroi: React.FC<{F: number}> = ({F}) => {
   const estrelas: number[] = [];
 
   // respiração da câmera dentro do plano
-  const dentro = prog(F, A, fim, EASE.soft);
+  const ultimo = i === PLANOS.length - 1;
+  const dentro = prog(ultimo ? Math.min(F, s(RECUO)) : F, A, fim, EASE.soft);
   esc *= 1 + 0.045 * dentro;
   cx += dir * lerp(-14, 14, dentro);
   rot += dir * 0.4 * Math.sin(dentro * Math.PI);
@@ -71,8 +75,9 @@ const Heroi: React.FC<{F: number}> = ({F}) => {
   // entrada
   const ent = prog(F, A, A + 11, EASE.snap);
   if (pl.tipo === 'revela') {
-    brilho = lerp(0.12, 1, prog(F, 0, s(0.8), EASE.soft));
-    luz = lerp(-0.2, 1.2, prog(F, s(0.2), s(1.3), EASE.inOut));
+    // o quadro 0 já lê a moto; a faixa de luz atravessa até o "hora"
+    brilho = lerp(0.45, 1, prog(F, 0, s(0.8), EASE.soft));
+    luz = lerp(0.1, 1.2, prog(F, 0, s(0.74), EASE.inOut));
     esc *= lerp(1.08, 1, prog(F, 0, s(1.4), EASE.out));
     estrelas.push(s(0.62), s(0.8));
   } else if (pl.tipo === 'mergulho') {
@@ -86,19 +91,21 @@ const Heroi: React.FC<{F: number}> = ({F}) => {
     estrelas.push(A + 8, A + 16, A + 24);
   } else if (pl.tipo === 'corrida') {
     // aparece no centro, arranca para a esquerda, some; volta da direita e freia
+    // volta da direita e assenta junto com o "7" do 2027 (≈10,2 s); desfoque proporcional à velocidade
     const arranca = prog(F, s(8.82), s(9.3), EASE.in);
-    const volta = prog(F, s(T.moto) - 6, s(T.moto) + 26, EASE.snap);
-    if (F < s(T.moto) - 6) {
+    const V0 = s(T.sete) - 8; // com EASE.snap, ~90% do caminho feito em s(T.sete)+2
+    const volta = prog(F, V0, V0 + 32, EASE.snap);
+    if (F < V0) {
       cx += -1500 * arranca;
-      bx = arranca * 70 + (1 - ent) * 40;
       rastro = -arranca * 180;
+      bx = Math.max(Math.min(24, Math.abs(rastro) * 0.25), (1 - ent) * 24);
       cx += (1 - ent) * 200 * dir;
       if (arranca >= 1) op = 0;
     } else {
       cx += 1400 * (1 - volta);
-      bx = (1 - volta) * 70;
       rastro = -(1 - volta) * 200;
-      const t0 = s(T.moto) + 18;
+      bx = Math.min(24, Math.abs(rastro) * 0.25);
+      const t0 = s(T.sete) + 26;
       const frei = F > t0 ? Math.exp(-(F - t0) / 12) * Math.sin((F - t0) / 5) : 0;
       rot += -2.2 * frei;
     }
@@ -128,48 +135,70 @@ const Heroi: React.FC<{F: number}> = ({F}) => {
 
   // momento do logo: herói recua em profundidade
   const logoM = prog(F, s(T.idealF) - 4, s(T.idealF) + 10) * (1 - prog(F, s(23.4), s(23.62)));
-  dof += logoM * 10;
-  brilho *= lerp(1, 0.55, logoM);
+  dof += logoM * 6;
+  brilho *= lerp(1, 0.7, logoM);
 
-  // luz extra no presentão
-  if (F > s(T.presentao) + 30 && F < s(34.6)) luz = lerp(-0.2, 1.2, prog(F, s(33.2), s(34.4), EASE.inOut));
-  // reflexos nos momentos de brilho
-  [s(T.dez), s(T.dez) + 10, s(T.presente), s(T.novinha) + 4, s(T.novinha) + 14, s(T.celebrar) + 6, s(T.celebrar) + 14, s(T.gente), s(33.5), s(33.7)].forEach((a) => {
+  // end card: a moto recua, escurece e desfoca para não competir com a marca; fica parada até o fim
+  if (ultimo) {
+    const r = prog(F, s(RECUO), s(RECUO) + 20, EASE.inOut);
+    esc *= lerp(1, 0.62, r);
+    brilho = lerp(brilho, 0.45, r);
+    dof = lerp(dof, 8, r);
+    op *= lerp(1, 0, prog(F, s(RECUO) + 4, s(RECUO) + 22, EASE.inOut)); // some atrás da marca: quadro final limpo
+  }
+
+  // reflexos nos momentos de brilho (nenhum depois do recuo final)
+  [s(T.dez), s(T.dez) + 10, s(T.presente), s(T.novinha) + 4, s(T.novinha) + 14, s(T.celebrar) + 6, s(T.celebrar) + 14, s(T.gente)].forEach((a) => {
     if (a >= A && a < fim) estrelas.push(a);
   });
 
   return <Moto vista={pl.v} cx={cx} h={h} tema={tema} bx={bx} esc={esc} escX={escX} rot={rot} brilho={brilho} luzFaixa={luz} dof={dof} op={op} rastro={rastro} f={F} estrelas={estrelas} />;
 };
 
-/* ---------- estúdio com virada de cor (cada virada com uma transição) ---------- */
+/* ---------- estúdio com virada de cor: uma família só (faixas diagonais) ---------- */
+/** Ângulo das faixas (graus sobre a horizontal), o mesmo da barra do 30/12. */
+const FAIXA_ANG = 72;
+const FAIXA_DUR = 18; // quadros
+const FAIXA_PRE = 2; // começa 2 quadros antes da fala
+/** Faixas que puxam o novo estúdio: [líder, segunda]; a terceira é o próprio estúdio novo. */
+const FAIXA_COR: Record<Tema, [string, string]> = {
+  branco: ['#DE1011', '#0080C0'],
+  navy: ['#DE1011', '#0080C0'],
+  vermelho: ['#FFFFFF', '#002060'],
+};
+const inicioTrans = (g: (typeof TEMA_SEG)[number]) => s(g.a) - (g.tr === 'cortina' ? 5 : FAIXA_PRE);
+
 const Fundo: React.FC<{F: number}> = ({F}) => {
   let k = 0;
   TEMA_SEG.forEach((g, j) => {
-    if (F >= s(g.a) - 5) k = j;
+    if (F >= inicioTrans(g)) k = j;
   });
   const atual = TEMA_SEG[k];
   const ant = k > 0 ? TEMA_SEG[k - 1] : atual;
-  const p = prog(F, s(atual.a) - 5, s(atual.a) + 9, EASE.inOut);
+  const ini = inicioTrans(atual);
+  const p = atual.tr === 'cortina' ? prog(F, ini, s(atual.a) + 9, EASE.inOut) : clamp01((F - ini) / FAIXA_DUR);
   const luzIn = prog(F, 0, s(0.9), EASE.soft);
   if (k === 0) return <Estudio tema="navy" f={F} luz={luzIn} />;
   if (p >= 1) return <Estudio tema={atual.t} f={F} />;
   const novo = <Estudio tema={atual.t} f={F} />;
   let camada: React.ReactNode = null;
   if (atual.tr === 'faixas') {
-    // duas faixas de cor da marca puxam o novo estúdio
-    const e = (t: number) => lerp(1500, -620, clamp01(t));
-    const e0 = e(p * 1.3);
-    const e1 = e(p * 1.3 - 0.15);
-    const e2 = e(p * 1.3 - 0.3);
-    const poly = (x: number) => `polygon(${x}px 0, 1600px 0, 1600px 1920px, ${x - 420}px 1920px)`;
+    // 3 faixas paralelas à barra do 30/12 entram pela direita; a última já é o estúdio novo
+    const desl = 2120 / Math.tan((FAIXA_ANG * Math.PI) / 180); // deslocamento horizontal da borda inclinada
+    const x0 = 1080 + desl + 20;
+    const x1 = -20;
+    const borda = (i: number) => lerp(x0, x1, EASE.inOut(clamp01((p - i * 0.09) / 0.82)));
+    const poly = (x: number) => `polygon(${x}px -100px, 1800px -100px, 1800px 2020px, ${x - desl}px 2020px)`;
+    const [c0, c1] = FAIXA_COR[atual.t];
     camada = (
       <>
-        <AbsoluteFill style={{clipPath: poly(e0), background: '#0080C0'}} />
-        <AbsoluteFill style={{clipPath: poly(e1), background: '#DE1011'}} />
-        <AbsoluteFill style={{clipPath: poly(e2)}}>{novo}</AbsoluteFill>
+        <AbsoluteFill style={{clipPath: poly(borda(0)), background: c0}} />
+        <AbsoluteFill style={{clipPath: poly(borda(1)), background: c1}} />
+        <AbsoluteFill style={{clipPath: poly(borda(2))}}>{novo}</AbsoluteFill>
       </>
     );
   } else if (atual.tr === 'iris') {
+    // (sem uso: as viradas agora são todas em faixas)
     const r = lerp(0, 1350, p);
     camada = (
       <>
@@ -178,6 +207,7 @@ const Fundo: React.FC<{F: number}> = ({F}) => {
       </>
     );
   } else if (atual.tr === 'fatias') {
+    // (sem uso)
     camada = new Array(8).fill(0).map((_, i) => {
       const t = clamp01(p * 1.5 - i * 0.07);
       const dir = i % 2 ? 1 : -1;
@@ -188,6 +218,7 @@ const Fundo: React.FC<{F: number}> = ({F}) => {
       );
     });
   } else {
+    // cortina: só na virada do "prepare-se"
     const x = lerp(1400, -500, p);
     camada = (
       <>
@@ -204,12 +235,15 @@ const Fundo: React.FC<{F: number}> = ({F}) => {
   );
 };
 
-/* ---------- câmera global ---------- */
-const camera = (F: number) => {
+/* ---------- câmera 2.5D: a mesma câmera, com profundidade por camada ---------- */
+type Cam = {sc: number; dx: number; dy: number; rot: number};
+const cameraBase = (F: number): Cam => {
   // pequeno solavanco a cada corte de plano
   let tranco = 0;
-  PLANOS.forEach((p) => {
+  let i = 0;
+  PLANOS.forEach((p, k) => {
     const A = s(p.a);
+    if (F >= A) i = k;
     if (F >= A && F < A + 14) tranco = Math.max(tranco, 1 - (F - A) / 14);
   });
   // soco de câmera quando uma palavra "slam" bate
@@ -219,35 +253,78 @@ const camera = (F: number) => {
     const A = s(w.a) + 9;
     if (F >= A && F < A + 18) soco = Math.max(soco, Math.exp(-(F - A) / 5));
   });
+  // push-in contínuo (linear) dentro de cada plano; no end card para quando a moto recua
+  const A = s(PLANOS[i].a);
+  const ultimo = i === PLANOS.length - 1;
+  const fim = ultimo ? s(RECUO) : s(PLANOS[i + 1].a);
+  const push = lerp(1, 1.03, clamp01((F - A) / Math.max(1, fim - A)));
   // inclinação holandesa na corrida
   const holandes = prog(F, s(8.8), s(9.3), EASE.inOut) * (1 - prog(F, s(T.moto) + 10, s(T.moto) + 50, EASE.inOut));
-  const sc = 1 + 0.012 * Math.sin(F / 80) + tranco * 0.018 + soco * 0.035;
-  const r = 0.25 * Math.sin(F / 110) - holandes * 2.2;
-  return `scale(${sc}) rotate(${r}deg)`;
+  return {
+    sc: push * (1 + 0.012 * Math.sin(F / 80) + tranco * 0.018 + soco * 0.035),
+    dx: 10 * Math.sin(F / 150) - holandes * 18,
+    dy: 6 * Math.sin(F / 190 + 1.3),
+    rot: 0.25 * Math.sin(F / 110) - holandes * 2.2,
+  };
+};
+/** Transform da câmera para um plano de profundidade z (0 = parado, 1 = herói). */
+const cameraPlano = (c: Cam, z: number) => `translate(${(z * c.dx).toFixed(2)}px, ${(z * c.dy).toFixed(2)}px) rotate(${(z * c.rot).toFixed(3)}deg) scale(${(1 + z * (c.sc - 1)).toFixed(4)})`;
+
+/* ---------- key light do end card: cone de luz de cima sobre a moto ---------- */
+const KeyLight: React.FC<{F: number}> = ({F}) => {
+  const p = prog(F, s(31), s(31) + 40, EASE.soft);
+  if (p <= 0) return null;
+  return (
+    <AbsoluteFill style={{pointerEvents: 'none', opacity: 0.25 * p, mixBlendMode: 'screen'}}>
+      <div style={{position: 'absolute', inset: 0, filter: 'blur(28px)'}}>
+        <div style={{position: 'absolute', left: 0, top: -60, width: 1080, height: CONTATO + 120, clipPath: 'polygon(43% 0, 57% 0, 88% 100%, 12% 100%)', background: 'linear-gradient(180deg, rgba(255,255,255,1) 0%, rgba(255,255,255,0.55) 55%, rgba(255,255,255,0.1) 100%)'}} />
+      </div>
+      <div style={{position: 'absolute', left: 540 - 400, top: CONTATO - 70, width: 800, height: 140, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(255,255,255,0.9), rgba(255,255,255,0))'}} />
+    </AbsoluteFill>
+  );
 };
 
 export const SorteioV2: React.FC = () => {
   const F = useCurrentFrame();
   const tema = temaEm(F / 60);
+  const cam = cameraBase(F);
   const flashIn = (a: number) => clamp01(1 - Math.abs(F - s(a)) / 7);
   const flash = Math.max(flashIn(T.super), flashIn(T.um) * 0.6, flashIn(5.82) * 0.5) * 0.55;
   return (
     <AbsoluteFill style={{background: '#000A24', overflow: 'hidden'}}>
-      <AbsoluteFill style={{transform: camera(F)}}>
-        <Fundo F={F} />
-        {tema !== 'branco' && <Poeira f={F} />}
+      {/* z 0.4: estúdio (6% de sobra para a paralaxe não mostrar borda) e luz de palco */}
+      <AbsoluteFill style={{transform: cameraPlano(cam, 0.4)}}>
+        <AbsoluteFill style={{transform: 'scale(1.06)', transformOrigin: `540px ${HORIZONTE}px`}}>
+          <Fundo F={F} />
+        </AbsoluteFill>
+        <Feixes f={F} a={s(T.celebrar)} out={s(27.7)} />
+      </AbsoluteFill>
+      {tema !== 'branco' && (
+        <AbsoluteFill style={{transform: cameraPlano(cam, 0.55)}}>
+          <Poeira f={F} />
+        </AbsoluteFill>
+      )}
+      {/* z 0.7: apoio, números gigantes e palavras atrás da moto */}
+      <AbsoluteFill style={{transform: cameraPlano(cam, 0.7)}}>
         <Apoio F={F} />
         <Gigantes F={F} />
-        <Feixes f={F} a={s(T.celebrar)} out={s(27.7)} />
         <FitasParticipe F={F} />
         <Textos F={F} lista={ATRAS} />
-        <Heroi F={F} />
-        <Frente F={F} />
       </AbsoluteFill>
-      <Textos F={F} lista={PALAVRAS} />
-      <Impactos F={F} />
+      {/* z 1: herói */}
+      <AbsoluteFill style={{transform: cameraPlano(cam, 1)}}>
+        <KeyLight F={F} />
+        <Heroi F={F} />
+      </AbsoluteFill>
+      {/* z 1.15: o que fica na frente da moto */}
+      <AbsoluteFill style={{transform: cameraPlano(cam, 1.15)}}>
+        <Frente F={F} />
+        <Textos F={F} lista={PALAVRAS} />
+        <Impactos F={F} />
+        <Flares F={F} />
+      </AbsoluteFill>
+      {/* marca fora da câmera */}
       <Assinaturas F={F} />
-      <Flares F={F} />
       {flash > 0 && <AbsoluteFill style={{background: '#FFFFFF', opacity: flash}} />}
       <AbsoluteFill style={{pointerEvents: 'none', background: 'radial-gradient(ellipse 80% 64% at 50% 50%, rgba(0,6,24,0) 58%, rgba(0,6,24,0.42) 100%)', opacity: tema === 'branco' ? 0.35 : 1}} />
       <Grain f={F} />
