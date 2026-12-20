@@ -3,7 +3,27 @@
 Reel 1080×1920, 60 fps, H.264 + AAC, ~57 s. Remotion (`src/`), composição `BalsamoVital`.
 
 
-## v2 (atual) — identidade mista remédio + farmácia, motion nas referências
+## v3 (atual) — fonte nova, cores vivas e mais elementos
+Pedido: "não gostei da fonte… as cores estão muito mortas, tá muito triste, poucos elementos".
+A v2 está guardada em `versoes/v2/` (código e mp4).
+
+- **Fonte:** Mona Sans Black Itálica (OFL) nas palavras gigantes. A largura do eixo `wdth` é escolhida por
+  palavra: curtas ficam expandidas, longas condensadas, e todas preenchem a tela. Pílulas em Mona Sans 800.
+  Palavras de emoção ("silenciosa", "a ficar", "de verdade!") em Kaushan Script (OFL).
+- **Cores (uma dominante viva por trecho):** vinho na dor; esmeralda na revelação e nos benefícios;
+  uma cor por ingrediente (verde-limão graviola, âmbar salsaparrilha, magenta hibisco, violeta chicória,
+  vermelho cranberry); amarelo-sol no resultado; azul Rodocentro na marca. Texto branco + amarelo,
+  verde-escuro no amarelo. Frasco mais iluminado também na dor.
+- **Trocas de cor:** faixas diagonais coloridas atravessam a tela e a cor nova entra atrás delas.
+- **Elementos novos:** folhas reais voando em profundidade (desfocadas na frente, nítidas atrás) e uma
+  explosão de folhas na revelação; letreiros vazados com a palavra da batida correndo atrás do frasco;
+  brilhos no vidro nas batidas; bokeh colorido; linhas de impacto em PESADO, VITAL, PODEROSA, NOVO e
+  RODOCENTRO; anel laranja na abertura do azul.
+- Folha: Unsplash TGtIFVHLbOU (manchas da folha retiradas por retoque).
+- Narração, roteiro e tempos iguais às versões anteriores.
+
+---
+## v2 — identidade mista remédio + farmácia, motion nas referências
 Código em `src/v2/`. A v1 está guardada em `versoes/v1/` (código, config e mp4).
 
 **O que mudou em relação à v1 (diagnóstico: "não está seguindo as referências")**

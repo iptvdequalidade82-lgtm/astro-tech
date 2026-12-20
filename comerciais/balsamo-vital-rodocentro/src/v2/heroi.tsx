@@ -45,11 +45,11 @@ export const TRANCOS = [q('pesado'), q('dores'), q('inflamacao'), q('toxinas'), 
 const luzDoAto = (f: number) => {
   const acende = prog(f, ATO.luz - 2, ATO.luz + 26, EASE.out);
   const a = atoEm(f);
-  if (a === 'dor') return {brilho: 0.3, sat: 0.55, rim: '190,225,255', rimOp: 0.95};
+  if (a === 'dor') return {brilho: 0.66, sat: 0.9, rim: '255,120,90', rimOp: 0.95};
   const pico = clamp01(1 - Math.abs(f - (ATO.luz + 6)) / 22) * 0.3;
-  if (a === 'luz') return {brilho: lerp(0.3, 1.03, acende) + pico, sat: lerp(0.55, 1.05, acende), rim: '255,226,160', rimOp: 0.6};
-  if (a === 'creme') return {brilho: 1.04, sat: 1.05, rim: '255,255,255', rimOp: 0.45};
-  return {brilho: 1.04, sat: 1.05, rim: '255,190,120', rimOp: 0.6};
+  if (a === 'luz') return {brilho: lerp(0.66, 1.06, acende) + pico, sat: lerp(0.9, 1.12, acende), rim: '255,236,150', rimOp: 0.7};
+  if (a === 'creme') return {brilho: 1.06, sat: 1.12, rim: '255,255,255', rimOp: 0.5};
+  return {brilho: 1.06, sat: 1.12, rim: '255,170,90', rimOp: 0.7};
 };
 
 /**

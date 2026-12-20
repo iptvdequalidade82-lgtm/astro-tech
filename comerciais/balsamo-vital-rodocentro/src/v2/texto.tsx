@@ -11,12 +11,35 @@ import {LARG} from './larguras';
  *  serif  — Fraunces Black, a serifa clássica do rótulo do Bálsamo (produto)
  *  sans   — Bricolage Grotesque 800, a grotesca forte dos posts da Rodocentro (farmácia)
  */
-export type Fonte = 'serif' | 'serifI' | 'sans' | 'sansC';
+export type Fonte = 'serif' | 'serifI' | 'sans' | 'sansC' | 'mona' | 'pill' | 'script';
 const FONTES: Record<Fonte, {css: React.CSSProperties; tab: string}> = {
   serif: {css: {fontFamily: SERIF, fontWeight: 900, fontVariationSettings: "'opsz' 144, 'SOFT' 0, 'WONK' 0"}, tab: 'serif900'},
   serifI: {css: {fontFamily: SERIF, fontWeight: 600, fontStyle: 'italic', fontVariationSettings: "'opsz' 144, 'SOFT' 0, 'WONK' 0"}, tab: 'serif600i'},
   sans: {css: {fontFamily: SANS, fontWeight: 800, fontVariationSettings: "'wdth' 100, 'opsz' 96"}, tab: 'sans800'},
   sansC: {css: {fontFamily: SANS, fontWeight: 800, fontVariationSettings: "'wdth' 75, 'opsz' 96"}, tab: 'sans800c'},
+  // v3: Mona Sans Black Itálica com largura variável (75–125) — a largura é escolhida por palavra (ver larguraMona)
+  mona: {css: {fontFamily: 'Mona', fontWeight: 900, fontStyle: 'italic'}, tab: 'monaI100'},
+  pill: {css: {fontFamily: 'Mona', fontWeight: 800, fontVariationSettings: "'wdth' 112"}, tab: 'mona800x'},
+  script: {css: {fontFamily: 'Kaushan', fontWeight: 400}, tab: 'kaushan'},
+};
+
+/** Largura (em) na Mona Black Itálica para um valor do eixo wdth (interpolação por trechos entre os mestres 75/100/125). */
+const emMona = (txt: string, w: number, lsEm: number) => {
+  const tb = (k: string) => {
+    const t = LARG[k];
+    let s = 0;
+    for (const c of txt) s += t[c] ?? t[c.toUpperCase()] ?? 0.62;
+    return s + lsEm * Math.max(0, [...txt].length - 1);
+  };
+  return w <= 100 ? lerp(tb('monaI75'), tb('monaI100'), (w - 75) / 25) : lerp(tb('monaI100'), tb('monaI125'), (w - 100) / 25);
+};
+/** Escolhe a maior largura (mais encorpada) que ainda deixa a palavra no corpo máximo; se não couber nem condensada, reduz o corpo. */
+export const larguraMona = (txt: string, larg: number, max: number, lsEm: number) => {
+  for (let w = 125; w >= 75; w -= 2.5) {
+    const fs = larg / emMona(txt, w, lsEm);
+    if (fs >= max) return {w, fs: max};
+  }
+  return {w: 75, fs: larg / emMona(txt, 75, lsEm)};
 };
 
 /** Largura em em (medida nas fontes reais). */
@@ -47,14 +70,15 @@ export const Gig: React.FC<{
   a: number; b?: number; txt: string; y: number; cor: string; fonte?: Fonte; size?: number; larg?: number; max?: number;
   modo?: Modo; luz?: 'clara' | 'escura'; acento?: {txt: string; cor: string}; contorno?: number; op?: number; dir?: 1 | -1;
   ls?: number; sombra?: string; deriva?: number; eco?: boolean;
-}> = ({a, b, txt, y, cor, fonte = 'serif', size, larg = 960, max = 260, modo = 'rgb', luz = 'escura', acento, contorno, op = 1, dir = 1, ls = -0.01, sombra, deriva = 0.035, eco}) => {
+}> = ({a, b, txt, y, cor, fonte = 'mona', size, larg = 960, max = 260, modo = 'rgb', luz = 'escura', acento, contorno, op = 1, dir = 1, ls = -0.01, sombra, deriva = 0.035, eco}) => {
   const f = useCurrentFrame();
   const durIn = modo === 'cai' ? 13 : modo === 'slam' ? 9 : modo === 'sobe' ? 18 : 14;
   if (f < a) return null;
   const durOut = 10;
   const o = b === undefined ? 0 : prog(f, b, b + durOut, EASE.in);
   if (o >= 1) return null;
-  const fs = size ?? cabe(txt, fonte, larg, max, ls);
+  const mona = fonte === 'mona' ? larguraMona(txt, larg, size ?? max, ls) : null;
+  const fs = mona ? mona.fs : size ?? cabe(txt, fonte, larg, max, ls);
   const p = prog(f, a, a + durIn, modo === 'cai' ? GRAV : EXPO);
   const vida = clamp01((f - a) / 200);
   let x = 0;
@@ -132,6 +156,7 @@ export const Gig: React.FC<{
         top: 0,
         textAlign: 'center',
         ...T.css,
+        ...(mona ? {fontVariationSettings: `'wdth' ${mona.w}`} : {}),
         fontSize: fs,
         lineHeight: `${lh}px`,
         letterSpacing: `${ls}em`,
@@ -141,7 +166,7 @@ export const Gig: React.FC<{
         transform: `translateX(${dx}px)`,
         opacity: alpha,
         mixBlendMode: mix as React.CSSProperties['mixBlendMode'],
-        textShadow: !c && sombra ? sombra : undefined,
+        textShadow: !c ? sombra ?? (luz === 'clara' ? '0 8px 22px rgba(150,90,0,0.22)' : '0 12px 34px rgba(0,0,0,0.3)') : undefined,
       }}
     >
       {conteudo(c)}
@@ -188,7 +213,7 @@ export const Pill: React.FC<{
   const abre = prog(f, a, a + 12, EXPO) * (1 - prog(f, (b ?? 1e9) + 3, (b ?? 1e9) + 10, EASE.in));
   const txtIn = prog(f, a + 4, a + 18, EXPO);
   const ls = 0.04;
-  const wTxt = emDe(txt, 'sans', ls) * size;
+  const wTxt = emDe(txt, 'pill', ls) * size;
   const pad = size * 0.72;
   const wPre = prefixo ? size * 0.9 : 0;
   const w = wTxt + pad * 2 + wPre;
@@ -200,7 +225,7 @@ export const Pill: React.FC<{
       <div style={{position: 'absolute', inset: 0, overflow: 'hidden', borderRadius: h / 2}}>
         <div style={{position: 'absolute', left: pad, top: 0, height: h, display: 'flex', alignItems: 'center', transform: `translateY(${ty}px)`}}>
           {prefixo && <div style={{width: wPre, height: h, position: 'relative'}}>{prefixo}</div>}
-          <div style={{...FONTES.sans.css, fontSize: size, lineHeight: `${h}px`, letterSpacing: `${ls}em`, color: cor, whiteSpace: 'nowrap'}}>{txt}</div>
+          <div style={{...FONTES.pill.css, fontSize: size, lineHeight: `${h}px`, letterSpacing: `${ls}em`, color: cor, whiteSpace: 'nowrap'}}>{txt}</div>
         </div>
       </div>
     </div>

@@ -5,22 +5,21 @@ import {Blur, Flash, Grain, Poeira, Raios} from '../lib/fx';
 import {EASE, clamp01, lerp, prog, settle} from '../lib/motion';
 import {Anel, Brasa, Choque, Explosao, Fluxo, Ingredientes, MaisMenos, Onda, Pulso, Sobe, Sublinha, Toxinas} from './apoios';
 import {Heroi, pontoRotulo, poseEm} from './heroi';
+import {Bokeh, Brilhos, Folhas, FundoVivo, Impacto, Letreiro, bordaEm} from './extras';
 import {ATO, BEN, CARTELA, MERGULHO, atoEm, q} from './tempo';
 import {Gig, Pill, emDe} from './texto';
 
 const EXPO = Easing.bezier(0.16, 1, 0.3, 1);
-const CREME = '#F4ECDA';
-const OURO = '#F1D493';
+const CREME = '#FFFFFF';
+const OURO = '#FFE14D';
 const LAR = '#F47A10';
-const TINTA = '#163D26';
+const TINTA = '#0B4D2A';
 const AZUL = '#1E4FC2';
 const PILL_Y = 215;
 const TOP_Y = 345;
 const BOT_Y = 1345;
 const MID_Y = 815;
 const NOSEU = S(25.797);
-// cor da borda de cada fundo: o que aparece quando a câmera desloca o mundo
-const BORDA = {dor: '#040907', luz: '#0B2216', creme: '#E8D7B0', marca: '#123488'} as const;
 
 /* ================================================================== câmera */
 const decai = (f: number, t: number, tau: number, freq: number) => {
@@ -85,64 +84,10 @@ const camCss = (c: Cam, k: number, comMacro: boolean): React.CSSProperties => ({
   transformOrigin: `${comMacro ? c.ox : 540}px ${comMacro ? c.oy : 960}px`,
 });
 
-/* ================================================================== fundos por ato */
-const Piso: React.FC<{cor: string; op: number}> = ({cor, op}) => {
-  const f = useCurrentFrame();
-  const ps = poseEm(f);
-  return <div style={{position: 'absolute', left: -200, right: -200, top: ps.base - 30, bottom: -400, background: `linear-gradient(180deg, rgba(${cor},0) 0px, rgba(${cor},${op}) 60px, rgba(${cor},${op * 1.4}) 900px)`}} />;
-};
-
-const Fundo: React.FC = () => {
-  const f = useCurrentFrame();
-  const ps = poseEm(f);
-  const cy = ps.base - ps.h * 0.55;
-  const dorOp = 1 - prog(f, ATO.luz, ATO.luz + 24);
-  const creme = prog(f, ATO.creme - 2, ATO.creme + 14, EASE.inOut);
-  const marca = prog(f, ATO.marca, ATO.marca + 26, EASE.inOut);
-  return (
-    <AbsoluteFill>
-      {/* DOR: verde quase preto, contraluz frio atrás do frasco */}
-      {dorOp > 0 && (
-        <AbsoluteFill style={{opacity: dorOp, background: `radial-gradient(ellipse 60% 38% at 50% ${(cy / 1920) * 100}%, #16302A 0%, #0A1712 45%, #040907 100%)`}}>
-          <div style={{position: 'absolute', left: 540 - 380, top: cy - 520, width: 760, height: 900, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(170,210,235,0.22), rgba(170,210,235,0))'}} />
-          <Piso cor="0,0,0" op={0.45} />
-          <Poeira n={46} cor="190,215,225" op={0.3} queda={0.9} seed="dor" />
-        </AbsoluteFill>
-      )}
-      {/* LUZ: verde-floresta do rótulo com luz dourada */}
-      {f >= ATO.luz - 2 && creme < 1 && (
-        <AbsoluteFill style={{background: `radial-gradient(ellipse 85% 55% at 50% ${(cy / 1920) * 100}%, #2F6B43 0%, #1C4A2E 42%, #0B2216 100%)`}}>
-          <div style={{position: 'absolute', left: 540 - 520, top: cy - 600, width: 1040, height: 1100, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(241,212,147,0.28), rgba(241,212,147,0))'}} />
-          <Raios cx={540} cy={cy} op={0.1} />
-          <Piso cor="4,18,10" op={0.5} />
-          <div style={{position: 'absolute', left: 540 - 420, top: ps.base - 70, width: 840, height: 160, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(241,212,147,0.22), rgba(241,212,147,0))'}} />
-          <Poeira n={30} cor="241,212,147" op={0.4} queda={-0.35} seed="luz" />
-        </AbsoluteFill>
-      )}
-      {/* CREME: a cor do rótulo entra como uma lâmina diagonal */}
-      {creme > 0 && marca < 1 && (
-        <AbsoluteFill style={{clipPath: `polygon(${lerp(130, -40, creme)}% 0%, 140% 0%, 140% 100%, ${lerp(160, -20, creme)}% 100%)`, background: 'radial-gradient(ellipse 80% 50% at 50% 40%, #FFFDF6 0%, #F4ECDA 55%, #E8D7B0 100%)'}}>
-          <Piso cor="150,120,60" op={0.12} />
-          <div style={{position: 'absolute', left: 540 - 420, top: ps.base - 60, width: 840, height: 150, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(255,255,255,0.8), rgba(255,255,255,0))'}} />
-        </AbsoluteFill>
-      )}
-      {/* MARCA: o azul Rodocentro abre em círculo a partir do frasco */}
-      {marca > 0 && (
-        <AbsoluteFill style={{clipPath: `circle(${lerp(0, 1500, marca)}px at 540px ${cy}px)`, background: 'radial-gradient(ellipse 85% 55% at 50% 40%, #3A70EA 0%, #1E4FC2 52%, #123488 100%)'}}>
-          <div style={{position: 'absolute', left: 540 - 460, top: cy - 520, width: 920, height: 1000, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(255,255,255,0.16), rgba(255,255,255,0))'}} />
-          <Piso cor="8,24,80" op={0.35} />
-          <div style={{position: 'absolute', left: 540 - 400, top: ps.base - 60, width: 800, height: 150, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(244,122,16,0.35), rgba(244,122,16,0))'}} />
-          <Poeira n={22} cor="255,255,255" op={0.3} queda={-0.3} seed="mar" />
-        </AbsoluteFill>
-      )}
-    </AbsoluteFill>
-  );
-};
-
 /* ================================================================== textos */
 const Atras: React.FC = () => (
   <>
-    <Gig a={q('inflamacao')} b={q('acumulo') - 8} txt="INFLAMAÇÃO" y={MID_Y - 40} cor={CREME} larg={1010} max={240} sombra="0 0 40px rgba(244,122,16,0.75)" />
+    <Gig a={q('inflamacao')} b={q('acumulo') - 8} txt="INFLAMAÇÃO" y={MID_Y - 40} cor={CREME} larg={1010} max={240} sombra="0 0 46px rgba(255,140,40,0.95)" />
     <Gig a={q('vital') + 4} b={BEN[0] - 8} txt="VITAL" y={MID_Y} cor={OURO} larg={1200} max={430} contorno={3} op={0.45} deriva={0.08} />
     <Gig a={q('figado')} b={BEN[2] - 6} txt="FÍGADO" y={MID_Y - 30} cor={CREME} larg={1000} max={300} />
     <Gig a={q('prostata')} b={MERGULHO.a + 4} txt="PRÓSTATA" y={MID_Y - 30} cor={CREME} larg={1000} max={300} />
@@ -153,7 +98,7 @@ const Frente: React.FC = () => {
   const f = useCurrentFrame();
   const ato = atoEm(f);
   const clara = ato === 'creme';
-  const verdadeSize = 92;
+  const verdadeSize = 104;
   return (
     <>
       {/* ---------- DOR */}
@@ -164,7 +109,7 @@ const Frente: React.FC = () => {
       <Gig a={q('dores')} b={q('isso') - 8} txt="DORES QUE" y={TOP_Y} cor={CREME} max={200} />
       <Gig a={q('nao')} b={q('isso') - 8} txt="NÃO PASSAM?" y={BOT_Y} cor={CREME} max={200} eco acento={{txt: '?', cor: LAR}} dir={-1} />
       <Pill a={q('isso')} b={q('acumulo') - 8} txt="ISSO PODE SER" y={PILL_Y} />
-      <Gig a={q('silenciosa')} b={q('acumulo') - 8} txt="silenciosa" y={BOT_Y} cor={CREME} fonte="serifI" max={170} op={0.9} />
+      <Gig a={q('silenciosa')} b={q('acumulo') - 8} txt="silenciosa" y={BOT_Y} cor={OURO} fonte="script" max={150} />
       <Pill a={q('acumulo')} b={ATO.luz - 16} txt="ACÚMULO DE" y={PILL_Y} />
       <Gig a={q('toxinas')} b={ATO.luz - 16} txt="TOXINAS" y={TOP_Y + 20} cor={CREME} max={230} />
       <Pill a={q('organismo')} b={ATO.luz - 16} txt="NO SEU ORGANISMO" y={BOT_Y} />
@@ -190,9 +135,9 @@ const Frente: React.FC = () => {
       {/* ---------- INGREDIENTES */}
       <Pill a={q('com') + 4} b={q('essa') - 6} txt="COM" y={PILL_Y} />
       <Gig a={q('graviola')} b={q('salsa') - 4} txt="GRAVIOLA" y={BOT_Y} cor={CREME} max={200} />
-      <Gig a={q('salsa')} b={q('hibisco') - 4} txt="SALSAPARRILHA" y={BOT_Y} cor={OURO} max={200} dir={-1} />
+      <Gig a={q('salsa')} b={q('hibisco') - 4} txt="SALSAPARRILHA" y={BOT_Y} cor={CREME} max={200} dir={-1} />
       <Gig a={q('hibisco')} b={q('chicoria') - 4} txt="HIBISCO" y={BOT_Y} cor={CREME} max={200} />
-      <Gig a={q('chicoria')} b={q('cranberry') - 4} txt="CHICÓRIA" y={BOT_Y} cor={OURO} max={200} dir={-1} />
+      <Gig a={q('chicoria')} b={q('cranberry') - 4} txt="CHICÓRIA" y={BOT_Y} cor={CREME} max={200} dir={-1} />
       <Gig a={q('cranberry')} b={q('essa') - 6} txt="CRANBERRY" y={BOT_Y} cor={CREME} max={200} />
 
       {/* ---------- FÓRMULA / NOVO */}
@@ -200,7 +145,7 @@ const Frente: React.FC = () => {
       <Gig a={q('poderosa')} b={q('ajuda') - 6} txt="PODEROSA" y={TOP_Y} cor={OURO} max={220} modo="slam" />
       <Pill a={q('ajuda')} b={ATO.creme - 6} txt="AJUDA O" y={PILL_Y} />
       <Gig a={q('corpo2')} b={q('novo') - 5} txt="CORPO" y={TOP_Y} cor={CREME} max={230} />
-      <Gig a={q('ficar')} b={q('novo') - 5} txt="a ficar" y={BOT_Y} cor={OURO} fonte="serifI" max={170} dir={-1} />
+      <Gig a={q('ficar')} b={q('novo') - 5} txt="a ficar" y={BOT_Y} cor={OURO} fonte="script" max={150} dir={-1} />
       <Gig a={q('novo')} b={ATO.creme - 6} txt="NOVO" y={TOP_Y} cor={CREME} max={240} modo="slam" />
       <Gig a={q('novo2')} b={ATO.creme - 6} txt="DE NOVO" y={BOT_Y} cor={OURO} max={230} modo="slam" eco />
 
@@ -211,15 +156,15 @@ const Frente: React.FC = () => {
       <Gig a={q('desconforto')} b={q('qualidade') - 6} txt="DESCONFORTO" y={BOT_Y} cor={TINTA} max={200} modo="sobe" luz="clara" />
       <Gig a={q('qualidade')} b={q('voce') - 6} txt="QUALIDADE" y={TOP_Y} cor={TINTA} max={200} modo="sobe" luz="clara" />
       <Gig a={q('vida')} b={q('voce') - 6} txt="DE VIDA" y={BOT_Y - 20} cor={TINTA} max={200} modo="sobe" luz="clara" />
-      <Gig a={q('verdade')} b={q('voce') - 6} txt="de verdade!" y={BOT_Y + 115} cor={LAR} fonte="serifI" size={verdadeSize} modo="sobe" luz="clara" />
-      <Sublinha y={BOT_Y + 172} larg={emDe('de verdade!', 'serifI') * verdadeSize} />
+      <Gig a={q('verdade')} b={q('voce') - 6} txt="de verdade!" y={BOT_Y + 120} cor={TINTA} fonte="script" size={verdadeSize} modo="sobe" luz="clara" />
+      <Sublinha y={BOT_Y + 182} larg={emDe('de verdade!', 'script') * verdadeSize} />
       <Pill a={q('voce')} b={ATO.marca - 4} txt="VOCÊ ENCONTRA O" y={PILL_Y} />
       <Gig a={q('balsamo2')} b={ATO.marca - 4} txt="BÁLSAMO" y={TOP_Y} cor={TINTA} max={220} modo="rgb" luz={clara ? 'clara' : 'escura'} />
       <Gig a={q('balsamo2') + 14} b={ATO.marca - 4} txt="VITAL" y={BOT_Y} cor={TINTA} max={240} modo="rgb" luz={clara ? 'clara' : 'escura'} dir={-1} />
 
       {/* ---------- MARCA */}
       <Pill a={q('farmacia')} b={CARTELA - 4} txt="FARMÁCIA" y={PILL_Y} />
-      <Gig a={q('rodocentro')} b={CARTELA - 4} txt="RODOCENTRO" y={BOT_Y} cor="#FFFFFF" fonte="sansC" max={230} />
+      <Gig a={q('rodocentro')} b={CARTELA - 4} txt="RODOCENTRO" y={BOT_Y} cor="#FFFFFF" max={230} />
       <Cartela />
     </>
   );
@@ -272,18 +217,27 @@ export const Main: React.FC = () => {
       <Fluxo />
       <Onda />
       <Choque />
+      <Impacto />
+      <Folhas camada="tras" />
       <Ingredientes camada="tras" />
       <Heroi scan={scan} />
+      <Brilhos />
       <Ingredientes camada="frente" />
+      <Folhas camada="frente" />
       <Toxinas />
       <Explosao t0={q('poderosa')} />
       <Sobe />
     </>
   );
   return (
-    <AbsoluteFill style={{background: BORDA[ato], overflow: 'hidden'}}>
+    <AbsoluteFill style={{background: bordaEm(f), overflow: 'hidden'}}>
       <AbsoluteFill style={camCss(cam, 0.6, true)}>
-        <Fundo />
+        <FundoVivo />
+        {ato !== 'dor' && ato !== 'creme' && <Raios cx={540} cy={ps.base - ps.h * 0.55} op={0.13} cor="255,255,255" />}
+        <Bokeh />
+      </AbsoluteFill>
+      <AbsoluteFill style={camCss(cam, 0.7, true)}>
+        <Letreiro />
       </AbsoluteFill>
       <AbsoluteFill style={camCss(cam, 0.75, true)}>
         <Atras />
@@ -299,7 +253,7 @@ export const Main: React.FC = () => {
       <Flash a={q('poderosa')} dur={16} cor="#FFF3D6" max={0.4} />
       <Flash a={ATO.creme + 4} dur={14} cor="#FFFFFF" max={0.45} />
       <Flash a={q('novo2')} dur={12} cor="#FFF3D6" max={0.22} />
-      <AbsoluteFill style={{pointerEvents: 'none', background: `radial-gradient(ellipse 78% 62% at 50% ${((ps.base - ps.h * 0.5) / 1920) * 100}%, rgba(0,0,0,0) 55%, rgba(${ato === 'creme' ? '110,80,30' : ato === 'marca' ? '5,15,60' : '0,0,0'},${ato === 'dor' ? 0.7 : ato === 'creme' ? 0.22 : 0.45}) 100%)`}} />
+      <AbsoluteFill style={{pointerEvents: 'none', background: `radial-gradient(ellipse 78% 62% at 50% ${((ps.base - ps.h * 0.5) / 1920) * 100}%, rgba(0,0,0,0) 55%, rgba(${ato === 'creme' ? '200,90,0' : ato === 'marca' ? '5,15,60' : ato === 'dor' ? '30,0,8' : '0,30,12'},${ato === 'dor' ? 0.5 : ato === 'creme' ? 0.16 : 0.32}) 100%)`}} />
       <Grain op={ato === 'creme' ? 0.06 : 0.09} />
     </AbsoluteFill>
   );

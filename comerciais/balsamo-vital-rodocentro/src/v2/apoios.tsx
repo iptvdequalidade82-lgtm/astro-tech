@@ -88,11 +88,11 @@ export const Toxinas: React.FC = () => {
         const sz = (4 + z * 16) * (1 - pi * 0.7);
         const cor = i % 3 === 0 ? '150,160,80' : i % 3 === 1 ? '110,125,95' : '190,175,110';
         return (
-          <div key={i} style={{position: 'absolute', left: x - sz / 2, top: y - sz / 2, width: sz, height: sz, borderRadius: '50%', background: `rgba(${cor},${0.35 + z * 0.5})`, filter: z < 0.3 || z > 0.85 ? `blur(${z > 0.85 ? 4 : 2}px)` : undefined, opacity: ent, boxShadow: pi > 0.2 ? `0 0 ${10 + pi * 20}px rgba(241,212,147,${pi})` : undefined}} />
+          <div key={i} style={{position: 'absolute', left: x - sz / 2, top: y - sz / 2, width: sz, height: sz, borderRadius: '50%', background: `rgba(${cor},${0.35 + z * 0.5})`, filter: z < 0.3 || z > 0.85 ? `blur(${z > 0.85 ? 4 : 2}px)` : undefined, opacity: ent, boxShadow: pi > 0.2 ? `0 0 ${10 + pi * 20}px rgba(255,224,102,${pi})` : undefined}} />
         );
       })}
       {/* núcleo de luz na tampa no instante da implosão */}
-      {pi > 0 && <div style={{position: 'absolute', left: tampa.x - 200 * pi, top: tampa.y - 200 * pi, width: 400 * pi, height: 400 * pi, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(255,246,220,1), rgba(241,212,147,0.6) 40%, rgba(241,212,147,0) 100%)'}} />}
+      {pi > 0 && <div style={{position: 'absolute', left: tampa.x - 200 * pi, top: tampa.y - 200 * pi, width: 400 * pi, height: 400 * pi, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(255,246,220,1), rgba(255,224,102,0.6) 40%, rgba(255,224,102,0) 100%)'}} />}
     </AbsoluteFill>
   );
 };
@@ -118,7 +118,7 @@ export const Anel: React.FC = () => {
     for (let k = 0; k < 72; k++) {
       const ang = (k / 72) * Math.PI * 2 + f * 0.01;
       const l = k % 6 === 0 ? 26 : 12;
-      ticks.push(<line key={k} x1={c.x + Math.cos(ang) * (R + 30)} y1={c.y + Math.sin(ang) * (R + 30)} x2={c.x + Math.cos(ang) * (R + 30 + l)} y2={c.y + Math.sin(ang) * (R + 30 + l)} stroke="#F1D493" strokeWidth={k % 6 === 0 ? 3 : 1.5} opacity={0.7} />);
+      ticks.push(<line key={k} x1={c.x + Math.cos(ang) * (R + 30)} y1={c.y + Math.sin(ang) * (R + 30)} x2={c.x + Math.cos(ang) * (R + 30 + l)} y2={c.y + Math.sin(ang) * (R + 30 + l)} stroke="#FFE066" strokeWidth={k % 6 === 0 ? 3 : 1.5} opacity={0.7} />);
     }
   }
   // PRÓSTATA: dois arcos fecham em volta (cuidado / proteção)
@@ -128,13 +128,13 @@ export const Anel: React.FC = () => {
     <svg width={1080} height={1920} style={{position: 'absolute', inset: 0, opacity: v}}>
       <defs>
         <radialGradient id="anelLuz">
-          <stop offset="0" stopColor="#F1D493" stopOpacity={0.4} />
-          <stop offset="1" stopColor="#F1D493" stopOpacity={0} />
+          <stop offset="0" stopColor="#FFE066" stopOpacity={0.4} />
+          <stop offset="1" stopColor="#FFE066" stopOpacity={0} />
         </radialGradient>
       </defs>
       <circle cx={c.x} cy={c.y} r={R + 140} fill="url(#anelLuz)" opacity={0.5} />
-      <circle cx={c.x} cy={c.y} r={R} fill="none" stroke="#D2AA55" strokeWidth={3} strokeDasharray={`${circ * desenha} ${circ}`} transform={`rotate(-90 ${c.x} ${c.y})`} />
-      <circle cx={c.x} cy={c.y} r={R - 22} fill="none" stroke="#D2AA55" strokeWidth={1.2} strokeDasharray="2 12" opacity={0.6 * desenha} transform={`rotate(${f * 0.2} ${c.x} ${c.y})`} />
+      <circle cx={c.x} cy={c.y} r={R} fill="none" stroke="#FFD23F" strokeWidth={3} strokeDasharray={`${circ * desenha} ${circ}`} transform={`rotate(-90 ${c.x} ${c.y})`} />
+      <circle cx={c.x} cy={c.y} r={R - 22} fill="none" stroke="#FFD23F" strokeWidth={1.2} strokeDasharray="2 12" opacity={0.6 * desenha} transform={`rotate(${f * 0.2} ${c.x} ${c.y})`} />
       {hud > 0 && (
         <g opacity={hud}>
           {ticks}
@@ -177,7 +177,7 @@ export const Fluxo: React.FC = () => {
     const ph = i * 0.9;
     const d = `M -100 ${y0 + Math.sin(ph) * amp} C 250 ${y0 - amp}, 380 ${y0 + amp}, 540 ${y0} S 900 ${y0 - amp * 0.8}, 1180 ${y0 + Math.cos(ph) * amp * 0.6}`;
     return (
-      <path key={i} d={d} fill="none" stroke={i % 2 ? '#F1D493' : '#FFF4DC'} strokeWidth={i % 3 === 0 ? 5 : 2.5} strokeLinecap="round" strokeDasharray="70 34" strokeDashoffset={-(f - a) * (5 + i)} opacity={0.35 + (i % 3) * 0.15} pathLength={undefined} />
+      <path key={i} d={d} fill="none" stroke={i % 2 ? '#FFE066' : '#FFFFFF'} strokeWidth={i % 3 === 0 ? 5 : 2.5} strokeLinecap="round" strokeDasharray="70 34" strokeDashoffset={-(f - a) * (5 + i)} opacity={0.35 + (i % 3) * 0.15} pathLength={undefined} />
     );
   });
   return (
@@ -209,9 +209,9 @@ export const Onda: React.FC = () => {
   };
   return (
     <svg width={1080} height={1920} style={{position: 'absolute', inset: 0, opacity: v}}>
-      <path d={caminho(-110, 0)} fill="none" stroke="#F1D493" strokeWidth={3} opacity={0.55} />
+      <path d={caminho(-110, 0)} fill="none" stroke="#FFE066" strokeWidth={3} opacity={0.55} />
       <path d={caminho(0, 1.1)} fill="none" stroke="#F47A10" strokeWidth={8} strokeLinecap="round" />
-      <path d={caminho(110, 2.2)} fill="none" stroke="#F1D493" strokeWidth={3} opacity={0.55} />
+      <path d={caminho(110, 2.2)} fill="none" stroke="#FFE066" strokeWidth={3} opacity={0.55} />
     </svg>
   );
 };
@@ -226,8 +226,8 @@ export const Choque: React.FC = () => {
   const r = lerp(60, 1300, t);
   return (
     <svg width={1080} height={1920} style={{position: 'absolute', inset: 0}}>
-      <circle cx={c.x} cy={c.y} r={r} fill="none" stroke="#FFF4DC" strokeWidth={lerp(60, 2, t)} opacity={(1 - t) * 0.9} />
-      <circle cx={c.x} cy={c.y} r={r * 0.82} fill="none" stroke="#2F6B43" strokeWidth={lerp(30, 1, t)} opacity={(1 - t) * 0.8} />
+      <circle cx={c.x} cy={c.y} r={r} fill="none" stroke="#FFFFFF" strokeWidth={lerp(60, 2, t)} opacity={(1 - t) * 0.9} />
+      <circle cx={c.x} cy={c.y} r={r * 0.82} fill="none" stroke="#19C46A" strokeWidth={lerp(30, 1, t)} opacity={(1 - t) * 0.8} />
     </svg>
   );
 };
@@ -330,7 +330,7 @@ export const Ingredientes: React.FC<{camada: 'tras' | 'frente'}> = ({camada}) =>
 };
 
 /** PODEROSA — explosão dourada quando os ingredientes entram no frasco. */
-export const Explosao: React.FC<{t0: number; cor?: string}> = ({t0, cor = '#F1D493'}) => {
+export const Explosao: React.FC<{t0: number; cor?: string}> = ({t0, cor = '#FFE066'}) => {
   const f = useCurrentFrame();
   if (f < t0 || f > t0 + 50) return null;
   const c = centro(f);
@@ -366,7 +366,7 @@ export const Sobe: React.FC = () => {
         const x = c.x + (random(`sbx${i}`) - 0.5) * 900;
         const y = 1500 - ida;
         const l = 40 + random(`sbl${i}`) * 90;
-        return <div key={i} style={{position: 'absolute', left: x, top: y, width: 6, height: l, borderRadius: 3, background: i % 3 ? '#F47A10' : '#2F6B43', opacity: 0.75, filter: 'blur(0.6px)'}} />;
+        return <div key={i} style={{position: 'absolute', left: x, top: y, width: 6, height: l, borderRadius: 3, background: i % 3 ? '#F47A10' : '#19C46A', opacity: 0.75, filter: 'blur(0.6px)'}} />;
       })}
     </AbsoluteFill>
   );

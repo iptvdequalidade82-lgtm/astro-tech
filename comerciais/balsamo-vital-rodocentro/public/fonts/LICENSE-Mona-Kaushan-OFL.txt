@@ -1,0 +1,4 @@
+Mona Sans — Copyright 2023 The Mona Sans Project Authors (https://github.com/github/mona-sans).
+Kaushan Script — Copyright (c) 2011 Impallari Type.
+Ambas licenciadas sob a SIL Open Font License 1.1: https://openfontlicense.org
+Arquivos obtidos do Google Fonts.
