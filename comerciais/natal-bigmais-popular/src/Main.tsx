@@ -4,7 +4,24 @@ import {C, OAR, T, s} from './config';
 import {Bola, Burst, EscudoNatal, FitaWipe, Forma, Fundo, FundoAzul, Galho, Palavra, PalavraDir, Particulas, Peca, Pilula, TIPO, fit} from './lib/pecas';
 import {EASE, clamp01, lerp, pop, prog, tw} from './lib/motion';
 
-const F = (k: number) => s(k);
+// v4: narração refeita ("Loja Um e Loja Dois"). Os tempos do código continuam escritos na régua
+// da narração v2 (T); REMAP leva cada um para o mesmo ponto da fala nova (narracao-completa-v3-lojas.mp3).
+const REMAP: [number, number][] = [
+  [0, 0], [2.24, 2.24], [2.44, 2.399], [3.12, 3.0], [3.72, 3.639], [4.08, 4.239], [5.08, 5.039],
+  [5.52, 5.439], [6.12, 6.039], [6.96, 6.959], [7.92, 7.919], [8.48, 8.399], [8.72, 8.759],
+  [9.44, 9.519], [10.08, 9.999], [11.12, 10.799], [11.96, 11.879], [12.29, 12.159], [12.56, 12.479],
+  [13.28, 13.159], [13.6, 13.439], [14.29, 14.159], [14.8, 14.679], [15.8, 15.599], [16.2, 16.479],
+  [16.56, 16.879], [16.96, 17.279], [17.48, 17.812], [18.29, 18.719], [18.8, 19.039], [19.28, 19.559],
+  [20.07, 20.319], [20.72, 21.039], [21.64, 22.279], [22.4, 23.039], [23.44, 23.839], [25, 25],
+];
+const remap = (k: number) => {
+  for (let i = 1; i < REMAP.length; i++) {
+    const [a0, b0] = REMAP[i - 1], [a1, b1] = REMAP[i];
+    if (k <= a1) return b0 + ((k - a0) * (b1 - b0)) / (a1 - a0);
+  }
+  return k;
+};
+const F = (k: number) => s(remap(k));
 
 /*
  * v3 — revisão de motion (briefing "agência premium").
@@ -229,7 +246,7 @@ const Endereco: React.FC<{f: number}> = ({f}) => {
       <FundoAzul cy={1080} />
       <Particulas f={f} />
       <Palavra f={f} at={F(14.6)} out={F(16.45)} txt="VEM PRA BIG+" size={fit('VEM PRA BIG+', 120)} cor={C.yellow} top={290} />
-      <Pilula f={f} at={F(T.matriz) - 4} txt="MATRIZ – CENTRO" top={440} w={560} out={out} />
+      <Pilula f={f} at={F(T.matriz) - 4} txt="LOJA 1 E LOJA 2" top={440} w={560} out={out} />
       <Pilula f={f} at={F(T.avenida) - 4} txt="AV. BRASIL · VILA RICA – MT" top={560} w={880} size={44} out={out} />
       <Peca f={f} id="presente_azul" h={300} cx={190} cy={1130} at={F(14.75)} de="esq" dof={6} out={out} sai="esq" />
       <Peca f={f} id="gorro" h={150} cx={200} cy={955} at={F(15.0)} de="cima" dof={6} rot={-10} out={out} sai="esq" />
@@ -304,7 +321,7 @@ const Final: React.FC<{f: number}> = ({f}) => {
         <span style={{...TIPO, fontSize: 58, color: NAVY_TXT, letterSpacing: '-0.02em'}}>(66) 98436-0562</span>
       </div>
       <div style={{position: 'absolute', left: 60, right: 60, top: 1062, textAlign: 'center', opacity: prog(f, tel + 8, tel + 24)}}>
-        <div style={{...TIPO, fontWeight: 800, fontSize: 50, color: C.yellow, letterSpacing: '0.02em'}}>MATRIZ – CENTRO</div>
+        <div style={{...TIPO, fontWeight: 800, fontSize: 50, color: C.yellow, letterSpacing: '0.02em'}}>LOJA 1 E LOJA 2</div>
         <div style={{...TIPO, fontWeight: 800, fontSize: 44, color: C.white, letterSpacing: '0.01em', marginTop: 14}}>AV. BRASIL · VILA RICA – MT</div>
       </div>
       <Peca f={f} id="presente_amarelo" h={240} cx={80} cy={1300} at={a + 20} de="esq" dof={6} giro={10} />

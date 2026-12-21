@@ -4,7 +4,7 @@
 "Ho, ho, ho! O Papai Noel chegou na BIG+ Popular e trouxe promoções jamais vistas!
 É isso mesmo: descontos de até noventa por cento!
 Anote na sua agenda! É só nos dias vinte e dois e vinte e três de dezembro.
-Vem pra BIG+ Popular, Matriz Centro, na Avenida Brasil, em Vila Rica. A gente espera por você!
+Vem pra BIG+ Popular, Loja Um e Loja Dois, na Avenida Brasil, em Vila Rica. A gente espera por você!
 Natal da BIG+. Mais amor, mais economia!"
 
 Tela: PROMOÇÕES JAMAIS VISTAS! → DESCONTOS DE ATÉ 90% → 22 E 23 DE DEZEMBRO. Final: logo + WhatsApp (66) 98436-0562.
