@@ -11,7 +11,6 @@ import {Brilho, Contato, FiltroTinta, GLOSS, TINTA, bisel, elev, material, tom} 
 /* ---------- cortes ---------- */
 const K = {
   c2: q('masterfarma') - 8,
-  c3: q('devido') - 10,
   c4: q('apartir') - 10,
   c5: q('n1') - 16,
   c6: q('salve') - 10,
@@ -67,55 +66,6 @@ const Comunicado: React.FC = () => {
         </div>
       )}
       <Linha a={q('voces') - 4} txt="PARA VOCÊS!" y={1340} size={78} cor={C.white} peso="r900" />
-    </>
-  );
-};
-
-/* ---------- 3. Restrição no WhatsApp: número anterior indisponível ---------- */
-const Problema: React.FC = () => {
-  const f = useCurrentFrame();
-  const ant = q('anterior') - 8;
-  const ind = q('indisponivel') - 2;
-  const glitch = f >= ind && f < ind + 24 ? Math.sin(f * 2.7) * 18 * (1 - (f - ind) / 24) : 0;
-  const cardP = f >= ant ? pop(f, ant, {damping: 14, stiffness: 160}) : 0;
-  const cinza = prog(f, ind, ind + 20);
-  const st = f >= ind ? pop(f, ind, {damping: 9, stiffness: 280}) : 0;
-  return (
-    <>
-      <Tag a={q('devido')} b={ant - 6} txt="DEVIDO A UMA" y={600} fundo={C.red} size={52} />
-      <Gig a={q('restricao') - 3} b={ant - 6} txt="RESTRIÇÃO" y={760} max={176} />
-      <Wa3D a={q('whatsapp1') - 6} b={ant - 6} x={540} y={1060} size={280} fundo="escuro" giro />
-      <Linha a={q('whatsapp1') + 4} b={ant - 6} txt="NO WHATSAPP" y={1290} size={92} cor={C.white} peso="r900" />
-
-      {f >= ant && (
-        <div style={{position: 'absolute', left: 90, top: 700, width: 900, height: 330, transform: `translateX(${glitch}px) scale(${lerp(0.8, 1, Math.min(1, cardP))})`, opacity: Math.min(1, cardP * 2)}}>
-          <Contato w={860} h={60} left={40} top={300} t={TINTA.escuro} op={0.7} />
-          <div style={{position: 'absolute', inset: 0, borderRadius: 44, background: 'linear-gradient(155deg, #444447 0%, #303032 48%, #242426 100%)',
-            boxShadow: `${elev(3, TINTA.escuro, 2.4)}, ${bisel(0.16, 0.3, 0.22)}`}} />
-          <div style={{position: 'absolute', inset: 0, borderRadius: 44, background: GLOSS, opacity: 0.35}} />
-          <div style={{position: 'absolute', left: 60, top: 85, width: 160, height: 160, filter: `grayscale(${cinza})`, opacity: lerp(1, 0.55, cinza)}}>
-            <div style={{position: 'absolute', inset: -6}}><Wa3DImg size={172} /></div>
-          </div>
-          <div style={{position: 'absolute', left: 250, top: 96, ...css('r800'), fontSize: 40, color: 'rgba(255,255,255,0.6)', letterSpacing: '0.04em', transform: `skewX(${SKEW}deg)`}}>NOSSO</div>
-          <div style={{position: 'absolute', left: 248, top: 140, ...css('r900'), fontSize: 66, color: lerp(1, 0.5, cinza) > 0.7 ? C.white : '#8A8A8D', transform: `skewX(${SKEW}deg)`, whiteSpace: 'nowrap'}}>
-            NÚMERO ANTERIOR
-          </div>
-          {/* risco */}
-          <div style={{position: 'absolute', left: 250, top: 186, height: 10, width: 560 * prog(f, ind + 4, ind + 18, EASE.snap), background: C.red, borderRadius: 5, transform: 'rotate(-2deg)'}} />
-        </div>
-      )}
-      {f >= ind && (
-        <div style={{position: 'absolute', left: 540 - 380, top: 1060, width: 760, height: 160, transform: `rotate(-6deg) scale(${lerp(2, 1, Math.min(1, st))})`, opacity: Math.min(1, st * 3)}}>
-          {/* carimbo de tinta: falhas, densidade irregular e borda comida; leve brilho de tinta úmida */}
-          <FiltroTinta id="tinta-indisp" seed={11} />
-          <div style={{position: 'absolute', inset: 0, filter: 'url(#tinta-indisp)'}}>
-            <div style={{position: 'absolute', inset: 0, border: `10px solid ${C.red}`, borderRadius: 28, background: 'rgba(215,55,67,0.16)'}} />
-            <div style={{position: 'absolute', inset: 16, border: `3px solid ${C.red}`, borderRadius: 18, opacity: 0.85}} />
-            <div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...css('r900'), fontSize: 104, color: C.redHot, letterSpacing: '0.02em', transform: `skewX(${SKEW}deg)`}}>INDISPONÍVEL</div>
-          </div>
-        </div>
-      )}
-      <Linha a={q('atendimento') - 4} txt="PARA ATENDIMENTO" y={1360} size={64} cor="rgba(255,255,255,0.75)" />
     </>
   );
 };
@@ -231,8 +181,8 @@ const Cartao: React.FC<{a: number; tA: number; tB: number; tFim: number; y: numb
 const Numeros: React.FC = () => (
   <>
     <Logo a={K.c5 + 14} y={330} w={460} />
-    <Cartao a={q('n1') - 10} tA={q('n1b')} tB={q('n1c')} tFim={q('n1fim')} y={790} n={NUM1} idx={1} ts={[20.42, 21.42, 21.86, 22.22, 22.5, 23.22, 23.7, 24.2, 24.66]} />
-    <Cartao a={q('n2') - 10} tA={q('n2b')} tB={q('n2c')} tFim={q('n2fim')} y={1310} n={NUM2} idx={2} ts={[26.6, 27.38, 27.86, 28.2, 28.62, 29.32, 29.86, 30.4, 30.66]} />
+    <Cartao a={q('n1') - 10} tA={q('n1b')} tB={q('n1c')} tFim={q('n1fim')} y={790} n={NUM1} idx={1} ts={[14.82, 15.82, 16.26, 16.62, 16.90, 17.62, 18.10, 18.60, 19.06]} />
+    <Cartao a={q('n2') - 10} tA={q('n2b')} tB={q('n2c')} tFim={q('n2fim')} y={1310} n={NUM2} idx={2} ts={[21.00, 21.78, 22.26, 22.60, 23.02, 23.72, 24.26, 24.80, 25.06]} />
   </>
 );
 
@@ -286,13 +236,11 @@ export const Main: React.FC = () => {
   return (
     <AbsoluteFill style={{background: C.paper}}>
       <Cena a={0} b={K.c2} entrada="corte" fundo="papel"><Moradores /></Cena>
-      <Cena a={K.c2} b={K.c3} entrada="cruz" fundo="vermelho"><Comunicado /></Cena>
-      <Cena a={K.c3} b={K.c4} entrada="whip" fundo="escuro"><Problema /></Cena>
+      <Cena a={K.c2} b={K.c4} entrada="cruz" fundo="vermelho"><Comunicado /></Cena>
       <Cena a={K.c4} b={K.c5} entrada="cruz" fundo="papel" saida="sobe"><Virada /></Cena>
       <Cena a={K.c5} b={K.c6} entrada="sobe" fundo="papel"><Numeros /></Cena>
       <Cena a={K.c6} b={K.c7} entrada="cruz" fundo="vermelho"><Salve /></Cena>
       <Cena a={K.c7} b={fim} entrada="cruz" fundo="papel"><Final /></Cena>
-      {f >= K.c3 - 2 && f < K.c4 + 24 && <Vinheta op={0.55} cor="0,0,0" />}
       <Grain op={0.05} />
       <Audio src={staticFile(VOZ_FILE)} />
     </AbsoluteFill>
