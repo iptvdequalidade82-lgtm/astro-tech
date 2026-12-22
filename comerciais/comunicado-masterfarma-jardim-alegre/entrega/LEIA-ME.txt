@@ -1,6 +1,6 @@
 Comunicado Masterfarma Jardim Alegre (Telêmaco Borba-PR)
-- comunicado-masterfarma-jardim-alegre.mp4: final, 1080x1920, 60 fps, H.264 + AAC, 42,5 s
+- comunicado-masterfarma-jardim-alegre.mp4: final, 1080x1920, 60 fps, H.264 + AAC, 36,9 s (v2: sem a frase da restrição; v1 em versoes/)
 - preview-leve.mp4: prévia leve (540x960, 30 fps)
 Números: (42) 98869-7533 e (42) 98873-7640
-Narração: Betina (arquivo enviado pela cliente), -16,5 LUFS, pico -1,4 dBFS
+Narração: Betina (arquivo enviado pela cliente), -16,6 LUFS, pico -1,4 dBFS
 Sem efeitos sonoros (entram depois).
