@@ -1,9 +1,10 @@
 import React from 'react';
 import {AbsoluteFill, Audio, staticFile, useCurrentFrame} from 'remotion';
-import {C, DURATION, NUM1, NUM2, VOZ_FILE, q} from './config';
+import {C, DURATION, NUM1, NUM2, S, VOZ_FILE, q} from './config';
 import {Grain, Vinheta} from './lib/fx';
 import {EASE, clamp01, lerp, pop, prog} from './lib/motion';
-import {Cena, Check, Compartilhar, Linha, Logo, Pin, Script, Wa, WaGlyph} from './marca';
+import {Cena, Check, Linha, Logo, Script} from './marca';
+import {Compartilhar3D, Pin3D, Wa3D, Wa3DImg} from './objetos3d';
 import {Gig, SKEW, Tag, css} from './texto';
 import {Brilho, Contato, FiltroTinta, GLOSS, TINTA, bisel, elev, material, tom} from './luz';
 
@@ -25,11 +26,7 @@ const Moradores: React.FC = () => {
     <>
       <Tag a={q('moradores')} txt="MORADORES DO" y={720} size={56} fundo={C.gray} />
       <Script a={q('jardim') - 8} y={940} w={940} />
-      {f >= q('telemaco') - 4 && (
-        <div style={{position: 'absolute', left: 540 - 60, top: 1090, width: 120, height: 120, transform: `translateY(${(1 - Math.min(1, pinS)) * -120}px) scale(${pinS})`}}>
-          <Pin size={120} />
-        </div>
-      )}
+      <Pin3D a={q('telemaco') - 6} x={540} y={1140} size={170} fundo="papel" />
       <Gig a={q('telemaco') + 2} txt="TELÊMACO BORBA" y={1310} cor={C.gray} larg={900} max={118} peso="r900" />
     </>
   );
@@ -87,7 +84,7 @@ const Problema: React.FC = () => {
     <>
       <Tag a={q('devido')} b={ant - 6} txt="DEVIDO A UMA" y={600} fundo={C.red} size={52} />
       <Gig a={q('restricao') - 3} b={ant - 6} txt="RESTRIÇÃO" y={760} max={176} />
-      <Wa a={q('whatsapp1') - 6} b={ant - 6} x={540} y={1060} size={250} />
+      <Wa3D a={q('whatsapp1') - 6} b={ant - 6} x={540} y={1060} size={280} fundo="escuro" giro />
       <Linha a={q('whatsapp1') + 4} b={ant - 6} txt="NO WHATSAPP" y={1290} size={92} cor={C.white} peso="r900" />
 
       {f >= ant && (
@@ -96,8 +93,8 @@ const Problema: React.FC = () => {
           <div style={{position: 'absolute', inset: 0, borderRadius: 44, background: 'linear-gradient(155deg, #444447 0%, #303032 48%, #242426 100%)',
             boxShadow: `${elev(3, TINTA.escuro, 2.4)}, ${bisel(0.16, 0.3, 0.22)}`}} />
           <div style={{position: 'absolute', inset: 0, borderRadius: 44, background: GLOSS, opacity: 0.35}} />
-          <div style={{position: 'absolute', left: 60, top: 85, width: 160, height: 160, borderRadius: '50%', background: C.wa, filter: `grayscale(${cinza})`, opacity: lerp(1, 0.55, cinza)}}>
-            <div style={{position: 'absolute', inset: 30}}><WaGlyph size={100} /></div>
+          <div style={{position: 'absolute', left: 60, top: 85, width: 160, height: 160, filter: `grayscale(${cinza})`, opacity: lerp(1, 0.55, cinza)}}>
+            <div style={{position: 'absolute', inset: -6}}><Wa3DImg size={172} /></div>
           </div>
           <div style={{position: 'absolute', left: 250, top: 96, ...css('r800'), fontSize: 40, color: 'rgba(255,255,255,0.6)', letterSpacing: '0.04em', transform: `skewX(${SKEW}deg)`}}>NOSSO</div>
           <div style={{position: 'absolute', left: 248, top: 140, ...css('r900'), fontSize: 66, color: lerp(1, 0.5, cinza) > 0.7 ? C.white : '#8A8A8D', transform: `skewX(${SKEW}deg)`, whiteSpace: 'nowrap'}}>
@@ -143,7 +140,7 @@ const Setas: React.FC<{a: number; y: number}> = ({a, y}) => {
 const Virada: React.FC = () => (
   <>
     <Tag a={q('apartir') - 2} txt="A PARTIR DE AGORA" y={560} fundo={C.yellow} cor={C.ink} size={58} peso="r900" />
-    <Wa a={q('agora') + 14} x={540} y={790} size={190} />
+    <Wa3D a={q('agora') + 14} x={540} y={790} size={220} fundo="papel" giro />
     <Gig a={q('agora') + 22} txt="ATENDIMENTOS" y={990} cor={C.gray} max={140} />
     <Gig a={q('whatsapp2') - 4} txt="PELO WHATSAPP" y={1125} cor={C.red} max={120} dir={-1} />
     <ExclusivoBox />
@@ -178,7 +175,7 @@ const Digito: React.FC<{a: number; ch: string; size: number; cor: string}> = ({a
       transform: `translateY(${(1 - p) * -24}px) scale(${lerp(1.35, 1, p)})`, filter: p < 1 && vis ? `blur(${(1 - p) * 5}px)` : undefined}}>{ch}</span>
   );
 };
-const Cartao: React.FC<{a: number; tA: number; tB: number; tFim: number; y: number; n: typeof NUM1; idx: number}> = ({a, tA, tB, tFim, y, n, idx}) => {
+const Cartao: React.FC<{a: number; tA: number; tB: number; tFim: number; y: number; n: typeof NUM1; idx: number; ts?: number[]}> = ({a, tA, tB, tFim, y, n, idx, ts}) => {
   const f = useCurrentFrame();
   if (f < a) return null;
   const s = pop(f, a, {damping: 15, stiffness: 150});
@@ -198,17 +195,17 @@ const Cartao: React.FC<{a: number; tA: number; tB: number; tFim: number; y: numb
         boxShadow: `${elev(3, TINTA.papel, 1.1)}, ${bisel(1, 0.07, 0.18)}, inset 0 0 0 1px rgba(255,255,255,0.7)`}} />
       <div style={{position: 'absolute', left: 0, top: 0, bottom: 0, width: 22, background: `linear-gradient(180deg, ${C.redHot}, ${C.red} 50%, ${C.redDeep})`, borderRadius: '48px 0 0 48px',
         boxShadow: 'inset -2px 0 3px rgba(90,0,14,0.25), inset 0 2px 0 rgba(255,255,255,0.35)'}} />
-      <div style={{position: 'absolute', left: 70, top: 46, width: 110, height: 110, borderRadius: '50%', background: C.wa}}>
-        <div style={{position: 'absolute', inset: 20}}><WaGlyph size={70} /></div>
+      <div style={{position: 'absolute', left: 70, top: 46, width: 110, height: 110}}>
+        <div style={{position: 'absolute', inset: -4}}><Wa3DImg size={118} /></div>
       </div>
       <div style={{position: 'absolute', left: 205, top: 58, ...css('r800'), fontSize: 38, color: '#8C8784', letterSpacing: '0.06em'}}>WHATSAPP {idx}</div>
       <div style={{position: 'absolute', left: 203, top: 98, ...css('r900'), fontSize: 50, color: C.red, transform: `skewX(${SKEW}deg)`}}>
         {[...n.ddd].map((c, i) => <Digito key={i} a={a + 6 + i * 2} ch={c} size={50} cor={C.red} />)}
       </div>
       <div style={{position: 'absolute', left: 0, right: 0, top: 168, textAlign: 'center', ...css('r900'), fontSize: fs, lineHeight: `${fs * 1.1}px`, letterSpacing: '-0.01em', transform: `skewX(${SKEW}deg)`, whiteSpace: 'nowrap'}}>
-        {[...n.a].map((c, i) => <Digito key={`a${i}`} a={tA + Math.round(i * da)} ch={c} size={fs} cor={C.ink} />)}
+        {[...n.a].map((c, i) => <Digito key={`a${i}`} a={ts ? S(ts[i]) - 3 : tA + Math.round(i * da)} ch={c} size={fs} cor={C.ink} />)}
         <Digito a={tB - 4} ch="-" size={fs} cor={C.red} />
-        {[...n.b].map((c, i) => <Digito key={`b${i}`} a={tB + Math.round(i * db)} ch={c} size={fs} cor={C.ink} />)}
+        {[...n.b].map((c, i) => <Digito key={`b${i}`} a={ts ? S(ts[5 + i]) - 3 : tB + Math.round(i * db)} ch={c} size={fs} cor={C.ink} />)}
       </div>
       {/* botão salvar */}
       {f >= btn && (
@@ -234,48 +231,23 @@ const Cartao: React.FC<{a: number; tA: number; tB: number; tFim: number; y: numb
 const Numeros: React.FC = () => (
   <>
     <Logo a={K.c5 + 14} y={330} w={460} />
-    <Cartao a={q('n1') - 10} tA={q('n1b')} tB={q('n1c')} tFim={q('n1fim')} y={790} n={NUM1} idx={1} />
-    <Cartao a={q('n2') - 10} tA={q('n2b')} tB={q('n2c')} tFim={q('n2fim')} y={1310} n={NUM2} idx={2} />
+    <Cartao a={q('n1') - 10} tA={q('n1b')} tB={q('n1c')} tFim={q('n1fim')} y={790} n={NUM1} idx={1} ts={[20.42, 21.42, 21.86, 22.22, 22.5, 23.22, 23.7, 24.2, 24.66]} />
+    <Cartao a={q('n2') - 10} tA={q('n2b')} tB={q('n2c')} tFim={q('n2fim')} y={1310} n={NUM2} idx={2} ts={[26.6, 27.38, 27.86, 28.2, 28.62, 29.32, 29.86, 30.4, 30.66]} />
   </>
 );
 
 /* ---------- 6. Salve e compartilhe ---------- */
-const Bolhas: React.FC<{a: number; y: number}> = ({a, y}) => {
-  const f = useCurrentFrame();
-  if (f < a) return null;
-  const alvos = [[-370, -60], [-250, 110], [340, -80], [390, 90], [-170, -130], [200, 130]];
-  return (
-    <>
-      {alvos.map(([dx, dy], i) => {
-        const p = prog(f, a + i * 5, a + i * 5 + 26, EASE.snap);
-        const fl = Math.sin((f - a) / 20 + i) * 8;
-        return (
-          <div key={i} style={{position: 'absolute', left: 540 - 55 + dx * p, top: y - 45 + dy * p + fl, width: 110, height: 90, transform: `scale(${p})`, opacity: p}}>
-            <div style={{position: 'absolute', inset: 0, borderRadius: 26, background: C.white, boxShadow: '0 14px 28px rgba(60,0,10,0.3)'}} />
-            <div style={{position: 'absolute', left: 33, top: 23}}><WaGlyph size={44} color={C.wa} /></div>
-          </div>
-        );
-      })}
-    </>
-  );
-};
 const Salve: React.FC = () => {
   const f = useCurrentFrame();
   const comp = q('compartilhe') - 4;
-  const ic = f >= comp ? pop(f, comp + 6, {damping: 11, stiffness: 200}) : 0;
   return (
     <>
-      <Gig a={q('salve') - 3} txt="SALVE" y={560} modo="slam" max={230} />
-      <Gig a={q('contatos') - 3} txt="NOSSOS CONTATOS" y={740} cor={C.yellow} max={110} dir={-1} sombra={'0 6px 0 rgba(90,0,12,0.35), 0 16px 34px rgba(30,0,6,0.3)'} />
-      <Gig a={comp} txt="E COMPARTILHE" y={900} max={112} />
-      <Bolhas a={comp + 10} y={1190} />
-      {f >= comp && (
-        <div style={{position: 'absolute', left: 540 - 110, top: 1190 - 110, width: 220, height: 220, borderRadius: '50%', background: C.white, transform: `scale(${ic})`, boxShadow: '0 26px 50px rgba(60,0,10,0.35)'}}>
-          <div style={{position: 'absolute', left: 45, top: 45}}><Compartilhar size={130} cor={C.red} /></div>
-        </div>
-      )}
-      <Linha a={q('amigos') - 4} txt="COM SEUS AMIGOS" y={1470} size={84} cor={C.white} peso="r900" />
-      <Linha a={q('familiares') - 2} txt="E FAMILIARES!" y={1580} size={84} cor={C.yellow} peso="r900" />
+      <Gig a={q('salve') - 3} txt="SALVE" y={500} modo="slam" max={230} />
+      <Gig a={q('contatos') - 3} txt="NOSSOS CONTATOS" y={665} cor={C.yellow} max={110} dir={-1} sombra={'0 6px 0 rgba(90,0,12,0.35), 0 16px 34px rgba(30,0,6,0.3)'} />
+      <Gig a={comp} txt="E COMPARTILHE" y={805} max={112} />
+      <Compartilhar3D a={comp + 6} y={1190} size={430} />
+      <Linha a={q('amigos') - 4} txt="COM SEUS AMIGOS" y={1510} size={84} cor={C.white} peso="r900" />
+      <Linha a={q('familiares') - 2} txt="E FAMILIARES!" y={1620} size={84} cor={C.yellow} peso="r900" />
     </>
   );
 };
@@ -291,7 +263,7 @@ const Pilula: React.FC<{a: number; y: number; n: typeof NUM1}> = ({a, y, n}) => 
       <div style={{position: 'absolute', inset: 0, borderRadius: 62, background: material(C.gray, 0.14, -0.22), boxShadow: `${elev(2, TINTA.papel, 1.2)}, ${bisel(0.22, 0.3, 0.2)}`}} />
       <div style={{position: 'absolute', inset: 0, borderRadius: 62, background: GLOSS, opacity: 0.5}} />
       <Brilho f={f} a={a + 14} dur={34} raio={62} op={0.35} />
-      <div style={{position: 'absolute', left: 16, top: 16, width: 92, height: 92, borderRadius: '50%', background: C.wa}}><div style={{position: 'absolute', inset: 16}}><WaGlyph size={60} /></div></div>
+      <div style={{position: 'absolute', left: 16, top: 16, width: 92, height: 92}}><div style={{position: 'absolute', inset: -4}}><Wa3DImg size={100} /></div></div>
       <div style={{position: 'absolute', left: 120, right: 20, top: 0, bottom: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...css('r900'), fontSize: 68, color: C.white, textShadow: '1px 3px 0 rgba(0,0,0,0.35)', transform: `skewX(${SKEW}deg)`, whiteSpace: 'nowrap'}}>
         <span style={{color: C.yellow, marginRight: 16}}>{n.ddd}</span>{n.a}-{n.b}
       </div>
