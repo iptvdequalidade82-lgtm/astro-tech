@@ -4,6 +4,7 @@ import {AR, C, FONT} from './config';
 import {Blur} from './lib/fx';
 import {EASE, clamp01, lerp, pop, prog} from './lib/motion';
 import {SKEW, css} from './texto';
+import {TINTA, bisel, elev} from './luz';
 
 /* ---------- Cruz da marca (a do logo, inclinada) ---------- */
 const CRUZ_D = 'M34 4 H66 V34 H96 V66 H66 V96 H34 V66 H4 V34 H34 Z';
@@ -65,7 +66,8 @@ export const Logo: React.FC<{a: number; y: number; w: number; cx?: number; branc
     <div style={{position: 'absolute', left: cx - w / 2, top: y - h / 2, width: w, height: h, transform: `scale(${lerp(0.86, 1, s) * (1 - o * 0.2)})`, opacity: 1 - o}}>
       {card && (
         <div style={{position: 'absolute', left: -w * 0.07, right: -w * 0.07, top: -h * 0.16, bottom: -h * 0.16, background: C.white, borderRadius: h * 0.2,
-          transform: `scaleX(${prog(f, a, a + 16, EASE.snap)})`, boxShadow: '0 26px 60px rgba(60,0,10,0.35)'}} />
+          transform: `scaleX(${prog(f, a, a + 16, EASE.snap)})`, backgroundImage: 'linear-gradient(155deg, #FFFFFF 0%, #FBF8F6 50%, #EFE8E4 100%)',
+          boxShadow: `${elev(3, TINTA.vermelho, 1.6)}, ${bisel(1, 0.08, 0.2)}`}} />
       )}
       <div style={{position: 'absolute', inset: 0, clipPath: `inset(0 ${(1 - rev) * 100}% 0 0)`}}>
         <Img src={staticFile(branco ? 'img/logo-branco.png' : 'img/logo.png')} style={{width: w, height: h}} />
@@ -97,30 +99,68 @@ export const Script: React.FC<{a: number; y: number; w: number; cx?: number; bra
 
 /* ---------- Fundos ---------- */
 export type Paleta = 'papel' | 'vermelho' | 'escuro';
-export const Fundo: React.FC<{p: Paleta; a: number}> = ({p, a}) => {
+/**
+ * Fundo em 4 planos (DIRECAO-3D.md):
+ *  0 base + poça de luz da key (cima-esquerda) e falloff embaixo-direita;
+ *  1 padrão de cruzes (longe: quase nítido, deriva lenta, acompanha 40% do push);
+ *  2 cruzes grandes fora de foco (meio: blur 14–22, deriva média);
+ *  3 feixe volumétrico diagonal saindo da key (atmosfera).
+ * O plano 4 (frente, mais rápido e mais desfocado) é <Frente/>, desenhado por cima do conteúdo.
+ */
+export const Fundo: React.FC<{p: Paleta; a: number; push?: number}> = ({p, a, push = 1}) => {
   const f = useCurrentFrame();
   const t = f - a;
   const base = p === 'papel'
-    ? `radial-gradient(ellipse 80% 60% at 50% 42%, #FFFFFF 0%, ${C.paper} 60%, #E9E3DE 100%)`
+    ? `radial-gradient(ellipse 80% 60% at 50% 42%, #FFFFFF 0%, ${C.paper} 60%, #E6DED8 100%)`
     : p === 'vermelho'
       ? `radial-gradient(ellipse 85% 65% at 50% 42%, ${C.redHot} 0%, ${C.red} 45%, ${C.redDeep} 85%, ${C.wine} 120%)`
       : `radial-gradient(ellipse 85% 65% at 50% 40%, #3C3C3E 0%, ${C.ink} 60%, #111112 110%)`;
+  // poça de luz da key, respirando devagar
+  const lx = 20 + Math.sin(t / 150) * 3, ly = 12 + Math.cos(t / 180) * 2;
+  const poca = p === 'papel' ? 'rgba(255,255,255,0.95)' : p === 'vermelho' ? 'rgba(255,140,140,0.42)' : 'rgba(150,150,160,0.3)';
+  const sombra = p === 'papel' ? 'rgba(110,60,50,0.16)' : p === 'vermelho' ? 'rgba(50,0,8,0.5)' : 'rgba(0,0,0,0.55)';
   const cor = p === 'papel' ? C.red : '#FFFFFF';
   const op = p === 'papel' ? 0.06 : p === 'vermelho' ? 0.08 : 0.04;
   const dx = (t * 0.35) % 150, dy = (t * 0.2) % 150;
+  const longe = 1 + (push - 1) * 0.4;
+  const meio = 1 + (push - 1) * 0.7;
   const cruzes: React.ReactNode[] = [];
   for (let i = -1; i < 9; i++)
     for (let j = -1; j < 15; j++)
       cruzes.push(<div key={`${i}-${j}`} style={{position: 'absolute', left: i * 150 + (j % 2) * 75 + dx, top: j * 150 + dy}}><Cruz size={34} cor={cor} /></div>);
+  const feixe = p === 'papel' ? 0 : p === 'vermelho' ? 0.16 : 0.08;
   return (
     <AbsoluteFill style={{background: base}}>
-      <AbsoluteFill style={{opacity: op, WebkitMaskImage: 'radial-gradient(ellipse 70% 60% at 50% 45%, transparent 20%, black 85%)'}}>{cruzes}</AbsoluteFill>
-      {/* cruzes grandes fora de foco: profundidade */}
-      <div style={{position: 'absolute', left: -260 + t * 0.25, top: 1380 - t * 0.12, filter: 'blur(14px)', opacity: p === 'papel' ? 0.16 : 0.14}}>
-        <Cruz size={620} cor={p === 'papel' ? C.red : '#fff'} />
-      </div>
-      <div style={{position: 'absolute', left: 820 - t * 0.2, top: -180 + t * 0.15, filter: 'blur(22px)', opacity: p === 'papel' ? 0.07 : 0.1}}>
-        <Cruz size={520} cor={p === 'papel' ? C.red : '#fff'} />
+      <AbsoluteFill style={{background: `radial-gradient(ellipse 62% 40% at ${lx}% ${ly}%, ${poca} 0%, transparent 100%)`}} />
+      <AbsoluteFill style={{background: `radial-gradient(ellipse 75% 55% at 88% 96%, ${sombra} 0%, transparent 100%)`}} />
+      <AbsoluteFill style={{opacity: op, transform: `scale(${longe})`, filter: 'blur(0.6px)', WebkitMaskImage: 'radial-gradient(ellipse 70% 60% at 50% 45%, transparent 20%, black 85%)'}}>{cruzes}</AbsoluteFill>
+      {/* cruzes grandes fora de foco: plano do meio */}
+      <AbsoluteFill style={{transform: `scale(${meio})`}}>
+        <div style={{position: 'absolute', left: -260 + t * 0.25, top: 1380 - t * 0.12, filter: 'blur(14px)', opacity: p === 'papel' ? 0.15 : 0.13}}>
+          <Cruz size={620} cor={p === 'papel' ? C.red : '#fff'} />
+        </div>
+        <div style={{position: 'absolute', left: 820 - t * 0.2, top: -180 + t * 0.15, filter: 'blur(22px)', opacity: p === 'papel' ? 0.07 : 0.1}}>
+          <Cruz size={520} cor={p === 'papel' ? C.red : '#fff'} />
+        </div>
+      </AbsoluteFill>
+      {feixe > 0 && (
+        <div style={{position: 'absolute', left: -120 + Math.sin(t / 120) * 30, top: -700, width: 460, height: 3400, transform: 'rotate(-35deg)', transformOrigin: '50% 0',
+          background: `linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,${feixe}) 50%, rgba(255,255,255,0) 100%)`, filter: 'blur(28px)', mixBlendMode: 'screen',
+          WebkitMaskImage: 'linear-gradient(180deg, black 0%, rgba(0,0,0,0.5) 40%, transparent 75%)'}} />
+      )}
+    </AbsoluteFill>
+  );
+};
+
+/** Plano da frente: uma cruz enorme e muito desfocada no canto, passando mais rápido que tudo (paralaxe). */
+export const Frente: React.FC<{p: Paleta; a: number; push?: number}> = ({p, a, push = 1}) => {
+  const f = useCurrentFrame();
+  const t = f - a;
+  const perto = 1 + (push - 1) * 1.8;
+  return (
+    <AbsoluteFill style={{pointerEvents: 'none', transform: `scale(${perto})`}}>
+      <div style={{position: 'absolute', left: 760 - t * 0.7, top: 1560 - t * 0.35, filter: 'blur(40px)', opacity: p === 'papel' ? 0.1 : p === 'vermelho' ? 0.12 : 0.07}}>
+        <Cruz size={760} cor={p === 'vermelho' ? C.wine : p === 'papel' ? C.red : '#fff'} />
       </div>
     </AbsoluteFill>
   );
@@ -175,8 +215,9 @@ export const Cena: React.FC<{a: number; b: number; entrada: Entrada; fundo: Pale
       <AbsoluteFill style={{...wrap}}>
         <AbsoluteFill style={sai}>
           <Blur bx={bx} by={by} style={{position: 'absolute', inset: 0}}>
-            <Fundo p={fundo} a={a} />
+            <Fundo p={fundo} a={a} push={push} />
             <AbsoluteFill style={{transform: `scale(${push}) translateY(${drift}px)`}}>{children}</AbsoluteFill>
+            <Frente p={fundo} a={a} push={push} />
           </Blur>
         </AbsoluteFill>
       </AbsoluteFill>
@@ -196,7 +237,9 @@ export const Linha: React.FC<{a: number; b?: number; txt: string; y: number; siz
   return (
     <div style={{position: 'absolute', left: cx - 540, width: 1080, top: y - h / 2, height: h, overflow: 'hidden', opacity: 1 - o}}>
       <div style={{textAlign: 'center', ...css(peso), fontSize: size, lineHeight: `${h}px`, color: cor, letterSpacing: `${ls}em`, whiteSpace: 'nowrap',
-        transform: `translateY(${(1 - p) * h}px) skewX(${SKEW}deg) translateX(${-o * 120}px)`, fontFamily: FONT}}>{txt}</div>
+        transform: `translateY(${(1 - p) * h}px) skewX(${SKEW}deg) translateX(${-o * 120}px)`, fontFamily: FONT,
+        textShadow: cor === C.gray || cor === C.ink ? `${(size * 0.012).toFixed(1)}px ${(size * 0.03).toFixed(1)}px 0 rgba(${TINTA.papel},0.14), ${(size * 0.04).toFixed(1)}px ${(size * 0.1).toFixed(1)}px ${(size * 0.16).toFixed(1)}px rgba(${TINTA.papel},0.12)`
+          : `${(size * 0.012).toFixed(1)}px ${(size * 0.035).toFixed(1)}px 0 rgba(${TINTA.vermelho},0.3), ${(size * 0.04).toFixed(1)}px ${(size * 0.11).toFixed(1)}px ${(size * 0.18).toFixed(1)}px rgba(${TINTA.vermelho},0.22)`}}>{txt}</div>
     </div>
   );
 };

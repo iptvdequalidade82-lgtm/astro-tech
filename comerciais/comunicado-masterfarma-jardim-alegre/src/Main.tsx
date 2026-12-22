@@ -5,6 +5,7 @@ import {Grain, Vinheta} from './lib/fx';
 import {EASE, clamp01, lerp, pop, prog} from './lib/motion';
 import {Cena, Check, Compartilhar, Linha, Logo, Pin, Script, Wa, WaGlyph} from './marca';
 import {Gig, SKEW, Tag, css} from './texto';
+import {Brilho, Contato, FiltroTinta, GLOSS, TINTA, bisel, elev, material, tom} from './luz';
 
 /* ---------- cortes ---------- */
 const K = {
@@ -59,8 +60,13 @@ const Comunicado: React.FC = () => {
       <Gig a={q('comunicado') - 3} txt="COMUNICADO" y={940} modo="slam" max={190} larg={960} />
       {f >= imp && (
         <div style={{position: 'absolute', left: 540 - 400, top: 1050, width: 800, height: 170, transform: `rotate(-3deg) scale(${lerp(1.8, 1, Math.min(1, st))}) skewX(${SKEW}deg)`, opacity: Math.min(1, st * 3)}}>
-          <div style={{position: 'absolute', inset: 0, background: C.yellow, borderRadius: 26, boxShadow: '0 22px 50px rgba(60,0,10,0.4)'}} />
-          <div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...css('r900'), fontSize: 122, color: C.ink, letterSpacing: '-0.01em'}}>IMPORTANTE</div>
+          {/* placa amarela com espessura: lateral escura (baixo-direita), face com luz de cima-esquerda, gloss e bisel */}
+          <div style={{position: 'absolute', inset: 0, borderRadius: 26, transform: 'translate(4px, 11px)', background: `linear-gradient(180deg, ${tom(C.yellow, -0.3)}, ${tom(C.yellow, -0.48)})`, boxShadow: elev(3, TINTA.vermelho, 1.5)}} />
+          <div style={{position: 'absolute', inset: 0, background: material(C.yellow, 0.3, -0.1), borderRadius: 26, boxShadow: bisel(0.75, 0.14, 0.1)}} />
+          <div style={{position: 'absolute', inset: 0, borderRadius: 26, background: GLOSS, opacity: 0.8}} />
+          <div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...css('r900'), fontSize: 122, color: C.ink, letterSpacing: '-0.01em',
+            textShadow: '0 2px 0 rgba(255,255,255,0.45), 0 -1px 0 rgba(120,70,0,0.25)'}}>IMPORTANTE</div>
+          <Brilho f={f} a={imp + 10} dur={34} raio={26} op={0.75} />
         </div>
       )}
       <Linha a={q('voces') - 4} txt="PARA VOCÊS!" y={1340} size={78} cor={C.white} peso="r900" />
@@ -86,7 +92,10 @@ const Problema: React.FC = () => {
 
       {f >= ant && (
         <div style={{position: 'absolute', left: 90, top: 700, width: 900, height: 330, transform: `translateX(${glitch}px) scale(${lerp(0.8, 1, Math.min(1, cardP))})`, opacity: Math.min(1, cardP * 2)}}>
-          <div style={{position: 'absolute', inset: 0, borderRadius: 44, background: '#2F2F31', border: '3px solid rgba(255,255,255,0.08)', boxShadow: '0 40px 80px rgba(0,0,0,0.5)'}} />
+          <Contato w={860} h={60} left={40} top={300} t={TINTA.escuro} op={0.7} />
+          <div style={{position: 'absolute', inset: 0, borderRadius: 44, background: 'linear-gradient(155deg, #444447 0%, #303032 48%, #242426 100%)',
+            boxShadow: `${elev(3, TINTA.escuro, 2.4)}, ${bisel(0.16, 0.3, 0.22)}`}} />
+          <div style={{position: 'absolute', inset: 0, borderRadius: 44, background: GLOSS, opacity: 0.35}} />
           <div style={{position: 'absolute', left: 60, top: 85, width: 160, height: 160, borderRadius: '50%', background: C.wa, filter: `grayscale(${cinza})`, opacity: lerp(1, 0.55, cinza)}}>
             <div style={{position: 'absolute', inset: 30}}><WaGlyph size={100} /></div>
           </div>
@@ -100,8 +109,13 @@ const Problema: React.FC = () => {
       )}
       {f >= ind && (
         <div style={{position: 'absolute', left: 540 - 380, top: 1060, width: 760, height: 160, transform: `rotate(-6deg) scale(${lerp(2, 1, Math.min(1, st))})`, opacity: Math.min(1, st * 3)}}>
-          <div style={{position: 'absolute', inset: 0, border: `10px solid ${C.red}`, borderRadius: 28, background: 'rgba(215,55,67,0.14)'}} />
-          <div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...css('r900'), fontSize: 104, color: C.redHot, letterSpacing: '0.02em', transform: `skewX(${SKEW}deg)`}}>INDISPONÍVEL</div>
+          {/* carimbo de tinta: falhas, densidade irregular e borda comida; leve brilho de tinta úmida */}
+          <FiltroTinta id="tinta-indisp" seed={11} />
+          <div style={{position: 'absolute', inset: 0, filter: 'url(#tinta-indisp)'}}>
+            <div style={{position: 'absolute', inset: 0, border: `10px solid ${C.red}`, borderRadius: 28, background: 'rgba(215,55,67,0.16)'}} />
+            <div style={{position: 'absolute', inset: 16, border: `3px solid ${C.red}`, borderRadius: 18, opacity: 0.85}} />
+            <div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...css('r900'), fontSize: 104, color: C.redHot, letterSpacing: '0.02em', transform: `skewX(${SKEW}deg)`}}>INDISPONÍVEL</div>
+          </div>
         </div>
       )}
       <Linha a={q('atendimento') - 4} txt="PARA ATENDIMENTO" y={1360} size={64} cor="rgba(255,255,255,0.75)" />
@@ -144,8 +158,12 @@ const ExclusivoBox: React.FC = () => {
   const st = pop(f, a, {damping: 10, stiffness: 240});
   return (
     <div style={{position: 'absolute', left: 540 - 470, top: 1215, width: 940, height: 140, transform: `rotate(-2deg) scale(${lerp(1.7, 1, Math.min(1, st))}) skewX(${SKEW}deg)`, opacity: Math.min(1, st * 3)}}>
-      <div style={{position: 'absolute', inset: 0, background: C.red, borderRadius: 24, boxShadow: '0 20px 44px rgba(120,0,20,0.3)'}} />
-      <div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...css('r900'), fontSize: 88, color: C.white}}>EXCLUSIVAMENTE</div>
+      <div style={{position: 'absolute', inset: 0, borderRadius: 24, transform: 'translate(4px, 10px)', background: `linear-gradient(180deg, ${C.redDeep}, ${tom(C.redDeep, -0.35)})`, boxShadow: elev(3, TINTA.papel, 1.2)}} />
+      <div style={{position: 'absolute', inset: 0, background: material(C.red, 0.16, -0.12), borderRadius: 24, boxShadow: bisel(0.45, 0.18, 0.12)}} />
+      <div style={{position: 'absolute', inset: 0, borderRadius: 24, background: GLOSS, opacity: 0.7}} />
+      <div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...css('r900'), fontSize: 88, color: C.white,
+        textShadow: '1px 3px 0 rgba(110,0,18,0.45), 3px 8px 14px rgba(80,0,12,0.3)'}}>EXCLUSIVAMENTE</div>
+      <Brilho f={f} a={a + 12} dur={32} raio={24} op={0.55} />
     </div>
   );
 };
@@ -175,8 +193,11 @@ const Cartao: React.FC<{a: number; tA: number; tB: number; tFim: number; y: numb
   const sobe = 1 + 0.02 * clamp01((f - a) / 300);
   return (
     <div style={{position: 'absolute', left: 70, top: y - 230, width: 940, height: 460, transform: `translateY(${(1 - Math.min(1, s)) * 220}px) scale(${lerp(0.9, 1, Math.min(1, s)) * sobe})`, opacity: Math.min(1, s * 2.2)}}>
-      <div style={{position: 'absolute', inset: 0, background: C.white, borderRadius: 48, boxShadow: '0 40px 80px rgba(80,20,30,0.18), 0 6px 14px rgba(80,20,30,0.08)'}} />
-      <div style={{position: 'absolute', left: 0, top: 0, bottom: 0, width: 22, background: C.red, borderRadius: '48px 0 0 48px'}} />
+      <Contato w={880} h={56} left={50} top={432} op={0.34} />
+      <div style={{position: 'absolute', inset: 0, background: 'linear-gradient(155deg, #FFFFFF 0%, #FCFAF8 45%, #F0EAE6 100%)', borderRadius: 48,
+        boxShadow: `${elev(3, TINTA.papel, 1.1)}, ${bisel(1, 0.07, 0.18)}, inset 0 0 0 1px rgba(255,255,255,0.7)`}} />
+      <div style={{position: 'absolute', left: 0, top: 0, bottom: 0, width: 22, background: `linear-gradient(180deg, ${C.redHot}, ${C.red} 50%, ${C.redDeep})`, borderRadius: '48px 0 0 48px',
+        boxShadow: 'inset -2px 0 3px rgba(90,0,14,0.25), inset 0 2px 0 rgba(255,255,255,0.35)'}} />
       <div style={{position: 'absolute', left: 70, top: 46, width: 110, height: 110, borderRadius: '50%', background: C.wa}}>
         <div style={{position: 'absolute', inset: 20}}><WaGlyph size={70} /></div>
       </div>
@@ -192,7 +213,9 @@ const Cartao: React.FC<{a: number; tA: number; tB: number; tFim: number; y: numb
       {/* botão salvar */}
       {f >= btn && (
         <div style={{position: 'absolute', left: 470 - 230, top: 336, width: 460, height: 88, transform: `scale(${Math.min(1, bp) * (1 - pr * 0.08)})`}}>
-          <div style={{position: 'absolute', inset: 0, borderRadius: 44, background: salvo > 0.5 ? C.waDeep : C.red, boxShadow: '0 14px 26px rgba(0,0,0,0.16)'}} />
+          <div style={{position: 'absolute', inset: 0, borderRadius: 44, background: material(salvo > 0.5 ? C.waDeep : C.red, 0.16, -0.14),
+            boxShadow: `${elev(1, TINTA.papel, 1.3 - pr)}, ${bisel(0.4, 0.2, 0.1)}`}} />
+          <div style={{position: 'absolute', inset: 0, borderRadius: 44, background: GLOSS, opacity: 0.6}} />
           <div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 14, ...css('r800'), fontSize: 38, color: C.white, letterSpacing: '0.05em'}}>
             {salvo > 0.5 ? <><Check size={44} p={prog(f, press + 8, press + 22)} /> CONTATO SALVO</> : <>+ SALVAR CONTATO</>}
           </div>
@@ -203,6 +226,8 @@ const Cartao: React.FC<{a: number; tA: number; tB: number; tFim: number; y: numb
           )}
         </div>
       )}
+      {/* número completo: varredura de luz no cartão */}
+      <Brilho f={f} a={tFim - 2} dur={36} raio={48} op={0.5} larg={12} />
     </div>
   );
 };
@@ -262,9 +287,12 @@ const Pilula: React.FC<{a: number; y: number; n: typeof NUM1}> = ({a, y, n}) => 
   const p = prog(f, a, a + 18, EASE.snap);
   return (
     <div style={{position: 'absolute', left: 540 - 400, top: y - 62, width: 800, height: 124, transform: `translateX(${(1 - p) * 300}px)`, opacity: p}}>
-      <div style={{position: 'absolute', inset: 0, borderRadius: 62, background: C.gray, boxShadow: '0 18px 36px rgba(0,0,0,0.18)'}} />
+      <Contato w={760} h={40} left={30} top={104} op={0.36} />
+      <div style={{position: 'absolute', inset: 0, borderRadius: 62, background: material(C.gray, 0.14, -0.22), boxShadow: `${elev(2, TINTA.papel, 1.2)}, ${bisel(0.22, 0.3, 0.2)}`}} />
+      <div style={{position: 'absolute', inset: 0, borderRadius: 62, background: GLOSS, opacity: 0.5}} />
+      <Brilho f={f} a={a + 14} dur={34} raio={62} op={0.35} />
       <div style={{position: 'absolute', left: 16, top: 16, width: 92, height: 92, borderRadius: '50%', background: C.wa}}><div style={{position: 'absolute', inset: 16}}><WaGlyph size={60} /></div></div>
-      <div style={{position: 'absolute', left: 120, right: 20, top: 0, bottom: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...css('r900'), fontSize: 68, color: C.white, transform: `skewX(${SKEW}deg)`, whiteSpace: 'nowrap'}}>
+      <div style={{position: 'absolute', left: 120, right: 20, top: 0, bottom: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...css('r900'), fontSize: 68, color: C.white, textShadow: '1px 3px 0 rgba(0,0,0,0.35)', transform: `skewX(${SKEW}deg)`, whiteSpace: 'nowrap'}}>
         <span style={{color: C.yellow, marginRight: 16}}>{n.ddd}</span>{n.a}-{n.b}
       </div>
     </div>

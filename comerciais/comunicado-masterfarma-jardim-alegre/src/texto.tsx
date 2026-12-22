@@ -4,6 +4,7 @@ import {C, FONT} from './config';
 import {Blur} from './lib/fx';
 import {EASE, clamp01, lerp, prog} from './lib/motion';
 import {LARG} from './larguras';
+import {TINTA, bisel, elev, material, tom} from './luz';
 
 export type Peso = 'r900' | 'r800' | 'r700' | 'r500';
 const W: Record<Peso, number> = {r900: 900, r800: 800, r700: 700, r500: 500};
@@ -47,20 +48,35 @@ export const Gig: React.FC<{
   const dv = 1 + 0.03 * clamp01((f - a) / 220);
   if (o > 0) { x -= o * 200 * dir; bx += o * 30; sep += o * 14; alpha *= 1 - o; }
   const lh = fs * 1.16;
-  const sh = sombra === null ? undefined : sombra ?? `0 ${fs * 0.045}px 0 rgba(0,0,0,0.16), 0 16px 34px rgba(30,0,6,0.22)`;
+  // sombra direcional (key cima-esquerda → cai para baixo-direita, x = 0,36·y): degrau duro de contato + 2 camadas suaves, cor do fundo
+  const claro = cor === C.white || cor === C.yellow;
+  const t = claro ? TINTA.vermelho : TINTA.papel;
+  const k = claro ? 1 : 0.75;
+  const sh = sombra === null ? undefined : sombra ?? [
+    `${(fs * 0.012).toFixed(1)}px ${(fs * 0.032).toFixed(1)}px 0 rgba(${t},${(0.26 * k).toFixed(2)})`,
+    `${(fs * 0.03).toFixed(1)}px ${(fs * 0.08).toFixed(1)}px ${(fs * 0.1).toFixed(1)}px rgba(${t},${(0.2 * k).toFixed(2)})`,
+    `${(fs * 0.07).toFixed(1)}px ${(fs * 0.19).toFixed(1)}px ${(fs * 0.34).toFixed(1)}px rgba(${t},${(0.16 * k).toFixed(2)})`,
+  ].join(', ');
+  // face com luz: topo um pouco mais claro, base um pouco mais escura (sem virar "gradiente de WordArt")
+  const face = cor.startsWith('#') ? `linear-gradient(180deg, ${tom(cor, 0.14)} 8%, ${cor} 52%, ${tom(cor, cor === C.white ? -0.07 : -0.12)} 96%)` : undefined;
+  const base: React.CSSProperties = {position: 'absolute', left: -300, width: 1680, top: 0, textAlign: 'center', ...css(peso), fontSize: fs, lineHeight: `${lh}px`,
+    letterSpacing: `${ls}em`, whiteSpace: 'nowrap'};
   const camada = (c: string | undefined, dx: number, al: number, mix?: string) => (
-    <div style={{position: 'absolute', left: -300, width: 1680, top: 0, textAlign: 'center', ...css(peso), fontSize: fs, lineHeight: `${lh}px`,
-      letterSpacing: `${ls}em`, whiteSpace: 'nowrap', color: c ?? cor, transform: `translateX(${dx}px) skewX(${skew}deg)`, opacity: al,
-      mixBlendMode: mix as React.CSSProperties['mixBlendMode'], textShadow: !c ? sh : undefined}}>
+    <div style={{...base, color: c ?? cor, transform: `translateX(${dx}px) skewX(${skew}deg)`, opacity: al, mixBlendMode: mix as React.CSSProperties['mixBlendMode'],
+      ...(!c && face ? {backgroundImage: face, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent'} : {})}}>
       {txt}
     </div>
   );
+  const sombraCamada = sh ? (
+    <div style={{...base, color: 'transparent', textShadow: sh, transform: `skewX(${skew}deg)`}}>{txt}</div>
+  ) : null;
   const wTxt = em(txt, peso, ls) * fs + 60;
   return (
     <div style={{position: 'absolute', left: cx - 540, width: 1080, top: y - lh / 2, height: lh, overflow: clip ? 'hidden' : 'visible', transform: `rotate(${rot}deg)`,
       clipPath: modo === 'mask' ? `inset(-40% ${(1080 - (540 - wTxt / 2) - wTxt * mask)}px -40% -40%)` : undefined}}>
       <div style={{position: 'absolute', inset: 0, transform: `translate(${x}px, ${yy}px) scale(${sc * dv})`, opacity: alpha}}>
         <Blur bx={bx} by={by} style={{position: 'absolute', inset: 0}}>
+          {sombraCamada}
           {sep > 0.5 && camada('#FF3B4A', -sep, 0.85, cor === C.white ? 'screen' : 'multiply')}
           {sep > 0.5 && camada('#00D2FF', sep, 0.85, cor === C.white ? 'screen' : 'multiply')}
           {camada(undefined, 0, 1)}
@@ -84,9 +100,11 @@ export const Tag: React.FC<{a: number; b?: number; txt: string; y: number; cx?: 
   const h = size * 1.6;
   return (
     <div style={{position: 'absolute', left: cx - w / 2, top: y - h / 2, width: w, height: h, transform: `rotate(${rot}deg) translateX(${-o * 160}px) skewX(${SKEW}deg)`, opacity: 1 - o}}>
-      <div style={{position: 'absolute', inset: 0, background: fundo, borderRadius: size * 0.22, transform: `scaleX(${abre})`, boxShadow: '0 12px 26px rgba(0,0,0,0.18)'}} />
+      <div style={{position: 'absolute', inset: 0, background: fundo.startsWith('#') ? material(fundo, 0.16, -0.14) : fundo, borderRadius: size * 0.22, transform: `scaleX(${abre})`,
+        boxShadow: `${elev(2, fundo === C.red ? TINTA.escuro : TINTA.papel, fundo === C.red ? 1.8 : 1.1)}, ${bisel(fundo === C.yellow ? 0.7 : 0.3, 0.18, 0.14)}`}} />
       <div style={{position: 'absolute', inset: 0, overflow: 'hidden'}}>
-        <div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...css(peso), fontSize: size, color: cor, letterSpacing: `${ls}em`, whiteSpace: 'nowrap', transform: `translateY(${(1 - tin) * h}px)`}}>
+        <div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...css(peso), fontSize: size, color: cor, letterSpacing: `${ls}em`, whiteSpace: 'nowrap', transform: `translateY(${(1 - tin) * h}px)`,
+          textShadow: cor === C.white ? '1px 2px 0 rgba(0,0,0,0.28)' : '0 1.5px 0 rgba(255,255,255,0.4)'}}>
           {txt}
         </div>
       </div>
