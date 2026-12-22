@@ -1,0 +1,5 @@
+/* Rubik (OFL): cantos arredondados e peso pesado, parentes da letra do logo Masterfarma. */
+@font-face { font-family: 'Rubik'; font-weight: 900; font-display: block; src: url('../public/fonts/rubik-latin-900-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Rubik'; font-weight: 800; font-display: block; src: url('../public/fonts/rubik-latin-800-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Rubik'; font-weight: 700; font-display: block; src: url('../public/fonts/rubik-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Rubik'; font-weight: 500; font-display: block; src: url('../public/fonts/rubik-latin-500-normal.woff2') format('woff2'); }
