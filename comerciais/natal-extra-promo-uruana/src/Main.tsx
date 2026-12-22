@@ -413,7 +413,7 @@ const Final: React.FC = () => {
       )}
       <Explosao x={540} y={1000} a={pr + 4} n={60} />
       <Gig a={ve - 8} txt="ECONOMIA" y={1270} max={200} cor={C.yellow} modo="slam" />
-      <Gig a={ve + 6} txt="DE VERDADE!" y={1440} max={140} modo="cai" />
+      <Gig a={q('deverdade')} txt="DE VERDADE!" y={1440} max={140} modo="cai" />
       <Enfeite id="bolas_1" x={110} fio={170} h={150} a={ne + 4} amp={10} />
       <Enfeite id="bolas_0" x={980} fio={120} h={130} a={ne + 10} amp={9} />
       <Obj id="galho" cx={120} cy={120} h={260} a={ne} de="esq" rot={30} prof={0.5} />
