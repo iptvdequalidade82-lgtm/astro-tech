@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, staticFile, useCurrentFrame} from 'remotion';
 
 let uid = 0;
 const novoId = (p: string) => `${p}${uid++}`;
@@ -22,19 +22,14 @@ export const Blur: React.FC<{bx?: number; by?: number; style?: React.CSSProperti
   );
 };
 
+/** Grão de filme: textura pré-rasterizada (img/grain.png) com deslocamento a cada 2 quadros — sem feTurbulence por quadro. */
 export const Grain: React.FC<{op?: number}> = ({op = 0.08}) => {
   const f = useCurrentFrame();
-  const seed = Math.floor(f / 2) % 50;
+  const seed = Math.floor(f / 2);
+  const ox = (seed * 137) % 384, oy = (seed * 251) % 384;
   return (
-    <AbsoluteFill style={{pointerEvents: 'none', mixBlendMode: 'overlay', opacity: op}}>
-      <svg width="100%" height="100%">
-        <filter id={`gr${seed}`}>
-          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves={2} seed={seed} stitchTiles="stitch" />
-          <feColorMatrix type="saturate" values="0" />
-        </filter>
-        <rect width="100%" height="100%" filter={`url(#gr${seed})`} />
-      </svg>
-    </AbsoluteFill>
+    <AbsoluteFill style={{pointerEvents: 'none', mixBlendMode: 'overlay', opacity: op * 1.6,
+      backgroundImage: `url(${staticFile('img/grain.png')})`, backgroundSize: '384px 384px', backgroundPosition: `${ox}px ${oy}px`}} />
   );
 };
 

@@ -97,6 +97,12 @@ export const Script: React.FC<{a: number; y: number; w: number; cx?: number; bra
   );
 };
 
+
+/** Cruz grande desfocada, pré-rasterizada (PNG de alfa) e pintada por máscara: sem filtro de blur por quadro. */
+const CruzDesf: React.FC<{img: string; w: number; pad: number; cor: string; left: number; top: number; op: number}> = ({img, w, pad, cor, left, top, op}) => (
+  <div style={{position: 'absolute', left: left - pad, top: top - pad, width: w, height: w, background: cor, opacity: op,
+    WebkitMaskImage: `url(${staticFile(`img/${img}.png`)})`, WebkitMaskSize: '100% 100%'}} />
+);
 /* ---------- Fundos ---------- */
 export type Paleta = 'papel' | 'vermelho' | 'escuro';
 /**
@@ -133,19 +139,15 @@ export const Fundo: React.FC<{p: Paleta; a: number; push?: number}> = ({p, a, pu
     <AbsoluteFill style={{background: base}}>
       <AbsoluteFill style={{background: `radial-gradient(ellipse 62% 40% at ${lx}% ${ly}%, ${poca} 0%, transparent 100%)`}} />
       <AbsoluteFill style={{background: `radial-gradient(ellipse 75% 55% at 88% 96%, ${sombra} 0%, transparent 100%)`}} />
-      <AbsoluteFill style={{opacity: op, transform: `scale(${longe})`, filter: 'blur(0.6px)', WebkitMaskImage: 'radial-gradient(ellipse 70% 60% at 50% 45%, transparent 20%, black 85%)'}}>{cruzes}</AbsoluteFill>
+      <AbsoluteFill style={{opacity: op, transform: `scale(${longe})`, WebkitMaskImage: 'radial-gradient(ellipse 70% 60% at 50% 45%, transparent 20%, black 85%)'}}>{cruzes}</AbsoluteFill>
       {/* cruzes grandes fora de foco: plano do meio */}
       <AbsoluteFill style={{transform: `scale(${meio})`}}>
-        <div style={{position: 'absolute', left: -260 + t * 0.25, top: 1380 - t * 0.12, filter: 'blur(14px)', opacity: p === 'papel' ? 0.15 : 0.13}}>
-          <Cruz size={620} cor={p === 'papel' ? C.red : '#fff'} />
-        </div>
-        <div style={{position: 'absolute', left: 820 - t * 0.2, top: -180 + t * 0.15, filter: 'blur(22px)', opacity: p === 'papel' ? 0.07 : 0.1}}>
-          <Cruz size={520} cor={p === 'papel' ? C.red : '#fff'} />
-        </div>
+        <CruzDesf img="cruz-620-b14" w={712} pad={46} left={-260 + t * 0.25} top={1380 - t * 0.12} op={p === 'papel' ? 0.15 : 0.13} cor={p === 'papel' ? C.red : '#fff'} />
+        <CruzDesf img="cruz-520-b22" w={660} pad={70} left={820 - t * 0.2} top={-180 + t * 0.15} op={p === 'papel' ? 0.07 : 0.1} cor={p === 'papel' ? C.red : '#fff'} />
       </AbsoluteFill>
       {feixe > 0 && (
         <div style={{position: 'absolute', left: -120 + Math.sin(t / 120) * 30, top: -700, width: 460, height: 3400, transform: 'rotate(-35deg)', transformOrigin: '50% 0',
-          background: `linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,${feixe}) 50%, rgba(255,255,255,0) 100%)`, filter: 'blur(28px)', mixBlendMode: 'screen',
+          background: `linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,${feixe}) 50%, rgba(255,255,255,0) 100%)`, mixBlendMode: 'screen',
           WebkitMaskImage: 'linear-gradient(180deg, black 0%, rgba(0,0,0,0.5) 40%, transparent 75%)'}} />
       )}
     </AbsoluteFill>
@@ -159,9 +161,7 @@ export const Frente: React.FC<{p: Paleta; a: number; push?: number}> = ({p, a, p
   const perto = 1 + (push - 1) * 1.8;
   return (
     <AbsoluteFill style={{pointerEvents: 'none', transform: `scale(${perto})`}}>
-      <div style={{position: 'absolute', left: 760 - t * 0.7, top: 1560 - t * 0.35, filter: 'blur(40px)', opacity: p === 'papel' ? 0.1 : p === 'vermelho' ? 0.12 : 0.07}}>
-        <Cruz size={760} cor={p === 'vermelho' ? C.wine : p === 'papel' ? C.red : '#fff'} />
-      </div>
+      <CruzDesf img="cruz-760-b40" w={1008} pad={124} left={760 - t * 0.7} top={1560 - t * 0.35} op={p === 'papel' ? 0.1 : p === 'vermelho' ? 0.12 : 0.07} cor={p === 'vermelho' ? C.wine : p === 'papel' ? C.red : '#fff'} />
     </AbsoluteFill>
   );
 };
