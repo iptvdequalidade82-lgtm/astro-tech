@@ -95,9 +95,13 @@ export const Wa3D: React.FC<Base & {angulo?: 'frente' | 'esq' | 'dir'; giro?: bo
   // todas as vistas do WA têm o mesmo enquadramento: posiciona pela vista de frente
   const img = (f: number) => {
     if (!giro || f >= p.a + durGiro) return src(n);
-    const t = prog(f, p.a, p.a + durGiro, EASE.out);
+    const t = prog(f, p.a, p.a + durGiro, EASE.inOut);
     const ang = -360 * voltas * (1 - t);
-    return waGiroSrc(Math.round((ang / 360) * GIRO_N));
+    let i = ((Math.round((ang / 360) * GIRO_N) % GIRO_N) + GIRO_N) % GIRO_N;
+    // quadros com reflexo estourado/ciano no clearcoat (QC): usa o vizinho limpo
+    const RUIM: Record<number, number> = {5: 4, 6: 4, 7: 8, 10: 9, 29: 28, 30: 28, 31: 32, 34: 33};
+    i = RUIM[i] ?? i;
+    return waGiroSrc(i);
   };
   return <Obj {...p} n="wa-frente" giroEntrada={giro ? 0 : p.giroEntrada} img={img} />;
 };
