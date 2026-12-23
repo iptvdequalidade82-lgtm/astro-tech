@@ -1,0 +1,51 @@
+tempo;efeito;volume;momento
+0.067;iu_woosh1;-13.0;ela salta de trás do sofá
+0.133;impacto_curto;-4.0;ela salta de trás do sofá
+0.700;camera;-19.0;Quatiguá! carimba
+0.700;impacto_curto;-5.0;Quatiguá! carimba
+1.533;swish;-12.0;troca de texto
+1.533;pop_lo;-10.0;nasce o 1º produto
+1.867;pop_hi;-8.0;nasce o 2º produto
+2.233;pop_lo;-7.0;nasce o 3º produto
+2.500;pop_hi;-8.0;nasce o 4º produto
+2.767;pop_lo;-7.0;nasce o 5º produto
+3.033;inercia_corte;-20.0;giro acelerando
+3.600;iu_woosh1;-15.0;produto passa rente à câmera
+4.020;riser_corte;-9.0;subida que corta no congelamento
+4.140;hit_seco;-11.0;Calma! golpe
+4.147;boom_curto;-14.0;Calma! golpe
+4.300;iu_woosh1;-17.0;produtos arremessados
+4.433;impacto_curto;2.0;ela pousa no sofá
+4.433;boom_curto;-12.0;ela pousa no sofá
+5.333;swish;-7.0;pernas para o alto
+6.500;camera;-13.0;sofá! carimba
+6.500;impacto_curto;-3.0;sofá! carimba
+7.233;iu_woosh2;-8.0;corte para a pose do celular
+7.967;woosh;-15.0;celular sobe
+9.100;pop_hi;-5.0;balão WhatsApp!
+9.567;iu_keys;-14.0;digitação
+10.200;iu_notification;-20.0;mensagem enviada
+10.200;pop_lo;-8.0;mensagem enviada
+11.100;iu_deepwoosh;-17.0;celular mergulha, moto entra
+11.300;th_ratchet;-17.0;moto freia
+11.433;swish;-7.0;sacola lançada
+11.767;iu_woosh2;-11.0;moto sai, paredes sobem
+11.867;impacto_curto;-5.0;sacola pousa
+12.067;th_key1;-15.0;janela
+12.200;th_key2;-16.0;porta
+12.467;th_key4;-15.0;quadro
+12.833;hit_telhado;-13.0;telhado bate
+12.833;boom_curto;-14.0;telhado bate
+12.967;pop_lo;-10.0;chaminé
+13.533;iu_shutter;-17.0;corte seco para o fundo claro
+14.567;camera;-13.0;sabe!
+15.200;iu_woosh1;-12.0;Precisou? golpe de câmera
+15.233;impacto_curto;-2.0;Precisou? golpe de câmera
+16.067;iu_deepwoosh;-14.0;câmera abre
+16.333;th_riser;-26.0;subida até o logo
+16.367;impacto_curto;2.0;logo Multifarma
+16.367;boom_curto;-12.0;logo Multifarma
+16.367;camera;-12.0;logo Multifarma
+16.567;th_glass;-23.0;brilho do logo
+16.933;pop_hi;-5.0;número do WhatsApp
+17.833;camera;-16.0;delivery carimba

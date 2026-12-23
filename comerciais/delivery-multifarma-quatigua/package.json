@@ -1,0 +1,10 @@
+{
+  "name": "delivery-multifarma-quatigua",
+  "private": true,
+  "description": "Reel 9:16 do delivery da Multifarma de Quatiguá. Usa o node_modules de ../mult-farma (symlink).",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "stills": "node scripts/stills.mjs out",
+    "render": "remotion render DeliveryMultifarma out/imagem.mp4"
+  }
+}
