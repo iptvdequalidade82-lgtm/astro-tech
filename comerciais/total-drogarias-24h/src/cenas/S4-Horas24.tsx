@@ -119,7 +119,7 @@ const Rua: React.FC<{f: number; h: number; noite: number}> = ({f, h, noite}) => 
           <div style={{position: 'absolute', left: 54, top: 0, bottom: 0, width: 4, background: C.redMid}} />
         </div>
         <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: 104, borderRadius: 12, background: `linear-gradient(180deg, ${C.redHi}, ${C.redMid})`, boxShadow: '0 10px 18px rgba(20,0,2,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-          <Img src={staticFile('img/wordmark.png')} style={{width: 520}} />
+          <Img src={staticFile('img/wordmark.svg')} style={{width: 520}} />
         </div>
       </div>
       {/* luz da porta no chão */}

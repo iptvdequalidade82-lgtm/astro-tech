@@ -68,12 +68,12 @@ export const Center: React.FC<{y: number; children: React.ReactNode; style?: Rea
   <div style={{position: 'absolute', left: 0, right: 0, top: y, display: 'flex', flexDirection: 'column', alignItems: 'center', ...style}}>{children}</div>
 );
 
-/** Peças do logo oficial, recortadas da arte enviada (tamanhos nativos: 303x217, 1140x173, 890x46). */
+/** Logo oficial refeito em alta a partir da arte enviada (scripts/prep-logo.py): palavra em vetor, cápsulas em 4x. */
 export const Logo: React.FC<{width: number; capsulas?: number; palavra?: number; slogan?: number; style?: React.CSSProperties}> = ({width, capsulas = 1, palavra = 1, slogan = 0, style}) => (
   <div style={{width, display: 'flex', flexDirection: 'column', alignItems: 'center', ...style}}>
-    <Img src={staticFile('img/capsulas.png')} style={{width: width * 0.3, transform: `translateY(${(1 - capsulas) * -60}px) scale(${capsulas})`, opacity: capsulas > 0.01 ? 1 : 0}} />
+    <Img src={staticFile('img/capsulas-4x.png')} style={{width: width * 0.3, transform: `translateY(${(1 - capsulas) * -60}px) scale(${capsulas})`, opacity: capsulas > 0.01 ? 1 : 0}} />
     <div style={{width, marginTop: width * 0.035, clipPath: `inset(-20% ${(1 - palavra) * 100}% -20% 0)`}}>
-      <Img src={staticFile('img/wordmark.png')} style={{width, display: 'block'}} />
+      <Img src={staticFile('img/wordmark.svg')} style={{width, display: 'block'}} />
     </div>
     {slogan > 0 && <Img src={staticFile('img/slogan.png')} style={{width: width * 0.8, marginTop: width * 0.03, clipPath: `inset(-20% ${(1 - slogan) * 100}% -20% 0)`}} />}
   </div>

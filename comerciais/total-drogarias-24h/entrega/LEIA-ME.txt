@@ -6,6 +6,7 @@ efeitos-sincronizados.zip: efeitos no tempo certo, os arquivos usados e o mapa.
 Conceito: "a luz que não apaga". O giroflex vermelho e ciano (as cores do logo) abre no escuro e segue aceso até o fim.
 Formato pedido pelo Felipe: o do Aviso de Plantão das Farmácias Associadas (../plantao-associadas).
 Texto: roteiro do Felipe na íntegra; telefone, 24 horas e entrega das 7h às 22h também vieram dele.
+Logo: refeito da arte oficial (scripts/prep-logo.py), nome em vetor e cápsulas em 4x. Vídeo em bt709, cerca de 16 Mb/s.
 
 ANTES DE PUBLICAR
 - Voz: Márcio (ElevenLabs), a mesma do vídeo do sorteio da moto. Saiu da conta gratuita, que não permite uso comercial: regravar na conta paga.
@@ -14,4 +15,4 @@ ANTES DE PUBLICAR
 - Som da sirene: o mesmo do Aviso de Plantão (sintetizado, não veio do pacote de efeitos).
 
 Refazer: npm ci em ../mult-farma; symlink node_modules; python3 scripts/prep*.py;
-npx remotion render src/index.ts Total24h out/render-bruto.mp4; python3 scripts/som.py out/render-bruto.mp4 PASTA_DO_PACOTE
+npx remotion render src/index.ts Total24h out/render-bruto.mp4; comprimir para out/final-video.mov (libx264 crf 16, áudio pcm); python3 scripts/som.py out/final-video.mov PASTA_DO_PACOTE

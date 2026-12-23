@@ -129,7 +129,7 @@ export const MotoTotal: React.FC<{f: number; width: number; giro: number; vel?: 
         </g>
         <rect x={42} y={186} width={132} height={102} rx={16} fill="#8D0204" opacity={0.5} />
         <rect x={42} y={182} width={132} height={102} rx={16} fill="#fff" />
-        <image href={staticFile('img/capsulas.png')} x={56} y={193} width={106} height={76} preserveAspectRatio="xMidYMid meet" />
+        <image href={staticFile('img/capsulas-4x.png')} x={56} y={193} width={106} height={76} preserveAspectRatio="xMidYMid meet" />
         <g transform={`rotate(${-62 * tampa} 34 168)`}>
           <path d="M20 170V154C20 138 32 130 48 130H190C206 130 218 138 218 154V170Z" fill={u('vm')} />
           <path d="M20 164H218V174H20Z" fill={VM.dk} />
@@ -177,7 +177,7 @@ export const Sacola: React.FC<{width: number; style?: React.CSSProperties}> = ({
       <path d="M8 50H118V188H12C9 188 8 186 8 184Z" fill={`url(#${id}f)`} />
       <path d="M8 158H118V188H12C9 188 8 186 8 184Z" fill={VM.md} />
       <path d="M8 50H118V58H8Z" fill="#fff" />
-      <image href={staticFile('img/capsulas.png')} x={20} y={74} width={88} height={63} />
+      <image href={staticFile('img/capsulas-4x.png')} x={20} y={74} width={88} height={63} />
       <path d="M36 58V36C36 6 84 6 84 36V58" stroke={VM.md} strokeWidth={8} fill="none" strokeLinecap="round" />
     </svg>
   );

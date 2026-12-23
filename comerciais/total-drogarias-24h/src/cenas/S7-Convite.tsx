@@ -200,9 +200,9 @@ const Fachada: React.FC<{f: number; children?: React.ReactNode}> = ({f, children
       </div>
       {/* letreiro */}
       <div style={{position: 'absolute', left: 56, top: 540, width: 968, height: 236, borderRadius: 26, background: `linear-gradient(180deg, ${C.redHi} 0%, ${C.red} 38%, #A80405 100%)`, boxShadow: `inset 0 5px 0 rgba(255,190,180,0.75), inset 0 -10px 0 rgba(70,0,2,0.55), 0 26px 40px rgba(0,0,0,0.55)`}}>
-        <Img src={staticFile('img/wordmark.png')} style={{position: 'absolute', left: 64, top: 60, width: 840, opacity: 0.2, filter: 'brightness(0)'}} />
+        <Img src={staticFile('img/wordmark.svg')} style={{position: 'absolute', left: 64, top: 60, width: 840, opacity: 0.2, filter: 'brightness(0)'}} />
         <Clarao cor="branco" x={484} y={118} size={1300} opacity={aceso * 0.13} />
-        <Img src={staticFile('img/wordmark.png')} style={{position: 'absolute', left: 64, top: 60, width: 840, clipPath: `inset(-20% ${corte}% -20% 0)`, filter: 'drop-shadow(0 6px 5px rgba(80,0,0,0.55))'}} />
+        <Img src={staticFile('img/wordmark.svg')} style={{position: 'absolute', left: 64, top: 60, width: 840, clipPath: `inset(-20% ${corte}% -20% 0)`, filter: 'drop-shadow(0 6px 5px rgba(80,0,0,0.55))'}} />
       </div>
       <Clarao cor="vermelho" x={70} y={540} size={760} opacity={0.35 + l.vermelho * 0.65} />
       <Clarao cor="ciano" x={1010} y={540} size={760} opacity={0.3 + l.ciano * 0.7} />
