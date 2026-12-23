@@ -2,8 +2,9 @@ Comunicado Masterfarma Jardim Alegre (Telêmaco Borba-PR) — v4
 - comunicado-masterfarma-jardim-alegre.mp4: final, 1080x1920, 60 fps, H.264 + AAC, 37,35 s
 - preview-leve.mp4: prévia leve (540x960, 30 fps)
 Números: (42) 98869-7533 e (42) 98873-7640
-Narração: Betina. Abertura regravada: "Moradores do Jardim Alegre e Telêmaco Borba, a Masterfarma tem um comunicado importante para vocês!";
-resto é o arquivo enviado pela cliente, sem a frase da restrição. -16,6 LUFS, pico -1,4 dBFS.
+Narração: Betina, áudio enviado pela cliente do começo ao fim, sem a frase da restrição. Só o "e" entre "Jardim Alegre" e "Telêmaco Borba" (0,3 s) vem da regravação.
+-16,7 LUFS, pico -1,4 dBFS.
 Sem efeitos sonoros (entram depois).
-v4: "IMPORTANTE" menor, com folga dentro da faixa amarela (0:03 a 0:07). O resto e o áudio são idênticos à v3.
-Versões anteriores em versoes/ (v1 com a restrição; v2 com "em Telêmaco Borba"; v3 com "IMPORTANTE" encostando na borda da faixa).
+v4: voz da abertura no mesmo tom do resto. Imagem idêntica à v3.
+Versões anteriores em versoes/ (v1 com a restrição; v2 com "em Telêmaco Borba"; v3 com a abertura toda regravada).
+versoes/opcao-faixa-importante/: mesmo vídeo e áudio da v4, com "IMPORTANTE" menor dentro da faixa amarela (não aprovado ainda).
