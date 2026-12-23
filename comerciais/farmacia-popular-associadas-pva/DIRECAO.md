@@ -29,4 +29,4 @@ Luz única: principal em cima à esquerda, preenchimento à direita, contorno fr
 - Turquesa #01AAA9 e laranja #FC7903 (medidos no logo original). Títulos em caixa alta inclinada sobre faixas laranja levemente giradas.
 - Fachada real: testeira turquesa alta, letreiro branco, símbolo laranja, vidro embaixo, bandeira vertical na lateral.
 - A loja já publica "Aqui tem Farmácia Popular" numa placa vermelha arredondada: na S2 o nome do programa vai numa placa vermelha (C.popular) com letra branca, SEM reproduzir a marca oficial do governo nem a bandeira.
-- O logo do vídeo é o do perfil da loja, sem "Arena Pantanal". Slogan oficial em vetor no plural ("Aqui você tem amigos."); a fala diz "amigo", como no texto do Felipe.
+- O logo do vídeo é o do perfil da loja, sem "Arena Pantanal". O Felipe confirmou em 23/12/2026, depois de ver a v1 com o nome. Slogan oficial em vetor no plural ("Aqui você tem amigos."); a fala diz "amigo", como no texto do Felipe.

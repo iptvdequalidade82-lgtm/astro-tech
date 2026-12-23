@@ -59,7 +59,7 @@ export const S2: React.FC<CenaProps> = ({f, a, b}) => {
             </svg>
             {/* logo oficial */}
             <div style={{position: 'absolute', left: 540 - LW / 2, top: 690, transformOrigin: '50% 50%', transform: `translate(${lerp(330, 0, recuo)}px,${lerp(0, -486, sobe) + soco * -16}px) scale(${lerp(1.62, 1, recuo) * lerp(1, 0.8, sobe) * respira})`}}>
-              <Logo width={LW} versao="branco" pFarm={prog(f, T.farm - 2, T.farm + 13)} pAssoc={prog(f, T.assoc - 2, T.assoc + 11)} pSym={pop(f, T.assoc + 7, {damping: 13, stiffness: 150})} pArena={prog(f, T.assoc + 12, T.assoc + 25)} symSpin={soco * 30} />
+              <Logo width={LW} versao="branco" pFarm={prog(f, T.farm - 2, T.farm + 13)} pAssoc={prog(f, T.assoc - 2, T.assoc + 11)} pSym={pop(f, T.assoc + 7, {damping: 13, stiffness: 150})} symSpin={soco * 30} />
             </div>
             {/* mascote apresenta a placa */}
             {f >= T.prog - 2 && (
