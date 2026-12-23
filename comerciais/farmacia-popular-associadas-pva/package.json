@@ -1,0 +1,6 @@
+{
+  "name": "farmacia-popular-associadas-pva",
+  "private": true,
+  "description": "Reel 'Etiqueta zero': Farmácia Popular nas Farmácias Associadas de Primavera do Leste-MT. Remotion; node_modules compartilhado com ../mult-farma (symlink).",
+  "scripts": {"studio": "remotion studio src/index.ts", "render": "remotion render src/index.ts EtiquetaZero out/render-bruto.mp4"}
+}

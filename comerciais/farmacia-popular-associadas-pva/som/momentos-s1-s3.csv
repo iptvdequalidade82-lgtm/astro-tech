@@ -1,0 +1,40 @@
+frame;momento;intensidade
+0;abre com etiqueta já balançando na frente da caixa, dígitos começam a rolar (rápido de 1 a 45, desacelera até 80);2
+33;"VOCÊ SABIA?" sai para cima e a etiqueta avança para a câmera (33 a 52);2
+37;faixa "RETIRAR SEUS" abre;1
+49;faixa "MEDICAMENTOS" abre;1
+61;faixas saem para cima (61 a 68);1
+72;batida de "DE";2
+80;dígitos travam em R$ 0,00 + batida de "GRAÇA" + tranco da etiqueta (momento herói);3
+82;ponto mais baixo do pêndulo, etiqueta balança até uns 115;1
+89;etiqueta e "DE GRAÇA" recolhem (89 a 102);1
+96;faixa "EM PRIMAVERA" abre;1
+110;faixa "DO LESTE" abre;1
+124;câmera entra pelo furo da etiqueta (acelera de 124 a 135, corte em 132);3
+136;chega no verde, câmera desacelera, cata-vento gigante assenta (até 150);1
+139;"FARMÁCIAS" do logo revela;1
+153;câmera abre (153 a 169) e "Associadas" sobe em 158;2
+167;símbolo laranja entra girando e trava em uns 176;2
+193;logo sobe para o alto (193 a 209);1
+198;mascote entra de baixo (assenta em uns 212);1
+204;placa vermelha despenca (204 a 211);2
+211;placa pousa + "FARMÁCIA";2
+227;pancada de "POPULAR", placa cede e volta, mascote pula;3
+238;faixa "DO GOVERNO" abre;1
+243;reflexo atravessa a placa (243 a 263);1
+255;faixa "FEDERAL" abre;1
+272;estante entra correndo da direita e empurra a cena (272 a 285, pico em 279, corte em 280);3
+306;"MEDICAMENTOS" bate na estante;1
+316;pan rápido para o medidor (316 a 339, pico em 319);2
+320;dígitos da 1ª etiqueta girando (320 a 343);1
+343;1ª etiqueta trava em R$ 0,00 ("alta");2
+343;pan rápido para o glicosímetro (343 a 362, pico em 346);2
+345;dígitos da 2ª etiqueta girando (345 a 365);1
+365;2ª etiqueta trava em R$ 0,00;2
+369;pan rápido para a bombinha (369 a 390, pico em 372);2
+373;dígitos da 3ª etiqueta girando (373 a 391);1
+391;3ª etiqueta trava em R$ 0,00;2
+393;câmera abre a estante inteira (393 a 417, pico em 405);3
+400;etiquetas caem em sequência, uma a cada 1,5 frame (400 a 433), travando em cascata de 412 a 445;2
+430;faixa "TOTALMENTE" abre (cheia em 441);2
+446;faixa "GRATUITOS" abre (cheia em 457);3

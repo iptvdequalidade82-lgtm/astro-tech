@@ -1,0 +1,31 @@
+frame;momento;intensidade
+473;S4 transição: balcão varre a tela de baixo para cima (469 a 481, pico 473);2
+477;S4 mascote surge de trás do balcão;1
+510;S4 título BASTA TRAZER entra;1
+535;S4 receita pousa no balcão;3
+570;S4 receita desliza para o lado;1
+580;S4 documento pousa no balcão;3
+604;S4 documento desliza para o lado;1
+612;S4 CPF pousa no balcão;3
+639;S5 transição: abertura em forma de coração estoura a tela (631 a 642, pico 639);2
+660;S5 coração bate, tum;2
+666;S5 coração bate, tá;1
+678;S5 varal de 12 etiquetas corre pelos dois lados (676 a 690);2
+688;S5 cordas param e balançam;1
+706;S5 onda: primeira etiqueta vira para R$ 0,00;2
+721;S5 onda: última etiqueta vira (uma a cada 1,35 frame entre 706 e 721);2
+734;S6 transição: tiras inclinadas varrem da esquerda para a direita (729 a 742);2
+740;S6 faixa PASSE HOJE entra;1
+757;S6 faixa MESMO entra;1
+759;S6 porta de correr abre (751 a 767, meio 759);3
+807;S6 faixa PRIMAVERA entra;1
+823;S6 faixa DO LESTE entra;1
+849;S6 faixa CONSULTE A entra;1
+860;S6 faixa DISPONIBILIDADE entra;1
+927;S6 para S7: câmera atravessa a porta (920 a 933);3
+930;S7 símbolo laranja nasce girando no centro;2
+960;S7 símbolo encaixa no logo;3
+966;S7 faixa da cidade abre;1
+976;S7 mascote dele sobe;1
+990;S7 mascote dela sobe;1
+1013;S7 etiqueta cai e dá o tranco no fio;3

@@ -1,0 +1,216 @@
+{
+ "caixa": {
+  "largura": 1400,
+  "altura": 1766,
+  "apoio": [
+   0.4974,
+   0.9092
+  ],
+  "topo": [
+   0.533,
+   0.0422
+  ]
+ },
+ "medidor": {
+  "largura": 1200,
+  "altura": 800,
+  "apoio": [
+   0.7656,
+   0.93
+  ],
+  "topo": [
+   0.6824,
+   0.0885
+  ]
+ },
+ "glicosimetro": {
+  "largura": 1100,
+  "altura": 2132,
+  "apoio": [
+   0.4868,
+   0.9731
+  ],
+  "topo": [
+   0.5166,
+   0.0139
+  ]
+ },
+ "bombinha": {
+  "largura": 1200,
+  "altura": 1688,
+  "apoio": [
+   0.7188,
+   0.9485
+  ],
+  "topo": [
+   0.7269,
+   0.0247
+  ]
+ },
+ "coracao": {
+  "largura": 1200,
+  "altura": 1212,
+  "apoio": [
+   0.4532,
+   0.9637
+  ],
+  "topo": [
+   0.2865,
+   0.0252
+  ]
+ },
+ "receita": {
+  "largura": 1300,
+  "altura": 1658,
+  "apoio": [
+   0.4166,
+   0.9678
+  ],
+  "topo": [
+   0.2217,
+   0.0195
+  ]
+ },
+ "documento": {
+  "largura": 1300,
+  "altura": 945,
+  "apoio": [
+   0.8881,
+   0.9575
+  ],
+  "topo": [
+   0.1114,
+   0.0332
+  ]
+ },
+ "cpf": {
+  "largura": 1300,
+  "altura": 945,
+  "apoio": [
+   0.8881,
+   0.9575
+  ],
+  "topo": [
+   0.1114,
+   0.0332
+  ]
+ },
+ "prateleira": {
+  "largura": 2600,
+  "altura": 1545,
+  "apoio": [
+   0.5,
+   0.9422
+  ],
+  "topo": [
+   0.5,
+   0.0402
+  ],
+  "niveis": [
+   {
+    "nome": "cima",
+    "piso_y": 0.3519,
+    "borda_y": 0.3723,
+    "borda_base_y": 0.3927
+   },
+   {
+    "nome": "meio",
+    "piso_y": 0.6323,
+    "borda_y": 0.6525,
+    "borda_base_y": 0.6728
+   },
+   {
+    "nome": "baixo",
+    "piso_y": 0.9102,
+    "borda_y": 0.9303,
+    "borda_base_y": 0.9503
+   }
+  ],
+  "miolo_x": [
+   0.0444,
+   0.9556
+  ]
+ },
+ "porta-esq": {
+  "largura": 338,
+  "altura": 744,
+  "na_loja": {
+   "x": 0.3683,
+   "y": 0.4389,
+   "largura": 0.1408,
+   "altura": 0.4911
+  }
+ },
+ "porta-dir": {
+  "largura": 339,
+  "altura": 744,
+  "na_loja": {
+   "x": 0.5079,
+   "y": 0.4389,
+   "largura": 0.1412,
+   "altura": 0.4911
+  }
+ },
+ "loja": {
+  "largura": 2400,
+  "altura": 1515,
+  "apoio": [
+   0.5086,
+   0.9811
+  ],
+  "topo": [
+   0.5086,
+   0.0308
+  ],
+  "vao": {
+   "x0": 0.3694,
+   "y0": 0.4386,
+   "x1": 0.6481,
+   "y1": 0.9294,
+   "centro_x": 0.5088
+  },
+  "porta_fechada": {
+   "porta-esq": {
+    "x": 0.3683,
+    "y": 0.4389,
+    "largura": 0.1408,
+    "altura": 0.4911
+   },
+   "porta-dir": {
+    "x": 0.5079,
+    "y": 0.4389,
+    "largura": 0.1412,
+    "altura": 0.4911
+   }
+  },
+  "porta_abre_dx": 0.1288,
+  "testeira": {
+   "y0": 0.0272,
+   "y1": 0.4174
+  }
+ },
+ "caixa_pressao": {
+  "largura": 1400,
+  "altura": 1766,
+  "apoio": [
+   0.4974,
+   0.9092
+  ],
+  "topo": [
+   0.533,
+   0.0422
+  ]
+ },
+ "caixa_diabetes": {
+  "largura": 1400,
+  "altura": 1766,
+  "apoio": [
+   0.4974,
+   0.9092
+  ],
+  "topo": [
+   0.533,
+   0.0422
+  ]
+ }
+}

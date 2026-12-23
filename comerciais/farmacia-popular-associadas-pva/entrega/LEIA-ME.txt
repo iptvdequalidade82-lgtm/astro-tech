@@ -1,0 +1,9 @@
+FARMÁCIA POPULAR - FARMÁCIAS ASSOCIADAS DE PRIMAVERA DO LESTE
+Vídeo 9:16, 1080x1920, 30 quadros por segundo, 37 segundos.
+
+efeitos-sonoros-sincronizados.wav: só os efeitos, já no tempo do vídeo (coloque em 0:00)
+mapa-de-efeitos.csv: tempo em segundos, efeito, volume em dB e momento da cena
+efeitos/: os efeitos usados, todos do seu pacote (nenhum feito por IA)
+
+ANTES DE PUBLICAR: a narração é provisória. Saiu da conta gratuita da ElevenLabs,
+que não permite uso comercial, e precisa ser regravada em conta paga.
