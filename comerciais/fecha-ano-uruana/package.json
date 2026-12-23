@@ -1,0 +1,6 @@
+{
+  "name": "fecha-ano-uruana",
+  "private": true,
+  "description": "Reel 'FECHA ANO' — Drogarias Ultra Popular (Uruana-GO). Remotion; node_modules compartilhado com ../mult-farma (symlink).",
+  "scripts": {"studio": "remotion studio src/index.ts", "render": "remotion render src/index.ts FechaAno out/render-bruto.mp4"}
+}
