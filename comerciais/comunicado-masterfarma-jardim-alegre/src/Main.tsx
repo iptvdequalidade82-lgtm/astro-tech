@@ -181,8 +181,8 @@ const Cartao: React.FC<{a: number; tA: number; tB: number; tFim: number; y: numb
 const Numeros: React.FC = () => (
   <>
     <Logo a={K.c5 + 14} y={330} w={460} />
-    <Cartao a={q('n1') - 10} tA={q('n1b')} tB={q('n1c')} tFim={q('n1fim')} y={790} n={NUM1} idx={1} ts={[14.82, 15.82, 16.26, 16.62, 16.90, 17.62, 18.10, 18.60, 19.06]} />
-    <Cartao a={q('n2') - 10} tA={q('n2b')} tB={q('n2c')} tFim={q('n2fim')} y={1310} n={NUM2} idx={2} ts={[21.00, 21.78, 22.26, 22.60, 23.02, 23.72, 24.26, 24.80, 25.06]} />
+    <Cartao a={q('n1') - 10} tA={q('n1b')} tB={q('n1c')} tFim={q('n1fim')} y={790} n={NUM1} idx={1} ts={[15.27, 16.27, 16.71, 17.07, 17.35, 18.07, 18.55, 19.05, 19.51]} />
+    <Cartao a={q('n2') - 10} tA={q('n2b')} tB={q('n2c')} tFim={q('n2fim')} y={1310} n={NUM2} idx={2} ts={[21.45, 22.23, 22.71, 23.05, 23.47, 24.17, 24.71, 25.25, 25.51]} />
   </>
 );
 
