@@ -1,0 +1,22 @@
+FARMÁCIA DO TIO - DELIVERY (Wenceslau Braz-PR)
+
+Arquivo: delivery-farmacia-do-tio.mp4 | capa: capa.png
+Formato: 1080x1920 (Reels/Stories), 60 fps, H.264 + AAC, 22,8 s, -14 LUFS
+
+Conceito: o caminho da entrega é o sorriso do Tio. Cidade de brinquedo em 3D, um plano só, sem corte.
+Vista de cima, a estrada da farmácia até a casa forma a carinha do logo.
+
+Texto: roteiro do cliente palavra por palavra.
+Logo: redesenhado em vetor sobre o original, que só existe em 390x340 (src/marca/logo.ts).
+
+PENDENTE ANTES DE PUBLICAR
+- Voz: Everton (ElevenLabs, ijTeZaCueq9MXcKuJAMP), gerada no plano gratuito, que não permite uso comercial.
+  Regravar em plano pago, trocar assets/locucao e public/audio/narracao.mp3 e conferir src/tempos.ts.
+- WhatsApp (43) 99687-4475: veio do Instagram da farmácia. Para tirar, CONTATO.whatsapp = null em src/config.ts.
+
+Refazer:
+  npm ci em ../mult-farma; ln -s ../mult-farma/node_modules node_modules
+  npm run render
+  python3 som/sonorizar.py out/render-bruto.mp4 som/mapa-efeitos.csv entrega/delivery-farmacia-do-tio.mp4 --stems out/stems
+Trilha: natal-118bpm-v1 (pacote Brandify), sem o guizo e remontada (som/preparar.py).
+Fonte: Poppins (OFL).

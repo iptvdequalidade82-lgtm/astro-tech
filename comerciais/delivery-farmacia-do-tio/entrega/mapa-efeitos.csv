@@ -1,0 +1,63 @@
+tempo;efeito;volume;momento;corte
+0.22;iu_deepwoosh;-13;cidade brota do chão;
+0.40;pop_lo;-13;prédios brotando;
+0.55;pop_hi;-17;prédios brotando;
+0.70;pop_lo;-14;prédios brotando;
+0.92;iu_boom;-17;WENCESLAU;0.45
+0.92;camera;-17;WENCESLAU;
+1.52;iu_boom;-14;BRAZ!;0.6
+1.52;impacto_grave;-8;BRAZ!;
+1.52;camera;-15;BRAZ!;
+2.15;woosh;-13;câmera mergulha até a farmácia;
+2.62;pop_lo;-3;produto 1 cai na sacola;
+2.93;pop_hi;-8;produto 2 cai na sacola;
+3.24;pop_lo;-3;produto 3 cai na sacola;
+3.55;pop_hi;-8;produto 4 cai na sacola;
+3.86;pop_lo;-3;produto 5 cai na sacola;
+4.17;pop_hi;-8;produto 6 cai na sacola;
+4.47;iu_deepwoosh;-14;câmera corre pela estrada;
+4.59;iu_toggle;-12;Calma!;
+5.40;iu_woosh2;-17;câmera chega à sala;
+7.36;pop_lo;-6;sofá!;
+8.00;swish;-10;levanta o celular;
+8.35;click;-9;toque na tela;
+8.60;pop_hi;-9;balão sai do celular;
+8.85;woosh;-14;balão voa pela estrada;
+9.60;iu_boom;-20;balão bate no letreiro (Tio);0.4
+9.60;pop_lo;-6;balão bate no letreiro (Tio);
+9.60;th_gear1;-17;metal do letreiro;
+10.20;iu_notification;-11;WhatsApp;
+11.10;pop_hi;-10;balão entra na sacola;
+11.20;swish;-11;sacola salta;
+11.56;pop_lo;-4;sacola pousa no baú;
+11.74;th_key1;-14;tampa do baú;
+11.80;iu_woosh1;-12;motinha arranca;
+11.90;iu_filmburn;-21;motinha arranca;
+12.75;iu_deepwoosh;-20;motinha na estrada;
+13.15;iu_woosh2;-15;motinha freia;
+13.62;swish;-11;sacola voa do baú;
+13.83;th_gear2;-17;motinha para;
+14.05;bell;-16;campainha;
+14.32;pop_lo;-12;sacola no capacho;
+14.35;th_key1;-9;trinco da porta;
+14.50;swish;-10;porta abre;
+14.75;pop_lo;-5;sacola na mão;
+14.97;pop_hi;-8;pulo de alegria;
+15.35;iu_deepwoosh;-13;câmera sobe;
+15.44;pop_hi;-12;segundo pulo;
+16.71;riser;-17;subida até o sorriso;
+16.75;th_glass;-13;o sorriso aparece;
+17.60;pop_hi;-8;carinha pisca;
+18.05;woosh;-14;rosto viaja até o O;
+18.14;camera;-15;FARMÁCIA;
+18.14;iu_boom;-18;FARMÁCIA;0.3
+18.54;pop_lo;-16;DO;
+18.70;iu_boom;-11;TIO: logo completo;1.0
+18.70;impacto_grave;-5;TIO: logo completo;
+18.70;camera;-13;TIO: logo completo;
+19.28;swish;-11;assinatura entra;
+20.18;iu_woosh1;-14;tarja: facilita;
+20.24;camera;-17;tarja: facilita;
+20.60;pop_lo;-5;barra do WhatsApp;
+21.86;pop_hi;-10;piscada final;
+21.91;th_glass;-16;brilho final;

@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""Sonoriza um vídeo com narração: trilha que abaixa sob a voz + efeitos sincronizados. Requer ffmpeg e numpy.
+uso: python3 sonorizar.py video.mp4 mapa.csv saida.mp4 --trilha musica.mp3 [--inicio 6.88] [--fim-voz 34.8] [--stems pasta]
+Cópia ajustada para este reel: --voz (narração em arquivo), trilha.wav padrão, coluna opcional "corte" (s depois do instante) e alinhamento pelo ATAQUE.
+mapa.csv: tempo;efeito;volume;momento;corte   (tempo = instante em que o PICO do som deve cair, em segundos)"""
+import argparse,csv,os,subprocess,tempfile,re
+import numpy as np
+SR=48000; HERE=os.path.dirname(os.path.abspath(__file__)); db=lambda d:10**(d/20)
+p=argparse.ArgumentParser(); p.add_argument('video'); p.add_argument('mapa'); p.add_argument('saida')
+p.add_argument('--voz',default=HERE+'/../public/audio/narracao.mp3'); p.add_argument('--trilha',default=HERE+'/trilha.wav'); p.add_argument('--inicio',type=float,default=0); p.add_argument('--fim-voz',type=float)
+p.add_argument('--sob-voz',type=float,default=-17.5); p.add_argument('--pausas',type=float,default=-9); p.add_argument('--final',type=float,default=-5)
+p.add_argument('--fade',type=float,default=.35); p.add_argument('--lufs',type=float,default=-14); p.add_argument('--efeitos',default=os.environ.get('PACOTE_SOM','/mnt/project-files/biblioteca-de-som/pacote-sonorizacao-brandify')+'/efeitos'); p.add_argument('--stems'); a=p.parse_args()
+def run(c,**k): return subprocess.run(c,capture_output=True,check=True,**k)
+dur=float(run(['ffprobe','-v','error','-select_streams','v:0','-show_entries','stream=duration','-of','csv=p=0',a.video]).stdout.decode().split()[0].strip(',')); N=int(SR*dur)
+def load(f,af='anull',pad=True):
+    x=np.frombuffer(run(['ffmpeg','-nostdin','-v','error','-i',f,'-vn','-af',af,'-ac','2','-ar',str(SR),'-f','f32le','-']).stdout,np.float32).reshape(-1,2).copy()
+    return np.pad(x,((0,max(0,N-len(x))),(0,0)))[:N] if pad else x
+voz=load(a.voz); w=int(.02*SR); q=voz.mean(1)[:N//w*w].reshape(-1,w)
+ativa=np.repeat((np.sqrt((q**2).mean(1))>db(-38)).astype(np.float32),w); ativa=np.pad(ativa,(0,N-len(ativa)))
+h=int(.08*SR/48); ativa=np.repeat((np.convolve(ativa[::48],np.ones(2*h+1),'same')>.5).astype(np.float32),48)[:N]  # abaixa 80 ms antes e segura 80 ms depois da fala
+fim=a.fim_voz if a.fim_voz is not None else (np.nonzero(ativa)[0][-1]/SR+.05 if ativa.any() else 0)
+mus=np.zeros((N,2),np.float32)
+if a.trilha:
+    mus=load(a.trilha,f'atrim=start={a.inicio},asetpts=PTS-STARTPTS,afade=t=in:d=0.03,highpass=f=40,equalizer=f=350:t=q:w=1:g=-3,equalizer=f=2800:t=q:w=1.2:g=-5')
+    env=np.zeros(N,np.float32); g=0.; at,re_=1-np.exp(-48/(.05*SR)),1-np.exp(-48/(.40*SR))
+    for i in range(0,N,48):
+        t=ativa[i]; g+=(t-g)*(at if t>g else re_); env[i:i+48]=g
+    ganho=db(a.pausas)*(1-env)+db(a.sob_voz)*env; e=min(N,int(fim*SR)); k=min(N-e,int(.22*SR)); r=np.full(N-e,db(a.final),np.float32)
+    r[:k]=np.linspace(db(a.sob_voz),db(a.final),k); ganho[e:]=np.maximum(ganho[e:],r); mus*=ganho[:,None]
+    fo=int(a.fade*SR); mus[-fo:]*=np.linspace(1,0,fo)[:,None]
+# início audível medido (s) dos sons cujo pico vem depois do ataque
+ATAQUE={'bell':.112,'iu_hit':.13,'impacto_grave':1.02,'iu_boom':0.}
+fx=np.zeros((N,2),np.float32); C={}; linhas=list(csv.DictReader(open(a.mapa,encoding='utf-8'),delimiter=';'))
+for l in linhas:
+    n=l['efeito']
+    if n not in C: x=load(os.path.join(a.efeitos,n+'.wav'),pad=False); C[n]=(x,int(ATAQUE[n]*SR) if n in ATAQUE else int(abs(x).max(1).argmax()))
+    x,pk=C[n]
+    if l.get('corte'):
+        c=pk+int(float(l['corte'])*SR); q=min(int(.12*SR),c//2); x=x[:c].copy(); x[-q:]*=np.linspace(1,0,min(q,len(x)))[:,None]
+    i=int(float(l['tempo'])*SR)-pk
+    if i<0: x=x[-i:]; i=0
+    k=min(len(x),N-i)
+    if k>0: fx[i:i+k]+=x[:k]*db(float(l['volume']))
+def wr(x,o,af=None): run(['ffmpeg','-nostdin','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i','-']+(['-af',af] if af else [])+['-c:a','pcm_s24le',o],input=x.astype(np.float32).tobytes())
+def lufs(f): return float(re.findall(r'I:\s+(-?[\d.]+) LUFS',run(['ffmpeg','-hide_banner','-nostats','-i',f,'-vn','-af','ebur128=framelog=quiet','-f','null','-']).stderr.decode())[-1])
+with tempfile.TemporaryDirectory() as d:
+    o=d+'/m.wav'; mix=voz+mus+fx; G=0.
+    for _ in range(3):
+        wr(mix,o,f'volume={G}dB,alimiter=limit=0.80:attack=3:release=60:level=false:latency=true'); L=lufs(o)
+        if abs(L-a.lufs)<.15: break
+        G+=a.lufs-L
+    run(['ffmpeg','-nostdin','-v','error','-y','-i',a.video,'-i',o,'-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-b:a','256k','-movflags','+faststart',a.saida])
+if a.stems: os.makedirs(a.stems,exist_ok=True); wr(fx,a.stems+'/efeitos-sonoros-sincronizados.wav'); wr(mus,a.stems+'/trilha-mixada.wav'); wr(voz,a.stems+'/voz.wav')
+print(f'{len(linhas)} efeitos | voz termina em {fim:.2f} s | {L:.1f} LUFS')

@@ -1,0 +1,6 @@
+{
+  "name": "delivery-farmacia-do-tio",
+  "private": true,
+  "description": "Reel de delivery — Farmácia do Tio (Wenceslau Braz-PR). Remotion + three.js; node_modules compartilhado com ../mult-farma (symlink).",
+  "scripts": {"studio": "remotion studio src/index.ts", "render": "remotion render src/index.ts FarmaciaDoTio out/render-bruto.mp4"}
+}
