@@ -1,0 +1,17 @@
+TOTAL DROGARIAS (Sena Madureira-AC) - Reel "24 horas", formato sirene
+total-drogarias-24h.mp4: 1080x1920, 60 fps, 27,8 s, narração + trilha + efeitos + sirene.
+total-drogarias-24h-sem-sirene.mp4: mesma imagem, sem o som da sirene (a luz continua).
+efeitos-sincronizados.zip: efeitos no tempo certo, os arquivos usados e o mapa.
+
+Conceito: "a luz que não apaga". O giroflex vermelho e ciano (as cores do logo) abre no escuro e segue aceso até o fim.
+Formato pedido pelo Felipe: o do Aviso de Plantão das Farmácias Associadas (../plantao-associadas).
+Texto: roteiro do Felipe na íntegra; telefone, 24 horas e entrega das 7h às 22h também vieram dele.
+
+ANTES DE PUBLICAR
+- Voz: Márcio (ElevenLabs), a mesma do vídeo do sorteio da moto. Saiu da conta gratuita, que não permite uso comercial: regravar na conta paga.
+- Trilha provisória: drum-and-bass-festivo-174bpm, já usada na Ideal Farma. Trocar se o Felipe mandar outra (TRILHA e INICIO em scripts/som.py).
+- "Melhor preço da cidade" é afirmação do cliente; precisa de como comprovar.
+- Som da sirene: o mesmo do Aviso de Plantão (sintetizado, não veio do pacote de efeitos).
+
+Refazer: npm ci em ../mult-farma; symlink node_modules; python3 scripts/prep*.py;
+npx remotion render src/index.ts Total24h out/render-bruto.mp4; python3 scripts/som.py out/render-bruto.mp4 PASTA_DO_PACOTE

@@ -1,0 +1,84 @@
+tempo;efeito;volume;momento
+0.233;iu_toggle;-10;lâmpada da sirene liga
+0.367;iu_toggle;-13;lâmpada religa e firma
+0.867;iu_woosh1;-13;fitas abrem
+1.067;camera;-14;ATENÇÃO
+1.067;impacto_grave;-3;ATENÇÃO
+1.717;camera;-14;SENA
+2.033;camera;-13;MADUREIRA
+2.033;impacto_grave;-1;MADUREIRA
+2.967;woosh;-11;painel vermelho entra
+3.417;pop_lo;-8;primeira cápsula para
+3.533;impacto_grave;-4;cápsulas batem
+3.533;pop_hi;-8;cápsulas batem
+4.200;woosh;-12;painel claro entra
+4.367;swish;-14;PRODUTOS DE
+4.883;swish;-10;spray do perfume
+4.933;pop_lo;-8;xampu entra
+5.050;pop_hi;-9;creme entra
+5.683;woosh;-12;painel azul entra
+5.750;impacto_grave;-6;caixa bate no chão
+5.850;pop_hi;-8;curativos saltam
+5.983;pop_lo;-9;termômetro entra
+6.150;pop_hi;-8;curativo bate na caixa
+6.950;iu_woosh2;-11;corte para o escuro, cápsulas caem
+7.017;camera;-15;VEM
+7.233;swish;-14;PARA A
+7.783;riser;-22;subida até o logo
+7.783;woosh;-12;luz abre a tela
+7.850;camera;-13;Total
+7.850;impacto_grave;-1;Total
+8.100;th_glass;-15;Drogarias acende
+8.950;woosh;-11;círculo abre o céu
+9.083;pop_lo;-8;relógio salta
+10.567;th_inertia;-17;ponteiros aceleram
+10.600;camera;-12;24
+10.600;impacto_grave;0;24
+11.250;camera;-14;HORAS
+11.250;impacto_grave;-5;HORAS
+11.667;woosh;-17;emblema sobe
+11.767;swish;-13;SEMPRE PRONTO
+12.583;swish;-16;PARA ATENDER VOCÊ
+13.683;iu_deepwoosh;-11;moto passa
+13.767;pop_lo;-10;E SE
+14.050;camera;-16;PREFERIR
+14.583;swish;-12;ENTREGAMOS
+15.083;swish;-14;NO CONFORTO
+15.333;pop_hi;-7;selo ENTREGA GRÁTIS
+15.533;th_gear2;-15;baú abre
+15.750;iu_woosh1;-17;sacola voa
+16.000;pop_lo;-7;sacola pousa
+16.317;bell;-20;porta abre
+16.850;woosh;-11;etiqueta cai
+16.917;camera;-15;MELHOR
+17.083;pop_lo;-9;etiqueta para
+17.433;camera;-13;PREÇO
+17.433;impacto_grave;-2;PREÇO
+17.767;swish;-12;DA CIDADE
+18.417;woosh;-11;cortina amarela
+18.767;swish;-14;COMPAROU
+19.417;camera;-11;carimbo ECONOMIZOU
+19.417;impacto_grave;0;carimbo ECONOMIZOU
+19.867;th_glass;-17;brilho na placa
+20.350;woosh;-11;lâminas da corrida
+20.417;swish;-13;NÃO
+20.650;swish;-13;PERCA
+21.033;swish;-12;TEMPO
+21.450;iu_deepwoosh;-10;arrancada até a loja
+22.133;pop_lo;-8;letreiro Total acende
+22.333;th_glass;-16;letreiro Drogarias acende
+22.833;swish;-14;porta abre
+22.933;camera;-15;VOCÊ
+23.317;camera;-14;TAMBÉM
+23.317;impacto_grave;-4;TAMBÉM
+23.750;riser;-20;subida até o VEM
+23.800;woosh;-13;corte para o VEM
+23.900;camera;-11;VEM
+23.900;impacto_grave;1;VEM
+24.550;woosh;-13;fechamento
+24.783;impacto_grave;-3;selo 24 horas
+25.100;pop_lo;-9;ENTREGA GRÁTIS
+25.117;th_ratchet;-20;lâmpadas acendem
+25.300;pop_hi;-10;telefone
+25.500;pop_lo;-11;Instagram
+26.400;th_glass;-18;brilho no selo
