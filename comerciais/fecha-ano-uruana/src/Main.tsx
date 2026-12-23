@@ -209,79 +209,7 @@ const Comecar: React.FC = () => {
   );
 };
 
-/* ============================================================ 6a. MARQUE NA AGENDA (dezembro de 2026, 29 = terça) */
-const Agenda: React.FC = () => {
-  const f = useCurrentFrame();
-  const a = q('marque');
-  const p = pop(f, a - 8, {damping: 15, stiffness: 130});
-  const W = 900;
-  const cel = W / 7;
-  const circ = prog(f, q('agenda') - 6, q('agenda') + 12, EASE.soft);
-  const zoom = prog(f, a + 6, q('agenda') + 14, EASE.inOut);
-  return (
-    <>
-      <Gig a={a - 2} txt="MARQUE" y={390} max={190} />
-      <Gig a={q('agenda') - 12} txt="NA AGENDA" y={1400} max={170} cor={C.yellow} modo="slam" />
-      <div style={{position: 'absolute', left: 90, top: 540, width: W, height: 730, transform: `translateY(${(1 - p) * 1500}px) rotate(${lerp(9, -3, p)}deg) scale(${lerp(0.92, 0.99, zoom)})`, background: '#FFFDF7', borderRadius: 20, boxShadow: '0 40px 60px rgba(30,0,4,0.5)'}}>
-        <div style={{height: 130, borderRadius: '20px 20px 0 0', background: C.yellow, ...css('m900i'), color: C.red, fontSize: 82, lineHeight: '130px', textAlign: 'center', letterSpacing: '-0.02em'}}>DEZEMBRO</div>
-        {[...Array(31)].map((_, i) => {
-          const d = i + 1;
-          const pos = i + 2; // 1º de dezembro de 2026 cai numa terça-feira
-          const alvo = d === 29 || d === 30;
-          return <div key={d} style={{...css(alvo ? 'm900i' : 'm800'), position: 'absolute', left: (pos % 7) * cel, top: 150 + Math.floor(pos / 7) * 112, width: cel, textAlign: 'center', fontSize: alvo ? 74 : 52, lineHeight: '112px', color: alvo ? C.red : '#B9A9A4'}}>{d}</div>;
-        })}
-        <svg style={{position: 'absolute', left: 0, top: 0, width: W, height: 730, overflow: 'visible'}}>
-          <path d={`M${2 * cel + 24},${655} C${2 * cel - 6},${560} ${4 * cel - 10},${558} ${4 * cel + 10},${650} C${4 * cel + 20},${735} ${2 * cel + 20},${748} ${2 * cel},${668} C${2 * cel - 6},${630} ${2 * cel + 50},${585} ${3 * cel},${582}`} fill="none" stroke={C.red} strokeWidth={13} strokeLinecap="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - circ} opacity={circ > 0 ? 1 : 0} />
-        </svg>
-      </div>
-    </>
-  );
-};
-
-/* ============================================================ 6b. LISTA DE COMPRAS (papel real; itens só rabiscados: o cliente não listou produtos) */
-const ListaCompras: React.FC = () => {
-  const f = useCurrentFrame();
-  const a = q('prepare');
-  const p = pop(f, a - 8, {damping: 15, stiffness: 130});
-  const larg = [430, 330, 390];
-  return (
-    <>
-      <Raios x={540} y={960} a={a - 8} op={0.4} />
-      <Tag a={a - 2} txt="PREPARE SUA" y={390} size={84} fundo={C.yellow} cor={C.redDeep} />
-      <div style={{position: 'absolute', left: 190, top: 510, width: 700, height: 860, transform: `translateY(${(1 - p) * 1500}px) rotate(${lerp(-14, -4, p)}deg)`, borderRadius: 8, overflow: 'hidden', boxShadow: '0 40px 60px rgba(30,0,4,0.5)'}}>
-        <Img src={staticFile('img/papel.jpg')} style={{position: 'absolute', top: -50, left: 0, width: 700}} />
-        <div style={{...css('m900i'), position: 'absolute', left: 0, right: 0, top: 70, textAlign: 'center', fontSize: 108, lineHeight: 1, color: C.red, letterSpacing: '-0.03em', clipPath: `inset(-10% ${(1 - prog(f, q('lista') - 4, q('lista') + 10)) * 100}% -10% 0)`}}>LISTA DE<br />COMPRAS</div>
-        {larg.map((w, i) => {
-          const ini = q('lista') + 6 + i * 9;
-          const r = prog(f, ini, ini + 9, EASE.soft);
-          const c = prog(f, ini + 8, ini + 16, EASE.out);
-          let d = 'M0,20';
-          for (let x = 18, k = 0; x <= w; x += 18, k++) d += ` Q${x - 9},${k % 2 ? 40 - random(`l${i}${k}`) * 14 : random(`l${i}${k}`) * 16 - 4} ${x},20`;
-          return (
-            <svg key={i} style={{position: 'absolute', left: 70, top: 370 + i * 145, width: 600, height: 110, overflow: 'visible'}}>
-              <rect x={5} y={10} width={80} height={80} rx={12} fill="none" stroke={C.redDeep} strokeWidth={8} />
-              <path d="M20,52 L42,76 L92,6" fill="none" stroke={C.red} strokeWidth={16} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - c} opacity={c > 0 ? 1 : 0} />
-              <g transform="translate(130,30)"><path d={d} fill="none" stroke="#3B3550" strokeWidth={8} strokeLinecap="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - r} opacity={r > 0 ? 1 : 0} /></g>
-            </svg>
-          );
-        })}
-      </div>
-      <Obj id="sacola" cx={840} cy={1230} h={480} a={q('compras') - 6} de="dir" giro={20} rot={7} />
-    </>
-  );
-};
-
-/* ============================================================ 6c. NÃO DEIXE PASSAR! (a porta vai fechando) */
-const NaoDeixe: React.FC = () => (
-  <>
-    <Raios x={540} y={1050} a={q('nao') - 8} op={0.6} cor="brancos" />
-    <Gig a={q('nao') - 2} txt="NÃO DEIXE" y={920} max={190} cor={C.red} sombra={`0 8px 0 ${C.white}, 0 18px 34px rgba(120,60,0,0.35)`} rot={-5} />
-    <Tag a={q('nao') + 40} txt="ESSA OPORTUNIDADE" y={1110} size={70} fundo={C.red} cor={C.white} rot={-5} />
-    <Gig a={q('passar') - 3} txt="PASSAR!" y={1330} max={240} cor={C.redDeep} sombra={`0 8px 0 ${C.white}, 0 18px 34px rgba(120,60,0,0.35)`} modo="slam" rot={-5} />
-  </>
-);
-
-/* ============================================================ 7. DIAS 29 E 30 → VENHA PARA O FECHA ANO */
+/* ============================================================ 6. DIAS 29 E 30 → VENHA PARA O FECHA ANO */
 const Bloco: React.FC<{n: string; cx: number; y: number; a: number; b: number; rot: number}> = ({n, cx, y, a, b, rot}) => {
   const f = useCurrentFrame();
   if (f < a) return null;
@@ -316,7 +244,7 @@ const Venha: React.FC = () => {
   );
 };
 
-/* ============================================================ 8. ECONOMIA DE VERDADE */
+/* ============================================================ 7. ECONOMIA DE VERDADE */
 const Final: React.FC = () => {
   const f = useCurrentFrame();
   const a = q('verdade') + 34;
@@ -352,14 +280,11 @@ export const Main: React.FC = () => {
   const fica1 = 0.11 + 0.08 * prog(f, 0, b1 - 14, EASE.soft); // já aparece descendo no quadro 0
   const p1 = f < b1 - 13 ? fica1 : posPorta(f, b1, ab1, 0.19);
   const p2 = f < b2 - 13 ? 0 : posPorta(f, b2, ab2);
-  // porta 3: vai fechando aos trancos em "não deixe essa oportunidade passar"
-  const n = q('nao');
-  const p3 = [0, 15, 30, 45, 60, 75].reduce((s, d) => s + 0.045 * prog(f, n + d, n + d + 7, EASE.out), 0.08);
   const v1 = Math.abs(p1 - (f - 1 < b1 - 13 ? p1 : posPorta(f - 1, b1, ab1, 0.19))) * 60;
   const v2 = Math.abs(p2 - (f - 1 < b2 - 13 ? 0 : posPorta(f - 1, b2, ab2))) * 60;
   const tr1 = tremor(f, [b1, q('ano'), q('ultra')], 16);
   const tr2 = tremor(f, [b2], 20);
-  const c = {of: q('teremos') - 9, fe: q('sua') - 9, ag: q('marque') - 9, li: q('prepare') - 9, nd: n - 9, di: q('dias') - 9, fi: q('termine') - 9};
+  const c = {of: q('teremos') - 9, fe: q('sua') - 9, di: q('dias') - 9, fi: q('termine') - 9};
   return (
     <AbsoluteFill style={{background: C.wine}}>
       <Cena de={0} ate={b1} pal="amarelo" entrada="corte" sai={false} batidas={[q('uruana') + 5]}><Atencao /></Cena>
@@ -376,7 +301,7 @@ export const Main: React.FC = () => {
       <Poeira a={b1} />
       <Cena de={c.of} ate={c.fe} pal="vermelho" batidas={[q('imperdiveis') + 6, q('imbativeis') + 6]}><Ofertas /></Cena>
       <Cena de={c.fe} ate={b2} pal="noite" dir={-1} sai={false} batidas={[q('a2026') + 6]}><Fechar /></Cena>
-      <Cena de={b2} ate={c.ag} pal="amarelo" entrada="corte" batidas={[q('bolso')]}><Comecar /></Cena>
+      <Cena de={b2} ate={c.di} pal="amarelo" entrada="corte" batidas={[q('bolso')]}><Comecar /></Cena>
       {f >= b2 - 13 && f < ab2 + 26 && (
         <AbsoluteFill style={{transform: `translate(${tr2.x}px, ${tr2.y}px) scale(${1 + 0.04 * prog(f, b2, ab2 + 24, EASE.soft)})`}}>
           <Porta pos={p2} vel={v2}>
@@ -386,12 +311,6 @@ export const Main: React.FC = () => {
         </AbsoluteFill>
       )}
       <Poeira a={b2} />
-      <Cena de={c.ag} ate={c.li} pal="vermelho"><Agenda /></Cena>
-      <Cena de={c.li} ate={c.nd} pal="noite" dir={-1}><ListaCompras /></Cena>
-      <Cena de={c.nd} ate={c.di} pal="amarelo" batidas={[q('passar') + 5]}>
-        <NaoDeixe />
-        <Porta pos={p3} />
-      </Cena>
       <Cena de={c.di} ate={c.fi} pal="vermelho" dir={-1} batidas={[q('d29b'), q('d30b'), q('fecha2') + 5, q('ano2') + 5]}><Venha /></Cena>
       <Cena de={c.fi} ate={DURATION + 20} pal="noite" batidas={[q('economia') + 5, q('verdade') + 5]}><Final /></Cena>
       <Vinheta op={0.28} />

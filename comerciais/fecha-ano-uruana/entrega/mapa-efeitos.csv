@@ -49,38 +49,21 @@ tempo;efeito;volume;momento
 17.05;impacto_grave;-7;NO BOLSO!
 17.05;cash;-13;NO BOLSO!
 17.36;th_gear3;-14;moeda
-17.79;woosh;-12;troca de tela
-17.90;camera;-14;MARQUE
-18.48;impacto_grave;-9;NA AGENDA
-18.62;swish;-11;círculo no 29 e 30
-19.07;woosh;-12;troca de tela
-19.85;click;-7;item 1
-20.00;click;-6;item 2
-20.15;click;-8;item 3
-20.10;pop_lo;-8;sacola
-20.51;woosh;-12;troca de tela
-20.62;camera;-14;NÃO DEIXE
-20.90;th_gear1;-15;porta trava
-21.15;th_gear2;-15;porta trava
-21.40;th_gear3;-15;porta trava
-21.65;th_gear1;-14;porta trava
-22.03;impacto_grave;-5;PASSAR!
-22.03;camera;-13;PASSAR!
-22.83;woosh;-12;troca de tela
-23.22;pop_lo;-6;29
-24.14;pop_hi;-6;30
-24.62;impacto_grave;-8;DE DEZEMBRO
-25.42;woosh;-13;VENHA PARA O
-26.05;impacto_grave;-4;FECHA
-26.05;camera;-14;FECHA
-26.45;impacto_grave;-3;ANO
-26.45;camera;-13;ANO
-26.82;flash;-12;logo Ultra Popular
-27.66;pop_lo;-8;DE URUANA
-28.43;woosh;-12;troca de tela
-28.65;iu_woosh2;-12;selo da loja
-29.42;impacto_grave;-4;ECONOMIA
-29.42;camera;-14;ECONOMIA
-30.20;impacto_grave;-2;DE VERDADE!
-30.20;flash;-12;confete final
-30.75;pop_hi;-8;29 E 30 DE DEZEMBRO
+17.77;woosh;-12;troca de tela
+18.16;pop_lo;-6;29
+19.08;pop_hi;-6;30
+19.56;impacto_grave;-8;DE DEZEMBRO
+20.36;woosh;-13;VENHA PARA O
+20.99;impacto_grave;-4;FECHA
+20.99;camera;-14;FECHA
+21.39;impacto_grave;-3;ANO
+21.39;camera;-13;ANO
+21.76;flash;-12;logo Ultra Popular
+22.60;pop_lo;-8;DE URUANA
+23.37;woosh;-12;troca de tela
+23.59;iu_woosh2;-12;selo da loja
+24.36;impacto_grave;-4;ECONOMIA
+24.36;camera;-14;ECONOMIA
+25.14;impacto_grave;-2;DE VERDADE!
+25.14;flash;-12;confete final
+25.69;pop_hi;-8;29 E 30 DE DEZEMBRO

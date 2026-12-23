@@ -1,11 +1,11 @@
 DROGARIAS ULTRA POPULAR (Uruana-GO) - Reel "Fecha Ano" (29 e 30 de dezembro de 2026)
-fecha-ano-ultrapopular-uruana.mp4: 1080x1920, 60 fps, 33 s, narração + trilha + efeitos (-14 LUFS).
-fecha-ano-ultrapopular-uruana-sem-musica.mp4: igual, só narração e efeitos.
+fecha-ano-ultrapopular-uruana-v2.mp4: 1080x1920, 60 fps, 28 s, narração + trilha + efeitos (-14 LUFS).
+v2 (pedido do cliente): sem a frase "Já marque na agenda... passar!". A versão de 33 s está em versoes/v1-33s/.
 Narração: Betina (ElevenLabs v4), texto do cliente na íntegra. Conferir a licença comercial do plano usado.
-Trilha: natal-118bpm-v4 (pacote de sonorização), a partir de 0,8 s. Efeitos: só do pacote do usuário (mapa-efeitos.csv).
+Trilha: natal-118bpm-v4 (pacote de sonorização), a partir de 5,86 s. Efeitos: só do pacote do usuário (mapa-efeitos.csv).
 
 Conceito "A porta de 2026": a porta de aço da loja desce com FECHA ANO pintado nela, fecha 2026
-e, quando sobe, revela 2027. Volta descendo aos poucos em "não deixe essa oportunidade passar".
+e, quando sobe, revela 2027.
 Nada inventado: sem preços, produtos em oferta ou condições. Telefone e cidade só dentro do selo da loja.
 
 Refazer: npm ci em ../mult-farma; symlink node_modules; npx remotion render src/index.ts FechaAno out/render-bruto.mp4;

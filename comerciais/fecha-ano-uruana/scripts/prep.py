@@ -29,7 +29,7 @@ b = np.where(yy > .82, 26, b)[:, None] + rng.normal(0, 3, (h, W))
 rgb = np.dstack([b, b * .97, b * .95])
 Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8)).save(R / 'public/img/porta-barra.png')
 
-for nome, alt, origem in [('perfumes', 900, FONTE), ('saude', 700, FONTE), ('cofrinho', 740, FONTE), ('sacola', 1100, None), ('calendario', 1000, None)]:
+for nome, alt, origem in [('perfumes', 900, FONTE), ('saude', 700, FONTE), ('cofrinho', 740, FONTE), ('calendario', 1000, None)]:
     p = (origem or R.parent / 'natal-extra-promo-uruana/public/obj') / f'{nome}.png'
     im = Image.open(p).convert('RGBA'); im = im.crop(im.getbbox())
     im.thumbnail((3000, alt), Image.LANCZOS); im.save(R / f'public/obj/{nome}.png'); print(nome, round(im.width / im.height, 4))
