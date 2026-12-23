@@ -12,7 +12,7 @@ até o fim, porque a loja não fecha. A luz aparece em todas as cenas, forte na 
 | Cena | Frames | Fala | Imagem |
 |---|---|---|---|
 | S1 Abertura | 0-175 | ATENÇÃO, SENA MADUREIRA! | escuro; aos ~18 f a sirene acende; fitas entram; título gigante bate palavra a palavra |
-| S2 Produtos | 175-416 | Precisou de medicamentos, produtos de perfumaria ou itens de farmácia? | um herói por palavra: cápsulas da marca, frasco de perfume, itens de primeiros socorros |
+| S2 Produtos | 175-416 | Precisou de medicamentos, produtos de perfumaria ou itens de farmácia? | um herói por palavra: remédio, perfumaria e itens de farmácia, em foto real |
 | S3 Marca | 416-536 | Vem para a Total Drogarias! | o logo oficial, grande, acende com a luz |
 | S4 24 horas | 536-820 | Aqui você conta com atendimento 24 horas, sempre pronto para atender você! | "24" gigante com relógio dando a volta; céu vai do dia à noite e a luz da loja segue acesa |
 | S5 Entrega | 820-1011 | E se preferir, entregamos no conforto da sua casa. | entrega chegando na casa; apoio "ENTREGA GRÁTIS / DAS 7H ÀS 22H" |
@@ -26,7 +26,9 @@ até o fim, porque a loja não fecha. A luz aparece em todas as cenas, forte na 
 - Texto importante entre y=230 e y=1490 e x=70 a x=1010 (a interface do Reels cobre o resto). Nada cortado, nada encostado, nada sobreposto sem intenção.
 - Letra: Montserrat (Txt do kit), itálica Black nos gritos. Nunca abaixo de 34 px. Contraste alto sempre.
 - Cores só de C (config). Amarelo só em S6. Fundo vermelho em degradê com volume, como a arte da marca, alternando com cena clara e cena escura para o olho descansar.
-- Objetos: vetor com volume (degradê, brilho, sombra), na linguagem das cápsulas 3D do logo. Cliente já reprovou: mistura de foto real com animação, sirene desenhada em destaque, "cara de IA". Sirene é luz, no máximo um ícone pequeno.
+- Objetos (v2, pedido do usuário em 23/12/2026: "senti falta de itens reais"): o herói de cada cena é FOTO REAL. Recortes em public/real, usados pelo componente Foto (kit/real.tsx) para todos terem o mesmo acabamento. O gráfico (fundos, luz, etiqueta, fitas, letras) continua desenhado; nunca pôr objeto desenhado ao lado de objeto real no mesmo plano, e nunca recorte solto sem sombra ou chão. Mistura malfeita de foto e desenho já foi reprovada.
+- Fotos: licença comercial (Unsplash grátis, nunca "premium") ou a biblioteca de recortes já usada nos outros vídeos do repositório. Nada gerado por IA. Sem rosto reconhecível, sem marca de concorrente, sem caixa de remédio de marca (exigiria aviso legal da Anvisa). Anotar cada foto em public/real/CREDITOS.csv (arquivo;origem;autor;link).
+- Sirene é luz, no máximo um ícone pequeno.
 - Movimento: palavra entra no frame da fala (até 4 f antes). Nunca linear solto. Um herói por vez. Nenhum quadro morto. Entradas 11-20 f, saídas mais curtas.
 - Ligação entre cenas: a cena que ENTRA faz a transição nos primeiros ~14 frames (a que sai continua sendo dona do quadro até o corte). O começo da cena já deve ter algo vivo na tela: nada de quadro vazio depois do corte.
 - Luz: usar o kit/sirene.tsx; não aumentar a frequência dos clarões (máximo 3 por segundo).
