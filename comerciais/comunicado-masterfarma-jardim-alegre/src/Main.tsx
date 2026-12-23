@@ -60,7 +60,7 @@ const Comunicado: React.FC = () => {
           <div style={{position: 'absolute', inset: 0, borderRadius: 26, transform: 'translate(4px, 11px)', background: `linear-gradient(180deg, ${tom(C.yellow, -0.3)}, ${tom(C.yellow, -0.48)})`, boxShadow: elev(3, TINTA.vermelho, 1.5)}} />
           <div style={{position: 'absolute', inset: 0, background: material(C.yellow, 0.3, -0.1), borderRadius: 26, boxShadow: bisel(0.75, 0.14, 0.1)}} />
           <div style={{position: 'absolute', inset: 0, borderRadius: 26, background: GLOSS, opacity: 0.8}} />
-          <div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...css('r900'), fontSize: 122, color: C.ink, letterSpacing: '-0.01em',
+          <div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...css('r900'), fontSize: 104, color: C.ink, letterSpacing: '-0.01em',
             textShadow: '0 2px 0 rgba(255,255,255,0.45), 0 -1px 0 rgba(120,70,0,0.25)'}}>IMPORTANTE</div>
           <Brilho f={f} a={imp + 10} dur={34} raio={26} op={0.75} />
         </div>
