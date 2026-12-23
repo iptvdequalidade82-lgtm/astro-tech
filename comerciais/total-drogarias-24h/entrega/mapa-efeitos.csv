@@ -8,20 +8,19 @@ tempo;efeito;volume;momento
 2.033;camera;-13;MADUREIRA
 2.033;impacto_grave;-1;MADUREIRA
 2.967;woosh;-11;painel vermelho entra
-3.417;pop_lo;-8;primeira cápsula para
-3.533;impacto_grave;-4;cápsulas batem
-3.533;pop_hi;-8;cápsulas batem
+3.450;pop_lo;-8;frasco para
+3.450;impacto_grave;-4;cartelas batem no chão
+3.600;pop_hi;-8;pilha de cartelas encosta
 4.200;woosh;-12;painel claro entra
 4.367;swish;-14;PRODUTOS DE
-4.883;swish;-10;spray do perfume
-4.933;pop_lo;-8;xampu entra
-5.050;pop_hi;-9;creme entra
+4.933;pop_lo;-8;perfume e hidratante abrem
+5.050;pop_hi;-9;sérum entra
 5.683;woosh;-12;painel azul entra
-5.750;impacto_grave;-6;caixa bate no chão
-5.850;pop_hi;-8;curativos saltam
-5.983;pop_lo;-9;termômetro entra
-6.150;pop_hi;-8;curativo bate na caixa
-6.950;iu_woosh2;-11;corte para o escuro, cápsulas caem
+5.750;impacto_grave;-6;caixa de curativos bate no chão
+5.850;pop_hi;-8;enxaguante entra
+5.983;pop_lo;-9;termômetro infravermelho entra
+6.150;pop_hi;-8;termômetro digital pousa
+6.950;iu_woosh2;-11;corte para o escuro, produtos caem
 7.017;camera;-15;VEM
 7.233;swish;-14;PARA A
 7.783;riser;-22;subida até o logo
@@ -29,7 +28,7 @@ tempo;efeito;volume;momento
 7.850;camera;-13;Total
 7.850;impacto_grave;-1;Total
 8.100;th_glass;-15;Drogarias acende
-8.950;woosh;-11;círculo abre o céu
+8.950;woosh;-11;círculo abre a farmácia
 9.083;pop_lo;-8;relógio salta
 10.567;th_inertia;-17;ponteiros aceleram
 10.600;camera;-12;24
@@ -43,22 +42,23 @@ tempo;efeito;volume;momento
 13.767;pop_lo;-10;E SE
 14.050;camera;-16;PREFERIR
 14.583;swish;-12;ENTREGAMOS
+14.650;iu_woosh1;-17;sacola cai
+14.833;pop_lo;-6;sacola pousa na soleira
 15.083;swish;-14;NO CONFORTO
 15.333;pop_hi;-7;selo ENTREGA GRÁTIS
-15.533;th_gear2;-15;baú abre
-15.750;iu_woosh1;-17;sacola voa
-16.000;pop_lo;-7;sacola pousa
-16.317;bell;-20;porta abre
 16.850;woosh;-11;etiqueta cai
 16.917;camera;-15;MELHOR
 17.083;pop_lo;-9;etiqueta para
+17.167;pop_lo;-13;fraldas pousam
+17.367;pop_hi;-14;último produto pousa
 17.433;camera;-13;PREÇO
 17.433;impacto_grave;-2;PREÇO
 17.767;swish;-12;DA CIDADE
 18.417;woosh;-11;cortina amarela
+18.717;pop_lo;-13;produtos pousam no amarelo
 18.767;swish;-14;COMPAROU
-19.417;camera;-11;carimbo ECONOMIZOU
-19.417;impacto_grave;0;carimbo ECONOMIZOU
+19.433;camera;-11;placa ECONOMIZOU bate
+19.433;impacto_grave;0;placa ECONOMIZOU bate
 19.867;th_glass;-17;brilho na placa
 20.350;woosh;-11;lâminas da corrida
 20.417;swish;-13;NÃO

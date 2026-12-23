@@ -2,9 +2,10 @@ import React from 'react';
 import {AbsoluteFill} from 'remotion';
 import {C, CUT, W} from '../config';
 import {Center, Slam, Txt, type Cena} from '../kit/base';
-import {Capsula, FundoVermelho} from '../kit/fundos';
+import {FundoVermelho} from '../kit/fundos';
+import {Foto} from '../kit/real';
 import {Clarao, luz} from '../kit/sirene';
-import {EASE, clamp01, lerp, pop, prog, tw} from '../lib/motion';
+import {EASE, lerp, pop, prog, tw} from '../lib/motion';
 
 const AMBAR = '#FFB400'; // sombra do amarelo
 const TROCA = W('quem') - 11;
@@ -73,34 +74,58 @@ const Etiqueta: React.FC<{brilho: number; faixa: number; children?: React.ReactN
   </div>
 );
 
-/** Carimbo: base vermelha e cabo que é a cápsula da marca. 900x600, borracha em y=600. */
-const Carimbo: React.FC = () => (
-  <div style={{position: 'relative', width: 900, height: 600}}>
-    <Capsula w={250} rot={90} sombra={false} style={{position: 'absolute', left: 325, top: 150}} />
-    <svg width={900} height={600} viewBox="0 0 900 600" style={{position: 'absolute', inset: 0, overflow: 'visible'}}>
-      <defs>
-        <linearGradient id="cbv" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#FF6A64" />
-          <stop offset="0.3" stopColor={C.red} />
-          <stop offset="1" stopColor="#8E0306" />
-        </linearGradient>
-        <linearGradient id="cbw" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#B9BDC8" />
-          <stop offset="0.3" stopColor="#fff" />
-          <stop offset="1" stopColor="#9A9EAB" />
-        </linearGradient>
-      </defs>
-      <path d="M352 318H548V350C548 372 566 384 600 392H300C334 384 352 372 352 350Z" fill="url(#cbw)" />
-      <path d="M64 420C64 398 82 386 104 386H796C818 386 836 398 836 420L862 548H38Z" fill="url(#cbv)" />
-      <path d="M96 404H790" stroke="#fff" strokeOpacity={0.75} strokeWidth={9} strokeLinecap="round" />
-      <rect x={28} y={540} width={844} height={34} rx={10} fill="#7D0506" />
-      <rect x={42} y={570} width={816} height={30} rx={6} fill="#2A0306" />
-    </svg>
-  </div>
-);
+const PY = 1010; // centro da placa ECONOMIZOU!
+
+/** Produtos reais, alturas na proporção dos frascos de verdade (cerca de 25 px por cm). Os de trás vêm primeiro. */
+const GRUPO1: Item[] = [
+  {src: 'huggies', x: 522, y: 1812, h: 560, at: CUT.s6 + 1, sw: 1},
+  {src: 'protetor-solar', x: 168, y: 1826, h: 400, at: CUT.s6 + 10, sw: 0.42},
+  {src: 'nivea-milk', x: 316, y: 1852, h: 468, at: CUT.s6 + 5, sw: 0.5},
+  {src: 'listerine', x: 750, y: 1856, h: 492, at: CUT.s6 + 8, sw: 0.58},
+  {src: 'oleo-johnsons', x: 936, y: 1838, h: 375, at: CUT.s6 + 13, sw: 0.58},
+];
+const GRUPO2: Item[] = [
+  {src: 'espuma-barbear', x: 388, y: 1816, h: 455, at: TROCA - 6, sw: 0.5},
+  {src: 'creme-dental-colgate', x: 712, y: 1822, h: 480, at: TROCA - 3, sw: 0.4},
+  {src: 'shampoo-clear', x: 552, y: 1842, h: 580, at: TROCA - 9, sw: 0.44},
+  {src: 'nivea-facial', x: 258, y: 1858, h: 255, at: TROCA, sw: 1},
+  {src: 'sabonete-nivea', x: 842, y: 1856, h: 345, at: TROCA + 2, sw: 0.8},
+];
+
+type Item = {src: string; x: number; y: number; h: number; at: number; rot?: number; sw: number};
+/** Altura de um salto que nasce fora do quadro (de > 0) ou do chão (de = 0) e termina batendo no chão. */
+const salto = (f: number, at: number, de: number, alto: number, dur: number) => {
+  if (f >= at + dur) return 0;
+  const meio = at + dur * 0.56;
+  return f < meio ? lerp(de, -alto, prog(f, at, meio, EASE.out)) : -alto * (1 - prog(f, meio, at + dur, EASE.in));
+};
+/** Achatamento curto depois de tocar o chão. */
+const peso = (f: number, chao: number, k = 0.045) => (f < chao ? 0 : k * Math.exp(-(f - chao) / 4) * Math.cos((f - chao) * 0.55));
+
+/** Produto real que sobe de fora do quadro, passa do ponto e assenta com peso; pulo = salto extra depois. */
+const Produto: React.FC<Item & {f: number; pulo?: number; pulos?: number[]; luz?: 'nenhuma' | 'ciano'}> = ({f, src, x, y, h, at, rot = 0, sw, pulo = 34, pulos = [], luz: borda = 'nenhuma'}) => {
+  const D1 = 18;
+  const D2 = 15;
+  let dy = salto(f, at, 1920 - y + h * 1.1, 46, D1);
+  let am = peso(f, at + D1);
+  let gira = (1 - prog(f, at, at + D1, EASE.out)) * (x < 540 ? -14 : 14);
+  pulos.forEach((q, i) => {
+    if (f < q) return;
+    dy += salto(f, q, 0, pulo, D2);
+    am += peso(f, q + D2, 0.03);
+    gira += (i % 2 ? -1 : 1) * (x < 540 ? -2.5 : 2.5) * Math.sin(Math.PI * prog(f, q, q + D2));
+  });
+  const ar = Math.min(1, Math.abs(dy) / 120);
+  return (
+    <>
+      <div style={{position: 'absolute', left: x - (h * sw) / 2, top: y - h * 0.045, width: h * sw, height: h * 0.09, opacity: 0.75 * (1 - ar), transform: `scale(${1 - 0.25 * ar})`, background: 'radial-gradient(closest-side, rgba(45,0,2,0.9), rgba(45,0,2,0.4) 55%, rgba(45,0,2,0))'}} />
+      <Foto src={src} x={x} y={y + dy} h={h} rot={rot + gira} sombra={0} luz={borda} style={{transform: `scale(${1 + am}, ${1 - am})`}} />
+    </>
+  );
+};
 
 const Gotas: React.FC<{p: number}> = ({p}) => (
-  <svg width={1080} height={700} viewBox="-540 -350 1080 700" style={{position: 'absolute', left: 0, top: 780, overflow: 'visible'}}>
+  <svg width={1080} height={700} viewBox="-540 -350 1080 700" style={{position: 'absolute', left: 0, top: PY - 350, overflow: 'visible'}}>
     {Array.from({length: 18}).map((_, i) => {
       const a = (i / 18) * Math.PI * 2 + 0.2;
       const r = 1 + 0.35 * p + 0.1 * Math.sin(i * 5);
@@ -108,6 +133,11 @@ const Gotas: React.FC<{p: number}> = ({p}) => (
       return <ellipse key={i} cx={Math.cos(a) * 430 * r} cy={Math.sin(a) * 170 * (r + 0.5 * p)} rx={t * 1.5} ry={t} transform={`rotate(${(a * 180) / Math.PI} ${Math.cos(a) * 430 * r} ${Math.sin(a) * 170 * (r + 0.5 * p)})`} fill={i % 3 ? C.red : C.white} />;
     })}
   </svg>
+);
+
+/** Sombra larga que assenta o grupo no chão. */
+const Chao: React.FC<{cor?: string}> = ({cor = '60,0,2'}) => (
+  <div style={{position: 'absolute', left: -160, top: 1690, width: 1400, height: 330, background: `radial-gradient(closest-side, rgba(${cor},0.62), rgba(${cor},0.3) 55%, rgba(${cor},0))`}} />
 );
 
 const Melhor: React.FC<{f: number}> = ({f}) => {
@@ -124,11 +154,11 @@ const Melhor: React.FC<{f: number}> = ({f}) => {
       <Clarao cor="branco" x={540} y={860} size={1700} opacity={0.35} />
       <div style={{position: 'absolute', inset: 0, transformOrigin: '540px -300px', transform: `translateY(${(1 - desce) * -1250 + baque}px) rotate(${bal}deg)`}}>
         <svg width={1080} height={500} style={{position: 'absolute', overflow: 'visible'}}>
-          <path d="M540 -700V470" stroke="#7D0506" strokeWidth={16} transform="translate(6 4)" />
-          <path d="M540 -700V470" stroke="#fff" strokeWidth={13} />
-          <path d="M540 -700V470" stroke="#C9CCD5" strokeWidth={13} strokeDasharray="7 14" />
+          <path d="M540 -700V392" stroke="#7D0506" strokeWidth={16} transform="translate(6 4)" />
+          <path d="M540 -700V392" stroke="#fff" strokeWidth={13} />
+          <path d="M540 -700V392" stroke="#C9CCD5" strokeWidth={13} strokeDasharray="7 14" />
         </svg>
-        <div style={{position: 'absolute', left: 60, top: 420}}>
+        <div style={{position: 'absolute', left: 60, top: 306, transform: 'scale(0.9)', transformOrigin: '480px 0'}}>
           <Etiqueta brilho={prog(f, W('preco') + 4, W('preco') + 40, EASE.soft)} faixa={prog(f, W('da') - 7, W('da') + 7, EASE.snap)}>
             <Center y={186}>
               <Slam f={f} at={W('melhor') - 4} from={1.25}>
@@ -146,27 +176,31 @@ const Melhor: React.FC<{f: number}> = ({f}) => {
           </Etiqueta>
         </div>
       </div>
+      <Chao />
+      <div style={{position: 'absolute', inset: 0, transformOrigin: '540px 1850px', transform: `translateY(${baque * 0.5}px) scale(${tw(f, CUT.s6, TROCA + 10, 1, 1.03, EASE.soft)})`}}>
+        {GRUPO1.map((p, i) => (
+          <Produto key={p.src} {...p} f={f} pulo={20} pulos={[W('cidade') + i * 2 - 2]} luz="ciano" />
+        ))}
+      </div>
     </AbsoluteFill>
   );
 };
 
 const Economizou: React.FC<{f: number}> = ({f}) => {
-  const PY = 1215; // centro da marca
-  const desce = prog(f, W('quem') - 1, W('quem') + 22, EASE.out);
-  const arma = prog(f, BATE - 18, BATE - 6, EASE.soft);
-  const cai = prog(f, BATE - 5, BATE, EASE.in);
-  const sai = prog(f, BATE + 1, BATE + 9, EASE.in);
-  const alt = -130 - 18 * arma * (1 - cai) + 130 * cai;
-  const amassa = f >= BATE ? Math.exp(-(f - BATE) / 3) * 0.08 : 0;
-  const treme = f >= BATE ? 16 * Math.exp(-(f - BATE) / 5) * Math.sin((f - BATE) * 1.7) : 0;
-  const marca = pop(f, BATE + 3, {damping: 11, stiffness: 190, mass: 0.8});
-  const sobe = prog(f, BATE + 6, BATE + 22, EASE.inOut);
+  const bate = BATE + 1;
+  const cai = prog(f, BATE - 4, bate, EASE.in);
+  const d = f - bate;
+  const treme = d >= 0 ? 16 * Math.exp(-d / 5) * Math.sin(d * 1.7) : 0;
+  const mola = d >= 0 ? -0.07 * Math.exp(-d / 5) * Math.cos(d * 0.6) : 0;
   const lustro = prog(f, BATE + 20, BATE + 44, EASE.soft);
-  const onda = prog(f, BATE, BATE + 24);
+  const onda = prog(f, bate, bate + 24);
+  // antes do baque a câmera está perto dos produtos; o baque a joga para trás
+  const perto = 1 - prog(f, BATE - 5, BATE + 8, EASE.inOut);
+  const cam = 1 + perto * tw(f, TROCA, BATE, 0.17, 0.2, EASE.soft) + tw(f, BATE + 8, CUT.s7, 0, 0.025, EASE.soft);
   const l = luz(f);
   return (
     <AbsoluteFill style={{background: `radial-gradient(circle at 50% 46%, #FFE765 0%, ${C.yellow} 60%, ${AMBAR} 100%)`}}>
-      <Raios f={f} cor="#fff" op={0.2} y={PY - 150 * sobe} />
+      <Raios f={f} cor="#fff" op={0.2} y={PY} />
       <Clarao cor="vermelho" x={0} y={1700} size={1300} opacity={0.18 * l.vermelho} />
       <div style={{position: 'absolute', inset: 0, transform: `translateY(${treme}px)`}}>
         <Center y={300}>
@@ -177,22 +211,23 @@ const Economizou: React.FC<{f: number}> = ({f}) => {
             <Txt size={138} color={C.redMid}>COMPAROU,</Txt>
           </Slam>
         </Center>
-        {/* sombra do carimbo no papel */}
-        <div style={{position: 'absolute', left: 90, top: PY - 70, width: 900, height: 230, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(110,40,0,0.5), rgba(110,40,0,0))', opacity: desce * (1 - sai) * lerp(0.55, 1, cai), transform: `scale(${lerp(0.75, 1.1, cai)})`}} />
-        {f >= BATE && (
+        <div style={{position: 'absolute', inset: 0, transformOrigin: '540px 1850px', transform: `translateY(${-190 * perto}px) scale(${cam})`}}>
+          <Chao cor="150,60,0" />
+          {GRUPO2.map((p, i) => (
+            <Produto key={p.src} {...p} f={f} pulo={40} pulos={[W('comparou') + 4 + i * 3, bate + Math.abs(i - 2)]} />
+          ))}
+        </div>
+        {f >= bate && (
           <>
             <div style={{position: 'absolute', left: 540 - 620, top: PY - 330, width: 1240, height: 660, borderRadius: '50%', border: `${16 * (1 - onda)}px solid ${C.white}`, transform: `scale(${lerp(0.55, 1.35, onda)})`, opacity: 1 - onda}} />
             <Gotas p={onda} />
-            <div style={{position: 'absolute', left: 50, top: PY - 140, width: 980, height: 280, transform: `translateY(${-150 * sobe}px) rotate(-5deg) scale(${lerp(0.92, 1, marca) * (1 + tw(f, BATE + 14, CUT.s7, 0, 0.02, EASE.soft))})`, overflow: 'hidden', borderRadius: 34, background: `linear-gradient(180deg, ${C.redHi}, ${C.redMid})`, boxShadow: '0 12px 0 #7D0506, 0 34px 44px rgba(110,30,0,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-              <div style={{position: 'absolute', inset: 16, borderRadius: 22, border: `7px solid ${C.white}`}} />
-              <Txt size={114} extrude={C.redDeep}>ECONOMIZOU!</Txt>
-              <div style={{position: 'absolute', top: -40, height: 380, width: 130, left: lerp(-260, 1100, lustro), transform: 'skewX(-18deg)', background: 'linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.4), rgba(255,255,255,0))'}} />
-            </div>
           </>
         )}
-        {sai < 1 && (
-          <div style={{position: 'absolute', left: 90, top: PY + 130 - 600 + alt - sai * 60, transformOrigin: '50% 100%', transform: `translateX(${(1 - desce) * 1150 + sai * 1250}px) rotate(${-5 + (1 - desce) * 18 + sai * 26}deg) scale(${1.04 + amassa}, ${1.04 - amassa})`}}>
-            <Carimbo />
+        {f >= BATE - 4 && (
+          <div style={{position: 'absolute', left: 50, top: PY - 140, width: 980, height: 280, opacity: Math.min(1, 0.4 + 0.3 * (f - BATE + 4)), transform: `translateY(${(1 - cai) * -120}px) rotate(${lerp(4, -5, cai)}deg) scale(${lerp(1.7, 1, cai) + mola + tw(f, BATE + 14, CUT.s7, 0, 0.02, EASE.soft)})`, overflow: 'hidden', borderRadius: 34, background: `linear-gradient(180deg, ${C.redHi}, ${C.redMid})`, boxShadow: `0 12px 0 #7D0506, 0 ${lerp(120, 34, cai)}px ${lerp(90, 44, cai)}px rgba(110,30,0,0.4)`, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+            <div style={{position: 'absolute', inset: 16, borderRadius: 22, border: `7px solid ${C.white}`}} />
+            <Txt size={114} extrude={C.redDeep}>ECONOMIZOU!</Txt>
+            <div style={{position: 'absolute', top: -40, height: 380, width: 130, left: lerp(-260, 1100, lustro), transform: 'skewX(-18deg)', background: 'linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.4), rgba(255,255,255,0))'}} />
           </div>
         )}
       </div>

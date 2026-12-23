@@ -1,8 +1,8 @@
 import React from 'react';
-import {AbsoluteFill} from 'remotion';
+import {AbsoluteFill, Img, staticFile} from 'remotion';
 import {C, CUT, W} from '../config';
 import {Center, Logo, Slam, Txt, type Cena} from '../kit/base';
-import {Capsula, FundoNoite, FundoVermelho, LuzNoVermelho} from '../kit/fundos';
+import {FundoNoite, FundoVermelho, LuzNoVermelho} from '../kit/fundos';
 import {Clarao, LuzSirene} from '../kit/sirene';
 import {EASE, lerp, pop, prog, tw} from '../lib/motion';
 
@@ -11,13 +11,13 @@ const CX = 540;
 const CY = 930;
 const LOGO = 910;
 
-/** Cápsula solta: já está caindo quando a cena abre e boia até o fim. */
-const Solta: React.FC<{f: number; at: number; x: number; y: number; w: number; rot: number; de: number; dx?: number}> = ({f, at, x, y, w, rot, de, dx = 0}) => {
+/** Produto real no ar em volta do logo: já está caindo quando a cena abre e boia até o fim. */
+const Solta: React.FC<{f: number; at: number; src: string; x: number; y: number; h: number; rot: number; de: number; dx?: number}> = ({f, at, src, x, y, h, rot, de, dx = 0}) => {
   const p = pop(f, at, {damping: 15, stiffness: 120, mass: 0.9});
   const t = f / 60;
   return (
-    <div style={{position: 'absolute', left: x - w / 2, top: y - w * 0.23, transform: `translateX(${(1 - p) * dx}px) translateY(${(1 - p) * de + Math.sin(t * 2.1 + x) * 12}px)`}}>
-      <Capsula w={w} rot={rot + (1 - p) * 120 + Math.sin(t * 1.5 + y) * 7} />
+    <div style={{position: 'absolute', left: 0, top: 0, transform: `translate(${(1 - p) * dx}px, ${(1 - p) * de + Math.sin(t * 2.1 + x) * 12}px)`}}>
+      <Img src={staticFile(`real/${src}.png`)} style={{position: 'absolute', left: x, top: y, height: h, maxWidth: 'none', transform: `translate(-50%, -50%) rotate(${rot + (1 - p) * 70 + Math.sin(t * 1.5 + y) * 4}deg)`, filter: 'contrast(1.05) saturate(1.06) drop-shadow(14px 26px 16px rgba(40,0,2,0.45))'}} />
     </div>
   );
 };
@@ -56,9 +56,10 @@ export const S3: Cena = ({f}) => {
         return <div key={d} style={{position: 'absolute', left: CX - 700, top: CY - 700, width: 1400, height: 1400, borderRadius: '50%', border: `${d ? 4 : 10}px solid ${d ? C.white : C.cyanHi}`, boxSizing: 'border-box', transform: `scale(${lerp(0.12, 1, p)})`, opacity: f >= tot + d ? (1 - p) * 0.8 : 0}} />;
       })}
 
-      <Solta f={f} at={CUT.s3 - 6} x={190} y={330} w={230} rot={-32} de={-700} />
-      <Solta f={f} at={CUT.s3 - 3} x={800} y={1400} w={330} rot={28} de={-420} dx={760} />
-      <Solta f={f} at={CUT.s3 + 4} x={250} y={1330} w={210} rot={64} de={-300} dx={-620} />
+      <Solta f={f} at={CUT.s3 - 6} src="nivea-milk" x={185} y={315} h={360} rot={-18} de={-700} />
+      <Solta f={f} at={CUT.s3 + 1} src="band-aid-limpo" x={880} y={330} h={290} rot={12} de={-640} />
+      <Solta f={f} at={CUT.s3 - 3} src="perfume-azul" x={820} y={1420} h={400} rot={12} de={-420} dx={760} />
+      <Solta f={f} at={CUT.s3 + 4} src="cartelas-capsulas" x={300} y={1420} h={310} rot={-10} de={-300} dx={-720} />
 
       {/* as duas cores do logo acendem por trás da palavra correspondente */}
       <Clarao cor="ciano" x={240} y={1020} size={900} opacity={ciano * 0.22} />

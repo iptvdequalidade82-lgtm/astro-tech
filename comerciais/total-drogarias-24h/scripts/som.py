@@ -7,7 +7,7 @@ AQUI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 video, pacote = sys.argv[1], sys.argv[2]
 SR = 48000
 TRILHA = 'drum-and-bass-festivo-174bpm.mp3'
-INICIO = 7.57    # a virada da trilha (11,10 s) cai quando a segunda cápsula bate (3,53 s) e a batida da volta cai no VEM!
+INICIO = 7.57    # a virada da trilha (11,10 s) cai logo após as cartelas baterem (3,53 s) e a batida da volta cai no VEM!
 ENTRA = 0.98     # antes disso só a sirene
 def ff(args, **k): return subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', *args], check=True, capture_output=True, **k).stdout
 def le(f, af='anull'): return np.frombuffer(ff(['-i', f, '-af', af, '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-']), np.float32).reshape(-1, 2).copy()

@@ -1,4 +1,4 @@
-TOTAL DROGARIAS (Sena Madureira-AC) - Reel "24 horas", formato sirene
+TOTAL DROGARIAS (Sena Madureira-AC) - Reel "24 horas", formato sirene, versão 2 (itens reais)
 total-drogarias-24h.mp4: 1080x1920, 60 fps, 27,8 s, narração + trilha + efeitos + sirene.
 total-drogarias-24h-sem-sirene.mp4: mesma imagem, sem o som da sirene (a luz continua).
 efeitos-sincronizados.zip: efeitos no tempo certo, os arquivos usados e o mapa.
@@ -8,7 +8,13 @@ Formato pedido pelo Felipe: o do Aviso de Plantão das Farmácias Associadas (..
 Texto: roteiro do Felipe na íntegra; telefone, 24 horas e entrega das 7h às 22h também vieram dele.
 Logo: refeito da arte oficial (scripts/prep-logo.py), nome em vetor e cápsulas em 4x. Vídeo em bt709, cerca de 16 Mb/s.
 
+Versão 2: os desenhos viraram fotos (produtos, relógio, entregador na moto, porta de casa, sacola e interior da farmácia).
+A fachada com o letreiro continua montada em arte. Origem de cada foto: ../public/real/CREDITOS.csv.
+
 ANTES DE PUBLICAR
+- Interior da farmácia: foto de banco de imagens de outra loja (Hong Kong), sem nome visível. O ideal é trocar por foto da própria Total.
+- Marcas mostradas (Nivea, Listerine, Huggies, Band-Aid, Johnson's, Colgate, Clear, Above): confirmar que a loja vende.
+- Os recortes vindos dos vídeos anteriores não têm autor nem licença registrados.
 - Voz: Márcio (ElevenLabs), a mesma do vídeo do sorteio da moto. Saiu da conta gratuita, que não permite uso comercial: regravar na conta paga.
 - Trilha provisória: drum-and-bass-festivo-174bpm, já usada na Ideal Farma. Trocar se o Felipe mandar outra (TRILHA e INICIO em scripts/som.py).
 - "Melhor preço da cidade" é afirmação do cliente; precisa de como comprovar.

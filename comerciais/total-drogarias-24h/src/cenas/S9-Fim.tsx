@@ -2,9 +2,10 @@ import React from 'react';
 import {AbsoluteFill} from 'remotion';
 import {C, CUT, FONE, INSTA, UI} from '../config';
 import {Center, Logo, Rise, Slam, Txt, type Cena} from '../kit/base';
-import {Capsula, FundoVermelho, LuzNoVermelho} from '../kit/fundos';
+import {FundoVermelho, LuzNoVermelho} from '../kit/fundos';
+import {Foto} from '../kit/real';
 import {Clarao, Fita} from '../kit/sirene';
-import {EASE, clamp01, pop, prog, tw} from '../lib/motion';
+import {EASE, clamp01, lerp, pop, prog, tw} from '../lib/motion';
 
 const Z = CUT.s9;
 /** Entradas (frames desde o corte); a última assenta em 1,2 s. */
@@ -24,6 +25,25 @@ const IcoInsta: React.FC<{size: number; color: string}> = ({size, color}) => (
     <circle cx="34.5" cy="13.5" r="2.8" fill={color} />
   </svg>
 );
+
+/** O que a loja vende, em foto real: saúde, higiene e perfumaria. Alturas proporcionais; os de trás vêm primeiro. A fita passa na frente e faz de balcão. */
+const PRODUTOS = [
+  {src: 'nivea-milk', x: 420, h: 330, at: -4},
+  {src: 'listerine', x: 660, h: 338, at: -1},
+  {src: 'termometro-infra', x: 252, h: 282, at: 3},
+  {src: 'perfume-azul', x: 846, h: 218, at: 6},
+  {src: 'band-aid', x: 540, h: 196, at: 10},
+];
+const Produto: React.FC<(typeof PRODUTOS)[number] & {f: number}> = ({f, src, x, h, at}) => {
+  const a = Z + at;
+  const meio = a + 11;
+  const chao = a + 19;
+  const dy = f < meio ? lerp(460, -26, prog(f, a, meio, EASE.out)) : -26 * (1 - prog(f, meio, chao, EASE.in));
+  const am = f < chao ? 0 : 0.04 * Math.exp(-(f - chao) / 4) * Math.cos((f - chao) * 0.55);
+  // o chão acompanha a inclinação da fita
+  const y = 1842 - (x - 540) * 0.052;
+  return <Foto src={src} x={x} y={y + dy} h={h} sombra={0} luz="ciano" style={{transform: `scale(${1 + am}, ${1 - am})`}} />;
+};
 
 const D = 600;
 /** Selo: 24 lâmpadas no aro, uma por hora, com a luz ciano dando a volta sem apagar. */
@@ -56,11 +76,7 @@ const Selo: React.FC<{f: number}> = ({f}) => {
 
 /** S9: fechamento. Logo, selo 24 horas (herói), entrega, contato; a luz segue acesa. */
 export const S9: Cena = ({f}) => {
-  const t = f / 60;
   const caps = pop(f, Z + T.logo - 9, {damping: 14, stiffness: 230, mass: 0.7});
-  const solta = (at: number) => pop(f, Z + at, {damping: 15, stiffness: 130, mass: 0.9});
-  const p1 = solta(6);
-  const p2 = solta(10);
   const assenta = prog(f, Z, Z + 26);
   const corre = Z * 6 + (f - Z) + 60 * assenta;
   const respira = 1 + 0.012 * Math.sin(((f - Z) / 80) * Math.PI);
@@ -73,14 +89,14 @@ export const S9: Cena = ({f}) => {
 
       {/* mesmas fitas do VEM!, já em cena no corte: desaceleram e afinam */}
       <Fita f={corre} y={-34 + assenta * 8} h={150 - assenta * 40} rot={-4 + assenta} enter={1} />
-      <Fita f={corre} dir={-1} y={1790 + assenta * 6} h={150 - assenta * 40} rot={-4 + assenta} enter={1} c1={C.cyan} c2={C.ink} />
 
-      <div style={{position: 'absolute', left: 60, top: 1560, transform: `translateY(${(1 - p1) * 500 + Math.sin(t * 2) * 8}px)`}}>
-        <Capsula w={190} rot={-28 + Math.sin(t * 1.4) * 5} />
+      <div style={{position: 'absolute', left: 90, top: 1650, width: 900, height: 300, opacity: assenta, background: 'radial-gradient(closest-side, rgba(40,0,2,0.7), rgba(40,0,2,0))'}} />
+      <div style={{position: 'absolute', inset: 0, transformOrigin: '540px 1850px', transform: `scale(${tw(f, Z + 40, Z + 196, 1, 1.02, EASE.soft)})`}}>
+        {PRODUTOS.map((p) => (
+          <Produto key={p.src} {...p} f={f} />
+        ))}
       </div>
-      <div style={{position: 'absolute', left: 850, top: 1540, transform: `translateY(${(1 - p2) * 500 + Math.sin(t * 1.8 + 2) * 8}px)`}}>
-        <Capsula w={150} rot={36 + Math.sin(t * 1.6 + 1) * 6} />
-      </div>
+      <Fita f={corre} dir={-1} y={1790 + assenta * 6} h={150 - assenta * 40} rot={-4 + assenta} enter={1} c1={C.cyan} c2={C.ink} />
 
       <Center y={228}>
         <div style={{position: 'absolute', left: '50%', top: 108, width: 226, height: 44, marginLeft: -103, background: 'radial-gradient(closest-side, rgba(40,0,2,0.6), rgba(40,0,2,0))', opacity: clamp01((f - Z) / 10)}} />

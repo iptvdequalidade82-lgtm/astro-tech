@@ -1,12 +1,13 @@
 import React from 'react';
-import {AbsoluteFill} from 'remotion';
+import {AbsoluteFill, staticFile} from 'remotion';
 import {C, CUT, W} from '../config';
 import {Center, Letras, Slam, Txt, type Cena} from '../kit/base';
-import {Capsula, FundoClaro, FundoVermelho} from '../kit/fundos';
+import {FundoClaro, FundoVermelho} from '../kit/fundos';
+import {Foto} from '../kit/real';
 import {S1} from './S1-Abertura';
-import {CaixaCurativo, Creme, Curativo, Perfume, SombraChao, Termometro, Xampu} from '../kit/produtos';
+import {SombraChao} from '../kit/produtos';
 import {CICLO, Feixe, LuzSirene} from '../kit/sirene';
-import {EASE, clamp01, lerp, pop, prog, tw} from '../lib/motion';
+import {EASE, clamp01, lerp, pop, prog} from '../lib/motion';
 
 /** Chão onde todo objeto pousa. */
 const CHAO = 1160;
@@ -21,12 +22,28 @@ const VD = 16;
 const queda = (f: number, at: number, dur = 13) => {
   if (f < at) return Math.pow(clamp01((f - at + dur) / dur), 2);
   const t = f - at;
-  if (t < 14) return 1 - 0.075 * Math.sin((t / 14) * Math.PI);
-  if (t < 23) return 1 - 0.018 * Math.sin(((t - 14) / 9) * Math.PI);
+  if (t < 12) return 1 - 0.022 * Math.sin((t / 12) * Math.PI);
+  if (t < 19) return 1 - 0.005 * Math.sin(((t - 12) / 7) * Math.PI);
   return 1;
 };
-/** Amassado curto no impacto. */
-const amassa = (f: number, at: number, k = 0.1) => (f >= at && f < at + 10 ? k * Math.sin(((f - at) / 10) * Math.PI) : 0);
+/** Balanço de inércia depois da freada: começa em "at" e morre sozinho. */
+const inercia = (f: number, at: number, graus: number) => (f <= at ? 0 : Math.sin((f - at) / 4.6) * Math.exp(-(f - at) / 11) * graus);
+/** Vida contínua, quase imperceptível, com fase própria por objeto. */
+const vida = (f: number, fase: number, graus = 0.45) => Math.sin(f / 19 + fase) * graus;
+/** Sombra que um objeto joga no que está atrás dele. */
+const atras = (cor = '40,0,2', a = 0.42): React.CSSProperties => ({filter: `drop-shadow(0 14px 16px rgba(${cor},${a}))`});
+
+/** Reflexo de luz que varre o objeto uma vez, recortado pela própria foto. h/w iguais aos da Foto. */
+const Brilho: React.FC<{f: number; at: number; dur?: number; src: string; x: number; y: number; w: number; h: number; rot?: number; forca?: number}> = ({f, at, dur = 26, src, x, y, w, h, rot = 0, forca = 0.6}) => {
+  const p = prog(f, at, at + dur, EASE.soft);
+  if (p <= 0 || p >= 1) return null;
+  const url = `url(${staticFile(`real/${src}.png`)})`;
+  return (
+    <div style={{position: 'absolute', left: x - w / 2, top: y - h, width: w, height: h, overflow: 'hidden', transformOrigin: '50% 100%', transform: `rotate(${rot}deg)`, WebkitMaskImage: url, maskImage: url, WebkitMaskSize: '100% 100%', maskSize: '100% 100%'}}>
+      <div style={{position: 'absolute', top: '-20%', left: 0, width: w * 0.34, height: '140%', transform: `translateX(${lerp(-w * 0.7, w * 1.3, p)}px) skewX(-18deg)`, opacity: forca, background: 'linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.9) 55%, rgba(255,255,255,0))'}} />
+    </div>
+  );
+};
 
 /** Painel que entra em diagonal pela direita. p = 0 fora, 1 cobre tudo. */
 const painel = (p: number) => {
@@ -80,25 +97,25 @@ const Impacto: React.FC<{f: number; at: number; y: number; cor: string; r?: numb
 };
 
 const Medicamentos: React.FC<{f: number}> = ({f}) => {
-  // Uma vem rolando da esquerda, a outra salta da direita e assenta em cima dela, na pose do logo.
-  const A1 = T1 - 1;
-  const B1 = T1 + 6;
-  const ta = prog(f, A1 - 13, A1, EASE.soft);
-  const tb = prog(f, B1 - 16, B1, EASE.soft);
-  const salto = tb < 1 ? -260 * Math.sin(tb * Math.PI) * (1 - tb * 0.35) : 0;
-  const batida = f >= B1 ? Math.exp(-(f - B1) / 9) * Math.sin((f - B1) / 3.2) : 0;
-  const respira = Math.sin(f / 16) * 1.2;
-  const w = 520;
+  // O frasco freia vindo da esquerda, as cartelas (herói) assentam na palavra e a pilha encosta por trás.
+  const FR = T1 + 1;
+  const HE = T1 + 1;
+  const PI = T1 + 9;
+  const fr = prog(f, FR - 12, FR, EASE.soft);
+  const he = queda(f, HE, 13);
+  const pi = prog(f, PI - 14, PI + 4, EASE.out);
+  const abalo = f >= HE ? Math.exp(-(f - HE) / 6) * Math.sin((f - HE) / 1.9) * 5 : 0; // o chão sente a batida
+  const vem = prog(f, HE - 14, HE, EASE.soft); // entra pela direita, por baixo do texto, e assenta
+  const heRot = -4 + (1 - vem) * 34 + inercia(f, HE, 1.6) + vida(f, 1, 0.5);
+  const heY = lerp(CHAO - 130, CHAO + 34, he);
   return (
     <>
-      <SombraChao w={780} h={150} opacity={0.6 * ta} style={{position: 'absolute', left: 150, top: CHAO - 88}} />
-      <div style={{position: 'absolute', left: 104 - (1 - ta) * 760 - batida * 14, top: CHAO - 266}}>
-        <Capsula w={w} rot={-17 - (1 - ta) * 200 - batida * 5 + respira * 0.4} sombra={false} />
-      </div>
-      <div style={{position: 'absolute', left: 404 + (1 - tb) * 860, top: CHAO - 388 + salto - Math.abs(batida) * 16}}>
-        <Capsula w={w + 40} rot={56 + (1 - tb) * 250 + batida * 7 + respira} sombra={false} />
-      </div>
-      <Impacto f={f} at={T1 + 6} y={CHAO - 20} cor="#FFFFFF" r={400} />
+      <SombraChao w={900} h={150} opacity={0.62 * fr} style={{position: 'absolute', left: 90, top: CHAO - 84}} />
+      {f >= PI - 14 && <Foto src="pilha-cartelas" x={lerp(1440, 776, pi)} y={CHAO - 74 + abalo * 0.5} h={326} rot={inercia(f, PI, 1) + vida(f, 4, 0.3)} sombra={0.6} sombraW={1.5} />}
+      <Foto src="frasco-capsulas" x={lerp(-420, 400, fr)} y={CHAO - 60 + abalo * 0.6} h={672} rot={(1 - fr) * -9 + inercia(f, FR - 2, 3) + vida(f, 0)} sombra={0.7} sombraW={0.66} style={atras()} />
+      <Impacto f={f} at={HE} y={CHAO - 20} cor="#FFFFFF" r={430} />
+      <Foto src="cartelas-capsulas" x={lerp(1780, 560, vem)} y={heY} h={530} rot={heRot} escala={1 + (1 - vem) * 0.2} sombra={0} style={atras('40,0,2', 0.55)} />
+      <Brilho f={f} at={HE + 12} src="cartelas-capsulas" x={560} y={CHAO + 34} w={874} h={530} rot={heRot} forca={0.5} />
       <Center y={1254}>
         <Txt size={102} track={-0.012} color={C.white} extrude={C.redDeep}>
           <Letras f={f} at={T1 - 2} text="MEDICAMENTOS" step={1.5} />
@@ -108,57 +125,32 @@ const Medicamentos: React.FC<{f: number}> = ({f}) => {
   );
 };
 
-const SPRAY = W('perfumaria');
-const Nevoa: React.FC<{f: number; x: number; y: number}> = ({f, x, y}) => (
-  <>
-    {Array.from({length: 34}).map((_, i) => {
-      const r = (n: number) => (Math.sin((i + 1) * 78.233 + n * 37.7) * 43758.5453) % 1;
-      const a = (n: number) => Math.abs(r(n));
-      const nasce = SPRAY + a(1) * 11;
-      const t = (f - nasce) / (26 + a(2) * 22);
-      if (t <= 0 || t >= 1) return null;
-      const d = EASE.out(t) * (170 + a(3) * 270);
-      const ang = Math.PI + (a(4) - 0.5) * 0.95 + 0.12;
-      const s = 10 + a(5) * 34 + t * 34;
-      return <div key={i} style={{position: 'absolute', left: x + Math.cos(ang) * d - s / 2, top: y + Math.sin(ang) * d - s / 2 + t * 24, width: s, height: s, borderRadius: '50%', background: `radial-gradient(circle at 35% 30%, #FFFFFF, ${C.cyan} 75%)`, opacity: 0.75 * (1 - t)}} />;
-    })}
-  </>
-);
-
+const PERF = W('perfumaria');
 const Perfumaria: React.FC<{f: number}> = ({f}) => {
-  // Entra deslizando com o painel, freia e balança por inércia; o líquido acompanha.
-  const e = pop(f, V2 + 2, {damping: 15, stiffness: 150, mass: 0.9});
+  // O perfume entra com o painel e freia; na palavra, os outros abrem de trás dele.
+  const e = pop(f, V2 + 2, {damping: 17, stiffness: 150, mass: 0.9});
   const x = (1 - e) * 1000;
-  const freio = f > V2 + 8 ? Math.exp(-(f - V2 - 8) / 13) : 0;
-  const inclina = Math.sin((f - V2 - 8) / 5) * 11 * freio;
-  const press = tw(f, SPRAY - 5, SPRAY, 0, 1, EASE.in) * tw(f, SPRAY + 10, SPRAY + 18, 1, 0);
-  const lado = (at: number) => pop(f, at, {damping: 13, stiffness: 190, mass: 0.8});
-  const xa = lado(SPRAY - 2);
-  const cr = lado(SPRAY + 5);
+  const giro = inercia(f, V2 + 8, 5);
+  const abre = (at: number) => pop(f, at, {damping: 15, stiffness: 170, mass: 0.8});
+  const ho = abre(PERF - 5);
+  const ni = abre(PERF - 1);
+  const se = abre(PERF + 6);
+  const cor = '70,20,24';
   return (
     <>
-      <SombraChao w={760} h={130} opacity={0.4 * clamp01(e)} style={{position: 'absolute', left: 160 + x, top: CHAO - 72}} />
-      {f >= SPRAY - 2 && (
-        <div style={{position: 'absolute', left: lerp(560, 706, xa), top: CHAO - 510, transformOrigin: '0% 100%', transform: `rotate(${lerp(-10, 5, xa)}deg) scale(${lerp(0.7, 1, xa)})`}}>
-          <Xampu w={258} />
-        </div>
-      )}
-      <div style={{position: 'absolute', left: 296 + x, top: CHAO - 664, transformOrigin: '50% 100%', transform: `rotate(${inclina * 0.6}deg)`}}>
-        <Perfume w={472} press={press} nivel={-inclina * 1.3 + Math.sin(f / 14) * 1.2} />
-      </div>
-      {f >= SPRAY + 5 && (
-        <div style={{position: 'absolute', left: lerp(300, 116, cr), top: CHAO - 196, transformOrigin: '50% 100%', transform: `scale(${lerp(0.5, 1, cr)})`}}>
-          <Creme w={270} />
-        </div>
-      )}
-      <Nevoa f={f} x={462} y={CHAO - 562} />
+      <SombraChao w={lerp(620, 940, clamp01(ho))} h={135} opacity={0.42 * clamp01(e)} style={{position: 'absolute', left: 540 - lerp(620, 940, clamp01(ho)) / 2 + x, top: CHAO - 76}} />
+      {f >= PERF - 5 && <Foto src="perfume-hola" x={lerp(520, 334, ho)} y={CHAO - 52} h={432} escala={lerp(0.8, 1, ho)} rot={(1 - ho) * 8 + vida(f, 2, 0.35)} sombra={0.4} sombraW={1.2} style={atras(cor, 0.25)} />}
+      {f >= PERF - 1 && <Foto src="nivea-milk" x={lerp(620, 868, ni)} y={CHAO - 46} h={596} escala={lerp(0.8, 1, ni)} rot={(1 - ni) * -10 + vida(f, 3.6)} sombra={0.45} sombraW={0.44} style={atras(cor, 0.25)} />}
+      <Foto src="perfume-azul" x={540 + x} y={CHAO - 6} h={700} rot={giro + vida(f, 0, 0.35)} sombra={0.6} sombraW={0.84} style={atras(cor, 0.38)} />
+      <Brilho f={f} at={f < PERF ? V2 + 14 : PERF + 2} src="perfume-azul" x={540} y={CHAO - 6} w={521} h={700} rot={giro + vida(f, 0, 0.35)} forca={0.42} />
+      {f >= PERF + 6 && <Foto src="serum" x={lerp(690, 776, se)} y={CHAO + 16} h={352} escala={lerp(0.72, 1, se)} rot={(1 - se) * -14 + vida(f, 5, 0.5)} sombra={0.6} sombraW={0.42} style={atras(cor, 0.42)} />}
       <Center y={1236}>
         <Slam f={f} at={W('produtos') - 3} from={1.35}>
           <Txt size={66} color={C.redMid}>PRODUTOS DE</Txt>
         </Slam>
         <div style={{height: 8}} />
         <Txt size={126} track={-0.012} color={C.red} extrude="#8E0406">
-          <Letras f={f} at={SPRAY - 3} text="PERFUMARIA" step={1.5} />
+          <Letras f={f} at={PERF - 3} text="PERFUMARIA" step={1.5} />
         </Txt>
       </Center>
     </>
@@ -166,32 +158,25 @@ const Perfumaria: React.FC<{f: number}> = ({f}) => {
 };
 
 const Itens: React.FC<{f: number}> = ({f}) => {
+  // A caixa cai na palavra; os outros sobem por trás dela e o termômetro pousa na frente em "farmácia".
   const at = W('itens') - 1;
   const q = queda(f, at, 12);
-  const sq = amassa(f, at, 0.09);
   const FARM = W('farmacia');
-  const sai = clamp01(pop(f, at + 3, {damping: 11, stiffness: 180}) * 0.94);
-  const te = pop(f, at + 8, {damping: 13, stiffness: 170, mass: 0.9});
-  const cu = f >= FARM - 2;
+  const li = pop(f, at + 4, {damping: 15, stiffness: 170, mass: 0.85});
+  const te = pop(f, at + 9, {damping: 14, stiffness: 165, mass: 0.9});
+  const di = queda(f, FARM - 1, 11);
+  const abalo = f >= at ? Math.exp(-(f - at) / 6) * Math.sin((f - at) / 1.9) * 4 : 0;
+  const cor = '3,32,52';
   return (
     <>
-      <SombraChao w={800} h={140} cor="3,32,52" opacity={0.6 * q} style={{position: 'absolute', left: 130, top: CHAO - 80}} />
-      {f >= at + 8 && (
-        <div style={{position: 'absolute', left: lerp(560, 760, te), top: CHAO - 632, transformOrigin: '50% 100%', transform: `rotate(${lerp(-24, 13, te)}deg) scale(${lerp(0.7, 1, te)})`}}>
-          <Termometro w={148} on={prog(f, FARM - 6, FARM + 22, EASE.soft)} />
-        </div>
-      )}
-      <div style={{position: 'absolute', left: 170, top: lerp(-700, CHAO - 638, q), transformOrigin: '45% 100%', transform: `rotate(${(1 - q) * 16}deg) scale(${1 + sq}, ${1 - sq})`}}>
-        <CaixaCurativo w={610} sai={sai} />
-      </div>
+      <SombraChao w={920} h={145} cor={cor} opacity={0.6 * q} style={{position: 'absolute', left: 80, top: CHAO - 84}} />
+      {f >= at + 4 && <Foto src="listerine" x={lerp(400, 206, li)} y={CHAO - 54} h={640} escala={lerp(0.8, 1, li)} rot={(1 - li) * 10 + vida(f, 2.4, 0.4)} sombra={0.5} sombraW={0.5} style={atras(cor, 0.35)} />}
+      {f >= at + 9 && <Foto src="termometro-infra-limpo" x={lerp(600, 800, te)} y={CHAO - 44} h={664} escala={lerp(0.78, 1, te)} rot={lerp(-16, 4, te) + vida(f, 4.2)} sombra={0.55} sombraW={0.5} style={atras(cor, 0.35)} />}
       <Impacto f={f} at={at} y={CHAO - 20} cor="#FFFFFF" r={410} />
-      {cu && (
-        <Slam f={f} at={FARM - 2} from={2.2} style={{position: 'absolute', left: 96, top: CHAO - 128}}>
-          <div style={{transform: 'rotate(-14deg)', filter: 'drop-shadow(0 14px 12px rgba(3,32,52,0.45))'}}>
-            <Curativo w={360} />
-          </div>
-        </Slam>
-      )}
+      <Foto src="band-aid-limpo" x={486} y={lerp(-160, CHAO + abalo * 0.4, q)} h={540} rot={(1 - q) * 14 + inercia(f, at, 1.8) + vida(f, 0, 0.3)} sombra={0.65 * q} sombraW={1.1} style={atras(cor, 0.45)} />
+      <Brilho f={f} at={at + 14} src="band-aid-limpo" x={486} y={CHAO} w={501} h={540} rot={vida(f, 0, 0.3)} forca={0.4} />
+      <SombraChao w={420} h={46} cor={cor} opacity={0.55 * di} style={{position: 'absolute', left: 610, top: CHAO - 6}} />
+      {f >= FARM - 12 && <Foto src="termometro-digital-limpo" x={lerp(1420, 728, di)} y={lerp(700, CHAO + 80, di)} h={330} rot={lerp(-50, 34, di) + inercia(f, FARM - 1, 3) + vida(f, 1.2, 0.4)} sombra={0} style={atras(cor, 0.5)} />}
       <Center y={1236}>
         <Slam f={f} at={W('itens') - 3} from={1.35}>
           <Txt size={66} color={C.white}>ITENS DE</Txt>

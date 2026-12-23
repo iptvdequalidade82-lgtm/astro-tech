@@ -1,138 +1,131 @@
 import React from 'react';
-import {AbsoluteFill} from 'remotion';
+import {AbsoluteFill, Img, staticFile} from 'remotion';
 import {C, CUT, W} from '../config';
 import {Center, Slam, Txt, type Cena} from '../kit/base';
-import {CasaTotal, MotoTotal, Sacola} from '../kit/entrega';
+import {Foto} from '../kit/real';
 import {Clarao, luz} from '../kit/sirene';
 import {EASE, clamp01, lerp, pop, prog, tw} from '../lib/motion';
 
-const CHAO = 1240;
-/** Percurso que falta até a casa (px). Velocidade constante e freada suave que termina em PARA. */
-const FREIA = W('entregamos') - 6;
-const PARA = W('conforto') + 2;
-const V = 34;
-const falta = (f: number) => {
-  const T = PARA - FREIA;
-  if (f <= FREIA) return (V * T) / 2 + V * (FREIA - f);
-  const u = clamp01((f - FREIA) / T);
-  return ((V * T) / 2) * (1 - u) * (1 - u);
-};
-/** Posição de um elemento repetido que corre para a esquerda. */
-const corre = (i: number, passo: number, total: number, d: number) => (((i * passo + d) % total) + total) % total;
+/**
+ * Dois planos em foto real: a rua (entregador em panorâmica) e a porta de casa (sacola na soleira).
+ * A moto arranca para a direita, a câmera vai atrás e freia já na porta.
+ */
+const real = (n: string) => staticFile(`real/${n}`);
 
-const Vizinhanca: React.FC<{d: number; cor: string; alto: number; seed: number; luzes?: boolean}> = ({d, cor, alto, seed, luzes}) => {
-  const total = 2700;
+/** Troca de plano: chicote da câmera, com a porta assentando no "entregamos". */
+const VAI = W('entregamos') - 14;
+const CHEGA = W('entregamos') + 6;
+
+/** Rua: tira de 4200x1400 que emenda nela mesma, correndo para a esquerda. */
+const RUA_W = 4950;
+const RUA_H = 1650;
+const RUA_Y = 140;
+const Rua: React.FC<{d: number}> = ({d}) => (
+  <>
+    <div style={{position: 'absolute', left: 0, top: RUA_Y, width: 1080, height: RUA_H, backgroundImage: `url(${real('rua-noite.jpg')})`, backgroundSize: `${RUA_W}px ${RUA_H}px`, backgroundPosition: `${-(d % RUA_W)}px 0px`, backgroundRepeat: 'repeat-x'}} />
+    <AbsoluteFill style={{background: `linear-gradient(180deg, ${C.night} 0%, ${C.night} 6%, rgba(36,2,3,0.82) 22%, rgba(36,2,3,0.4) 38%, rgba(36,2,3,0) 50%, rgba(20,1,2,0) 72%, rgba(20,1,2,0.7) 86%, #140102 92.5%)`}} />
+  </>
+);
+
+const Entregador: React.FC<{f: number; x: number; y: number; w: number; rot: number}> = ({f, x, y, w, rot}) => {
+  const h = (w * 1296) / 1700;
+  const treme = Math.sin(f * 1.9) * 1.6 + Math.sin(f * 0.83) * 1.8;
+  return (
+    <div style={{position: 'absolute', left: x, top: y}}>
+      {/* sombra no asfalto: larga e macia, mais o contato de cada pneu */}
+      <div style={{position: 'absolute', left: -w * 0.42, top: -h * 0.055, width: w * 0.94, height: h * 0.13, background: 'radial-gradient(closest-side, rgba(10,0,1,0.92), rgba(10,0,1,0.55) 55%, rgba(10,0,1,0))'}} />
+      {[-0.205, 0.39].map((k) => (
+        <div key={k} style={{position: 'absolute', left: w * k - w * 0.09, top: -h * 0.018, width: w * 0.18, height: h * 0.036, background: 'radial-gradient(closest-side, rgba(5,0,1,1), rgba(5,0,1,0))'}} />
+      ))}
+      {/* luz do farol no chão */}
+      <div style={{position: 'absolute', left: w * 0.36, top: -h * 0.06, width: w * 0.95, height: h * 0.17, background: 'radial-gradient(closest-side, rgba(255,232,220,0.55), rgba(255,170,150,0.22) 50%, rgba(255,150,130,0))'}} />
+      <div style={{position: 'absolute', transformOrigin: `${-w * 0.2}px 0px`, transform: `translateY(${treme}px) rotate(${rot + Math.sin(f * 1.3) * 0.18}deg)`}}>
+        <Img src={real('entregador-moto.png')} style={{position: 'absolute', left: -w / 2, top: -h, width: w, maxWidth: 'none', filter: 'contrast(1.05) saturate(1.06)'}} />
+        <Clarao cor="vermelho" x={-w * 0.29} y={-h * 0.43} size={w * 0.34} opacity={0.75} />
+        <Clarao cor="branco" x={w * 0.415} y={-h * 0.4} size={w * 0.62} opacity={0.72 + 0.06 * Math.sin(f * 0.7)} />
+      </div>
+    </div>
+  );
+};
+
+/** Porta: foto 1900x2850; o ponto de apoio da sacola (0.5, 0.803) fica preso na tela. */
+const SOLO = 1262;
+const Porta: React.FC<{larg: number; dx: number; borrao: number}> = ({larg, dx, borrao}) => {
+  const alt = larg * 1.5;
+  const st: React.CSSProperties = {position: 'absolute', left: 540 - larg * 0.5 + dx, top: SOLO - alt * 0.803, width: larg, height: alt, maxWidth: 'none'};
   return (
     <>
-      {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => {
-        const x = corre(i, 300, total, d) - 800;
-        const h = alto * (0.72 + 0.4 * Math.abs(Math.sin(i * 2.3 + seed)));
-        const w = 250 + 50 * Math.sin(i * 1.7 + seed);
-        const arv = (i + seed) % 3 === 1;
-        return arv ? (
-          <g key={i} fill={cor}>
-            <rect x={x + 92} y={CHAO - h * 0.6} width={18} height={h * 0.6} />
-            <circle cx={x + 100} cy={CHAO - h * 0.85} r={h * 0.32} />
-            <circle cx={x + 50} cy={CHAO - h * 0.62} r={h * 0.24} />
-            <circle cx={x + 152} cy={CHAO - h * 0.64} r={h * 0.25} />
-          </g>
-        ) : (
-          <g key={i}>
-            <path d={`M${x} ${CHAO}V${CHAO - h * 0.7}L${x + w / 2} ${CHAO - h * 1.1}L${x + w} ${CHAO - h * 0.7}V${CHAO}Z`} fill={cor} />
-            {luzes && <rect x={x + w * 0.36} y={CHAO - h * 0.55} width={w * 0.24} height={h * 0.2} rx={5} fill="#FFB7A6" opacity={0.75} />}
-          </g>
-        );
-      })}
+      <Img src={real('porta-noite.jpg')} style={st} />
+      {borrao > 0.01 && <Img src={real('porta-noite-arrasto.jpg')} style={{...st, opacity: borrao}} />}
     </>
   );
 };
 
 export const S5: Cena = ({f}) => {
-  const d = falta(f);
-  const cam = prog(f, FREIA - 4, FREIA + 30, EASE.inOut);
-  const ini = prog(f, CUT.s5 - 6, CUT.s5 + 16, EASE.out);
-  const S = lerp(1.62, 1, cam) * (1 + tw(f, PARA, CUT.s6, 0, 0.015, EASE.soft));
-  const tx = lerp(250, 0, cam) + (1 - ini) * -620;
-  const ty = lerp(200, 0, cam);
-  const vel = clamp01(d / 500);
-  const freio = prog(f, PARA - 24, PARA - 6, EASE.soft) * (1 - pop(f, PARA - 4, {damping: 10, stiffness: 220}));
-  const tampa = prog(f, PARA + 4, PARA + 14) * (1 - prog(f, PARA + 34, PARA + 46, EASE.soft));
-  // sacola: sai do baú, faz o arco e pousa na soleira
-  const b0 = PARA + 9;
-  const b1 = W('sua') - 2;
-  const b = prog(f, b0, b1, EASE.soft);
-  const bx = lerp(76, 566, b);
-  const by = lerp(CHAO - 236, CHAO - 118, b) - Math.sin(b * Math.PI) * 330;
-  const quica = f >= b1 ? Math.exp(-(f - b1) / 6) * Math.sin((f - b1) * 0.55) : 0;
-  const porta = prog(f, W('casa') - 8, W('casa') + 8, EASE.out);
   const l = luz(f);
-  const sai = prog(f, FREIA - 6, FREIA + 3, EASE.in);
+  const ini = prog(f, CUT.s5 - 6, CUT.s5 + 16, EASE.out);
+  // rua
+  const arranca = prog(f, VAI - 4, VAI + 14, EASE.in);
+  const d = (f - CUT.s5) * 46 + (1 - ini) * -900 + arranca * 900;
+  // chicote
+  const pan = prog(f, VAI, CHEGA, EASE.inOut);
+  const dx = (1 - pan) * 1500;
+  const borrao = 1 - prog(f, VAI + 13, CHEGA + 5, EASE.soft);
+  const naPorta = f >= VAI;
+  // porta: a câmera se aproxima até o corte
+  const larg = lerp(1270, 1420, prog(f, VAI + 6, W('no') + 6, EASE.out)) * (1 + 0.055 * tw(f, CHEGA, CUT.s6, 0, 1, EASE.soft));
+  const aconchego = prog(f, W('casa') - 8, W('casa') + 12, EASE.soft);
+  // sacola pousa na soleira
+  const cai = W('entregamos') + 5;
+  const pousa = cai + 11;
+  const q = prog(f, cai, pousa, EASE.in);
+  const t = f - pousa;
+  const mola = t >= 0 ? Math.exp(-t / 7) * Math.cos(t * 0.42) : 0;
+  const hs = (larg * 475) / 1420;
+  const mascara = pan < 1 ? `linear-gradient(90deg, transparent ${1040 - larg / 2}px, #000 ${1440 - larg / 2}px)` : undefined;
+
+  const sai = prog(f, W('entregamos') - 12, W('entregamos') - 3, EASE.in);
   const selo = W('conforto') - 5;
   const sp = pop(f, selo, {damping: 15, stiffness: 240, mass: 0.7});
-  // passa por trás do entregador na subida e pela frente na descida
-  const sacola = f >= b0 && (
-          <div style={{position: 'absolute', left: bx, top: by, transformOrigin: '50% 100%', transform: `rotate(${Math.sin(b * Math.PI) * 14}deg) scale(${lerp(0.5, 1, clamp01(b * 3)) * (1 + quica * 0.1)}, ${lerp(0.5, 1, clamp01(b * 3)) * (1 - quica * 0.16)})`}}>
-            {b >= 1 && <div style={{position: 'absolute', left: -14, bottom: -8, width: 130, height: 20, borderRadius: '50%', background: 'rgba(20,0,2,0.45)'}} />}
-            <Sacola width={98} style={{position: 'relative'}} />
-          </div>
-  );
   return (
-    <AbsoluteFill style={{background: `linear-gradient(180deg, ${C.night} 0%, #4A0305 24%, #A90608 47%, #F0332E 63%, #FF9C8C 68%)`, overflow: 'hidden'}}>
-      {Array.from({length: 22}).map((_, i) => (
-        <div key={i} style={{position: 'absolute', left: (i * 397) % 1080, top: 30 + ((i * 173) % 560), width: 3 + (i % 3) * 2, height: 3 + (i % 3) * 2, borderRadius: 9, background: C.white, opacity: 0.25 + 0.3 * Math.abs(Math.sin(f * 0.04 + i))}} />
-      ))}
-      <Clarao cor="vermelho" x={0} y={700} size={1700} opacity={0.4 * l.vermelho} />
-      <Clarao cor="ciano" x={1080} y={700} size={1700} opacity={0.28 * l.ciano} />
-      <div style={{position: 'absolute', inset: 0, transformOrigin: `290px ${CHAO + 24}px`, transform: `translate(${tx}px, ${ty}px) scale(${S})`}}>
-        <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute', overflow: 'visible'}}>
-          <defs>
-            <linearGradient id="s5rua" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#5A0B10" />
-              <stop offset="0.25" stopColor="#35060A" />
-              <stop offset="1" stopColor="#160103" />
-            </linearGradient>
-            <linearGradient id="s5cone" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stopColor="#E9FBFF" stopOpacity="0.6" />
-              <stop offset="1" stopColor="#E9FBFF" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          <Vizinhanca d={d * 0.25} cor="#B51513" alto={330} seed={2} />
-          <Vizinhanca d={d * 0.5 + 140} cor="#780A0D" alto={250} seed={4} luzes />
-          <rect x={-900} y={CHAO - 4} width={3000} height={34} fill="#D98079" />
-          <rect x={-900} y={CHAO - 4} width={3000} height={8} fill="#FFC9C0" />
-          <rect x={-900} y={CHAO + 30} width={3000} height={12} fill="#7A1A1C" />
-          <rect x={-900} y={CHAO + 42} width={3000} height={900} fill="url(#s5rua)" />
-          {Array.from({length: 9}).map((_, i) => (
-            <path key={i} d={`M${corre(i, 320, 2880, d) - 900} ${CHAO + 336}h170l-18 22h-170Z`} fill="#FFDAD4" opacity={0.5} />
+    <AbsoluteFill style={{background: C.night, overflow: 'hidden'}}>
+      {pan < 1 && (
+        <>
+          <Rua d={d} />
+          <Clarao cor="vermelho" x={0} y={760} size={1500} opacity={0.35 * l.vermelho} />
+          <Clarao cor="ciano" x={1080} y={700} size={1500} opacity={0.3 * l.ciano} />
+          <Entregador f={f} x={lerp(-330, 536, ini) + tw(f, CUT.s5 + 10, VAI, 0, 14, EASE.soft) + arranca * 1500} y={1478} w={975} rot={-1.6 * (1 - ini) - 2.4 * arranca} />
+          {/* luzes da rua passando na frente da lente */}
+          {[0, 1, 2].map((i) => (
+            <div key={i} style={{position: 'absolute', left: 1500 - ((((f - CUT.s5) * (88 + i * 14) + i * 1130) % 3300) + 3300) % 3300, top: [1562, 1632, 1016][i], width: [900, 560, 700][i], height: [16, 5, 7][i], borderRadius: 20, opacity: [0.35, 0.5, 0.32][i], background: `linear-gradient(90deg, rgba(255,190,170,0), ${i === 1 ? 'rgba(190,244,255,0.95)' : 'rgba(255,200,184,0.95)'} 45%, rgba(255,190,170,0))`}} />
           ))}
-          {/* postes */}
-          {[0, 1].map((i) => {
-            const x = corre(i, 1500, 3000, d + 650) - 900;
-            return (
-              <g key={i}>
-                <rect x={x} y={CHAO - 400} width={12} height={400} fill="#3A0508" />
-                <path d={`M${x + 6} ${CHAO - 395}q4 -34 54 -34h40`} stroke="#3A0508" strokeWidth={11} fill="none" />
-                <rect x={x + 72} y={CHAO - 436} width={62} height={16} rx={8} fill="#DDF9FF" />
-              </g>
-            );
-          })}
-        </svg>
-        <CasaTotal width={560} aberta={porta} style={{position: 'absolute', left: 508 + d, top: CHAO - 579 + 4}} />
-        {/* riscos de velocidade */}
-        {vel > 0.05 &&
-          [0, 1, 2, 3, 4].map((i) => (
-            <div key={i} style={{position: 'absolute', left: corre(i, 330, 1650, d * 1.7) - 420, top: CHAO - 330 + ((i * 137) % 320), width: 190 * vel, height: 7, borderRadius: 9, background: `linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.75))`, opacity: vel}} />
-          ))}
-        <svg width={1080} height={400} viewBox="0 0 1080 400" style={{position: 'absolute', top: CHAO - 200, overflow: 'visible'}}>
-          <path d="M452 6L980 150V236H620Z" fill="url(#s5cone)" opacity={0.5 * (1 - 0.6 * prog(f, PARA, PARA + 20))} />
-        </svg>
-        {b < 0.5 && sacola}
-        <MotoTotal f={f} width={500} giro={-d / 0.77} vel={vel} freio={freio} tampa={tampa} style={{position: 'absolute', left: 34, top: CHAO + 24 - 391}} />
-        {b >= 0.5 && sacola}
-      </div>
+        </>
+      )}
 
-      {f < FREIA + 3 && (
-        <Center y={330} style={{opacity: 1 - sai, transform: `translateY(${-90 * sai}px)`}}>
+      {naPorta && (
+        <div style={{position: 'absolute', inset: 0, left: -500 + dx, width: 2080, overflow: 'hidden', WebkitMaskImage: mascara, maskImage: mascara}}>
+          <div style={{position: 'absolute', left: 500, top: 0, width: 1080, height: 1920}}>
+            <Porta larg={larg} dx={0} borrao={borrao} />
+            {/* a luz da entrada respira e cresce no "casa" */}
+            <div style={{position: 'absolute', left: -60, top: 420, width: 1200, height: 1010, mixBlendMode: 'screen', opacity: (0.5 + 0.38 * aconchego) * (1 + 0.04 * Math.sin(f * 0.21)), background: 'radial-gradient(closest-side, rgba(255,120,62,0.55), rgba(230,60,34,0.26) 50%, rgba(200,20,16,0))'}} />
+            <Clarao cor="vermelho" x={60} y={1080} size={1300} opacity={0.24 * l.vermelho} />
+            <Clarao cor="ciano" x={1040} y={1080} size={1300} opacity={0.2 * l.ciano} />
+            {/* escurece onde o texto mora e o pé do quadro */}
+            <div style={{position: 'absolute', left: -500, width: 2080, top: 0, height: 1920, background: 'linear-gradient(180deg, rgba(24,1,2,0.3) 0%, rgba(24,1,2,0.56) 11%, rgba(24,1,2,0.54) 28%, rgba(24,1,2,0.08) 38%, rgba(24,1,2,0) 44%, rgba(22,1,3,0) 70%, rgba(22,1,3,0.6) 78%, #160103 84.5%)'}} />
+            {f >= cai && (
+              <>
+                <div style={{position: 'absolute', left: 540 - hs * 0.62, top: SOLO - hs * 0.13, width: hs * 1.24, height: hs * 0.21, opacity: q * 0.95, transform: `scale(${lerp(1.5, 1, q)})`, background: 'radial-gradient(closest-side, rgba(8,0,1,0.95), rgba(8,0,1,0.6) 55%, rgba(8,0,1,0))'}} />
+                <div style={{position: 'absolute', left: 0, top: -780 * (1 - q), transformOrigin: `540px ${SOLO}px`, transform: `rotate(${lerp(-7, 0, q) + (t >= 0 ? mola * 1.1 : 0)}deg) scale(${1 + mola * 0.035}, ${1 - mola * 0.05})`}}>
+                  <Foto src="sacola-total" x={540} y={SOLO} h={hs} sombra={0} />
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      {f < W('entregamos') - 3 && (
+        <Center y={300} style={{opacity: 1 - sai, transform: `translateX(${-420 * sai}px)`}}>
           <Slam f={f} at={W('ese') - 5}>
             <Txt size={132} extrude={C.redDeep}>E SE</Txt>
           </Slam>

@@ -104,59 +104,73 @@ const camera = (f: number) => {
   return lerp(3.6, LOJA - 1, chega) + anda;
 };
 
-const Rua: React.FC<{cam: number; f: number}> = ({cam, f}) => {
+/* Chão em perspectiva: o ponto (X, z) do mundo cai em x = 540 + X/(z - cam), y = HY + 180/(z - cam). */
+const TEX = 0.9; // px de textura por unidade lateral
+const FUNDO = 1400; // unidades laterais por unidade de profundidade
+/** Leva um plano de textura (u para o lado, v do fundo para a câmera) para a rua. */
+const noChao = (cam: number, zTopo: number, meiaLargura: number) => {
+  // z - cam = (zTopo - cam) - v / (TEX * FUNDO)
+  const z0 = zTopo - cam;
+  const k = -1 / (TEX * FUNDO);
+  const px = 1 / TEX;
+  // colunas: u, v, z, 1
+  return `matrix3d(${px},0,0,0, ${540 * k},${HY * k},0,${k}, 0,0,1,0, ${540 * z0 - meiaLargura},${HY * z0 + 180},0,${z0})`;
+};
+
+const Rua: React.FC<{cam: number; f: number; porta: number}> = ({cam, f, porta}) => {
   const l = luz(f);
-  const py = (z: number) => HY + 180 / z;
   const zl = LOJA - cam;
-  const tracos: React.ReactNode[] = [];
-  for (let k = 0; k < 40; k++) {
-    const w0 = k * 0.42;
-    const z0 = Math.max(0.24, w0 - cam);
-    const z1 = Math.min(zl, w0 + 0.2 - cam);
-    if (z1 <= z0) continue;
-    tracos.push(<path key={k} d={`M${540 - 13 / z0} ${py(z0)}L${540 - 13 / z1} ${py(z1)}H${540 + 13 / z1}L${540 + 13 / z0} ${py(z0)}Z`} fill={C.white} opacity={0.85} />);
-  }
-  const postes: React.ReactNode[] = [];
-  for (let k = 26; k >= 0; k--) {
+  const s = 1 / zl;
+  const yb = HY + 180 * s; // onde a fachada encosta no chão
+  // Só o trecho visível entra na textura.
+  const comp = Math.min(4.2, LOJA - (cam + 0.2));
+  const metade = 1500;
+  const chega = prog(f, VIRA + 10, VIRA + 40, EASE.soft);
+  const bokeh: React.ReactNode[] = [];
+  for (let k = 24; k >= 0; k--) {
     const z = k * 0.62 + 0.3 - cam;
-    if (z < 0.26 || z > zl + 0.1) continue;
-    const s = 1 / z;
-    const op = clamp01((zl + 1.2 - z) / 1) * clamp01((z - 0.26) / 0.12) * (1 - prog(f, VIRA + 14, VIRA + 34) * 0.94);
+    if (z < 0.24 || z > zl + 0.1) continue;
+    const q = 1 / z;
     for (const lado of [-1, 1]) {
-      const x = 540 + lado * 640 * s;
-      const cor = lado < 0 ? C.redHi : C.cyan;
-      postes.push(
-        <g key={`${k}${lado}`} opacity={op}>
-          <path d={`M${x} ${HY + 180 * s}V${HY - 900 * s}H${x - lado * 120 * s}`} fill="none" stroke="#1B0203" strokeWidth={22 * s} strokeLinejoin="round" />
-          <path d={`M${x - lado * 60 * s} ${HY - 886 * s}H${x - lado * 170 * s}`} stroke={cor} strokeWidth={20 * s} strokeLinecap="round" />
-          <circle cx={x - lado * 115 * s} cy={HY - 880 * s} r={120 * s} fill={lado < 0 ? 'url(#s7gv)' : 'url(#s7gc)'} />
-        </g>,
-      );
+      const op = clamp01((z - 0.24) / 0.12) * (1 - chega);
+      if (op > 0) bokeh.push(<Clarao key={`${k}${lado}`} cor={lado < 0 ? 'vermelho' : 'ciano'} x={540 + lado * 560 * q} y={HY - 820 * q} size={300 * q} opacity={op * 0.9} />);
     }
   }
-  const zn = 0.24;
   return (
-    <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute', left: 0, top: 0}}>
-      <defs>
-        <linearGradient id="s7rua" x1="0" y1={HY} x2="0" y2="1920" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#4A0709" />
-          <stop offset="1" stopColor="#190102" />
-        </linearGradient>
-        <radialGradient id="s7gv"><stop offset="0" stopColor="#FF5A4E" stopOpacity="0.8" /><stop offset="1" stopColor="#FF2A20" stopOpacity="0" /></radialGradient>
-        <radialGradient id="s7gc"><stop offset="0" stopColor="#7DF6FF" stopOpacity="0.75" /><stop offset="1" stopColor={C.cyan} stopOpacity="0" /></radialGradient>
-      </defs>
-      <rect x="0" y={HY} width="1080" height={1920 - HY} fill="#1D0203" />
-      <path d={`M${540 - 430 / zl} ${py(zl)}L${540 - 430 / zn} ${py(zn)}H${540 + 430 / zn}L${540 + 430 / zl} ${py(zl)}Z`} fill="url(#s7rua)" />
-      {[-1, 1].map((s) => (
-        <path key={s} d={`M${540 + (s * 430) / zl} ${py(zl)}L${540 + (s * 430) / zn} ${py(zn)}`} stroke={s < 0 ? C.redHi : C.cyan} strokeWidth={9} opacity={0.45 + 0.55 * (s < 0 ? l.vermelho : l.ciano)} />
-      ))}
-      {tracos}
-      {postes}
-    </svg>
+    <>
+      <div style={{position: 'absolute', left: 0, top: yb - 1, width: 1080, height: 1922 - yb, overflow: 'hidden', background: '#150203'}}>
+        <div style={{position: 'absolute', left: 0, top: -(yb - 1), width: 1080, height: 1920}}>
+          <div style={{position: 'absolute', left: 0, top: 0, width: metade * 2 * TEX, height: comp * TEX * FUNDO, transformOrigin: '0 0', transform: noChao(cam, LOJA, metade), backgroundImage: `url(${staticFile('real/asfalto.jpg')})`, backgroundSize: '512px 512px', backgroundPosition: `${metade * TEX}px 0`}}>
+            {/* calçada e meio-fio em frente à loja */}
+            <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: 0.2 * TEX * FUNDO, background: 'linear-gradient(180deg, rgba(120,60,58,0.55), rgba(150,82,78,0.5))', borderBottom: '10px solid rgba(236,190,184,0.5)', boxShadow: '0 16px 14px rgba(0,0,0,0.75)'}} />
+            {/* faixa de pedestres até a porta */}
+            {Array.from({length: 7}).map((_, i) => (
+              <div key={i} style={{position: 'absolute', left: (metade - 432 + i * 132) * TEX, width: 72 * TEX, top: 0.27 * TEX * FUNDO, height: 0.62 * TEX * FUNDO, opacity: 0.4, backgroundImage: `url(${staticFile('real/asfalto.jpg')})`, backgroundSize: '512px 512px', backgroundColor: '#F6DEDA', backgroundBlendMode: 'hard-light'}} />
+            ))}
+            {/* faixa central */}
+            {Array.from({length: Math.ceil(comp / 0.42)}).map((_, i) => (
+              <div key={i} style={{position: 'absolute', left: (metade - 11) * TEX, width: 22 * TEX, top: (1.12 + i * 0.42) * TEX * FUNDO, height: 0.2 * TEX * FUNDO, background: 'rgba(255,240,236,0.7)'}} />
+            ))}
+          </div>
+          {/* asfalto molhado: a loja refletida e a cor da sirene */}
+          <div style={{position: 'absolute', left: 540 - 470 * s, top: yb, width: 940 * s, height: 520 * s, opacity: lerp(0.42, 0.95, porta), mixBlendMode: 'screen', WebkitMaskImage: 'linear-gradient(180deg, #000 0, rgba(0,0,0,0.45) 45%, transparent 100%)', maskImage: 'linear-gradient(180deg, #000 0, rgba(0,0,0,0.45) 45%, transparent 100%)'}}>
+            <Img src={staticFile('real/farmacia-reflexo.jpg')} style={{position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', WebkitMaskImage: 'linear-gradient(90deg, transparent 0, #000 12%, #000 88%, transparent 100%)', maskImage: 'linear-gradient(90deg, transparent 0, #000 12%, #000 88%, transparent 100%)'}} />
+          </div>
+          <Clarao cor="vermelho" x={40} y={yb + 180 * s} size={1150} opacity={0.25 + l.vermelho * 0.6} />
+          <Clarao cor="ciano" x={1040} y={yb + 180 * s} size={1100} opacity={0.18 + l.ciano * 0.55} />
+          <div style={{position: 'absolute', inset: 0, background: `linear-gradient(180deg, rgba(12,0,1,0) ${(yb / 1920) * 100}%, rgba(12,0,1,0.12) 88%, rgba(12,0,1,0.6) 100%)`}} />
+        </div>
+      </div>
+      {bokeh}
+    </>
   );
 };
 
-/** Fachada: letreiro com o logo oficial e porta de correr. Desenhada para a câmera parada em frente (escala 1). */
+/** Moldura de alumínio: perfil escovado com aresta clara e sombra. */
+const PERFIL = 'linear-gradient(90deg, #2A1113 0%, #8A6A6B 12%, #4E3233 30%, #6E5051 62%, #1E0A0C 100%)';
+const PERFIL_H = 'linear-gradient(180deg, #9A7B7B 0%, #4E3233 24%, #6A4C4D 66%, #1E0A0C 100%)';
+
+/** Fachada: parede de painéis, letreiro com o logo oficial e porta de correr; atrás do vidro, a foto do interior. Desenhada para a câmera parada em frente (escala 1). */
 const Fachada: React.FC<{f: number; children?: React.ReactNode}> = ({f, children}) => {
   const l = luz(f);
   const acT = prog(f, W('total2') - 3, W('total2') + 8, EASE.out);
@@ -164,42 +178,46 @@ const Fachada: React.FC<{f: number; children?: React.ReactNode}> = ({f, children
   const abre = prog(f, W('voce3') - 12, W('voce3') + 6, EASE.inOut);
   const aceso = Math.max(acT * 0.6, acD);
   const corte = acD > 0 ? lerp(68.4, 0, acD) : lerp(100, 68.4, acT);
+  // Avanço de câmera pelo corredor: contínuo, com um passo maior quando a porta abre.
+  const dentro = 1.0 + 0.06 * prog(f, VIRA, CUT.s8 + 10, EASE.soft) + 0.24 * prog(f, W('voce3') - 12, CUT.s8 + 6, EASE.out);
+  const texto = prog(f, W('voce3') - 6, W('voce3') + 6, EASE.soft);
   return (
     <>
-      <div style={{position: 'absolute', left: 84, top: 700, width: 912, height: 782, background: 'linear-gradient(180deg, #8E0607, #5A0405 60%, #3A0203)', boxShadow: 'inset 0 30px 40px rgba(0,0,0,0.45)'}} />
-      {/* vão da porta */}
-      <div style={{position: 'absolute', left: 120, top: 790, width: 840, height: 692, overflow: 'hidden', background: `radial-gradient(80% 75% at 50% 42%, #FFFFFF 0%, ${C.paper} 55%, #FFD9D3 100%)`}}>
-        <svg width={840} height={692} viewBox="0 0 840 692" style={{position: 'absolute', left: 0, top: 0, opacity: 1 - abre * 0.86}}>
-          {[0, 1, 2, 3].map((r) => (
-            <g key={r}>
-              <rect x="30" y={150 + r * 130} width="780" height="12" fill="#E9A9A3" />
-              {Array.from({length: 13}).map((_, i) => {
-                const h = 48 + Math.abs(Math.sin(i * 5.3 + r * 2.1)) * 42;
-                const x = 44 + i * 59;
-                const y = 150 + r * 130;
-                const cor = [C.capsula, C.red, '#F2F4F7', C.cyan, C.redMid][(i * 3 + r) % 5];
-                const frasco = (i + r) % 3 !== 0;
-                return (
-                  <g key={i}>
-                    {frasco && <rect x={x + 10} y={y - h} width={20} height={16} rx={3} fill={cor === '#F2F4F7' ? C.red : '#FFFFFF'} />}
-                    <rect x={x} y={y - h + (frasco ? 14 : 0)} width={40} height={h - (frasco ? 14 : 0)} rx={frasco ? 9 : 3} fill={cor} />
-                    <rect x={x + (frasco ? 5 : 8)} y={y - h * 0.55} width={frasco ? 30 : 24} height={h * 0.3} rx={2} fill={cor === '#F2F4F7' ? C.cyan : '#FFFFFF'} opacity={0.85} />
-                    <rect x={x + 29} y={y - h + (frasco ? 14 : 0)} width={11} height={h - (frasco ? 14 : 0)} rx={frasco ? 5 : 2} fill="#3A0003" opacity={0.16} />
-                  </g>
-                );
-              })}
-            </g>
-          ))}
-        </svg>
+      {/* parede: painéis de fachada, com junta e a luz do letreiro caindo de cima */}
+      <div style={{position: 'absolute', left: -2400, top: 232, width: 5880, height: 1250, background: 'linear-gradient(180deg, #2B0506 0%, #4B0A0B 34%, #35070A 70%, #1C0304 100%)'}}>
+        <div style={{position: 'absolute', inset: 0, backgroundImage: 'repeating-linear-gradient(90deg, rgba(0,0,0,0.6) 0 5px, rgba(255,170,160,0.14) 5px 8px, rgba(0,0,0,0) 8px 294px), linear-gradient(180deg, rgba(0,0,0,0) 696px, rgba(0,0,0,0.6) 697px 702px, rgba(255,170,160,0.12) 702px 705px, rgba(0,0,0,0) 706px)'}} />
+        <div style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: 74, background: 'linear-gradient(180deg, #1A0304, #0C0102)', borderTop: '3px solid rgba(255,170,160,0.16)'}} />
+        <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: 26, background: PERFIL_H}} />
+      </div>
+      <Clarao cor="vermelho" x={540} y={760} size={1900} opacity={0.25 + aceso * 0.45} />
+      {/* vão da porta: interior real */}
+      <div style={{position: 'absolute', left: 92, top: 762, width: 896, height: 720, background: '#120203', boxShadow: `0 0 ${90 + 60 * abre}px ${10 + 14 * abre}px rgba(255,214,208,${0.28 + 0.16 * abre})`}} />
+      <div style={{position: 'absolute', left: 120, top: 790, width: 840, height: 692, overflow: 'hidden', background: '#EDE6E6'}}>
+        <Img src={staticFile('real/farmacia-porta.jpg')} style={{position: 'absolute', left: 0, top: 0, width: 840, height: 692, maxWidth: 'none', transformOrigin: '420px 437px', transform: `scale(${dentro})`}} />
+        {/* o ambiente escurece um pouco atrás das palavras */}
+        <div style={{position: 'absolute', inset: 0, opacity: texto, background: 'radial-gradient(62% 56% at 50% 49%, rgba(74,2,6,0.7) 0%, rgba(74,2,6,0.46) 50%, rgba(74,2,6,0) 100%)'}} />
+        <div style={{position: 'absolute', inset: 0, boxShadow: 'inset 0 34px 40px rgba(20,0,2,0.5), inset 0 -10px 26px rgba(20,0,2,0.35), inset 26px 0 34px rgba(20,0,2,0.35), inset -26px 0 34px rgba(20,0,2,0.35)'}} />
+        {/* folhas de vidro: reflexo da rua e da sirene */}
         {[-1, 1].map((s) => (
-          <div key={s} style={{position: 'absolute', top: 0, height: 692, width: 420, left: s < 0 ? 0 : 420, transform: `translateX(${s * abre * 424}px)`, background: 'linear-gradient(115deg, rgba(120,225,255,0.34), rgba(255,255,255,0.12) 38%, rgba(255,255,255,0.5) 46%, rgba(120,225,255,0.18) 56%, rgba(120,225,255,0.3))', boxSizing: 'border-box', border: '14px solid #4A0506'}}>
-            <div style={{position: 'absolute', top: 250, height: 190, width: 14, borderRadius: 7, background: '#FFFFFF', [s < 0 ? 'right' : 'left']: 26}} />
+          <div key={s} style={{position: 'absolute', top: 0, height: 692, width: 420, left: s < 0 ? 0 : 420, transform: `translateX(${s * abre * 392}px)`, overflow: 'hidden', background: 'linear-gradient(180deg, rgba(40,4,8,0.42) 0%, rgba(40,4,8,0.16) 45%, rgba(40,4,8,0.34) 100%)'}}>
+            <div style={{position: 'absolute', left: -200, top: -60, width: 900, height: 820, transform: `translateX(${-s * abre * 200 + (f - VIRA) * 0.7}px)`, background: 'linear-gradient(112deg, rgba(255,255,255,0) 24%, rgba(255,255,255,0.26) 31%, rgba(255,255,255,0.08) 39%, rgba(255,255,255,0.2) 41%, rgba(255,255,255,0) 50%)'}} />
+            <Clarao cor={s < 0 ? 'vermelho' : 'ciano'} x={s < 0 ? 70 : 350} y={150} size={620} opacity={0.2 + 0.5 * (s < 0 ? l.vermelho : l.ciano)} />
+            <div style={{position: 'absolute', left: 0, top: 0, bottom: 0, width: 16, background: PERFIL}} />
+            <div style={{position: 'absolute', right: 0, top: 0, bottom: 0, width: 16, background: PERFIL}} />
+            <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: 16, background: PERFIL_H}} />
+            <div style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: 30, background: PERFIL_H}} />
+            <div style={{position: 'absolute', top: 262, height: 210, width: 13, borderRadius: 7, background: 'linear-gradient(90deg, #FFFFFF, #B9A9AA 45%, #6E5A5B)', boxShadow: '5px 7px 9px rgba(20,0,2,0.55)', [s < 0 ? 'right' : 'left']: 30}} />
           </div>
         ))}
-        {children}
       </div>
+      {/* batente */}
+      <div style={{position: 'absolute', left: 92, top: 762, width: 28, height: 720, background: PERFIL}} />
+      <div style={{position: 'absolute', left: 960, top: 762, width: 28, height: 720, background: PERFIL}} />
+      <div style={{position: 'absolute', left: 92, top: 762, width: 896, height: 28, background: PERFIL_H, boxShadow: '0 8px 14px rgba(10,0,1,0.6)'}} />
+      {/* palavras: fora do recorte do vão, para o carimbo não ser cortado pela moldura */}
+      <div style={{position: 'absolute', left: 120, top: 790, width: 840, height: 692}}>{children}</div>
       {/* letreiro */}
-      <div style={{position: 'absolute', left: 56, top: 540, width: 968, height: 236, borderRadius: 26, background: `linear-gradient(180deg, ${C.redHi} 0%, ${C.red} 38%, #A80405 100%)`, boxShadow: `inset 0 5px 0 rgba(255,190,180,0.75), inset 0 -10px 0 rgba(70,0,2,0.55), 0 26px 40px rgba(0,0,0,0.55)`}}>
+      <div style={{position: 'absolute', left: 56, top: 540, width: 968, height: 236, borderRadius: 14, background: `linear-gradient(180deg, ${C.redHi} 0%, ${C.red} 38%, #A80405 100%)`, boxShadow: `inset 0 4px 0 rgba(255,190,180,0.75), inset 0 -10px 0 rgba(70,0,2,0.55), 0 30px 34px rgba(0,0,0,0.6), 0 0 ${60 + 50 * aceso}px rgba(250,20,18,${0.2 + 0.4 * aceso})`}}>
         <Img src={staticFile('img/wordmark.svg')} style={{position: 'absolute', left: 64, top: 60, width: 840, opacity: 0.2, filter: 'brightness(0)'}} />
         <Clarao cor="branco" x={484} y={118} size={1300} opacity={aceso * 0.13} />
         <Img src={staticFile('img/wordmark.svg')} style={{position: 'absolute', left: 64, top: 60, width: 840, clipPath: `inset(-20% ${corte}% -20% 0)`, filter: 'drop-shadow(0 6px 5px rgba(80,0,0,0.55))'}} />
@@ -224,23 +242,21 @@ const Loja: React.FC<{f: number}> = ({f}) => {
       <AbsoluteFill style={{transform: `translate(${sx}px, ${sy}px) scale(${1 + fecho * 0.1})`, transformOrigin: '540px 1130px'}}>
         <FundoNoite f={f} />
         <LuzSirene f={f} on={0.5 + cresce * 0.5} y={HY - 700 * s} feixes={0.7 + cresce * 0.3} />
-        <Rua f={f} cam={cam} />
+        <Rua f={f} cam={cam} porta={luzPorta} />
         <div style={{position: 'absolute', left: 0, top: 0, width: 1080, height: 1920, transformOrigin: `540px ${HY}px`, transform: `scale(${s})`}}>
           <Fachada f={f}>
             <Center y={96}>
               <Carimbo f={f} at={W('voce3')} de={1.7}>
-                <Grito size={246} cor="vermelho">VOCÊ</Grito>
+                <Grito size={246}>VOCÊ</Grito>
               </Carimbo>
             </Center>
             <Center y={372}>
               <Carimbo f={f} at={W('tambem')} de={1.7} rot={4}>
-                <Grito size={150} cor="vermelho">TAMBÉM!</Grito>
+                <Grito size={150}>TAMBÉM!</Grito>
               </Carimbo>
             </Center>
           </Fachada>
         </div>
-        {/* luz da porta no asfalto */}
-        <div style={{position: 'absolute', left: 0, top: HY + 182 * s, width: 1080, height: 450, clipPath: 'polygon(12% 0, 88% 0, 112% 100%, -12% 100%)', background: 'linear-gradient(180deg, rgba(255,240,236,0.85), rgba(255,220,214,0))', opacity: luzPorta * 0.42}} />
         <Impacto f={f} at={W('tambem') + 2} y={1130} rx={450} ry={270} n={30} alcance={190} />
         <Center y={330}>
           <div style={{display: 'flex', gap: 34}}>
