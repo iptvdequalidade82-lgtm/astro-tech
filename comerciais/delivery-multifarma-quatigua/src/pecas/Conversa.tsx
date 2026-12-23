@@ -11,9 +11,9 @@ const W = MOLDURA.w * K;
 const H = MOLDURA.h * K;
 export const CELULAR = {proporcao: MOLDURA.w / MOLDURA.h};
 
-const UI = '"Helvetica Neue", Roboto, Arial, sans-serif';
-const WA = {topo: '#008069', fundo: '#EFEAE2', saida: '#D9FDD3', verde: '#00A884', tinta: '#111B21', mudo: '#667781', lido: '#53BDEB', risco: '#E3DACB'};
-const TECLADO = 742;
+const UI = 'Inter, "Helvetica Neue", Arial, sans-serif';
+const WA = {topo: '#F6F5F3', aviso: '#FFF0D4', fundo: '#EFEAE2', saida: '#D9FDD3', verde: '#00A884', tinta: '#111B21', mudo: '#667781', lido: '#53BDEB', risco: '#E3DACB'};
+const TECLADO = 706;
 
 /** Cruz do logo: cinco quadradinhos arredondados. */
 export const Cruz: React.FC<{t: number; cor?: string}> = ({t, cor = COR.ouro}) => (
@@ -72,48 +72,63 @@ const Tela: React.FC<{mensagem: string; hora: string; t: TemposConversa}> = ({me
   return (
     <div style={{position: 'absolute', inset: 0, background: WA.fundo}}>
       <Papel />
-      <div style={{position: 'absolute', left: 0, right: 0, top: 206, display: 'flex', justifyContent: 'center'}}>
-        <div style={{background: '#fff', borderRadius: 14, padding: '9px 22px', fontFamily: UI, fontSize: 26, color: '#54656F', boxShadow: '0 1.5px 1px rgba(11,20,26,.13)'}}>Hoje</div>
+      <div style={{position: 'absolute', left: 0, right: 0, top: 197, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, fontFamily: UI, color: '#54656F'}}>
+        <div style={{background: '#fff', borderRadius: 13, padding: '6px 20px', fontSize: 25, fontWeight: 500, boxShadow: '0 1.5px 1px rgba(11,20,26,.13)'}}>Hoje</div>
+        <div style={{width: 520, boxSizing: 'border-box', background: WA.aviso, borderRadius: 16, padding: '12px 20px 13px', fontSize: 26, lineHeight: 1.27, letterSpacing: '-0.01em', textAlign: 'center', boxShadow: '0 1.5px 1px rgba(11,20,26,.13)'}}>
+          <svg width="21" height="25" viewBox="0 0 16 19" style={{verticalAlign: '-3px', marginRight: 7}}>
+            <path d="M4 8V5.5a4 4 0 0 1 8 0V8" fill="none" stroke="#54656F" strokeWidth="2" /><rect x="1.5" y="8" width="13" height="10" rx="2.2" fill="#54656F" />
+          </svg>
+          As mensagens e ligações são protegidas com a criptografia de ponta a ponta. Toque para saber mais.
+        </div>
       </div>
       {f >= t.envia && (
         <div
           style={{
-            position: 'absolute', right: 26, top: 300 + anim(f, {from: 240, to: 0, start: t.envia, frames: 8, ease: 'whip'}), width: 440, boxSizing: 'border-box',
-            padding: '20px 24px 14px', borderRadius: 26, borderTopRightRadius: 6, background: WA.saida, boxShadow: '0 2px 2px rgba(11,20,26,.16)',
-            fontFamily: UI, fontSize: 52, lineHeight: 1.18, letterSpacing: '-0.01em', color: WA.tinta, transformOrigin: '100% 100%', transform: `scale(${0.55 + 0.45 * pop})`,
+            position: 'absolute', right: 28, top: 399 + anim(f, {from: 190, to: 0, start: t.envia, frames: 8, ease: 'whip'}), width: 402, boxSizing: 'border-box',
+            padding: '15px 22px 11px', borderRadius: 26, borderTopRightRadius: 5, background: WA.saida, boxShadow: '0 2px 2px rgba(11,20,26,.16)',
+            fontFamily: UI, fontSize: 47, lineHeight: 1.16, letterSpacing: '-0.02em', color: WA.tinta, transformOrigin: '100% 100%', transform: `scale(${0.55 + 0.45 * pop})`,
           }}
         >
           <svg width="22" height="26" viewBox="0 0 22 26" style={{position: 'absolute', right: -15, top: 0}}><path d="M0 0h18q5 0 2 5L6 24H0z" fill={WA.saida} /></svg>
           {mensagem}
-          <div style={{display: 'flex', justifyContent: 'flex-end', alignItems: 'center', fontSize: 26, letterSpacing: 0, color: WA.mudo, marginTop: 4}}>
+          <div style={{display: 'flex', justifyContent: 'flex-end', alignItems: 'center', fontSize: 24, letterSpacing: 0, color: WA.mudo, marginTop: 1}}>
             {hora}<Checks lido={f >= t.lido} />
           </div>
         </div>
       )}
-      <div style={{position: 'absolute', left: 14, right: 14, top: TECLADO - 100, height: 84, display: 'flex', gap: 10}}>
-        <div style={{flex: 1, borderRadius: 42, background: '#fff', display: 'flex', alignItems: 'center', overflow: 'hidden', padding: '0 26px', boxShadow: '0 1.5px 2px rgba(11,20,26,.14)'}}>
-          <div style={{flex: 1, display: 'flex', justifyContent: escrito.length > 16 ? 'flex-end' : 'flex-start', alignItems: 'center', overflow: 'hidden', whiteSpace: 'pre', fontFamily: UI, fontSize: 44, color: escrito ? WA.tinta : '#8696A0'}}>
+      <div style={{position: 'absolute', left: 0, right: 0, top: TECLADO - 104, height: 104, background: WA.topo, borderTop: '1px solid rgba(17,27,33,.08)', boxSizing: 'border-box', padding: '0 14px', display: 'flex', alignItems: 'center', gap: 12}}>
+        <svg width="42" height="42" viewBox="0 0 24 24" style={{flexShrink: 0}}><path d="M12 4v16M4 12h16" stroke={WA.tinta} strokeWidth="1.9" strokeLinecap="round" /></svg>
+        <div style={{flex: 1, minWidth: 0, height: 74, boxSizing: 'border-box', borderRadius: 37, background: '#fff', border: '1.5px solid rgba(17,27,33,.12)', display: 'flex', alignItems: 'center', padding: '0 16px 0 24px'}}>
+          <div style={{flex: 1, minWidth: 0, display: 'flex', justifyContent: escrito.length > 14 ? 'flex-end' : 'flex-start', alignItems: 'center', overflow: 'hidden', whiteSpace: 'pre', fontFamily: UI, fontSize: 42, letterSpacing: '-0.02em', color: escrito ? WA.tinta : '#8696A0'}}>
             {escrito && <span>{escrito}</span>}
-            <span style={{width: 4, height: 48, background: WA.verde, flexShrink: 0, margin: '0 3px'}} />
+            <span style={{width: 4, height: 46, borderRadius: 2, background: WA.verde, flexShrink: 0, margin: '0 3px'}} />
             {!escrito && <span>Mensagem</span>}
           </div>
+          <svg width="38" height="38" viewBox="0 0 24 24" style={{flexShrink: 0, marginLeft: 8}}>
+            <path d="M20 13V8a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v8a4 4 0 0 0 4 4h5zM20 13h-3a4 4 0 0 0-4 4v3" fill="none" stroke={WA.mudo} strokeWidth="1.7" strokeLinejoin="round" />
+          </svg>
         </div>
-        <div style={{width: 84, borderRadius: 42, background: WA.verde, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${press(f, t.envia - 2, 0.8)})`}}>
-          <svg width="40" height="40" viewBox="0 0 24 24"><path d="M3 20.5l18-8.5L3 3.5l.01 6.6L15 12 3.01 13.9z" fill="#fff" /></svg>
+        <div style={{width: 74, height: 74, borderRadius: 37, flexShrink: 0, background: WA.verde, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${press(f, t.envia - 2, 0.8)})`}}>
+          {escrito || (f >= t.envia && f < t.envia + 3) ? (
+            <svg width="37" height="37" viewBox="0 0 24 24" style={{marginLeft: 4}}><path d="M3 20.5l18-8.5L3 3.5l.01 6.6L15 12 3.01 13.9z" fill="#fff" /></svg>
+          ) : (
+            <svg width="40" height="40" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11.5" rx="3" fill="#fff" /><path d="M5.8 11.5a6.2 6.2 0 0 0 12.4 0M12 17.700V21" fill="none" stroke="#fff" strokeWidth="1.9" strokeLinecap="round" /></svg>
+          )}
         </div>
       </div>
       <Teclado />
-      <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: 184, background: WA.topo}}>
-        <div style={{position: 'absolute', left: 58, top: 24, fontFamily: UI, fontWeight: 600, fontSize: 28, color: '#fff'}}>{hora}</div>
+      <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: 186, boxSizing: 'border-box', background: WA.topo, borderBottom: '1.5px solid rgba(17,27,33,.1)'}}>
+        <div style={{position: 'absolute', left: 58, top: 24, fontFamily: UI, fontWeight: 600, fontSize: 28, color: WA.tinta}}>{hora}</div>
         <svg width="96" height="28" viewBox="0 0 96 28" style={{position: 'absolute', right: 48, top: 25}}>
-          {[8, 13, 18, 23].map((h, i) => <rect key={h} x={i * 9} y={25 - h} width="6" height={h} rx="1.5" fill="#fff" />)}
-          <rect x="48" y="4" width="40" height="20" rx="6" fill="none" stroke="#fff" strokeWidth="2.5" /><rect x="52" y="8" width="27" height="12" rx="3" fill="#fff" /><rect x="90" y="10" width="4" height="8" rx="2" fill="#fff" />
+          {[8, 13, 18, 23].map((h, i) => <rect key={h} x={i * 9} y={25 - h} width="6" height={h} rx="1.5" fill={WA.tinta} />)}
+          <rect x="48" y="4" width="40" height="20" rx="6" fill="none" stroke={WA.tinta} strokeOpacity=".45" strokeWidth="2" /><rect x="51" y="7" width="29" height="14" rx="3.5" fill={WA.tinta} /><rect x="90" y="10" width="3.5" height="8" rx="1.75" fill={WA.tinta} fillOpacity=".45" />
         </svg>
-        <div style={{position: 'absolute', left: 12, right: 20, top: 78, height: 92, display: 'flex', alignItems: 'center'}}>
-          <svg width="40" height="40" viewBox="0 0 24 24"><path d="M20 12H5M11 5.5L4.5 12l6.5 6.5" stroke="#fff" strokeWidth="2.3" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          <div style={{width: 82, height: 82, borderRadius: 41, background: '#fff', margin: '0 16px 0 6px', display: 'flex', alignItems: 'center', justifyContent: 'center'}}><Cruz t={52} /></div>
-          <div style={{flex: 1, fontFamily: UI, fontWeight: 600, fontSize: 39, letterSpacing: '-0.015em', color: '#fff', whiteSpace: 'nowrap'}}>Multifarma Quatiguá</div>
-          <svg width="10" height="40" viewBox="0 0 10 40">{[6, 20, 34].map((y) => <circle key={y} cx="5" cy={y} r="3.8" fill="#fff" />)}</svg>
+        <div style={{position: 'absolute', left: 10, right: 24, top: 80, height: 92, display: 'flex', alignItems: 'center'}}>
+          <svg width="34" height="44" viewBox="0 0 18 24" style={{flexShrink: 0}}><path d="M12.5 4L4.5 12l8 8" stroke={WA.tinta} strokeWidth="2.3" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          <div style={{width: 76, height: 76, borderRadius: 38, flexShrink: 0, background: '#fff', boxShadow: 'inset 0 0 0 1.5px rgba(17,27,33,.12)', margin: '0 14px 0 6px', display: 'flex', alignItems: 'center', justifyContent: 'center'}}><Cruz t={48} /></div>
+          <div style={{flex: 1, fontFamily: UI, fontWeight: 600, fontSize: 34, letterSpacing: '-0.025em', color: WA.tinta, whiteSpace: 'nowrap'}}>Multifarma Quatiguá</div>
+          <svg width="46" height="42" viewBox="0 0 26 24" style={{flexShrink: 0}}><rect x="1.5" y="5" width="15.5" height="14" rx="4" fill="none" stroke={WA.tinta} strokeWidth="1.8" /><path d="M17 10.5l5.6-3.4v9.8L17 13.5z" fill="none" stroke={WA.tinta} strokeWidth="1.8" strokeLinejoin="round" /></svg>
+          <svg width="38" height="38" viewBox="0 0 24 24" style={{flexShrink: 0, marginLeft: 16}}><path d="M7.2 3.5l2.6 4.6-1.9 2c1 2.4 3.6 5 6 6l2-1.9 4.6 2.6c.3 2.2-1.6 4-3.8 3.9C9.6 20.3 3.7 14.4 3.3 7.3 3.2 5.1 5 3.2 7.2 3.5z" fill="none" stroke={WA.tinta} strokeWidth="1.8" strokeLinejoin="round" /></svg>
         </div>
       </div>
     </div>

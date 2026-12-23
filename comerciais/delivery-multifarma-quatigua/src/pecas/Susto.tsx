@@ -6,7 +6,8 @@ import {Mundo, SOFA} from '../Palco';
 import {LINHA_CHAO, RODAPE} from './Fundo';
 import {caos, giro, noCaos} from './Orbita';
 
-const L = 1390;
+/** Cabe inteira no quadro, com as duas mãos abertas. */
+const L = 1120;
 const A = L / (2400 / 1739);
 
 /** Raios de espanto na parede, que giram junto com a órbita. */
@@ -40,7 +41,7 @@ export const Susto: React.FC = () => {
       <Img
         src={staticFile('img/susto.png')}
         style={{
-          position: 'absolute', left: SOFA.x - L * 0.483, top: 1172 - A + sobe, width: L, height: A,
+          position: 'absolute', left: SOFA.x - L * 0.483, top: 1076 - A + sobe, width: L, height: A,
           transformOrigin: '48% 100%', transform: `rotate(${balanca}deg) scale(${1 - pulo * 0.5}, ${1 + pulo + Math.sin(f * 0.21) * 0.006})`,
         }}
       />

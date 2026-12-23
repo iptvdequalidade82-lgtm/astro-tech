@@ -37,7 +37,7 @@ const pe = (f: number) => {
 export const POSES: Record<Exclude<PoseId, null>, Pose> = {
   pernasProAlto: {
     w: 0.629, cx: 0.5, base: 0.614, proporcao: 2400 / 1815,
-    camadas: [{src: 'img/pernas-pro-alto-perna.png', eixo: [0.3958, 0.5152], gira: pe}, {src: 'img/pernas-pro-alto.png'}],
+    camadas: [{src: 'img/pernas-pro-alto-sombra.png'}, {src: 'img/pernas-pro-alto-perna.png', eixo: [0.3958, 0.5152], gira: pe}, {src: 'img/pernas-pro-alto.png'}],
   },
   deitada: {w: 0.708, cx: 0.5, base: 0.614, proporcao: 2700 / 930, camadas: [{src: 'img/deitada.png'}], noAr: [{src: 'img/deitada-solta.png'}]},
   celular: {w: 0.746, cx: 0.525, base: 0.605, proporcao: 2960 / 1530, camadas: [{src: 'img/celular.png'}]},

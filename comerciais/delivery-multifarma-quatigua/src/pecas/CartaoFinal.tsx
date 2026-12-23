@@ -1,6 +1,6 @@
 import React from 'react';
 import {useCurrentFrame} from 'remotion';
-import {CENA, COR, DURATION, FONTE, T, WHATSAPP} from '../config';
+import {CENA, COR, FONTE, T, WHATSAPP} from '../config';
 import {anim, keys} from '../lib/motion';
 import {Frase} from './Frase';
 import {Logo} from './Logo';
@@ -11,7 +11,7 @@ const ZAP =
 
 /** Sem o número, logo e frase crescem e ocupam o espaço da pílula. */
 const L = WHATSAPP
-  ? {logo: 880, yLogo: 224, yPilula: 560, yFrase: 726, frase: 100}
+  ? {logo: 880, yLogo: 222, yPilula: 562, yFrase: 734, frase: 100}
   : {logo: 960, yLogo: 262, yPilula: 0, yFrase: 650, frase: 110};
 
 /** Fechamento em coordenadas de tela, de CENA.fim até o fim. Tudo entre y=224 e y=930. */
@@ -19,14 +19,14 @@ export const CartaoFinal: React.FC = () => {
   const f = useCurrentFrame();
   const LOGO = T('Multifarma', 2) - 2;
   const PILULA = T('Multifarma', 2, true) - 8;
+  const VIDA = T('vida', 1, true) + 4;
   if (f < CENA.fim) return null;
-  const deriva = 1 + 0.022 * anim(f, {from: 0, to: 1, start: LOGO, frames: DURATION - LOGO, ease: 'cruise'});
   const hLogo = (L.logo * 245) / 750;
   return (
     <>
       <Frase y={L.yLogo + 40} tamanho={190} x={0} sai={LOGO} linhas={[[{t: 'Chama', f: T('Chama')}, {t: 'a', f: Math.min(T('a', 2), T('Chama') + 4)}]]} />
       {f >= LOGO && (
-        <div style={{position: 'absolute', left: 540 - L.logo / 2, top: L.yLogo, transformOrigin: `50% ${hLogo * 0.6}px`, transform: `scale(${anim(f, {from: 0.55, to: 1, start: LOGO - 1, frames: 13, ease: 'snapSettle'}) * deriva})`}}>
+        <div style={{position: 'absolute', left: 540 - L.logo / 2, top: L.yLogo, transformOrigin: `50% ${hLogo * 0.6}px`, transform: `scale(${anim(f, {from: 0.55, to: 1, start: LOGO - 1, frames: 13, ease: 'snapSettle'})})`}}>
           <Logo largura={L.logo} />
         </div>
       )}
@@ -39,7 +39,7 @@ export const CartaoFinal: React.FC = () => {
               transform: `translateY(${anim(f, {from: 46, to: 0, start: PILULA - 1, frames: 11})}px) scale(${anim(f, {from: 0.8, to: 1, start: PILULA - 1, frames: 13, ease: 'popOver'})})`,
             }}
           >
-            <svg width={78} height={78} viewBox="0 0 24 24" style={{transform: `rotate(${keys(f, [[PILULA + 8, 0], [PILULA + 11, -13, 'glide'], [PILULA + 15, 10, 'softInOut'], [PILULA + 19, -5, 'softInOut'], [PILULA + 23, 0, 'softLand']])}deg)`}}>
+            <svg width={78} height={78} viewBox="0 0 24 24" style={{transform: `rotate(${keys(f, [[PILULA + 8, 0], [PILULA + 11, -13, 'glide'], [PILULA + 15, 10, 'softInOut'], [PILULA + 19, -5, 'softInOut'], [PILULA + 23, 0, 'softLand'], [VIDA, 0], [VIDA + 3, -11, 'glide'], [VIDA + 7, 8, 'softInOut'], [VIDA + 11, -4, 'softInOut'], [VIDA + 15, 0, 'softLand']])}deg)`}}>
               <path fill="#FFF" d={ZAP} />
             </svg>
             <span>{WHATSAPP}</span>
@@ -52,7 +52,7 @@ export const CartaoFinal: React.FC = () => {
         x={0}
         linhas={[
           [{t: 'Nosso', f: T('Nosso')}, {t: 'delivery', f: T('delivery'), cor: COR.vermelho}],
-          [{t: 'facilita', f: T('facilita')}, {t: 'a', f: T('a', 3)}, {t: 'sua', f: T('sua', 2)}, {t: 'vida!', f: T('vida')}],
+          [{t: 'facilita', f: T('facilita')}, {t: 'a', f: T('a', 3) - 6}, {t: 'sua', f: T('sua', 2) - 6}, {t: 'vida!', f: T('vida') - 5, pulsa: T('vida', 1, true)}],
         ]}
       />
     </>

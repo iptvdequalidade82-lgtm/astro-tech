@@ -4,7 +4,7 @@ import {anim, keys} from '../lib/motion';
 import {COR, FONTE} from '../config';
 
 /** `f` = frame em que a palavra é dita. */
-export type Palavra = {t: string; f: number; cor?: string; escala?: number};
+export type Palavra = {t: string; f: number; cor?: string; escala?: number; /** frame em que a palavra, já na tela, dá um pulso */ pulsa?: number};
 
 /** Texto da narração, uma lista de palavras por linha, cada uma entrando quando é dita. Coordenadas de tela. */
 export const Frase: React.FC<{
@@ -23,7 +23,7 @@ export const Frase: React.FC<{
   return (
     <div style={{position: 'absolute', left: x, right: x, top: y - s * 60, opacity: 1 - s, fontSize: tamanho, fontFamily: FONTE, fontWeight: 900, letterSpacing: '-0.035em', lineHeight: 1.02}}>
       {linhas.map((l, i) => (
-        <div key={i} style={{display: 'flex', justifyContent: alinhar === 'center' ? 'center' : alinhar === 'right' ? 'flex-end' : 'flex-start', alignItems: 'baseline', gap: '0.23em'}}>
+        <div key={i} style={{display: 'flex', justifyContent: alinhar === 'center' ? 'center' : alinhar === 'right' ? 'flex-end' : 'flex-start', alignItems: 'baseline', gap: tamanho * 0.23 * (l.reduce((s, p) => s + (p.escala ?? 1), 0) / l.length)}}>
           {l.map((p, j) => {
             // Palavra-chave (cor ou escala própria) cai de cima e carimba; as outras sobem para o lugar.
             const chave = p.cor !== undefined || (p.escala ?? 1) > 1.1;
@@ -42,7 +42,7 @@ export const Frase: React.FC<{
                   display: 'inline-block', whiteSpace: 'pre', fontSize: tamanho * (p.escala ?? 1), color: p.cor ?? cor,
                   letterSpacing: (p.escala ?? 1) > 1.1 ? '-0.045em' : undefined,
                   opacity: f < de ? 0 : 1, transformOrigin: '50% 80%',
-                  transform: `translateY(${y}em) rotate(${giro}deg) scale(${escala})`,
+                  transform: `translateY(${y}em) rotate(${giro}deg) scale(${escala * (p.pulsa === undefined ? 1 : keys(f, [[p.pulsa - 2, 1], [p.pulsa + 1, 1.05, 'glide'], [p.pulsa + 9, 1, 'softLand']]))})`,
                 }}
               >
                 {p.t}

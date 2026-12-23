@@ -55,11 +55,89 @@ COSTURA = [(312, 824), (420, 823), (700, 818), (850, 812), (1050, 808), (1210, 8
            (2146, 803), (2164, 803), (2200, 797), (2450, 791), (2800, 795), (3062, 800)]
 
 
+def luminancia(c):
+    return c[..., 0] * .8 + c[..., 1] * .1 + c[..., 2] * .1
+
+
+# encostos (x0, x1, topo, base) e a linha em que eles encontram o assento, na foto
+ENCOSTOS = [(500, 1262, 290, 730), (1262, 2024, 330, 728), (2024, 2780, 300, 720)]
+
+
+def estofado(lum, a, xx, yy):
+    """Vermelho da marca com o relevo da foto: franzido, costura e trama reforçados por escala, e a luz da janela (alto, à esquerda)."""
+    # a borda da foto traz mar: o tecido de 5 px para dentro se estende até ela, e os filtros não enxergam nada de fora
+    idx = nd.distance_transform_edt(~nd.binary_erosion(a > .9, iterations=5), return_distances=False, return_indices=True)
+    lum = lum[tuple(idx)]
+    # cisco e furinho: ponto isolado, claro ou escuro, longe das costuras
+    med = nd.median_filter(lum, 13)
+    limpa = ((yy > 742) & (yy < 795) | (yy > 862) & (yy < 962)) & (xx > 330) & (xx < 3060)
+    ponto = limpa & (np.abs(blur(lum, .8) - med) > 7)
+    rot, n = nd.label(nd.binary_dilation(ponto, iterations=2))
+    cx = nd.find_objects(rot)
+    fica = np.array([False] + [(c[0].stop - c[0].start < 26) and (c[1].stop - c[1].start < 26) for c in cx])
+    k = blur(fica[rot], 1.2)
+    lum = lum * (1 - k) + med * k
+    for px_, py_ in [(1596, 882), (1959, 880), (1784, 822), (597, 942)]:
+        z = np.exp(-(((xx - px_) / 7) ** 2 + ((yy - py_) / 7) ** 2) ** 2)
+        lum = lum * (1 - z) + np.roll(lum, -34, 1) * z
+    # pesponto pontilhado da saia, que parece furo: vira uma costura só
+    for x in (1240, 2160):
+        z = blur((np.abs(xx - x) < 20) & (yy > 892), 3)
+        dx = xx - x
+        vinco = 1 - .34 * np.exp(-(dx / 1.7) ** 2) + .09 * np.exp(-((dx - 4) / 2.2) ** 2) - .06 * np.exp(-((dx + 6) / 5) ** 2)
+        lum = lum * (1 - z) + np.roll(lum, -48, 1) * vinco * z
+
+    lg = np.log(np.maximum(lum, 0) + 14)
+    esc = [blur(lg, s) for s in (.55, 1.5, 4.5, 14, 48)]
+    trama, costura, franzido, volume = (esc[i] - esc[i + 1] for i in range(4))
+    claro = np.clip((lum - 28) / 60, 0, 1)  # no escuro não há trama, só ruído
+    v = esc[4] + 1.25 * volume + 1.75 * franzido + 1.6 * costura + 1.7 * trama * claro
+    v = np.exp(v) - 14
+
+    # luz da cena
+    luz = np.ones_like(lum)
+    for x0, x1, y0, y1 in ENCOSTOS:
+        z = blur(((xx >= x0) & (xx < x1) & (yy < y1)).astype(np.float32), 5)
+        t, u = np.clip((yy - y0) / (y1 - y0), 0, 1), np.clip((xx - x0) / (x1 - x0), 0, 1)
+        g = 1.17 - .40 * t ** 1.4 - .10 * u - .16 * np.abs(2 * u - 1) ** 4 + .10 * np.exp(-((u - .36) / .30) ** 2 - ((t - .24) / .24) ** 2)
+        luz = luz * (1 - z) + luz * g * z
+    solta = poligono(lum.shape[::-1], ALMOFADA_ESQ, 2)
+    contato = blur((yy > 716) & (xx > 560) & (xx < 2740), (3, 40)) * (1 - solta)
+    luz *= 1 - .30 * np.exp(-np.clip(yy - 730, 0, None) / 14) * contato  # encontro do encosto com o assento
+    luz *= 1 + .07 * np.exp(-((yy - 772) / 16) ** 2)  # quina do assento pega luz
+    luz *= 1 - .24 * np.clip((yy - 868) / 100, 0, 1)  # saia
+    luz *= np.interp(xx, [SX0, SX1], [1.04, .95])
+    v = v * blur(luz, 2)
+    return rampa(v, [0, 14, 45, 85, 118, 146, 172, 200, 255],
+                 [(14, 0, 2), (30, 0, 3), (88, 2, 7), (150, 3, 9), (190, 3, 9), (225, 4, 11), (238, 18, 20), (243, 40, 36), (250, 84, 74)])
+
+
+def pe_metal(L, A, luz, lado, ate_sombra=0):
+    """Pé de tubo quadrado escovado: frente, quina viva e lateral. `lado` = 1 com a lateral à direita."""
+    x, y = np.arange(L, dtype=np.float32), np.arange(A, dtype=np.float32)
+    quina = L * .74
+    frente = np.interp(x, [0, 2, 6, quina * .45, quina - 3], [120, 196, 186, 172, 160])
+    lat = np.interp(x, [quina + 2, L - 4, L - 1], [104, 84, 62])
+    f = np.where(x < quina, frente, lat) + 62 * np.exp(-((x - quina) / 1.5) ** 2)
+    if lado < 0:
+        f = f[::-1]
+    g = np.random.default_rng(11)
+    risco = nd.gaussian_filter1d(g.normal(0, 1, (A, L)), 38, axis=0) * 6.2 * 3.4 + g.normal(0, 1.1, (A, L))
+    # reflexo: claro no alto, quebra macia e volta de luz do chão
+    r = np.interp(y / A, [0, .06, .30, .52, .60, .85, .97, 1], [.82, 1.04, 1.12, 1.0, .88, .84, .92, .62])
+    r = nd.gaussian_filter1d(r, A * .025, mode='nearest')
+    if ate_sombra:
+        r = r * np.interp(y, [0, ate_sombra], [.32, 1])
+    c = (f[None] * r[:, None] + risco)[..., None] * np.array([1.0, .985, .965], np.float32)
+    return c * luz
+
+
 def sofa():
     src = np.asarray(Image.open(FOTOS / 'src_sofaC.jpg').convert('RGB')).astype(np.float32)
     a = np.asarray(Image.open(FOTOS / 'mask_sofaC.png')).astype(np.float32) / 255
     h, w = a.shape
     yy, xx = np.mgrid[0:h, 0:w]
+    bruta = src
     src = np.stack([blur(src[..., k], 0.7) for k in range(3)], -1)
     mx, mn = src.max(-1), src.min(-1)
     azul = src[..., 2] - src[..., 0]
@@ -70,12 +148,10 @@ def sofa():
         mar = nd.binary_dilation(z & ((azul > -25) | (a < 0.6)), iterations=2) & z
         k = np.clip(blur(mar, 1.8) * 1.25, 0, 1)[..., None]
         src = src * (1 - k) + np.array([34, 3, 5], np.float32) * k
+        bruta = bruta * (1 - k) + np.array([20, 3, 5], np.float32) * k
         a = np.maximum(a, blur(nd.binary_dilation(z, iterations=1), .6) * (blur(mar, 2) > .02))
 
-    # tecido: rampa própria, do sombreado ao vermelho da marca
-    lum = src[..., 0] * .8 + src[..., 1] * .1 + src[..., 2] * .1
-    tecido = rampa(lum, [0, 18, 60, 105, 140, 165, 200, 255],
-                   [(18, 0, 2), (34, 1, 3), (104, 3, 8), (172, 4, 11), (218, 7, 14), (238, 22, 24), (250, 62, 56), (255, 120, 110)])
+    tecido = estofado(luminancia(bruta), a, xx, yy)
     croma = (mx - mn) / np.maximum(mx, 1)
     e_metal = np.maximum(poligono((w, h), [(3150, 594), (3212, 594), (3236, 1290), (3164, 1290)], .8),
                          poligono((w, h), [(150, 628), (238, 628), (238, 1100), (150, 1100)], .8)) * (croma < .45)
@@ -84,7 +160,7 @@ def sofa():
     cor = tecido * (1 - e_metal[..., None]) + metal * e_metal[..., None]
 
     # borda para dentro, some a franja azul do mar
-    a = np.clip((blur(a, 1.0) - .45) / .45, 0, 1)
+    a = np.clip((blur(a, 2.0) - .5) / .36, 0, 1)
 
     # endireita
     dy = INCLINA * (xx - SX0) / SW
@@ -93,43 +169,28 @@ def sofa():
     a = endireita(a)
     cor = np.stack([endireita(cor[..., k]) for k in range(3)], -1)
 
-    # pés: placa da direita é real; os outros três saem dela
+    # pés: refeitos sobre a posição dos da foto, que traz areia e madeira na frente
     chao = SY1
     a[1000:, :3100] = 0
     a[(yy > 975 + 8) & (xx < 3140)] = 0
     a[(yy > 969) & (xx > 2935) & (xx < 3062)] = 0
-    y_t, y_b = 640, 1262
-    n = y_b - y_t
-    ys = np.arange(n)
-    tira = np.stack([[np.interp(np.linspace(0, 1, 60) * 38 + 3167 + (y / 672) * 21, np.arange(w), cor[y_t + y, :, k]) for k in range(3)] for y in ys])
-    tira = tira.transpose(0, 2, 1)[:, ::-1]  # espelhada
-
-    def pe(x0, x1, y0, y1, luz, sombra_topo):
-        L, A = x1 - x0, y1 - y0
-        t = np.asarray(Image.fromarray(np.clip(tira, 0, 255).astype(np.uint8)).resize((L, A), Image.LANCZOS)).astype(np.float32) * luz
-        if sombra_topo:
-            t *= np.interp(np.arange(A), [0, sombra_topo], [.35, 1])[:, None, None]
-        t[:, :3] *= .82
-        t[:, -3:] *= .78
-        return t
-
     base = np.zeros((h, w, 3), np.float32); ba = np.zeros((h, w), np.float32)
-    for x0, x1, luz in [(343, 391, .62), (2996, 3044, .62)]:
-        base[940:chao, x0:x1] = pe(x0, x1, 940, chao, luz, 110)
+    for x0, x1, lado in [(343, 391, 1), (2996, 3044, -1)]:
+        base[940:chao, x0:x1] = pe_metal(x1 - x0, chao - 940, .62, lado, 120)
         ba[940:chao, x0:x1] = 1
     cor = cor * a[..., None] + base * (1 - a[..., None])
     a = np.maximum(a, ba)
-    cor[632:chao, 189:238] = pe(189, 238, 632, chao, 1.0, 0)
+    cor[632:chao, 189:238] = pe_metal(49, chao - 632, 1.0, 1)
     a[632:chao, 189:238] = 1
     a[612:, 3157:] = 0
-    cor[612:chao, 3157:3207] = pe(3157, 3207, 612, chao, 1.0, 0)
+    cor[612:chao, 3157:3207] = pe_metal(50, chao - 612, .96, -1)
     a[612:chao, 3157:3207] = 1
     a[640:chao, :189] = 0
     a[:, :184] = 0
 
     # luz de recorte: fio claro no contorno de cima, para soltar do fundo vermelho
     topo = np.clip(a - np.roll(blur(a, 2.5), 7, 0), 0, 1) * (yy < 700)
-    fio = blur(topo, 1.5)[..., None] * .55 * np.clip(1 - e_metal[..., None], 0, 1)
+    fio = blur(topo, 1.2)[..., None] * .42 * np.clip(1 - e_metal[..., None], 0, 1)
     cor = cor * (1 - fio) + np.array([255, 118, 96], np.float32) * fio
 
     rec = (slice(SY0, SY1), slice(SX0, SX1))
@@ -157,18 +218,25 @@ def sombras(alfa):
     W2, H2 = L + 2 * px, H + py
     yy, xx = np.mgrid[0:H2, 0:W2]
     chao = H
-    cx = W2 / 2
-    s = np.zeros((H2, W2), np.float32)
-    # o vão embaixo do sofá é escuro lá atrás e clareia até passar dos pés
-    fundo = H * .64
-    v = np.clip((yy - fundo) / (H * .50), 0, 1)
-    lado = np.clip((L * .53 - np.abs(xx - cx)) / (L * .07), 0, 1)
-    s = .50 * (1 - v * v * (3 - 2 * v)) * (lado * lado * (3 - 2 * lado)) * (yy > fundo)
-    s = blur(s, 9)
-    # contato nos quatro pés
-    for x in (213, 367, 3020, 3202):
+    # logo abaixo da saia aparece o chão lá de trás, ainda com luz; a sombra do corpo do sofá cai no meio e à direita
+    u = (xx - px) / L
+
+    def mancha(x0, x1, y0, y1, sx0, sx1, sy0, sy1):
+        g = lambda z: z * z * (3 - 2 * z)
+        r = lambda v, a, b: g(np.clip((v - a) / (b - a), 0, 1))
+        return r(u, x0 - sx0, x0 + sx0) * (1 - r(u, x1 - sx1, x1 + sx1)) * r(yy / H, y0 - sy0, y0 + sy0) * (1 - r(yy / H, y1 - sy1, y1 + sy1))
+    ambiente = .24 * mancha(.02, .965, .60, 1.0, .03, .03, .02, .16)
+    corpo = .32 * mancha(.045, 1.0, .82, .985, .03, .05, .10, .08)
+    nucleo = .09 * mancha(.12, .95, .885, .955, .10, .10, .05, .05)
+    s = 1 - (1 - ambiente) * (1 - corpo) * (1 - nucleo)
+    s = s * (yy > H * .62)
+    # pés: contato e risco de sombra que escapa para a direita
+    for x in (213, 367, 3020, 3182):
         X = px + (x - SX0) / SW * L
-        s += .5 * np.exp(-(((xx - X) / 26) ** 2 + ((yy - chao) / 7) ** 2))
+        s = 1 - (1 - s) * (1 - .62 * np.exp(-(((xx - X) / 15) ** 2 + ((yy - chao) / 4.5) ** 2)))
+        d = np.clip((xx - X) / 95, 0, 1)
+        s = 1 - (1 - s) * (1 - .34 * (1 - d) ** 1.4 * (xx > X) * np.exp(-((yy - chao - d * 16) / (3.2 + d * 7)) ** 2))
+    s = blur(s, 1.5) + np.random.default_rng(5).normal(0, .0035, s.shape) * (s > .004)  # quebra a faixa do degradê
     s = np.clip(s, 0, .82)
     s *= np.clip((H2 - 2 - yy) / 20, 0, 1)
     salva(np.broadcast_to(np.array([44, 8, 2], np.float32), (H2, W2, 3)), s, IMG / 'sofa-sombra.png')
@@ -219,6 +287,12 @@ CABELO = {
 }
 
 
+# poses com parede entre os fios: onde separar, e o trecho de testa que o recorte fio a fio deixou transparente
+PAREDE = {'susto': dict(cachos=[(1300, 470), (1690, 470), (1682, 560), (1662, 700), (1645, 800), (1655, 900), (1610, 985), (1540, 1000), (1300, 1000)],
+                        testa=[[(1690, 500), (1735, 395), (1800, 330), (1850, 340), (1840, 420), (1760, 520)]],
+                        parede=[(1473, 961), (1523, 961), (1529, 987), (1541, 1006), (1546, 1019), (1534, 1021), (1520, 1024), (1502, 1030), (1473, 1043)])}  # vão entre o cacho e o ombro
+
+
 def fios(rgb, al, pts, dentro=46, fora=34):
     """Alfa por fio de cabelo dentro do polígono, resolvido na foto a partir de uma faixa de dúvida em volta da borda."""
     from pymatting import estimate_alpha_cf
@@ -238,6 +312,48 @@ def fios(rgb, al, pts, dentro=46, fora=34):
     z = zona[c]
     al[c] = al[c] * (1 - z) + novo * z
     return al
+
+
+def solta_da_parede(rgb, justa, al, cor, pts, testa=()):
+    """Entre os cachos sobrava parede: a parede é cinza e lisa, então cada pixel da faixa é separado em parede + cabelo pela cor."""
+    H, W = al.shape
+    x0, x1 = max(0, min(x for x, _ in pts)), min(W, max(x for x, _ in pts))
+    y0, y1 = max(0, min(y for _, y in pts)), min(H, max(y for _, y in pts))
+    c = (slice(y0, y1), slice(x0, x1))
+    z = poligono((W, H), pts, 5)[c]
+    I = rgb[c].astype(np.float32)
+    y_ = I @ np.array([.3, .59, .11], np.float32)
+    I = np.stack([blur(I[..., k] - y_, 2.6) + y_ for k in range(3)], -1)  # cor do JPEG vem em blocos
+    m = justa[c] > .5
+    d = nd.distance_transform_edt(np.pad(m, 1, mode='edge'))[1:-1, 1:-1]
+    e = nd.distance_transform_edt(~m)
+
+    def local(peso, s):
+        p = blur(peso, s) + 1e-4
+        return np.stack([blur(I[..., k] * peso, s) / p for k in range(3)], -1)
+    B = local((e > 44).astype(np.float32), 40)
+    quente = I[..., 0] - I[..., 2]
+    F = local(((d > 22) & (d < 110) & ((quente > 26) | (I.max(-1) < 95)) & (I.max(-1) < 215)).astype(np.float32), 26)
+
+    def traco(v):  # luminância e calor: a parede não tem calor nenhum
+        return np.stack([v @ np.array([.3, .59, .11], np.float32), 1.7 * (v[..., 0] - v[..., 2])], -1)
+    fb = traco(F) - traco(B)
+    proj = ((traco(I) - traco(B)) * fb).sum(-1) / np.maximum((fb ** 2).sum(-1), 60)
+    novo = np.clip((proj - .2) / .5, 0, 1)
+    fundo_ = np.clip((d - 34) / 40, 0, 1)
+    novo = np.maximum(novo, fundo_) * np.clip((30 - e) / 16, 0, 1)
+    # cor do fio sem a parede misturada
+    a_ = np.clip(proj, .3, 1)[..., None]
+    fio = np.clip((I - (1 - a_) * B) / a_, 0, 255)
+    perto = np.clip((1 - np.clip(proj, 0, 1)) * 1.5, 0, 1)[..., None]
+    fio = fio * (1 - perto * .7) + F * perto * .7
+    mexe = (z * (1 - fundo_))[..., None]
+    al, cor = al.copy(), cor.copy()
+    for t in testa:
+        al = np.maximum(al, justa * poligono((W, H), t, 7))
+    al[c] = al[c] * (1 - z) + novo * z
+    cor[c] = cor[c] * (1 - mexe) + fio * mexe
+    return cor, al
 
 
 def para_ouro(rgb):
@@ -316,6 +432,9 @@ def recorta(nome, p):
     justa = np.clip((blur(al, 1.3) - .55) / .4, 0, 1)
     al = fios(img, justa, loc(CABELO[nome]), 52 if nome == 'susto' else 46) if nome in CABELO else justa
     cor = sem_franja(img, al)
+    if nome in PAREDE:
+        cor, al = solta_da_parede(img, justa, al, cor, loc(PAREDE[nome]['cachos']), [loc(t) for t in PAREDE[nome]['testa']])
+        al = al * (1 - poligono((W, H), loc(PAREDE[nome]['parede']), 1.6))
     return cor, al, loc, (W, H)
 
 
@@ -368,16 +487,26 @@ def x0_(p):
     return p['caixa'][0]
 
 
-def sombra_no_sofa(al, assento):
-    """Contato no assento + sombra leve no encosto, já dentro do recorte."""
+def sombra_no_sofa(al, assento, nome):
+    """Contato no assento + sombra projetada no encosto (luz do alto, à esquerda), só onde há sofá atrás."""
     H, W = al.shape
-    yy = np.arange(H, dtype=np.float32)[:, None]
-    contato = blur(np.roll(al, 26, 0), 26) * np.interp(yy, [assento - 190, assento - 40], [0, .78])
-    curto = blur(np.roll(al, 10, 0), 9) * np.interp(yy, [assento - 120, assento - 30], [0, .5])
-    encosto = blur(np.roll(np.roll(al, 22, 0), 26, 1), 24) * np.interp(yy, [assento - 560, assento - 430, assento - 150], [0, .34, .34])
-    s = 1 - (1 - contato) * (1 - curto) * (1 - encosto)
+    w_, cx, base = ENCAIXE[nome]
+    k = w_ * SW / W  # px do sofá (na foto) por px da pose
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    sofa_a = np.asarray(Image.open(IMG / 'sofa.png').getchannel('A')).astype(np.float32) / 255
+    e = sofa_a.shape[1] / SW
+    tem = nd.map_coordinates(sofa_a, [(base * SH - (H - yy) * k) * e, (cx * SW + (xx - W / 2) * k) * e], order=1)
+
+    def longe(dy, dx, s):
+        return blur(nd.shift(al, (dy, dx), order=1), s)
+    contato = longe(26, 6, 24) * np.interp(yy, [assento - 200, assento - 40], [0, .72])
+    curto = longe(9, 3, 7) * np.interp(yy, [assento - 130, assento - 30], [0, .62])
+    sobe = np.interp(yy, [assento - 170, assento - 90], [1, .35])
+    perto = longe(20, 24, 11) * .30 * sobe
+    larga = longe(44, 58, 34) * .34 * sobe
+    s = 1 - (1 - contato) * (1 - curto) * (1 - perto) * (1 - larga)
     borda = np.minimum(np.minimum(np.arange(W), W - 1 - np.arange(W)) / 40, 1)[None]
-    return np.clip(s * borda, 0, .86)
+    return np.clip(s * borda, 0, .88) * tem
 
 
 def com_sombra(q, al, s):
@@ -385,6 +514,9 @@ def com_sombra(q, al, s):
     c = (q * al[..., None] + np.array([40, 0, 2], np.float32) * (s * (1 - al))[..., None]) / np.maximum(a, 1e-4)[..., None]
     return c, a
 
+
+# mesmos valores de POSES em src/arte.ts: largura, centro e base em relação ao sofá
+ENCAIXE = {'pernas-pro-alto': (.629, .5, .614), 'deitada': (.708, .5, .614), 'celular': (.746, .525, .605), 'rindo': (.645, .468, .608)}
 
 JOELHO = (1490, 1150)
 CANELA = [(900, 200), (1140, 200), (1200, 600), (1560, 1000), (1640, 1090), (1640, 1240), (1430, 1240), (1290, 1160), (1100, 860), (980, 700), (880, 660)]
@@ -396,13 +528,13 @@ def mulher(so=None):
             continue
         q, al, (W, H) = monta(nome, p)
         x0, y0 = p['caixa'][:2]
-        s = sombra_no_sofa(al, p['assento'] - y0)
+        s = sombra_no_sofa(al, p['assento'] - y0, nome)
         if nome == 'pernas-pro-alto':
             yy, xx = np.mgrid[0:H, 0:W]
             jx, jy = JOELHO[0] - x0, JOELHO[1] - y0
             loc = [(x - x0, y - y0) for x, y in CANELA]
             # contorno de cima da perna da frente
-            pf = [(1180, 1190), (1250, 1168), (1290, 1154), (1330, 1136), (1390, 1118), (1435, 1112), (1490, 1130), (1530, 1165), (1556, 1217), (1562, 1235)]
+            pf = [(1160, 1190), (1250, 1168), (1290, 1154), (1330, 1136), (1390, 1118), (1435, 1112), (1490, 1130), (1530, 1165), (1556, 1217), (1562, 1235)]
             frente_y = np.interp(xx[0] + x0, [k[0] for k in pf], [k[1] for k in pf]) - y0
             na_frente = blur((yy > frente_y[None]) & (xx + x0 < 1562), 1.0)
             eixo = np.array([1100 - 1490, 700 - 1150], np.float32); eixo /= np.hypot(*eixo)
@@ -426,11 +558,17 @@ def mulher(so=None):
         if nome == 'deitada':
             # sem a sombra do sofá, para a queda no ar
             salva(q, al, IMG / 'deitada-solta.png', p['larg'])
+        if nome == 'pernas-pro-alto':
+            # sombra em camada própria, embaixo da perna que se mexe
+            salva(np.broadcast_to(np.array([40, 0, 2], np.float32), (H, W, 3)), s, IMG / f'{nome}-sombra.png', p['larg'])
+            s = s * 0
         c, a = com_sombra(q, al, s)
         salva(c, a, IMG / f'{nome}.png', p['larg'])
         print('   proporcao', round(W / H, 4), 'assento a', round((H - (p['assento'] - y0)) / W, 4), 'da largura acima da base')
     for nome, chave, caixa in [('susto', '3eutJ-zj2Ns', (720, 240, 3340, 2138)), ('caneca', 'tB76yZqD9TA', (0, 340, 3800, 2138))]:
         p = dict(chave=chave, caixa=caixa, tira=[])
+        if so and nome not in so:
+            continue
         cor, al, loc, (W, H) = recorta(nome, p)
         q = cor_quente(cor)
         salva(q, al, IMG / f'{nome}.png', 2400)
@@ -590,6 +728,15 @@ def objetos():
     d = np.asarray(im).astype(np.float32)
     c, a = d[..., :3].copy(), d[..., 3] / 255
     H, W = a.shape
+    # o recorte de origem é serrilhado: contorno liso e cor puxada de dentro (a viseira, que é translúcida, fica como está)
+    vidro = blur((a > .08) & (a < .85), 5)
+    vidro = np.clip((vidro - .42) / .2, 0, 1)
+    liso = np.clip((blur(a, 2.2) - .46) / .34, 0, 1)
+    dentro = nd.binary_erosion(a > .97, iterations=3)
+    dist, idx = nd.distance_transform_edt(~dentro, return_indices=True)
+    k = (np.clip((6 - dist) / 2, 0, 1) * (1 - vidro))[..., None]
+    c = c * (1 - k) + c[tuple(idx)] * k
+    a = liso * (1 - vidro) + a * vidro
     yy, xx = np.mgrid[0:H, 0:W] / z
 
     def pol(pts, s=1.2):
@@ -643,6 +790,19 @@ def objetos():
     luz = np.clip(papel / 226, 0, 1.12)[..., None]
     d[..., :3] = np.clip(d[..., :3] * 1.05, 0, 255) * (1 - ma * .97) + f[..., :3] * luz * .97
     salva(d[..., :3], d[..., 3] / 255, OBJ / 'sacola-frente.png')
+
+    # sombra dela no encosto, na moldura do sofá (centro x=1088, base y=1226, 216 px de largura no mundo; o sofá vai de x=-210 a 1290, topo 936)
+    sofa_a = np.asarray(Image.open(IMG / 'sofa.png').getchannel('A')).astype(np.float32) / 255
+    e = sofa_a.shape[1] / 1500
+    bw, bh = round(216 * e), round(216 * H / W * e)
+    bx, by = round((1088 - 108 + 210) * e), round((1226 - 936) * e) - bh
+    alfa = np.asarray(Image.fromarray(d[..., 3].astype(np.uint8)).resize((bw, bh), Image.LANCZOS)).astype(np.float32) / 255
+    m = np.zeros(sofa_a.shape, np.float32)
+    m[max(by, 0):by + bh, bx:bx + bw] = alfa[max(-by, 0):]
+    y = np.arange(m.shape[0], dtype=np.float32)[:, None]
+    s = 1 - (1 - .36 * blur(nd.shift(m, (16, 26), order=1), 9)) * (1 - .34 * blur(nd.shift(m, (30, 56), order=1), 26))
+    s = s * np.interp(y, [(1226 - 936) * e - 4, (1226 - 936) * e + 30], [1, 0]) * sofa_a
+    salva(np.broadcast_to(np.array([40, 0, 2], np.float32), s.shape + (3,)), s, IMG / 'sacola-sombra.png', 1500)
 
 
 def produtos():

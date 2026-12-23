@@ -48,6 +48,20 @@ export const afunda = (f: number) =>
     return t < 0 || t > 26 ? s : s + i.forca * Math.exp(-t / 5.5) * Math.cos(t * 0.62);
   }, 0);
 
+/**
+ * Desfoque de movimento numa direção só, ligado apenas nos frames rápidos: `x` e `y` são a velocidade em px por frame.
+ * Use junto com `borrao(id, x, y)` no `filter` do elemento que se move.
+ */
+export const Borrao: React.FC<{id: string; x: number; y: number}> = ({id, x, y}) =>
+  borrao(id, x, y) ? (
+    <svg width="0" height="0" style={{position: 'absolute'}}>
+      <filter id={id} x="-60%" y="-60%" width="220%" height="220%" colorInterpolationFilters="sRGB">
+        <feGaussianBlur stdDeviation={`${Math.min(14, Math.abs(x) * 0.045)} ${Math.min(14, Math.abs(y) * 0.045)}`} />
+      </filter>
+    </svg>
+  ) : null;
+export const borrao = (id: string, x: number, y: number) => (Math.hypot(x, y) > 60 ? `url(#${id})` : undefined);
+
 export const Palco: React.FC = () => {
   const f = useCurrentFrame();
   const atual = poseEm(f);
@@ -55,9 +69,15 @@ export const Palco: React.FC = () => {
   const pose = atual?.pose ? POSES[atual.pose] : null;
   const queda = atual?.queda;
   const t = atual ? f - atual.f - (queda?.frames ?? 0) : 99;
-  const alto = queda && t < 0 ? anim(f, {from: queda.de, to: 0, start: atual.f, frames: queda.frames, ease: 'gentleIn'}) : 0;
+  const altura = (g: number) => (queda && atual ? anim(g, {from: queda.de, to: 0, start: atual.f, frames: queda.frames, ease: 'gentleIn'}) : 0);
+  const alto = t < 0 ? altura(f) : 0;
+  const vel = t < 0 ? altura(f) - altura(f + 1) : 0;
   // Troca de pose em stop motion: 1 frame esticada e volta com um rebote curto.
-  const estica = t < 0 ? 0.05 : t > 14 ? 0 : (queda ? -0.16 : 0.055) * Math.exp(-t / 3.2) * Math.cos(t * 0.75);
+  // Nos 3 frames antes da próxima troca ela se encolhe: é a antecipação do pulo.
+  const proxima = poses().find((p) => p.f > f);
+  const falta = proxima && proxima.f !== CENA.c5 ? proxima.f - f : 99;
+  const encolhe = falta <= 3 ? -0.034 * (4 - falta) / 3 : 0;
+  const estica = encolhe + (t < 0 ? 0.05 : t > 14 ? 0 : (queda ? -0.16 : 0.055) * Math.exp(-t / 3.2) * Math.cos(t * 0.75));
   const topo = SOFA.chao - SOFA.h;
   const img = (src: string, y = 0) => (
     <Img src={staticFile(src)} style={{position: 'absolute', left: SOFA.x - SOFA.w / 2, top: topo + y, width: SOFA.w, height: SOFA.h}} />
@@ -71,6 +91,7 @@ export const Palco: React.FC = () => {
       />
       <div style={{position: 'absolute', inset: 0, transformOrigin: `${SOFA.x}px ${SOFA.chao}px`, transform: `scale(${1 + a * 0.012}, ${1 - a * 0.045})`}}>
         {img(SOFA_IMG.base)}
+        <Borrao id="borrao-ela" x={0} y={vel} />
         {pose && (
           <div
             style={{
@@ -79,6 +100,7 @@ export const Palco: React.FC = () => {
               top: topo + pose.base * SOFA.h - (pose.w * SOFA.w) / pose.proporcao + a * 14 - alto,
               width: pose.w * SOFA.w,
               height: (pose.w * SOFA.w) / pose.proporcao,
+              filter: borrao('borrao-ela', 0, vel),
               transformOrigin: '50% 100%',
               transform: `rotate(${alto * 0.012}deg) scale(${1 - estica * 0.5}, ${1 + estica})`,
             }}

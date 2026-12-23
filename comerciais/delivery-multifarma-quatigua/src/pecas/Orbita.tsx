@@ -19,8 +19,8 @@ const PRODUTOS = [
   {src: 'listerine', prop: 910 / 2078, h: 350, f: T('produtos') + 1},
   {src: 'colgate', prop: 738 / 2054, h: 345, f: T('de', 2) - 5},
 ];
-const CENTRO = {x: 540, y: 600};
-const RAIO = {x: 445, y: 205};
+const CENTRO = {x: 540, y: 620};
+const RAIO = {x: 440, y: 152};
 
 /** Graus percorridos desde o primeiro produto: começa passeando e acelera até o caos. */
 export const giro = (f: number) => {
@@ -52,7 +52,7 @@ export const Orbita: React.FC<{camada: 'atras' | 'frente' | 'voo'}> = ({camada})
     let x = CENTRO.x + Math.cos(ang) * RAIO.x * raio * (1 + c * 0.06);
     let y = CENTRO.y + prof * RAIO.y * raio + Math.cos(ang) * 34 + Math.sin(g * 0.13 + i * 2) * 12 + solto * c * 40;
     // Na frente dela ficam na altura do peito e um pouco menores, sem cobrir o rosto; de lado crescem.
-    let esc = (0.86 + prof * 0.18 + 0.24 * Math.cos(ang) ** 2) * nasce;
+    let esc = (0.86 + prof * 0.18 + 0.24 * Math.cos(ang) ** 2) * 0.92 * nasce;
     let rot = Math.cos(ang) * 11 + solto * 7 + Math.sin(g * 0.11 + i) * 4 + c * solto * 38;
     if (voo) {
       const dx = Math.cos(ang) || 1;

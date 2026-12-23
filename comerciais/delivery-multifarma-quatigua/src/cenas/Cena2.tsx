@@ -40,8 +40,8 @@ const Atras: React.FC = () => {
         x={72}
         alinhar="right"
         linhas={[
-          [{t: 'Você', f: T('Você')}, {t: 'não', f: T('não')}, {t: 'precisa', f: T('precisa')}],
-          [{t: 'nem', f: T('nem')}, {t: 'sair', f: T('sair')}, {t: 'do', f: T('do')}],
+          [{t: 'Você', f: T('Você')}, {t: 'não', f: T('Você') + 3}, {t: 'precisa', f: T('precisa')}],
+          [{t: 'nem', f: T('nem')}, {t: 'sair', f: T('sair') - 4}, {t: 'do', f: T('do') - 4}],
           [{t: 'sofá!', f: T('sofá'), cor: COR.vermelho, escala: 2.2}],
         ]}
       />
@@ -60,7 +60,7 @@ export const cena2: Cena = {
   poses,
   impulsos: [{f: POUSO, forca: 1.5}, {f: PERNAS, forca: 0.35}, {f: T('sofá'), forca: 0.3}],
   camera: [
-    {f: GOLPE, x: 540, y: 850, z: 0.98},
+    {f: GOLPE, x: 540, y: 872, z: 1.02},
     {f: CAI + 2, x: 540, y: 790, z: 0.94, ease: 'glide'},
     {f: POUSO + 2, x: 560, y: 945, z: 1.16, ease: 'gentleIn'},
     {f: POUSO + 11, x: 552, y: 895, z: 1.09, ease: 'softLand'},
