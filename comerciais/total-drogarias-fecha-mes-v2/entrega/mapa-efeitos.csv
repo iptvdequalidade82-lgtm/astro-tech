@@ -1,0 +1,79 @@
+tempo;efeito;volume;momento
+0.43;pop_lo;-8;É cai na pilha
+0.56;camera;-13;AMANHÃ! cai na pilha
+1.04;iu_woosh1;-13;carrinho dispara
+1.32;impacto_grave;0;strike na pilha
+1.34;camera;-11;strike na pilha
+1.64;swish;-8;folha do 27 vira
+1.74;flash;-13;aparece o 28
+2.08;pop_hi;-10;DE DEZEMBRO!
+2.84;woosh;-12;passa por baixo do calendário
+2.94;pop_lo;-9;placa VOCÊS PEDIRAM desce
+3.26;pop_hi;-10;PEDIRAM
+3.85;swish;-11;placa A GENTE ATENDEU desce
+4.13;pop_lo;-11;fralda cai no carrinho
+4.38;camera;-13;ATENDEU!
+4.38;impacto_grave;-2;ATENDEU!
+4.52;pop_hi;-11;shampoo cai no carrinho
+4.78;pop_lo;-11;enxaguante cai no carrinho
+5.0;pop_hi;-11;hidratante cai no carrinho
+5.22;pop_lo;-11;creme dental cai no carrinho
+5.27;iu_woosh2;-13;placa AS TÃO ESPERADAS desce
+5.48;pop_hi;-11;protetor cai no carrinho
+6.18;pop_lo;-11;perfume cai no carrinho
+6.22;camera;-14;OFERTAS
+6.66;swish;-10;placa sobe
+6.8;riser;-24;subida até FECHA MÊS
+6.9;camera;-13;FECHA
+6.9;impacto_grave;-2;FECHA
+7.26;camera;-13;MÊS
+7.26;impacto_grave;-2;MÊS
+7.32;flash;-13;papel picado
+7.81;pop_lo;-8;letreiro Total Drogarias
+8.02;click;-8;letreiro acende
+8.24;swish;-14;ola das letras
+8.69;iu_woosh2;-15;cavalo de pau
+9.26;pop_lo;-10;É HORA DE
+9.28;woosh;-12;carrinho passa pelo portal
+9.69;camera;-13;CUIDAR
+10.23;iu_woosh1;-13;passa pelo CUIDAR
+10.28;camera;-13;ECONOMIZAR
+10.28;impacto_grave;-2;ECONOMIZAR
+10.62;cash;-15;chuva de moedas
+10.86;pop_lo;-9;DE VERDADE!
+11.06;camera;-13;DE VERDADE!
+11.59;swish;-11;ECONOMIZAR sobe
+11.86;pop_lo;-10;placa E TERMINAR O ANO
+12.46;pop_hi;-11;O ANO
+12.7;swish;-13;PAGANDO
+13.28;camera;-11;MENOS!
+13.28;impacto_grave;0;MENOS! amassa as caixas
+13.46;cash;-17;MENOS!
+13.86;iu_woosh1;-12;carrinho salta
+14.06;impacto_grave;-2;atravessa as letras
+14.28;pop_hi;-8;olhos do celular
+14.43;camera;-15;pouso
+14.75;pop_lo;-10;@totaldrogarias
+15.1;pop_hi;-9;INSTAGRAM
+15.4;click;-5;toque na tela
+15.56;woosh;-10;mergulha na tela
+15.74;camera;-13;NÃO
+16.38;swish;-11;NENHUMA
+16.86;camera;-13;OFERTA!
+16.86;impacto_grave;-2;OFERTA!
+16.91;flash;-13;estouro de oferta
+17.68;iu_woosh1;-12;letreiros sobem
+17.9;pop_lo;-10;VEM PARA A
+18.06;click;-7;letreiro da loja acende
+18.09;camera;-14;letreiro da loja
+18.69;pop_lo;-9;VOCÊ
+19.13;pop_hi;-9;TAMBÉM!
+19.71;riser;-24;subida até o VEM!
+19.81;camera;-13;VEM! sai da porta
+19.81;impacto_grave;-2;VEM! sai da porta
+20.55;swish;-10;faixa vira: FECHA MÊS 28/12
+20.66;woosh;-11;VEM! passa pela câmera
+20.85;camera;-13;cápsulas pousam no logo
+20.85;impacto_grave;-2;cápsulas pousam no logo
+21.07;pop_hi;-10;@totaldrogarias
+21.17;pop_lo;-11;produtos na frente da loja

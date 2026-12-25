@@ -1,0 +1,6 @@
+{
+  "name": "total-drogarias-fecha-mes-v2",
+  "private": true,
+  "description": "Reel 'É amanhã!' v2: corrida do carrinho, tomada única em 3D (three.js no Remotion). node_modules compartilhado com ../mult-farma (symlink).",
+  "scripts": {"studio": "remotion studio src/index.ts", "render": "remotion render src/index.ts FechaMesV2 out/render-bruto.mp4"}
+}
