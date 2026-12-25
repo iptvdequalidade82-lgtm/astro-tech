@@ -1,0 +1,57 @@
+tempo;efeito;volume;momento
+0.607;camera;-13;É AMANHÃ!
+0.607;impacto_grave;-2;É AMANHÃ!
+1.307;swish;-8;folha do 27 é arrancada
+1.54;flash;-14;aparece o 28
+2.047;iu_woosh1;-14;faixa 28 de dezembro
+2.923;woosh;-12;troca de tela: vocês pediram
+3.007;pop_lo;-8;balão de fala
+3.31;pop_hi;-9;PEDIRAM
+4.447;camera;-13;placa ATENDEU!
+4.447;impacto_grave;-2;placa ATENDEU!
+5.303;woosh;-12;troca de tela: loja
+5.42;swish;-12;faixa AS TÃO ESPERADAS
+6.27;iu_woosh2;-13;faixa OFERTAS
+6.8;riser;-24;subida até FECHA MÊS
+6.933;camera;-13;FECHA
+6.933;impacto_grave;-2;FECHA
+7.033;flash;-12;estouro de oferta
+7.31;camera;-13;MÊS
+7.31;impacto_grave;-2;MÊS
+7.86;pop_lo;-8;marca na placa
+8.24;camera;-15;nome completo
+9.163;woosh;-12;troca de tela: cuidar
+9.723;camera;-13;CUIDAR
+10.163;iu_woosh1;-12;troca de tela: economizar
+10.353;pop_lo;-8;cofrinho
+10.653;cash;-15;moedas no cofrinho
+10.927;camera;-13;placa DE VERDADE!
+10.927;impacto_grave;-2;placa DE VERDADE!
+11.723;woosh;-12;troca de tela: terminar o ano
+12.767;camera;-13;PAGANDO
+13.26;camera;-12;MENOS!
+13.26;impacto_grave;0;MENOS! esmaga PAGANDO
+13.427;cash;-17;MENOS!
+13.963;woosh;-12;troca de tela: Instagram
+14.113;pop_lo;-8;anel do perfil
+15.15;pop_hi;-8;botão @totaldrogarias
+15.48;click;-5;toque no perfil
+15.663;woosh;-13;anel abre
+15.807;camera;-13;NÃO
+16.43;swish;-12;faixa NENHUMA
+16.927;camera;-13;OFERTA!
+16.927;impacto_grave;-2;OFERTA!
+17.563;woosh;-12;troca de tela: sacola
+18.21;pop_lo;-10;produto cai na sacola
+18.393;pop_hi;-10;produto cai na sacola
+18.577;pop_lo;-10;produto cai na sacola
+18.76;pop_hi;-10;produto cai na sacola
+18.79;iu_woosh2;-14;faixa VOCÊ TAMBÉM!
+19.76;riser;-24;subida até o VEM!
+19.843;camera;-13;VEM!
+19.843;impacto_grave;-2;VEM!
+20.583;woosh;-12;troca de tela: assinatura
+20.7;camera;-14;FECHA MÊS
+20.85;camera;-13;28/12
+20.85;impacto_grave;-2;28/12
+20.983;pop_hi;-11;Instagram
