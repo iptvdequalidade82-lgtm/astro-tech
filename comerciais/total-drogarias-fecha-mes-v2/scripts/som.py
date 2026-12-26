@@ -43,7 +43,7 @@ e(W['vem'] + .1, 'iu_woosh1', -12, 'letreiros sobem'); e(W['para'] + .12, 'pop_l
 e(W['voce'] - .05, 'pop_lo', -9, 'VOCÊ'); e(W['tambem'], 'pop_hi', -9, 'TAMBÉM!')
 e(W['vemFinal'] - .1, 'riser', -24, 'subida até o VEM!'); bate(W['vemFinal'], 'VEM! sai da porta', True); e(W['vemFinal'] + .85, 'woosh', -11, 'VEM! passa pela câmera')
 F = W['fim'] + .1
-e(F + .1, 'swish', -10, 'faixa vira: FECHA MÊS 28/12'); e(F + .4, 'impacto_grave', -2, 'cápsulas pousam no logo'); e(F + .4, 'camera', -13, 'cápsulas pousam no logo'); e(F + .62, 'pop_hi', -10, '@totaldrogarias'); e(F + .72, 'pop_lo', -11, 'produtos na frente da loja')
+e(F + .1, 'swish', -10, 'faixa vira: FECHA MÊS, DE 28 A 31/12'); e(F + .4, 'impacto_grave', -2, 'cápsulas pousam no logo'); e(F + .4, 'camera', -13, 'cápsulas pousam no logo'); e(F + .62, 'pop_hi', -10, '@totaldrogarias'); e(F + .72, 'pop_lo', -11, 'produtos na frente da loja')
 M.sort()
 E_ = AQUI + '/entrega'; os.makedirs(E_, exist_ok=True); mapa = E_ + '/mapa-efeitos.csv'
 with open(mapa, 'w', encoding='utf-8', newline='') as h:

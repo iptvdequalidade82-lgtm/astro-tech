@@ -269,14 +269,16 @@ const loja = (tex: Texturas, insta: string): Estacao => {
   sombra(g);
   const marcaM = new THREE.MeshBasicMaterial({map: tex.marca, transparent: true, depthWrite: false}); const wl = 7.7; const marca = malha(new THREE.PlaneGeometry(wl, wl * 346 / 2280), marcaM, 0, 7.5, 0.34); g.add(marca);
   const portas = [-1, 1].map((s) => { const p = new THREE.Group(); p.add(malha(new THREE.BoxGeometry(pw / 2, ph, 0.08), new THREE.MeshStandardMaterial({color: '#D8F5FF', roughness: 0.05, transparent: true, opacity: 0.45})), caixa(0.1, ph, 0.14, 0.02, CROMO(), -s * pw / 4 + s * 0.05, 0, 0)); p.position.set(s * pw / 4, ph / 2, -0.5); g.add(p); return {p, s}; });
-  // faixa giratória: VOCÊ TAMBÉM! de um lado, FECHA MÊS 28/12 do outro
+  // faixa giratória: VOCÊ TAMBÉM! de um lado, FECHA MÊS, DE 28 A 31/12 do outro
   const fx = new THREE.Group(); fx.position.set(0, 4.72, 0.75); fx.add(caixa(8.2, 1.75, 0.5, 0.14, AM()), caixa(8.45, 2.0, 0.3, 0.12, BR())); sombra(fx);
   const vt = linha('VOCÊ TAMBÉM!', {larg: 7.5, estica: 1.85, prof: 0.3, frente: VM(), lado: VD()}, 0, 0, 0.32); vt.grupo.position.y = -vt.alt / 2;
-  const verso = new THREE.Group(); verso.rotation.x = PI; const fm = linha('FECHA MÊS', {larg: 4.55, estica: 1.6, prof: 0.3, frente: VM(), lado: VD()}, -1.55, 0, 0.32), dt = linha('28/12', {larg: 2.65, estica: 1.3, prof: 0.36, frente: BR(), lado: VD(), contorno: VM()}, 2.45, 0, 0.36); fm.grupo.position.y = -fm.alt / 2; dt.grupo.position.y = -dt.alt / 2; verso.add(fm.grupo, dt.grupo); fx.add(vt.grupo, verso); g.add(fx);
+  // as ofertas valem de 28 a 31/12: a assinatura mostra o período inteiro, em placa maior e em duas linhas
+  const verso = new THREE.Group(); verso.rotation.x = PI; verso.add(sombra(caixa(8.2, 2.95, 0.5, 0.14, AM(), 0, 0, 0.02)), sombra(caixa(8.45, 3.2, 0.3, 0.12, BR())));
+  const fm = linha('FECHA MÊS', {larg: 4.9, estica: 1.3, prof: 0.3, frente: VM(), lado: VD()}, 0, 0.5, 0.34), dt = linha('DE 28 A 31/12', {larg: 7.3, estica: 1.75, prof: 0.36, frente: BR(), lado: VD(), contorno: VM()}, 0, -1.1, 0.38); verso.add(fm.grupo, dt.grupo); fx.add(vt.grupo, verso); g.add(fx);
   const vp = linha('VEM PARA A', {larg: 7.2, estica: 1.5, prof: 0.6, frente: AM(), lado: VD(), contorno: BR()}, 0, 9.35, 0); g.add(vp.grupo);
   const vem = linha('VEM!', {larg: 4.7, estica: 1.45, prof: 1.0, frente: AM(), lado: VD(), contorno: BR()}, 0, 0, 0); g.add(vem.grupo);
   const pil = arroba(insta, 6.6); pil.position.set(0, 2.1, 1.9); g.add(pil);
-  const bon = [criarBoneco(COR.cyan, COR.yellow, 0.4, 3.7), criarBoneco(COR.yellow, COR.cyan, 1.9, 3.7)]; bon.forEach((b, i) => { b.grupo.position.set(i ? 4.9 : -4.9, 0, 1.6); g.add(b.grupo); });
+  const bon = [criarBoneco(COR.cyan, COR.yellow, 0.4, 3.7), criarBoneco(COR.yellow, COR.cyan, 1.9, 3.7)]; bon.forEach((b, i) => { b.grupo.position.set(i ? 5.15 : -5.15, 0, 0.75); g.add(b.grupo); });
   const fila = (['nivea-milk', 'bepantol', 'listerine', 'intimus', 'shampoo-clear', 'nivea-facial', 'oleo-johnsons'] as Nome[]).map((n, i) => { const p = produto(tex, n, 1.75); p.position.set((i - 3) * 1.22, 0, 4.4 + (i % 2) * 0.6); p.castShadow = true; g.add(p); return p; });
   const cf = [criarConfete(B.vem + 0.05, 0, 2, 2, 120, 1.3), criarConfete(B.fim + 0.42, 0, 9.4, -1, 90, 1.1)]; cf.forEach((c) => g.add(c.grupo));
   return {de: 16.6, ate: 99, grupo: g, atualizar(t) {
@@ -286,8 +288,8 @@ const loja = (tex: Texturas, insta: string): Estacao => {
     vp.letras.forEach((l) => { const u = some(l.i); if (u > 0) { l.o.scale.setScalar(1); arremessa(l.o, u * 1.15, l.i + 120, l.x, 0, -9, 0.9); l.o.position.y += 9 * u; if (u > 0.9) l.o.visible = false; } else { l.o.position.set(l.x, 0, 0); cai(l, t, em[l.i] + 0.12 + l.i * 0.02, 0, 6, 0.18); } });
     marcaM.opacity = t < B.marcaLoja ? 0.12 : t < B.marcaLoja + 0.06 ? 1 : t < B.marcaLoja + 0.1 ? 0.3 : 1; const p1 = t - B.marcaLoja; marca.scale.setScalar(1 + (p1 > 0 ? 0.13 * exp(-p1 * 6) * cos(p1 * 16) : 0) + 0.012 * sin(t * 5));
     const nv = (l: Letra) => (l.i < 4 ? B.tambem : T('tambem')) + (l.i % 4) * 0.03 - 0.03; vt.letras.forEach((l) => { salta(l.o, t, nv(l), 0.36); l.o.rotation.z = 0.06 * sin(t * 11 + l.i); });
-    const v = t - B.fim - 0.05; fx.rotation.x = v > 0 ? PI * seg(v, 0, 0.5, 0, 1, 'crashIn') : 0; fx.scale.setScalar(seg(t, B.tambem - 0.15, B.tambem + 0.2, 0.001, 1, 'popOver'));
-    vt.grupo.visible = v < 0.25; verso.visible = v > 0; const w = v - 0.35; dt.grupo.scale.setScalar(1 + (w > 0 ? 0.05 * sin(w * 9) : 0));
+    const v = t - B.fim - 0.05; fx.rotation.x = v > 0 ? PI * seg(v, 0, 0.5, 0, 1, 'crashIn') : 0; fx.position.y = 4.72 - 0.35 * seg(v, 0, 0.4); fx.scale.setScalar(seg(t, B.tambem - 0.15, B.tambem + 0.2, 0.001, 1, 'popOver'));
+    vt.grupo.visible = v < 0.25; verso.visible = v > 0; const w = v - 0.35; dt.grupo.scale.setScalar(1 + (w > 0 ? 0.025 * sin(w * 9) : 0));
     const ab = seg(t, B.entra - 0.3, B.entra - 0.05, 0, 1, 'softLand') ; portas.forEach(({p, s}) => { p.position.x = s * pw / 4 * (1 + ab * 1.95); });
     // VEM! sai pela porta, cresce em cima do público e passa pela câmera
     const a = B.vem - 0.06, e = t - a; vem.grupo.visible = e > 0 && t < B.vem + 0.92; const k = seg(t, a, a + 0.26, 0, 1, 'snapSettle'), f = seg(t, B.vem + 0.5, B.vem + 0.9, 0, 1, 'accelExit');

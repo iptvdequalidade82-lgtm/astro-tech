@@ -15,7 +15,7 @@
 | Fique de olho no nosso Instagram | Celular gigante com olhos; a tela abre e o carrinho mergulha |
 | e não perca nenhuma oferta | Produtos em órbita, estouro de oferta |
 | Vem para a Total Drogarias você também, vem! | Fachada da loja; VEM! salta da porta em cima de quem assiste |
-| Assinatura | As cápsulas saltam do carrinho e pousam na posição exata do logo |
+| Assinatura | A faixa vira e mostra FECHA MÊS, DE 28 A 31/12 (as ofertas valem os quatro dias). As cápsulas saltam do carrinho e pousam na posição exata do logo |
 
 **Técnica:** three.js puro dentro do Remotion. Tudo é função pura do tempo. Caminho do carrinho e da câmera em `src/mundo/rota.ts`; falas em `src/mundo/estacoes.ts`; peças em `src/mundo/pecas.ts`; cores por trecho em `src/mundo/mundo.ts`.
 
