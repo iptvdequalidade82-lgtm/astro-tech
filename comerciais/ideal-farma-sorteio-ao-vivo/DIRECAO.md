@@ -2,7 +2,7 @@
 
 **Por que existe:** o Felipe pediu uma dinâmica diferente da peça anterior (`../ideal-farma-10-anos`, foto da moto em estúdio azul com texto atrás), "pra não ficar muito igual".
 
-**Ideia:** a rua da loja é uma maquete em 3D. Tomada única, e cada fala faz cair ou surgir uma peça da festa. O dia vira noite na hora do "18h". Os dois bonecos do logo saem da marca e vão embora de moto.
+**Ideia:** a rua da loja em 3D, com materiais, céus e árvores fotografados. Tomada única, e cada fala faz cair ou surgir uma peça da festa. O dia vira noite na hora do "18h". A v1 era uma maquete com bonecos; na v2 (28/12) o usuário pediu tudo realista, letra igual à do Instagram e moto preta.
 
 | Fala | O que acontece |
 |---|---|
@@ -15,11 +15,14 @@
 | Dia 30 de dezembro, às 18h | O sol se põe, 30 e 18H no telhado, luzes acendem |
 | Ao vivo com o locutor Fabiano | Celular gigante mostra a live de verdade (segunda câmera na cena) |
 | Churrasco e pipoca na frente da loja | Churrasqueira e carrinho caem na calçada |
-| Família, amigos, festa | Bonecos chegam pulando e dançam |
-| 10 anos cuidando de você | Os dois do logo se abraçam em cima da marca |
-| Sua sorte sobre duas rodas | Os dois passam de moto e freiam na assinatura |
+| Família, amigos, festa | O público levanta as mãos (silhuetas de uma foto) |
+| 10 anos cuidando de você | O coração do logo pulsa em cima da marca |
+| Sua sorte sobre duas rodas | A moto entra na rua, derrapa e para na assinatura |
 
-**Moto:** modelo 3D traçado sobre a foto de perfil usada na peça anterior (`../ideal-farma-10-anos/public/moto/perfil-dir.png`).
+**Moto:** fotos reais do modelo dos posts (`../ideal-farma-10-anos/public/moto`), pintadas de preto em `scripts/prep_moto.py` e mostradas por ângulo em `src/mundo/motofoto.ts`. A moto de malha (`criarMoto`) só faz a sombra e o reflexo. Nos posts do sorteio a moto é cinza: confirmar a cor real antes de publicar. Para voltar ao cinza, tirar `preta()` do script e rodar de novo.
+**Letra:** Montserrat Black Italic (OFL), o estilo dos posts promocionais da loja.
+**Materiais:** Poly Haven (CC0): concrete_pavers_02, asphalt_02, leafy_grass, painted_plaster_wall, oak_wood_planks, clay_roof_tiles_02, fabric_leather_02, japanese_camphor_bark, kloofendal_48d_partly_cloudy_puresky, belfast_sunset_puresky, urban_street_04, modern_evening_street, island_tree_02, shrub_02, street_lamp_01. Público: foto de Kelvin Moquete (Unsplash). Preparo em `scripts/prep_real.py`.
+**Imagem:** `pos.ts` faz oclusão, luz volumétrica, brilho emissivo, foco, desfoque de movimento e correção de cor; reflexo planar no chão.
 **Locução:** ElevenLabs, voz Diego (a mesma da peça anterior). Saiu da conta gratuita: falta licença comercial.
 **Técnica:** three.js no Remotion, tudo função pura do tempo. Falas em `src/mundo/falas.ts`, peças em `pecas.ts`, câmera, céu e coreografia em `mundo.ts`.
-**Render:** `npx remotion render SorteioAoVivo out/mudo.mp4` (uns 20 min), depois `python3 scripts/som.py out/mudo.mp4 <pacote-sonorizacao-brandify>`.
+**Render:** `npx remotion render SorteioAoVivo out/mudo.mp4` (cerca de 1 hora; renderizar em trechos e juntar), depois `python3 scripts/som.py out/mudo.mp4 <pacote-sonorizacao-brandify>`.

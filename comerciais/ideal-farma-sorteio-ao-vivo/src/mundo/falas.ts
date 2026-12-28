@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import {T} from '../config';
 import {seg} from '../lib/tempo';
-import {COR, ale, mat, texto3D, type Texto} from './base';
+import {COR, ale, texto3D, type Texto} from './base';
+import {vestir} from './superficies';
 
 /** Fala em letras 3D. x,y,z = base central; at = instante em que chega; ate = instante em que sai. */
 type Fala = {s: string; x?: number; y: number; z: number; larg?: number; cap?: number; est?: number; c: keyof typeof ESTILO; at: number; ate: number; modo?: 'cai' | 'salta' | 'frente' | 'vira'; passo?: number};
@@ -22,11 +23,11 @@ const F: Fala[] = [
   {s: 'QUEM GANHA', y: 9.2, z: 3, larg: 7.0, c: 'branco', at: T('ganha') - 0.1, ate: T('vamos') - 0.05},
   {s: 'O PRESENTE', y: 7.8, z: 3, larg: 7.0, c: 'branco', at: T('presente') - 0.04, ate: T('vamos') - 0.02},
   {s: 'PODE SER', y: 6.4, z: 3, larg: 4.6, c: 'branco', at: T('pode'), ate: T('vamos')},
-  {s: 'VOCÊ!', x: 0.42, y: 2.3, z: 7.8, larg: 3.8, est: 1.1, c: 'verm', at: T('voce'), ate: T('vamos') + 0.02, modo: 'frente'},
+  {s: 'VOCÊ!', x: 0.42, y: 2.3, z: 7.8, larg: 3.4, est: 1.1, c: 'verm', at: T('voce'), ate: T('vamos') + 0.02, modo: 'frente'},
   {s: 'VAMOS SORTEAR', y: 7.6, z: 2, larg: 6.2, c: 'branco', at: T('vamos') + 0.12, ate: T('moto') + 0.0},
-  {s: 'MOTO', x: 0.3, y: 7.9, z: 1.0, cap: 1.4, c: 'verm', at: T('moto') + 0.05, ate: T('ainda') - 0.08, modo: 'cai'},
-  {s: 'ELÉTRICA', x: 0.3, y: 6.3, z: 1.0, larg: 5.8, c: 'verm', at: T('eletrica'), ate: T('ainda') - 0.04, modo: 'cai'},
-  {s: 'NOVINHA!', y: 4.95, z: 1.0, larg: 6.2, c: 'am', at: T('novinha'), ate: T('ainda'), modo: 'salta'},
+  {s: 'MOTO', x: 0.3, y: 9.1, z: 1.0, cap: 1.4, c: 'verm', at: T('moto') + 0.05, ate: T('ainda') - 0.08, modo: 'cai'},
+  {s: 'ELÉTRICA', x: 0.3, y: 7.65, z: 1.0, larg: 5.8, c: 'verm', at: T('eletrica'), ate: T('ainda') - 0.04, modo: 'cai'},
+  {s: 'NOVINHA!', y: 6.3, z: 1.0, larg: 6.2, c: 'am', at: T('novinha'), ate: T('ainda'), modo: 'salta'},
   // R$ 50 = 1 cupom
   {s: 'AINDA DÁ', x: X1, y: 8.6, z: 2.5, larg: 6.2, c: 'branco', at: T('ainda') + 0.1, ate: T('cada') - 0.02},
   {s: 'TEMPO!', x: X1, y: 6.7, z: 2.5, larg: 6.8, c: 'verm', at: T('tempo'), ate: T('cada'), modo: 'cai'},
@@ -62,33 +63,37 @@ const F: Fala[] = [
   {s: 'FESTA!', y: 7.1, z: 0.8, larg: 8.8, est: 1.2, c: 'am', at: T('festa'), ate: T('ideal2') + 0.08, modo: 'cai'},
   {s: '10 ANOS', y: 10.7, z: 0.6, larg: 7.4, est: 1.15, c: 'am', at: T('dez2'), ate: T('cuidando') - 0.03, modo: 'cai'},
   {s: 'DE HISTÓRIA', y: 9.4, z: 0.6, larg: 7.2, c: 'branco', at: T('dez2') + 0.7, ate: T('cuidando')},
-  {s: 'CUIDANDO', y: 11.0, z: 0.6, larg: 7.4, est: 1.1, c: 'branco', at: T('cuidando') + 0.1, ate: T('e3') + 0.05},
-  {s: 'DE VOCÊ!', y: 9.3, z: 0.6, larg: 7.4, est: 1.1, c: 'am', at: T('voce2') - 0.05, ate: T('e3') + 0.08, modo: 'cai'},
-  {s: 'SUA SORTE', y: 9.6, z: 0.6, larg: 8.6, est: 1.1, c: 'branco', at: T('sorte') - 0.05, ate: T('fim') + 0.1},
+  {s: 'CUIDANDO', y: 11.0, z: 0.6, larg: 7.4, est: 1.1, c: 'branco', at: T('cuidando') + 0.1, ate: T('e3') + 0.2},
+  {s: 'DE VOCÊ!', y: 9.3, z: 0.6, larg: 7.4, est: 1.1, c: 'am', at: T('voce2') - 0.05, ate: T('e3') + 0.23, modo: 'cai'},
+  {s: 'SUA SORTE', y: 9.6, z: 0.6, larg: 7.8, est: 1.1, c: 'branco', at: T('sorte') - 0.16, ate: T('fim') + 0.1},
   {s: 'SOBRE 2 RODAS!', y: 7.5, z: 0.6, larg: 9.4, est: 1.6, c: 'am', at: T('sobre'), ate: T('fim') + 0.14, modo: 'cai', passo: 0.03},
   // assinatura
-  {s: 'SORTEIO', y: 13.25, z: 0.6, larg: 5.8, c: 'branco', at: T('fim') + 0.3, ate: 99},
-  {s: '30/12', y: 10.6, z: 0.6, larg: 8.6, est: 1.15, c: 'am', at: T('fim') + 0.42, ate: 99, modo: 'cai'},
+  {s: 'SORTEIO', y: 13.45, z: 0.6, larg: 5.8, c: 'branco', at: T('fim') + 0.3, ate: 99},
+  {s: '30/12', y: 10.6, z: 0.6, larg: 8.4, est: 1.1, c: 'am', at: T('fim') + 0.42, ate: 99, modo: 'cai'},
   {s: '18H, AO VIVO', y: 9.25, z: 0.6, larg: 8.8, est: 1.05, c: 'branco', at: T('fim') + 0.62, ate: 99, passo: 0.02},
 ];
+/** Letras de acrílico: verniz por cima e luz própria, que sobe quando anoitece. */
+const acr = new Map<string, THREE.MeshPhysicalMaterial>();
+const acrilico = (cor: string, dia: number, noite: number) => { const k = cor + dia; if (!acr.has(k)) { const m = vestir(new THREE.MeshPhysicalMaterial({color: cor, roughness: 0.4, clearcoat: 1, clearcoatRoughness: 0.06, emissive: cor}), 'plastico'); m.userData = {dia, noite}; acr.set(k, m); } return acr.get(k)!; };
 export const criarFalas = () => {
   const g = new THREE.Group();
   const l = F.filter((f) => f.at < 90).map((f) => {
     const [a, b, c] = ESTILO[f.c], cap = f.cap ?? 1.3;
-    const tx: Texto = texto3D(f.s, {larg: f.larg, cap: f.larg ? undefined : cap, estica: f.est ?? 1, prof: 0.5, frente: mat(a, 0.28), lado: mat(b, 0.35), contorno: mat(c, 0.35), track: 26});
+    const tx: Texto = texto3D(f.s, {larg: f.larg, cap: f.larg ? undefined : cap, estica: f.est ?? 1, prof: 0.5, frente: acrilico(a, 0.1, f.c === 'branco' ? 0.42 : 0.3), lado: acrilico(b, 0.03, 0.2), contorno: acrilico(c, 0.04, f.c === 'bv' ? 1.1 : 0.1), track: 8});
     tx.grupo.position.set(f.x ?? 0, f.y, f.z); g.add(tx.grupo); return {f, tx};
   });
-  return {grupo: g, atualizar(t: number, cx: number, cz: number) {
+  return {grupo: g, atualizar(t: number, cx: number, cz: number, N = 0) {
+    acr.forEach((m) => { m.emissiveIntensity = m.userData.dia + (m.userData.noite - m.userData.dia) * N; });
     l.forEach(({f, tx}) => {
       const G = tx.grupo; G.visible = t > f.at - 0.25 && t < f.ate + 0.2; if (!G.visible) return;
       G.rotation.y = Math.atan2(cx - G.position.x, cz - G.position.z) * 0.9; const sai = seg(t, f.ate - 0.02, f.ate + 0.18, 0, 1, 'accelExit');
       tx.letras.forEach((L) => {
-        const o = L.o, at = f.at + L.i * (f.passo ?? 0.032); let y = 0, sx = 1, sy = 1, rz = 0, z = 0, k = 1;
-        if (f.modo === 'cai') { const q = 0.2, a = at - q + 0.06, b = a + q; if (t < a) k = 0; else if (t < b) { const u = (t - a) / q; y = 7 * (1 - u * u); sx = 0.9; sy = 1.18; rz = (1 - u) * (ale(L.i, 3) - 0.5); } else { const u = t - b, e = Math.exp(-u * 9) * Math.cos(u * 27); sx = 1 + 0.2 * e; sy = 1 - 0.32 * e; rz = (ale(L.i, 5) - 0.5) * 0.3 * Math.exp(-u * 7) * Math.sin(u * 24); } }
-        else if (f.modo === 'frente') { const u = seg(t, at - 0.06, at + 0.3, 0, 1, 'popOver'); k = u; z = -5 * (1 - u); y = 1.5 * (1 - u); }
-        else { k = seg(t, at - 0.04, at + 0.32, 0, 1, 'popOver'); rz = (1 - k) * (L.i % 2 ? 0.5 : -0.5); y = -0.5 * (1 - k); }
+        const o = L.o, at = f.at + L.i * (f.passo ?? 0.032); let y = 0, sx = 1, sy = 1, rz = 0, rx = 0, ry = 0, z = 0, k = 1;
+        if (f.modo === 'cai') { const q = 0.24, a = at - q + 0.04, b = a + q; if (t < a) k = 0; else if (t < b) { const u = (t - a) / q; y = 8 * (1 - u * u * u); sx = 1 - 0.16 * u; sy = 1 + 0.34 * u; rz = (1 - u) * (ale(L.i, 3) - 0.5) * 1.6; rx = (1 - u) * -1.1; } else { const u = t - b, e = Math.exp(-u * 9) * Math.cos(u * 27); sx = 1 + 0.24 * e; sy = 1 - 0.38 * e; y = 0.34 * Math.abs(Math.sin(u * 13)) * Math.exp(-u * 9); rx = 0.22 * Math.exp(-u * 8) * Math.sin(u * 20); rz = (ale(L.i, 5) - 0.5) * 0.3 * Math.exp(-u * 7) * Math.sin(u * 24); } }
+        else if (f.modo === 'frente') { const u = seg(t, at - 0.06, at + 0.3, 0, 1, 'popOver'); k = u; z = -5 * (1 - u); y = 1.5 * (1 - u); ry = (1 - u) * 2.2; }
+        else { k = seg(t, at - 0.04, at + 0.32, 0, 1, 'popOver'); rz = (1 - k) * (L.i % 2 ? 0.5 : -0.5); y = -0.7 * (1 - k); ry = (1 - k) * -1.5; }
         const v = 0.03 * Math.sin(t * 3 + L.i * 0.7); k *= 1 - sai;
-        o.visible = k > 0.01; o.position.set(L.x, y + v + sai * 0.8, z); o.scale.set(sx * k, sy * k, Math.max(0.01, k)); o.rotation.set(0, sai * 1.4, rz);
+        o.visible = k > 0.01; o.position.set(L.x, y + v + sai * 0.8, z); o.scale.set(sx * k, sy * k, Math.max(0.01, k)); o.rotation.set(rx, ry + sai * 1.6 + 0.045 * Math.sin(t * 2.2 + L.i * 0.55), rz);
       });
     });
   }};

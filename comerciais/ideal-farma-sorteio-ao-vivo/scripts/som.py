@@ -33,10 +33,10 @@ e(W['ao'], 'iu_woosh1', -12, 'câmera corre para o celular'); e(W['ao'] + .08, '
 e(W['tem'] + .1, 'woosh', -12, 'câmera corre para a comida'); e(W['churrasco'], 'impacto_grave', -1, 'churrasqueira cai'); e(W['churrasco'] + .05, 'camera', -12, 'CHURRASCO'); e(W['pipoca'], 'impacto_grave', -2, 'carrinho de pipoca cai'); e(W['pipoca'] + .06, 'camera', -12, 'E PIPOCA!')
 for i, d in enumerate([.12, .2, .27, .38, .46, .55, .68, .8]): e(W['pipoca'] + d, 'pop_hi' if i % 3 else 'pop_lo', -14, 'pipoca estoura')
 e(W['frente'] + .15, 'iu_woosh2', -13, 'câmera abre'); bate(W['loja'], 'DA LOJA!', True); e(W['chame'] + .12, 'swish', -12, 'CHAME A'); bate(W['familia'], 'FAMÍLIA')
-for i in range(6): e(W['chame'] + .45 + i * .29, 'pop_lo' if i % 2 else 'pop_hi', -13, 'gente chega pulando')
+e(W['chame'] + .35, 'iu_woosh1', -16, 'público levanta as mãos')
 e(W['convide'] + .14, 'swish', -13, 'CONVIDE OS'); bate(W['amigos'], 'AMIGOS'); e(W['venha'] + .02, 'pop_lo', -10, 'VENHA PRA'); bate(W['festa'], 'FESTA!', True); e(W['festa'] + .1, 'flash', -11, 'fogos e papel picado')
-e(W['ideal2'] + .05, 'woosh', -13, 'câmera chega no logo'); e(W['ideal2'] + .3, 'pop_lo', -8, 'boneco azul pousa'); e(W['ideal2'] + .39, 'pop_hi', -8, 'boneco vermelho pousa'); e(W['ideal2'] + .7, 'iu_notification', -17, 'coração'); bate(W['dez2'], '10 ANOS', True); e(W['dez2'] + .72, 'swish', -13, 'DE HISTÓRIA'); e(W['cuidando'] + .1, 'pop_lo', -10, 'CUIDANDO'); bate(W['voce2'] - .05, 'DE VOCÊ!')
-e(W['e3'] + .35, 'iu_deepwoosh', -10, 'moto entra pilotada'); e(W['sorte'], 'swish', -12, 'SUA SORTE'); bate(W['sobre'], 'SOBRE 2 RODAS!', True); e(W['rodas'] + .1, 'woosh', -11, 'moto freia'); e(W['rodas'] + .2, 'flash', -13, 'fogos')
+e(W['ideal2'] + .05, 'woosh', -13, 'câmera chega no logo'); e(W['ideal2'] + .7, 'pop_hi', -8, 'coração surge no telhado'); e(W['ideal2'] + .74, 'iu_notification', -17, 'coração'); bate(W['dez2'], '10 ANOS', True); e(W['dez2'] + .72, 'swish', -13, 'DE HISTÓRIA'); e(W['cuidando'] + .1, 'pop_lo', -10, 'CUIDANDO'); bate(W['voce2'] - .05, 'DE VOCÊ!')
+e(W['e3'] + .35, 'iu_deepwoosh', -10, 'moto entra na rua'); e(W['sorte'], 'swish', -12, 'SUA SORTE'); bate(W['sobre'], 'SOBRE 2 RODAS!', True); e(W['rodas'] + .1, 'woosh', -11, 'moto freia'); e(W['rodas'] + .2, 'flash', -13, 'fogos')
 F = W['fim'] + .3
 e(F - .1, 'swish', -10, 'SORTEIO'); e(F + .18, 'impacto_grave', -1, '30/12'); e(F + .18, 'camera', -12, '30/12'); e(F + .36, 'pop_lo', -9, '18H, AO VIVO'); e(F + .55, 'pop_hi', -9, 'regra do cupom'); e(F + .95, 'flash', -15, 'fogos')
 M.sort()

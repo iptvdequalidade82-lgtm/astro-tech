@@ -1,20 +1,29 @@
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import {GLIFOS} from './glifos';
+import {vestir, type Sup} from './superficies';
 
 export const COR = {azul: '#0A86CE', azulEsc: '#0B4FA0', navy: '#0A1F5C', red: '#E5141B', redDeep: '#8E0A10', white: '#FFFFFF', creme: '#FFF3DF', yellow: '#FFC21A', verde: '#56B947', cinza: '#A9AEBB', preto: '#1C1F27'};
 /** Todo módulo é função pura de t (s): o render é paralelo e fora de ordem. */
 export interface Modulo {grupo: THREE.Object3D; atualizar(t: number): void}
 
 const cache = new Map<string, THREE.MeshStandardMaterial>();
-/** Plástico brilhante de brinquedo. */
-export const mat = (cor: string, rug = 0.32, metal = 0) => {
-  const k = `${cor}|${rug}|${metal}`;
-  if (!cache.has(k)) cache.set(k, new THREE.MeshStandardMaterial({color: cor, roughness: rug, metalness: metal}));
+/** Material PBR com relevo, rugosidade e albedo da superfície pedida. */
+export const mat = (cor: string, rug = 0.32, metal = 0, sup: Sup = 'plastico', esc = 1) => {
+  const k = `${cor}|${rug}|${metal}|${sup}|${esc}`;
+  if (!cache.has(k)) cache.set(k, vestir(new THREE.MeshStandardMaterial({color: cor, roughness: rug, metalness: metal}), sup, 0, esc));
   return cache.get(k)!;
 };
-export const CROMO = () => mat('#E8EDF4', 0.16, 1);
-export const OURO = () => mat('#FFC22E', 0.2, 0.35);
+/** Pintura com verniz: base levemente metálica e camada lisa por cima. */
+export const laca = (cor: string, rug = 0.42, metal = 0.25) => {
+  const k = `laca|${cor}|${rug}|${metal}`;
+  if (!cache.has(k)) cache.set(k, vestir(new THREE.MeshPhysicalMaterial({color: cor, roughness: rug, metalness: metal, clearcoat: 1, clearcoatRoughness: 0.05}), 'plastico'));
+  return cache.get(k)!;
+};
+/** Cor que emite acima de 1: é o que alimenta o brilho no acabamento. */
+export const emite = (cor: string, k: number) => new THREE.MeshBasicMaterial({color: new THREE.Color(cor).multiplyScalar(k)});
+export const CROMO = () => mat('#E8EDF4', 0.14, 1, 'metal');
+export const OURO = () => mat('#FFC22E', 0.24, 0.9, 'metal');
 export const luzPura = (cor: string) => new THREE.MeshBasicMaterial({color: cor});
 
 export const sombra = <O extends THREE.Object3D>(o: O, recebe = true) => {
@@ -36,7 +45,7 @@ const formas = (d: string, e: number, ex: number, dx: number) => {
     else if (c === 'Q') sp.quadraticCurveTo(p[0], p[1], p[2], p[3]);
     else if (c === 'C') sp.bezierCurveTo(p[0], p[1], p[2], p[3], p[4], p[5]);
   }
-  // Rubik é TrueType: contorno externo em sentido horário
+  // A fonte é TrueType: contorno externo em sentido horário
   return sp.toShapes(false);
 };
 export type Letra = {o: THREE.Group; x: number; i: number; w: number};

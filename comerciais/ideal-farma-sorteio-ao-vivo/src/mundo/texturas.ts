@@ -1,17 +1,34 @@
 import * as THREE from 'three';
+import {RGBELoader} from 'three/examples/jsm/loaders/RGBELoader.js';
 import {staticFile} from 'remotion';
+import {FOTO, type Sup} from './superficies';
 
-export type Texturas = Record<'logo' | 'loja' | 'cupom' | 'selo' | 'regra' | 'legenda' | 'pipoca' | 'sacola' | 'fumaca', THREE.Texture>;
+export type Parte = {geo: THREE.BufferGeometry; tex: THREE.Texture; folha: boolean};
+type Luz = {d: Float32Array; w: number; h: number};
+export type Texturas = Record<'logo' | 'loja' | 'cupom' | 'selo' | 'regra' | 'legenda' | 'pipoca' | 'sacola' | 'fumaca' | 'ceuDia' | 'ceuTarde' | 'multidao', THREE.Texture> & {luzDia: Luz; luzNoite: Luz; motos: Record<'lado' | 'gira' | 'f3' | 'tras' | 'frente', THREE.Texture>; modelos: Record<'arvore' | 'arbusto' | 'poste', Parte[]>};
 const tex = (i: HTMLImageElement | HTMLCanvasElement) => { const t = new THREE.Texture(i); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; return t; };
 const img = async (src: string) => { const i = new Image(); i.src = staticFile(src); await i.decode(); return i; };
 const arte = (w: number, h: number, f: (c: CanvasRenderingContext2D) => void) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d')!; x.textAlign = 'center'; x.textBaseline = 'middle'; f(x); return tex(c); };
-const fonte = (px: number) => `900 ${px}px RubikV`;
+const fonte = (px: number) => `900 ${px}px IdealV`;
+
+/** Luz real (HDR). O sol é cortado: quem faz o sol é a luz direcional, com sombra. */
+const luz = async (src: string): Promise<Luz> => { const t = await new RGBELoader().setDataType(THREE.FloatType).loadAsync(staticFile(src)), i = t.image as unknown as {data: Float32Array; width: number; height: number}, d = i.data; for (let k = 0; k < d.length; k++) d[k] = Math.min(d[k], 9); return {d, w: i.width, h: i.height}; };
+const foto = async (n: string) => { const [c, r] = await Promise.all([img(`real/${n}-cor.jpg`), img(`real/${n}-rel.jpg`)]), cor = tex(c), rel = tex(r); rel.colorSpace = THREE.NoColorSpace; [cor, rel].forEach((t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; });
+  const k = document.createElement('canvas'); k.width = k.height = 8; const x = k.getContext('2d')!; x.drawImage(c, 0, 0, 8, 8); const p = x.getImageData(0, 0, 8, 8).data; let m = 0; for (let i = 0; i < 256; i += 4) m += (0.2126 * (p[i] / 255) ** 2.2 + 0.7152 * (p[i + 1] / 255) ** 2.2 + 0.0722 * (p[i + 2] / 255) ** 2.2) / 64; FOTO.set(n as Sup, {cor, rel, media: m}); };
+const modelos = async () => {
+  type P = {n: number; i: number; tex: string; folha: boolean; at: number}; const j = (await (await fetch(staticFile('real/modelos.json'))).json()) as Record<string, P[]>, o: Record<string, Parte[]> = {};
+  await Promise.all(Object.entries(j).map(async ([n, ps]) => { const b = await (await fetch(staticFile(`real/${n}.bin`))).arrayBuffer(); o[n] = await Promise.all(ps.map(async (p) => { const g = new THREE.BufferGeometry(); let a = p.at; const f = (k: number) => { const v = new Float32Array(b, a, p.n * k); a += p.n * k * 4; return new THREE.BufferAttribute(v, k); }; g.setAttribute('position', f(3)); g.setAttribute('normal', f(3)); g.setAttribute('uv', f(2)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(b, a, p.i), 1)); const t = tex(await img(`real/${p.tex}`)); t.flipY = false; return {geo: g, tex: t, folha: p.folha}; })); }));
+  return o as Texturas['modelos'];
+};
 
 export const carregar = async (): Promise<Texturas> => {
-  const ff = new FontFace('RubikV', `url(${staticFile('img/rubik-900.woff2')})`, {weight: '900'}); await ff.load(); (document.fonts as unknown as {add(f: FontFace): void}).add(ff);
-  const [logo, loja] = await Promise.all([img('img/logo-ideal-farma-cartao.png'), img('img/loja.jpg')]);
+  const ff = new FontFace('IdealV', `url(${staticFile('img/montserrat-900i.woff2')})`, {weight: '900'}); await ff.load(); (document.fonts as unknown as {add(f: FontFace): void}).add(ff);
+  const [logo, loja, cd, ct, mu, luzDia, luzNoite, mod] = await Promise.all([img('img/logo-ideal-farma-cartao.png'), img('img/loja.jpg'), img('real/ceu-dia.jpg'), img('real/ceu-tarde.jpg'), img('real/multidao.png'), luz('real/luz-dia.hdr'), luz('real/luz-noite.hdr'), modelos(), ...['calcada', 'asfalto', 'grama', 'reboco', 'madeira', 'telha', 'couro', 'casca'].map(foto)]);
+  const nm = ['lado', 'gira', 'f3', 'tras', 'frente'] as const, motos = Object.fromEntries(await Promise.all(nm.map(async (n) => [n, tex(await img(`real/moto-${n}.png`))]))) as Texturas['motos'];
+  // corta as laterais, onde havia braços interrompidos pela borda da foto
+  const plateia = tex(mu); plateia.offset.x = 97 / 900; plateia.repeat.x = 783 / 900;
   return {
-    logo: tex(logo), loja: tex(loja),
+    motos, logo: tex(logo), loja: tex(loja), ceuDia: tex(cd), ceuTarde: tex(ct), multidao: plateia, luzDia, luzNoite, modelos: mod,
     cupom: arte(1024, 512, (c) => {
       c.fillStyle = '#fff'; c.fillRect(0, 0, 1024, 512); c.fillStyle = '#0A86CE'; c.fillRect(0, 0, 230, 512);
       c.save(); c.translate(115, 256); c.rotate(-Math.PI / 2); c.fillStyle = '#fff'; c.font = fonte(84); c.fillText('IDEAL', 0, -38); c.fillText('FARMA', 0, 48); c.restore();
