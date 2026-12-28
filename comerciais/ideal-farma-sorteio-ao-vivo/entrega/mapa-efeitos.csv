@@ -1,0 +1,123 @@
+tempo;efeito;volume;momento
+0.12;iu_woosh1;-13;presente despenca
+0.4;impacto_grave;0;presente bate no chão
+0.64;pop_lo;-10;É NESTA
+1.08;camera;-13;QUARTA-
+1.46;camera;-13;FEIRA!
+1.46;impacto_grave;-2;FEIRA!
+2.08;swish;-12;O GRANDE
+2.68;camera;-13;DIA
+2.92;camera;-13;CHEGOU!
+2.92;impacto_grave;-2;CHEGOU!
+3.66;woosh;-13;câmera sobe para a loja
+3.76;click;-7;letreiro acende
+5.16;camera;-13;10 no telhado
+5.16;impacto_grave;-2;10 no telhado
+5.44;swish;-13;ANOS DE HISTÓRIA
+6.65;iu_woosh2;-14;volta para o presente
+6.7;pop_lo;-10;QUEM GANHA
+7.06;pop_hi;-11;O PRESENTE
+7.46;pop_lo;-11;PODE SER
+8.0;camera;-13;VOCÊ! salta para a frente
+8.0;impacto_grave;-2;VOCÊ! salta para a frente
+8.82;swish;-13;VAMOS SORTEAR
+9.26;riser;-22;presente tremendo
+9.36;impacto_grave;0;presente abre
+9.4;flash;-11;papel picado
+9.57;camera;-13;MOTO
+9.8;camera;-13;ELÉTRICA
+10.1;impacto_grave;-4;moto pousa
+10.35;click;-8;farol acende
+10.42;pop_hi;-9;NOVINHA!
+11.41;woosh;-11;câmera corre para as compras
+11.51;camera;-14;sacola cai
+11.88;camera;-13;TEMPO!
+12.02;impacto_grave;-6;globo cai
+12.44;swish;-13;A CADA
+12.72;camera;-13;R$ 50
+12.72;impacto_grave;-2;R$ 50
+12.96;cash;-15;R$ 50
+13.5;pop_lo;-10;EM COMPRAS
+14.05;swish;-12;VOCÊ GANHA
+14.46;camera;-13;1 CUPOM!
+14.46;impacto_grave;-2;1 CUPOM!
+14.54;swish;-9;cupom sai da sacola
+15.25;iu_woosh2;-14;chuva de cupons
+15.3;pop_lo;-11;QUANTO MAIS
+15.71;pop_hi;-11;COMPRAR
+15.9;pop_lo;-17;cupom entra no globo
+16.14;pop_hi;-17;cupom entra no globo
+16.38;pop_lo;-17;cupom entra no globo
+16.42;camera;-13;MAIS
+16.62;pop_hi;-17;cupom entra no globo
+16.68;camera;-13;CHANCES
+16.68;impacto_grave;-2;CHANCES
+16.86;pop_lo;-17;cupom entra no globo
+17.1;pop_hi;-17;cupom entra no globo
+17.1;pop_hi;-10;DE GANHAR!
+17.34;pop_lo;-17;cupom entra no globo
+17.58;pop_hi;-17;cupom entra no globo
+17.82;pop_lo;-17;cupom entra no globo
+17.89;woosh;-11;câmera volta para a loja, sol se põe
+18.13;camera;-13;30
+18.13;impacto_grave;-2;30
+18.38;swish;-13;DE DEZEMBRO
+18.92;pop_lo;-11;ÀS
+19.05;camera;-13;18H
+19.05;impacto_grave;-2;18H
+19.82;iu_woosh1;-12;câmera corre para o celular
+19.9;impacto_grave;-4;celular cai em pé
+20.17;camera;-13;AO VIVO!
+20.7;iu_notification;-15;live começa
+21.18;pop_hi;-9;LOCUTOR FABIANO
+22.67;woosh;-12;câmera corre para a comida
+23.38;impacto_grave;-1;churrasqueira cai
+23.43;camera;-12;CHURRASCO
+24.02;impacto_grave;-2;carrinho de pipoca cai
+24.08;camera;-12;E PIPOCA!
+24.14;pop_lo;-14;pipoca estoura
+24.22;pop_hi;-14;pipoca estoura
+24.29;pop_hi;-14;pipoca estoura
+24.4;pop_lo;-14;pipoca estoura
+24.48;pop_hi;-14;pipoca estoura
+24.57;pop_hi;-14;pipoca estoura
+24.7;pop_lo;-14;pipoca estoura
+24.77;iu_woosh2;-13;câmera abre
+24.82;pop_hi;-14;pipoca estoura
+25.08;camera;-13;DA LOJA!
+25.08;impacto_grave;-2;DA LOJA!
+25.83;swish;-12;CHAME A
+26.12;camera;-13;FAMÍLIA
+26.16;pop_hi;-13;gente chega pulando
+26.45;pop_lo;-13;gente chega pulando
+26.68;swish;-13;CONVIDE OS
+26.74;pop_hi;-13;gente chega pulando
+27.03;pop_lo;-13;gente chega pulando
+27.08;camera;-13;AMIGOS
+27.32;pop_hi;-13;gente chega pulando
+27.61;pop_lo;-13;gente chega pulando
+27.68;pop_lo;-10;VENHA PRA
+28.12;camera;-13;FESTA!
+28.12;impacto_grave;-2;FESTA!
+28.16;flash;-11;fogos e papel picado
+28.75;woosh;-13;câmera chega no logo
+29.0;pop_lo;-8;boneco azul pousa
+29.09;pop_hi;-8;boneco vermelho pousa
+29.4;iu_notification;-17;coração
+29.8;camera;-13;10 ANOS
+29.8;impacto_grave;-2;10 ANOS
+30.46;swish;-13;DE HISTÓRIA
+31.04;pop_lo;-10;CUIDANDO
+31.59;camera;-13;DE VOCÊ!
+32.6;iu_deepwoosh;-10;moto entra pilotada
+32.62;swish;-12;SUA SORTE
+33.68;camera;-13;SOBRE 2 RODAS!
+33.68;impacto_grave;-2;SOBRE 2 RODAS!
+34.32;woosh;-11;moto freia
+34.42;flash;-13;fogos
+35.0;swish;-10;SORTEIO
+35.28;camera;-12;30/12
+35.28;impacto_grave;-1;30/12
+35.46;pop_lo;-9;18H, AO VIVO
+35.65;pop_hi;-9;regra do cupom
+36.05;flash;-15;fogos

@@ -1,0 +1,6 @@
+{
+  "name": "ideal-farma-sorteio-ao-vivo",
+  "private": true,
+  "description": "Ideal Farma, sorteio da moto 30/12 ao vivo (Remotion + three). node_modules compartilhado com ../mult-farma (symlink).",
+  "scripts": {"studio": "remotion studio src/index.ts", "render": "remotion render src/index.ts SorteioAoVivo out/mudo.mp4"}
+}
