@@ -16,7 +16,7 @@ def bate(t, txt, forte=False):
 # presente cai na rua
 e(.12, 'iu_woosh1', -13, 'presente despenca'); e(.4, 'impacto_grave', 0, 'presente bate no chão'); e(W['nesta'] + .1, 'pop_lo', -10, 'É NESTA'); bate(W['quarta'], 'QUARTA-'); bate(W['feira'], 'FEIRA!', True)
 e(W['o1'] + .1, 'swish', -12, 'O GRANDE'); bate(W['dia'], 'DIA'); bate(W['chegou'], 'CHEGOU!', True)
-e(W['ideal'], 'woosh', -13, 'câmera sobe para a loja'); e(W['ideal'] + .1, 'click', -7, 'letreiro acende'); bate(W['dez'], '10 no telhado', True); e(W['anos'] + .1, 'swish', -13, 'ANOS DE HISTÓRIA')
+e(W['ideal'], 'woosh', -13, 'câmera sobe para a loja'); e(W['ideal'] + .1, 'click', -7, 'letreiro acende'); e(W['ideal'] + .16, 'pop_lo', -13, 'A IDEAL FARMA'); bate(W['comemora'], 'COMEMORA'); bate(W['dez'], '10 no telhado', True); e(W['anos'] + .1, 'swish', -13, 'ANOS DE HISTÓRIA')
 e(W['e1'] + .35, 'iu_woosh2', -14, 'volta para o presente'); e(W['ganha'], 'pop_lo', -10, 'QUEM GANHA'); e(W['presente'], 'pop_hi', -11, 'O PRESENTE'); e(W['pode'], 'pop_lo', -11, 'PODE SER'); bate(W['voce'], 'VOCÊ! salta para a frente', True)
 e(W['vamos'] + .2, 'swish', -13, 'VAMOS SORTEAR'); e(W['moto'] - .2, 'riser', -22, 'presente tremendo')
 e(W['moto'] - .1, 'impacto_grave', 0, 'presente abre'); e(W['moto'] - .06, 'flash', -11, 'papel picado'); bate(W['moto'] + .05, 'MOTO'); bate(W['eletrica'], 'ELÉTRICA'); e(W['moto'] + .64, 'impacto_grave', -4, 'moto pousa'); e(W['novinha'] + .05, 'click', -8, 'farol acende'); e(W['novinha'] + .12, 'pop_hi', -9, 'NOVINHA!')

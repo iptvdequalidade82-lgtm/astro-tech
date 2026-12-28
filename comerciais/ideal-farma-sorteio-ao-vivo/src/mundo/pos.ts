@@ -13,7 +13,7 @@ export const criarPos = (r: THREE.WebGLRenderer) => {
   const alvo = (w: number, h: number, o = {}) => new THREE.WebGLRenderTarget(w, h, {type: THREE.HalfFloatType, depthBuffer: false, ...o});
   const cena = alvo(WIDTH, HEIGHT, {depthBuffer: true, samples: 4, depthTexture: new THREE.DepthTexture(WIDTH, HEIGHT, THREE.UnsignedIntType)});
   const cru = alvo(WIDTH / 2, HEIGHT / 2, {depthBuffer: true}), espelho = alvo(WIDTH / 2, HEIGHT / 2, {generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter});
-  const ao = alvo(WIDTH / 2, HEIGHT / 2), vol = alvo(WIDTH / 4, HEIGHT / 4), desce = [2, 4, 8, 16, 32, 64].map((k) => alvo(Math.round(WIDTH / k), Math.round(HEIGHT / k))), sobe = desce.slice(0, 5).map((d) => alvo(d.width, d.height)), foco = alvo(WIDTH / 2, HEIGHT / 2);
+  const ao = alvo(WIDTH / 2, HEIGHT / 2), vol = alvo(WIDTH / 4, HEIGHT / 4), vol2 = alvo(WIDTH / 4, HEIGHT / 4), ldr = alvo(WIDTH, HEIGHT, {type: THREE.UnsignedByteType}), desce = [2, 4, 8, 16, 32, 64].map((k) => alvo(Math.round(WIDTH / k), Math.round(HEIGHT / k))), sobe = desce.slice(0, 5).map((d) => alvo(d.width, d.height)), foco = alvo(WIDTH / 2, HEIGHT / 2);
   const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), cq = new THREE.Scene(), oc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); q.frustumCulled = false; cq.add(q);
   const inv = {value: new THREE.Matrix4()}, ant = {value: new THREE.Matrix4()}, prof = {value: cena.depthTexture}, olho = {value: new THREE.Vector3()};
   const passe = (u: U, fs: string) => new THREE.ShaderMaterial({uniforms: u, vertexShader: VS, fragmentShader: fs, depthTest: false, depthWrite: false});
@@ -39,6 +39,10 @@ export const criarPos = (r: THREE.WebGLRenderer) => {
         for(int j=0;j<${NF};j++){vec3 q=p-sP[j];float d=length(q);float a=smoothstep(sA[j].x,sA[j].y,dot(q/d,sD[j]));s+=sC[j]*a*den/(1.+d*d*.035)*dt;}x+=dt;}
       gl_FragColor=vec4(s,1.);}`);
 
+  // tira a trama do sorteio de amostras do volume, respeitando a borda dos objetos
+  const mVB = passe({t0: {value: vol.texture}, tProf: prof, uInv: inv, uOlho: olho}, `${COMUM} uniform sampler2D t0;uniform vec3 uOlho;float z(vec2 u){return min(distance(mundo(u,texture2D(tProf,u).r),uOlho),46.);}
+    void main(){float z0=z(v),w=0.;vec3 s=vec3(0.);for(int y=-3;y<4;y++)for(int x=-3;x<4;x++){vec2 u=v+vec2(x,y)*vec2(${4 / WIDTH},${4 / HEIGHT});float k=exp(-float(x*x+y*y)*.12-abs(z(u)-z0)*.35)+1e-4;s+=texture2D(t0,u).rgb*k;w+=k;}gl_FragColor=vec4(s/w,1.);}`);
+
   const mDes = passe({t0: {value: null}, uPx: {value: new THREE.Vector2()}, uLim: {value: 0}}, `varying vec2 v;uniform sampler2D t0;uniform vec2 uPx;uniform float uLim;
     vec3 a(vec2 o){vec3 c=min(texture2D(t0,v+o*uPx).rgb,vec3(14.));if(uLim>0.){float m=max(c.r,max(c.g,c.b));c*=max(0.,m-uLim)/max(m,.001);}return c;}
     void main(){gl_FragColor=vec4(a(vec2(0.))*.25+(a(vec2(1.,1.))+a(vec2(-1.,1.))+a(vec2(1.,-1.))+a(vec2(-1.,-1.)))*.125+(a(vec2(2.,0.))+a(vec2(-2.,0.))+a(vec2(0.,2.))+a(vec2(0.,-2.)))*.0625,1.);}`);
@@ -48,7 +52,7 @@ export const criarPos = (r: THREE.WebGLRenderer) => {
   const mFoco = passe({tProf: prof, uInv: inv, uOlho: olho, t0: {value: cena.texture}, uZ: {value: 20}}, `${COMUM} uniform sampler2D t0;uniform vec3 uOlho;uniform float uZ;float co(vec2 u){return smoothstep(uZ+4.,uZ+26.,distance(mundo(u,texture2D(tProf,u).r),uOlho));}
     void main(){float c=co(v);if(c<.01){gl_FragColor=vec4(0.);return;}vec3 s=vec3(0.);float w=0.;for(int i=0;i<20;i++){float r=sqrt((float(i)+.5)/20.),a=float(i)*2.39996+ig(gl_FragCoord.xy)*.6;vec2 u=v+vec2(cos(a),sin(a)*.5625)*r*.0085*c;float k=co(u);s+=min(texture2D(t0,u).rgb,vec3(8.))*k;w+=k;}gl_FragColor=vec4(s/max(w,.001),c);}`);
 
-  const uF: U = {tProf: prof, uInv: inv, uAnt: ant, uOlho: olho, t0: {value: cena.texture}, tAO: {value: ao.texture}, tVol: {value: vol.texture}, tBr: {value: sobe[0].texture}, tFo: {value: foco.texture}, uN: {value: 0}, uT: {value: 0}, uExp: {value: 1}, uBr: {value: 0.1}};
+  const uF: U = {tProf: prof, uInv: inv, uAnt: ant, uOlho: olho, t0: {value: cena.texture}, tAO: {value: ao.texture}, tVol: {value: vol2.texture}, tBr: {value: sobe[0].texture}, tFo: {value: foco.texture}, uN: {value: 0}, uT: {value: 0}, uExp: {value: 1}, uBr: {value: 0.1}};
   const mFim = passe(uF, `${COMUM} uniform sampler2D t0,tAO,tVol,tBr,tFo;uniform mat4 uAnt;uniform vec3 uOlho;uniform float uN,uT,uExp,uBr;
     vec3 curva(vec3 x){vec3 a=max(x-.7,0.);return min(x,vec3(.7))+.3*(1.-exp(-a/.3*.8));}
     void main(){float d=texture2D(tProf,v).r;vec3 p=mundo(v,d);float zp=distance(p,uOlho);
@@ -64,8 +68,14 @@ export const criarPos = (r: THREE.WebGLRenderer) => {
       float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),sa=(mx-mn)/max(mx,.001);c=max(vec3(0.),mix(vec3(lu),c,1.+.34*(1.-sa*.65)));
       vec2 q=v-.5;c*=1.-.42*smoothstep(.12,.62,dot(q,q)*1.15);c=curva(c);
       gl_FragColor=vec4(c,1.);
-      #include <colorspace_fragment>
-      gl_FragColor.rgb+=(fract(sin(dot(gl_FragCoord.xy+uT*61.,vec2(12.9898,78.233)))*43758.5453)-.5)*.014;}`);
+      gl_FragColor=sRGBTransferOETF(gl_FragColor);
+}`);
+
+  /** Suaviza serrilhado de contorno (FXAA) e só então põe o grão. */
+  const mAA = passe({t0: {value: ldr.texture}, uT: uF.uT}, `varying vec2 v;uniform sampler2D t0;uniform float uT;const vec2 e=vec2(${1 / WIDTH},${1 / HEIGHT});vec3 a(vec2 o){return texture2D(t0,v+o*e).rgb;}float l(vec3 c){return dot(c,vec3(.299,.587,.114));}
+    void main(){vec3 m=a(vec2(0.));float M=l(m),A=l(a(vec2(-1.,-1.))),B=l(a(vec2(1.,-1.))),C=l(a(vec2(-1.,1.))),D=l(a(vec2(1.,1.))),lo=min(M,min(min(A,B),min(C,D))),hi=max(M,max(max(A,B),max(C,D)));vec3 c=m;
+      if(hi-lo>max(.04,hi*.1)){vec2 d=vec2((C+D)-(A+B),(A+C)-(B+D));float r=max((A+B+C+D)*.03,.0078);d=clamp(d/(min(abs(d.x),abs(d.y))+r),-8.,8.);vec3 p=.5*(a(d*(1./3.-.5))+a(d*(2./3.-.5))),q=p*.5+.25*(a(d*-.5)+a(d*.5));float k=l(q);c=k<lo||k>hi?p:q;}
+      gl_FragColor=vec4(c+(fract(sin(dot(gl_FragCoord.xy+uT*61.,vec2(12.9898,78.233)))*43758.5453)-.5)*.014,1.);}`);
 
   return {
     cena, cru, espelho, spots, uV, uF, limpaEspelho: () => roda(mLimpa, espelho),
@@ -73,11 +83,11 @@ export const criarPos = (r: THREE.WebGLRenderer) => {
     aplicar(cam: THREE.PerspectiveCamera, camAnt: THREE.Matrix4, sol: THREE.DirectionalLight, foco1: number) {
       const pv = new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); inv.value.copy(pv).invert(); ant.value.copy(camAnt); olho.value.copy(cam.position); mAO.uniforms.uPV.value.copy(pv);
       uV.tSom.value = sol.shadow.map!.texture; uV.uSM.value.copy(sol.shadow.matrix); uV.uSolD.value.copy(sol.position).normalize(); mFoco.uniforms.uZ.value = foco1;
-      roda(mAO, ao); roda(mVol, vol); roda(mFoco, foco);
+      roda(mAO, ao); roda(mVol, vol); roda(mVB, vol2); roda(mFoco, foco);
       let a: THREE.Texture = cena.texture; desce.forEach((d, i) => { mDes.uniforms.t0.value = a; mDes.uniforms.uPx.value.set(1 / (d.width * 2), 1 / (d.height * 2)); mDes.uniforms.uLim.value = i ? 0 : 1.05; roda(mDes, d); a = d.texture; });
       let b: THREE.Texture = desce[5].texture; for (let i = 4; i >= 0; i--) { mSob.uniforms.t0.value = b; mSob.uniforms.t1.value = desce[i].texture; mSob.uniforms.uPx.value.set(1 / desce[i + 1].width, 1 / desce[i + 1].height); roda(mSob, sobe[i]); b = sobe[i].texture; }
-      roda(mFim, null);
+      roda(mFim, ldr); roda(mAA, null);
     },
-    destruir: () => { [cena, cru, espelho, ao, vol, foco, ...desce, ...sobe].forEach((x) => x.dispose()); },
+    destruir: () => { [cena, cru, espelho, ao, vol, vol2, ldr, foco, ...desce, ...sobe].forEach((x) => x.dispose()); },
   };
 };

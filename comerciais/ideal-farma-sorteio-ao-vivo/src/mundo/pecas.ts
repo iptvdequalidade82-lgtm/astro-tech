@@ -62,24 +62,49 @@ export const criarMoto = () => {
   return {grupo: g, corpo, rodas, luz, raio: 0.4, assento: [X(470), Y(505)] as const, garupa: [X(225), Y(500)] as const, mao: [X(862), Y(212)] as const};
 };
 
-/** Loja da Ideal Farma: fachada em z=0, fundo para trás. */
+/** Loja da Ideal Farma, a partir da fachada real (perfil do Instagram): letreiro branco comprido com friso vermelho, pilares de azulejo branco, azul nas laterais e salão claro com gôndolas. Vidro em z=0, salão para trás. */
 export const criarLoja = (tex: Texturas) => {
-  const g = new THREE.Group(), W = 11, H = 6.6, br = mat('#F7F9FC', 0.5), az = mat('#0A78BE', 0.42, 0.1, 'metal', 0.6), nv = mat(COR.azulEsc, 0.4, 0.1, 'metal', 0.6), vm = mat(COR.red, 0.35), parede = mat('#F4F1EA', 0.8, 0, 'reboco'), lb = mat('#FBFAF6', 0.75, 0, 'tecido'), lv = mat('#D9121A', 0.7, 0, 'tecido');
-  g.add(caixa(W, H, 5, 0.12, parede, 0, H / 2, -2.75), caixa(W + 0.5, 2.7, 0.7, 0.14, az, 0, 5.05, 0.05), caixa(W + 0.7, 0.24, 5.6, 0.08, nv, 0, H + 0.05, -2.5), caixa(W + 0.54, 0.18, 0.76, 0.06, vm, 0, 3.72, 0.06));
-  const fund = placaTex(tex.loja, W - 1.4, 3.1, false); fund.position.set(0, 1.72, -0.2); g.add(fund);
-  for (let i = 0; i <= 4; i++) g.add(caixa(i % 4 ? 0.12 : 0.75, 3.4, 0.34, 0.04, i % 4 ? br : az, -W / 2 + 0.4 + (i * (W - 0.8)) / 4, 1.7, 0.02)); g.add(caixa(W, 0.4, 0.42, 0.05, nv, 0, 0.2, 0.02));
-  // juntas dos painéis metálicos da testeira
-  for (let i = 0; i < 8; i++) { const x = -W / 2 + 0.55 + (i * (W - 1.1)) / 7; if (abs(x) > 2.4) g.add(caixa(0.035, 2.5, 0.02, 0.005, mat('#06345C', 0.6), x, 5.05, 0.405)); } for (const s of [-1, 1]) g.add(caixa(3.1, 0.03, 0.02, 0.005, mat('#06345C', 0.6), s * 4.05, 5.05, 0.405));
-  // toldo listrado
-  for (let i = 0; i < 16; i++) { const w = (W + 0.3) / 16, q = caixa(w, 0.09, 1.5, 0.03, i % 2 ? lb : lv, -(W + 0.3) / 2 + w * (i + 0.5), 3.3, 0.85); q.rotation.x = 0.36; g.add(q); const f = cil(w / 2, w / 2, 0.09, i % 2 ? lb : lv, q.position.x, 3.03, 1.55, 18); f.rotation.x = PI / 2; g.add(f); }
-  sombra(g); fund.castShadow = false;
-  // vitrine: vidro que pega o reflexo do céu
-  const vid = malha(new THREE.PlaneGeometry(W - 1.4, 3.1), new THREE.MeshStandardMaterial({color: '#9FC4E4', transparent: true, opacity: 0.16, roughness: 0.04, metalness: 0.6, envMapIntensity: 2.4, depthWrite: false}), 0, 1.72, -0.06); g.add(vid);
-  // cartão do logo com luzes em volta
-  const logo = new THREE.Group(); logo.position.set(0, 5.05, 0.5); const lw = 4.2, lh = lw * 725 / 960; logo.add(caixa(lw + 0.5, lh + 0.4, 0.26, 0.16, mat('#fff', 0.4))); const L = placaTex(tex.logo, lw, lh); L.position.z = 0.14; logo.add(L); logo.children[0].castShadow = true; g.add(logo);
-  const lamp: THREE.Mesh[] = [], geo = new THREE.SphereGeometry(0.1, 10, 8), pos: number[][] = []; for (let i = 0; i < 22; i++) pos.push([-W / 2 + (i * W) / 21, 6.32], [-W / 2 + (i * W) / 21, 3.92]);
-  pos.forEach(([x, y]) => { if (abs(x) < 2.6) return; const m = malha(geo, luzPura('#fff'), x, y, 0.44); lamp.push(m); g.add(m); });
-  return {grupo: g, logo, interior: fund.material as THREE.MeshBasicMaterial, luzes: (t: number, on: number, noite: number) => lamp.forEach((m, i) => { const v = 0.5 + 0.5 * sin((i >> 1) * 2.1 - t * 9); (m.material as THREE.MeshBasicMaterial).color.set(on < 0.5 ? '#DDE6F2' : '#FFC04A').multiplyScalar(on < 0.5 ? 0.9 : (1.1 + 1.6 * noite) * (0.55 + 1.5 * v * v)); })};
+  const g = new THREE.Group(), W = 11.6, F = -5.6, PE = 3.6;
+  const br = mat('#F7F9FC', 0.45), az = mat('#0B4FA0', 0.36, 0.15, 'metal', 0.6), vm = laca(COR.red, 0.35, 0.1), al = mat('#232A36', 0.35, 0.7, 'metal'), parede = mat('#EDEFF2', 0.8, 0, 'reboco'), junta = mat('#07356E', 0.6);
+  // o que acende: letreiro de lona iluminada, salão, frisos de LED e cruz
+  const lona = new THREE.MeshStandardMaterial({color: '#fff', roughness: 0.38, emissive: '#fff'}), sala = new THREE.MeshStandardMaterial({color: '#F4F7FB', roughness: 0.6, emissive: '#F2F7FF'}), piso = new THREE.MeshStandardMaterial({color: '#DDE3EA', roughness: 0.16, emissive: '#E8F1FF'}), led = new THREE.MeshBasicMaterial(), painel = new THREE.MeshBasicMaterial(), cruzM = new THREE.MeshBasicMaterial();
+  // casca oca: laterais, fundo, laje, forro e piso
+  for (const s of [-1, 1]) g.add(caixa(0.3, 6.2, 6, 0.04, parede, s * (W / 2 - 0.15), 3.1, F / 2 - 0.2));
+  g.add(caixa(W, 6.2, 0.3, 0.04, parede, 0, 3.1, F - 0.3), caixa(W - 0.4, 2.5, 5.8, 0.04, parede, 0, PE + 1.3, F / 2 - 0.1), caixa(W + 0.3, 0.2, 6.3, 0.05, br, 0, 6.3, F / 2 - 0.2));
+  g.add(malha(new THREE.BoxGeometry(W - 0.6, 0.1, 5.7), piso, 0, 0.03, F / 2), malha(new THREE.BoxGeometry(W - 0.6, 0.06, 5.7), sala, 0, PE - 0.04, F / 2), malha(new THREE.BoxGeometry(W - 0.6, PE, 0.08), sala, 0, PE / 2, F + 0.02)); for (const s of [-1, 1]) g.add(malha(new THREE.BoxGeometry(0.06, PE, 5.6), sala, s * (W / 2 - 0.34), PE / 2, F / 2));
+  const jp = mat('#B4BCC8', 0.6); for (let i = -5; i <= 5; i++) g.add(caixa(0.02, 0.012, 5.6, 0.004, jp, i, 0.085, F / 2)); for (let i = 1; i < 6; i++) g.add(caixa(W - 0.7, 0.012, 0.02, 0.004, jp, 0, 0.085, -i + 0.2));
+  for (const x of [-3.6, -1.2, 1.2, 3.6]) for (const z of [-1.3, -3.3]) g.add(malha(new THREE.BoxGeometry(1.3, 0.03, 0.55), painel, x, PE - 0.085, z));
+  // gôndolas: fundo, laterais e duas ilhas baixas atrás do vidro. [x, z, largura, altura, giro, níveis]
+  const cx: THREE.Matrix4[] = [], fr: THREE.Matrix4[] = [], o = new THREE.Object3D(), pr = mat('#FDFEFF', 0.4), rod = mat('#0B4FA0', 0.4); let k = 0;
+  ([[-3.55, F + 0.42, 3.5, 2.55, 0, 5], [0, F + 0.42, 3.4, 2.55, 0, 5], [3.55, F + 0.42, 3.5, 2.55, 0, 5], [-W / 2 + 0.75, -2.7, 4.2, 2.55, PI / 2, 5], [W / 2 - 0.75, -2.7, 4.2, 2.55, -PI / 2, 5], [-3.3, -1.5, 2.7, 1.45, 0, 3], [3.3, -1.5, 2.7, 1.45, 0, 3]] as const).forEach(([x, z, w, h, r, n]) => {
+    const e = new THREE.Group(); e.position.set(x, 0.08, z); e.rotation.y = r; e.add(caixa(w, h, 0.05, 0.01, pr, 0, h / 2, -0.24), caixa(w, 0.2, 0.52, 0.02, rod, 0, 0.1, 0.02)); for (const s of [-1, 1]) e.add(caixa(0.05, h, 0.5, 0.01, pr, s * w / 2, h / 2, 0));
+    const pas = (h - 0.25) / n; for (let l = 0; l < n; l++) { const y = 0.24 + l * pas; e.add(caixa(w, 0.035, 0.5, 0.008, pr, 0, y, 0.02), caixa(w, 0.06, 0.02, 0.005, l % 2 ? pr : mat('#FFD02E', 0.5), 0, y, 0.28)); }
+    e.updateMatrix(); g.add(e);
+    for (let l = 0; l < n; l++) for (let c = -w / 2 + 0.14; c < w / 2 - 0.1; k++) { const tipo = ale(floor(k / 3), 4) < 0.62, lar = tipo ? 0.13 + 0.12 * ale(floor(k / 3), 1) : 0.13, alt = min(pas - 0.09, tipo ? 0.2 + 0.2 * ale(floor(k / 3), 2) : 0.24 + 0.14 * ale(floor(k / 3), 3)); o.position.set(c + lar / 2, 0.26 + l * pas + alt / 2, 0.1); o.rotation.set(0, 0.12 * (ale(k, 5) - 0.5), 0); o.scale.set(lar, alt, tipo ? 0.2 : lar); o.updateMatrix(); (tipo ? cx : fr).push(new THREE.Matrix4().multiplyMatrices(e.matrix, o.matrix)); c += lar + 0.018; }
+  });
+  const mc = new THREE.MeshStandardMaterial({map: tex.rotulos, roughness: 0.42, emissive: '#fff', emissiveMap: tex.rotulos}); mc.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aR;').replace('#include <uv_vertex>', '#include <uv_vertex>\nvMapUv=(uv+aR)*vec2(.125,.5);vEmissiveMapUv=vMapUv;'); };
+  const gc = new THREE.BoxGeometry(1, 1, 1); gc.setAttribute('aR', new THREE.InstancedBufferAttribute(new Float32Array(cx.flatMap((_, i) => { const q = floor(ale(floor(i / 3), 8) * 16); return [q % 8, q >> 3]; })), 2)); const caixas = new THREE.InstancedMesh(gc, mc, cx.length); cx.forEach((m, i) => caixas.setMatrixAt(i, m));
+  // frasco torneado com tampa clara (cor por vértice)
+  const pf = [[0, -0.5], [0.46, -0.5], [0.5, -0.45], [0.5, 0.18], [0.42, 0.27], [0.24, 0.3], [0.24, 0.31], [0.3, 0.32], [0.3, 0.5], [0, 0.5]], gf = new THREE.LatheGeometry(pf.map(([a, b]) => new THREE.Vector2(a, b)), 12), cv = new Float32Array(gf.attributes.position.count * 3), mf = new THREE.MeshStandardMaterial({roughness: 0.25, vertexColors: true, emissive: '#fff'}); gf.setAttribute('color', new THREE.BufferAttribute(cv.fill(1), 3));
+  const fras = new THREE.InstancedMesh(gf, mf, fr.length), cores = ['#F4F6FA', '#19A7B8', '#E5141B', '#0A86CE', '#F2A21E', '#2FA866', '#F4F6FA', '#E0588E'].map((c) => new THREE.Color(c)); fr.forEach((m, i) => { fras.setMatrixAt(i, m); fras.setColorAt(i, cores[floor(ale(floor(i / 3), 11) * 8)]); }); caixas.frustumCulled = fras.frustumCulled = false; g.add(caixas, fras);
+  // placa das seções e balcão
+  const sec = new THREE.MeshBasicMaterial({map: tex.secoes}); g.add(malha(new THREE.PlaneGeometry(W - 0.8, 0.67), sec, 0, 3.02, F + 0.5), caixa(W - 0.8, 0.09, 0.1, 0.02, vm, 0, 3.4, F + 0.5), caixa(3.1, 1.05, 0.7, 0.05, br, 0, 0.6, -3.7), caixa(3.2, 0.07, 0.8, 0.02, az, 0, 1.15, -3.7), caixa(3.12, 0.12, 0.72, 0.02, vm, 0, 0.3, -3.7));
+  // pilares de azulejo branco com faixa azul, como na loja
+  const azu = new THREE.MeshStandardMaterial({map: tex.azulejo, roughness: 0.22}); for (const s of [-1, 1]) g.add(malha(new THREE.BoxGeometry(0.85, PE + 0.1, 0.5), azu, s * (W / 2 - 0.42), PE / 2, -0.02), caixa(0.34, PE, 0.44, 0.03, az, s * (W / 2 - 1.02), PE / 2, -0.02), caixa(0.95, 0.28, 0.6, 0.03, al, s * (W / 2 - 0.42), 0.14, 0));
+  // caixilhos de alumínio, porta automática aberta no meio
+  const ab = W / 2 - 1.2; for (const x of [-ab, -1.62, 1.62, ab]) g.add(caixa(0.1, PE, 0.14, 0.015, al, x, PE / 2, 0)); g.add(caixa(2 * ab, 0.12, 0.16, 0.015, al, 0, 2.86, 0), caixa(3.24, 0.2, 0.26, 0.03, al, 0, 2.9, 0.04)); for (const s of [-1, 1]) g.add(caixa(ab - 1.62, 0.16, 0.16, 0.015, al, s * (ab + 1.62) / 2, 0.12, 0), caixa(0.06, 2.75, 0.06, 0.01, al, s * 1.75, 1.45, -0.14), caixa(0.05, 0.9, 0.06, 0.02, CROMO(), s * 1.72, 1.3, 0.12)); sombra(g); caixas.castShadow = false;
+  const mv = new THREE.MeshPhysicalMaterial({color: '#CFE3F5', transparent: true, opacity: 0.13, roughness: 0.03, metalness: 0.2, envMapIntensity: 1.8, depthWrite: false}), adesivo = new THREE.MeshStandardMaterial({color: '#0B5DB8', transparent: true, opacity: 0.86, roughness: 0.3, depthWrite: false}), friso = new THREE.MeshStandardMaterial({color: '#E5141B', roughness: 0.3});
+  for (const s of [-1, 1]) { const m = s * (ab + 1.62) / 2, w = ab - 1.67; g.add(malha(new THREE.PlaneGeometry(w, PE), mv, m, PE / 2, 0.01), malha(new THREE.PlaneGeometry(w, 0.42), adesivo, m, 0.42, 0.02), malha(new THREE.PlaneGeometry(w, 0.05), friso, m, 0.67, 0.02)); }
+  // torre azul com a cruz de LED
+  const TX = -W / 2 + 0.75; g.add(sombra(caixa(1.7, 8.0, 1.5, 0.05, az, TX, 4.0 + PE / 2, -0.95))); g.children[g.children.length - 1].scale.y = (8.0 - PE) / 8.0; g.children[g.children.length - 1].position.y = PE + (8.0 - PE) / 2; for (const y of [4.7, 5.8, 6.9]) g.add(caixa(1.71, 0.025, 1.51, 0.005, junta, TX, y, -0.95));
+  const cruz = new THREE.Group(); cruz.position.set(TX, 7.05, -0.12); for (const [w, h] of [[1.0, 0.36], [0.36, 1.0]]) cruz.add(caixa(w + 0.12, h + 0.12, 0.12, 0.03, br), caixa(w, h, 0.16, 0.02, cruzM)); g.add(cruz);
+  // letreiro comprido: caixa de luz branca, friso vermelho em cima, azul embaixo e LED na aba
+  const LX = TX + 0.85, LW = W / 2 + 0.35 - LX, LC = LX + LW / 2; g.add(sombra(malha(new RoundedBoxGeometry(LW, 2.36, 1.1, 3, 0.05), lona, LC, 4.98, 0.3)), sombra(caixa(LW + 0.12, 0.26, 1.22, 0.04, vm, LC, 6.28, 0.32)), sombra(caixa(LW + 0.06, 0.2, 1.16, 0.03, az, LC, 3.72, 0.31)), malha(new THREE.BoxGeometry(LW - 0.1, 0.04, 0.07), led, LC, 3.6, 0.78));
+  // marca em letra-caixa: camadas do próprio recorte dão a espessura
+  const logo = new THREE.Group(); logo.position.set(-0.12, 5.0, 0.86); const lw = 7.5, lh = lw * 336 / 1625; for (let i = 0; i < 6; i++) { const m = new THREE.MeshStandardMaterial({map: tex.letreiro, color: '#5A6478', alphaTest: 0.5, roughness: 0.5}), q = malha(new THREE.PlaneGeometry(lw, lh), m, 0, 0, 0.02 + i * 0.018); q.castShadow = i === 5; logo.add(q); } const L = placaTex(tex.letreiro, lw, lh); L.position.z = 0.135; logo.add(L); g.add(logo);
+  return {grupo: g, logo, luzes: (t: number, on: number, noite: number) => {
+    lona.emissiveIntensity = on * (0.16 + 0.42 * noite); sala.emissiveIntensity = 0.3 + 0.3 * noite; piso.emissiveIntensity = 0.12 + 0.12 * noite; mc.emissiveIntensity = 0.28 + 0.3 * noite; mf.emissiveIntensity = 0.06; painel.color.setScalar(1.7 + 0.5 * noite); sec.color.setScalar(0.95 + 0.1 * noite); led.color.set('#FFFFFF').multiplyScalar(on * (0.9 + 1.7 * noite) + 0.5); const p = 0.8 + 0.2 * sin(t * 4.2); cruzM.color.set('#12D86A').multiplyScalar((1.0 + 1.3 * noite) * p);
+  }};
 };
 
 /** Caixa de presente gigante. A tampa e as quatro paredes abrem entre a e a+0.5. */

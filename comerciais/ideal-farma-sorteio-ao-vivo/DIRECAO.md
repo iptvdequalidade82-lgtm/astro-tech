@@ -20,6 +20,7 @@
 | Sua sorte sobre duas rodas | A moto entra na rua, derrapa e para na assinatura |
 
 **Moto:** fotos reais do modelo dos posts (`../ideal-farma-10-anos/public/moto`), pintadas de preto em `scripts/prep_moto.py` e mostradas por ângulo em `src/mundo/motofoto.ts`. A moto de malha (`criarMoto`) só faz a sombra e o reflexo. Nos posts do sorteio a moto é cinza: confirmar a cor real antes de publicar. Para voltar ao cinza, tirar `preta()` do script e rodar de novo.
+**Fachada:** refeita em 28/12 porque o usuário achou que era "um quadrado com a logo no meio" e que o toldo listrado parecia lanchonete. Segue a loja real (grade do Instagram): letreiro branco comprido com friso vermelho, pilares de azulejo branco, salão claro com gôndolas. Produtos com rótulos genéricos, sem marca. A torre azul com cruz verde de LED é criação nossa, não existe na loja. Não usar toldo.
 **Letra:** Montserrat Black Italic (OFL), o estilo dos posts promocionais da loja.
 **Materiais:** Poly Haven (CC0): concrete_pavers_02, asphalt_02, leafy_grass, painted_plaster_wall, oak_wood_planks, clay_roof_tiles_02, fabric_leather_02, japanese_camphor_bark, kloofendal_48d_partly_cloudy_puresky, belfast_sunset_puresky, urban_street_04, modern_evening_street, island_tree_02, shrub_02, street_lamp_01. Público: foto de Kelvin Moquete (Unsplash). Preparo em `scripts/prep_real.py`.
 **Imagem:** `pos.ts` faz oclusão, luz volumétrica, brilho emissivo, foco, desfoque de movimento e correção de cor; reflexo planar no chão.
