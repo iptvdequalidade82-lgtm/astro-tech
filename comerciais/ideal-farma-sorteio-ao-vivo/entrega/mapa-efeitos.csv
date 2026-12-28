@@ -11,6 +11,8 @@ tempo;efeito;volume;momento
 2.92;impacto_grave;-2;CHEGOU!
 3.66;woosh;-13;câmera sobe para a loja
 3.76;click;-7;letreiro acende
+3.82;pop_lo;-13;A IDEAL FARMA
+4.52;camera;-13;COMEMORA
 5.16;camera;-13;10 no telhado
 5.16;impacto_grave;-2;10 no telhado
 5.44;swish;-13;ANOS DE HISTÓRIA
@@ -87,29 +89,23 @@ tempo;efeito;volume;momento
 25.08;camera;-13;DA LOJA!
 25.08;impacto_grave;-2;DA LOJA!
 25.83;swish;-12;CHAME A
+26.06;iu_woosh1;-16;público levanta as mãos
 26.12;camera;-13;FAMÍLIA
-26.16;pop_hi;-13;gente chega pulando
-26.45;pop_lo;-13;gente chega pulando
 26.68;swish;-13;CONVIDE OS
-26.74;pop_hi;-13;gente chega pulando
-27.03;pop_lo;-13;gente chega pulando
 27.08;camera;-13;AMIGOS
-27.32;pop_hi;-13;gente chega pulando
-27.61;pop_lo;-13;gente chega pulando
 27.68;pop_lo;-10;VENHA PRA
 28.12;camera;-13;FESTA!
 28.12;impacto_grave;-2;FESTA!
 28.16;flash;-11;fogos e papel picado
 28.75;woosh;-13;câmera chega no logo
-29.0;pop_lo;-8;boneco azul pousa
-29.09;pop_hi;-8;boneco vermelho pousa
-29.4;iu_notification;-17;coração
+29.4;pop_hi;-8;coração surge no telhado
+29.44;iu_notification;-17;coração
 29.8;camera;-13;10 ANOS
 29.8;impacto_grave;-2;10 ANOS
 30.46;swish;-13;DE HISTÓRIA
 31.04;pop_lo;-10;CUIDANDO
 31.59;camera;-13;DE VOCÊ!
-32.6;iu_deepwoosh;-10;moto entra pilotada
+32.6;iu_deepwoosh;-10;moto entra na rua
 32.62;swish;-12;SUA SORTE
 33.68;camera;-13;SOBRE 2 RODAS!
 33.68;impacto_grave;-2;SOBRE 2 RODAS!
