@@ -9,7 +9,7 @@ type Fala = {s: string; x?: number; y: number; z: number; larg?: number; cap?: n
 const ESTILO = {
   branco: ['#FFFFFF', '#BFD3EA', COR.navy], azul: [COR.azul, COR.azulEsc, '#FFFFFF'], verm: [COR.red, COR.redDeep, '#FFFFFF'], am: [COR.yellow, '#D9820A', COR.navy], amv: [COR.yellow, '#D9820A', COR.redDeep], bv: ['#FFFFFF', '#F3C9C9', COR.red],
 } as const;
-const X1 = 9.0, X2 = -8.3, XC = -3.7, XP = 3.7;
+const X1 = 9.0, X2 = -8.3, XP = 3.7;
 const F: Fala[] = [
   {s: 'É NESTA', y: 9.5, z: 3, cap: 1.05, c: 'branco', at: T('nesta'), ate: T('o1') - 0.05},
   {s: 'QUARTA-', y: 7.4, z: 3, larg: 7.0, est: 1.15, c: 'verm', at: T('quarta'), ate: T('o1') - 0.02, modo: 'cai'},
@@ -50,11 +50,13 @@ const F: Fala[] = [
   {s: 'ÀS', y: 11.6, z: 0.4, cap: 0.95, c: 'branco', at: T('as') + 0.14, ate: T('vivo') - 0.05},
   {s: '18H', y: 7.5, z: 0.4, larg: 7.6, est: 1.2, c: 'am', at: T('dezoito') + 0.05, ate: T('vivo'), modo: 'cai'},
   // live
-  {s: 'AO VIVO!', x: X2, y: 8.3, z: 3, larg: 7.2, est: 1.1, c: 'bv', at: T('vivo') + 0.05, ate: T('tem') - 0.02, modo: 'cai'},
+  {s: 'AO VIVO!', x: X2, y: 8.3, z: 3, larg: 7.2, est: 1.1, c: 'bv', at: T('vivo') + 0.05, ate: T('fabiano') - 0.06, modo: 'cai'},
+  {s: 'LOCUTOR', x: X2, y: 10.9, z: 4.4, larg: 4.2, c: 'branco', at: T('fabiano') - 0.04, ate: T('tem') + 0.1},
+  {s: 'FABIANO', x: X2, y: 9.3, z: 4.4, larg: 6.0, est: 1.1, c: 'bv', at: T('fabiano') + 0.04, ate: T('tem') + 0.13, modo: 'cai', passo: 0.025},
+  {s: 'CHURRASCO', x: X2, y: 7.75, z: 4.4, larg: 7.0, est: 1.15, c: 'am', at: T('sobrenome') + 0.04, ate: T('tem') + 0.16, modo: 'cai', passo: 0.025},
   // festa
-  {s: 'E TEM MAIS:', x: XC, y: 7.3, z: 5, larg: 5.5, c: 'branco', at: T('tem') + 0.08, ate: T('e2') + 0.02},
-  {s: 'CHURRASCO', x: XC, y: 5.5, z: 5, larg: 6.1, est: 1.35, c: 'amv', at: T('churrasco'), ate: T('frente') + 0.3, modo: 'cai', passo: 0.02},
-  {s: 'E PIPOCA!', x: XP, y: 6.5, z: 5, larg: 5.9, est: 1.25, c: 'amv', at: T('pipoca'), ate: T('frente') + 0.3, modo: 'cai', passo: 0.02},
+  {s: 'E TEM MAIS:', x: XP - 0.35, y: 8.5, z: 5, larg: 5.2, c: 'branco', at: T('maisq') + 0.08, ate: T('frente') + 0.26},
+  {s: 'PIPOCA!', x: XP - 0.35, y: 6.6, z: 5, larg: 5.3, est: 1.3, c: 'amv', at: T('pipoca'), ate: T('frente') + 0.3, modo: 'cai', passo: 0.02},
   {s: 'NA FRENTE', y: 9.2, z: 0.8, larg: 8.2, c: 'branco', at: T('frente') + 0.12, ate: T('chame')},
   {s: 'DA LOJA!', y: 7.1, z: 0.8, larg: 8.2, est: 1.1, c: 'am', at: T('loja') - 0.02, ate: T('chame') + 0.04, modo: 'cai'},
   {s: 'CHAME A', y: 9.4, z: 0.8, larg: 6.4, c: 'branco', at: T('chame') + 0.12, ate: T('convide')},

@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import {FPS, N0} from '../config';
+import {VOZ_NIVEL} from '../envoltoria';
 import {seg} from '../lib/tempo';
 import {COR, CROMO, ale, caixa, emite, laca, luzPura, malha, mat, sombra, type Modulo} from './base';
 import {vestir} from './superficies';
@@ -139,18 +141,26 @@ export const criarGlobo = (tex: Texturas, n: number, tempos: (i: number) => numb
   }};
 };
 
-/** Churrasqueira de tambor com espetos, brasa e fumaça. */
-export const criarChurrasco = (tex: Texturas) => {
-  const g = new THREE.Group(), pt = mat('#23262E', 0.35), carne = mat('#7E3319', 0.42, 0, 'carne'), carne2 = mat('#A8481F', 0.38, 0, 'carne'), linguica = mat('#B23A20', 0.28, 0, 'carne', 0.7), brasa = vestir(new THREE.MeshStandardMaterial({color: '#1A0D08', roughness: 0.95, emissive: '#FF4A10', emissiveIntensity: 3}), 'carne', 0, 1.6);
-  const t0 = malha(new THREE.CylinderGeometry(0.85, 0.85, 3.2, 30, 1, false, PI, PI), laca('#D2141A', 0.4, 0.3)); t0.rotation.z = PI / 2; t0.rotation.y = 0; t0.position.y = 1.75; t0.scale.set(1, 1, 1); g.add(t0);
-  g.add(caixa(3.0, 0.1, 1.4, 0.04, brasa, 0, 1.72, 0), caixa(3.4, 0.12, 0.12, 0.04, pt, 0, 1.78, 0.82), caixa(3.4, 0.12, 0.12, 0.04, pt, 0, 1.78, -0.82)); for (const s of [-1, 1]) for (const z of [-0.5, 0.5]) g.add(tubo([s * 1.2, 1.2, z], [s * 1.45, 0, z * 1.4], 0.06, pt));
-  const esp = Array.from({length: 6}, (_, i) => { const e = new THREE.Group(); e.position.set(-1.25 + i * 0.5, 2.08, 0); e.add(tubo([0, 0, -1.15], [0, 0, 1.45], 0.028, CROMO()), tubo([0, 0, 1.4], [0, 0, 1.85], 0.07, mat('#A66A38', 0.6, 0, 'madeira'))); if (i % 2) { const l = malha(new THREE.CapsuleGeometry(0.17, 0.55, 6, 14), linguica, 0, 0, -0.4); l.rotation.x = PI / 2; const l2 = l.clone(); l2.position.z = 0.5; e.add(l, l2); } else for (let j = 0; j < 4; j++) { const c = caixa(0.42, 0.36, 0.4, 0.12, j % 2 ? carne : carne2, 0, 0, -0.78 + j * 0.47); c.rotation.z = j; e.add(c); } g.add(e); return e; }); sombra(g);
-  const nF = 34, fum = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.5, 1.5), new THREE.MeshBasicMaterial({map: tex.fumaca, transparent: true, opacity: 0.17, color: '#B9A8B8', depthWrite: false}), nF), nC = 90, chi = new THREE.InstancedMesh(new THREE.BoxGeometry(0.05, 0.05, 0.05), emite('#FF9420', 5), nC); fum.frustumCulled = chi.frustumCulled = false; g.add(fum, chi); const o = new THREE.Object3D();
-  return {grupo: g, atualizar(t: number) {
-    esp.forEach((e, i) => { e.rotation.z = t * 2.2 + i; }); brasa.emissiveIntensity = 2.6 + 0.7 * sin(t * 11) + 0.4 * sin(t * 23);
-    for (let i = 0; i < nF; i++) { const k = (t * 0.42 + i / nF) % 1; o.position.set((ale(i) - 0.5) * 2.2 + sin(t + i) * 0.3 * k + k * 0.8, 2.3 + k * 3.4, (ale(i, 1) - 0.5) - k * 1.2); o.scale.setScalar(sin(k * PI) * (0.7 + 1.5 * k)); o.updateMatrix(); fum.setMatrixAt(i, o.matrix); } fum.instanceMatrix.needsUpdate = true;
-    for (let i = 0; i < nC; i++) { const k = (t * 0.9 + ale(i, 3)) % 1; o.position.set((ale(i, 4) - 0.5) * 2.8 + sin(t * 5 + i) * 0.16, 1.9 + k * 2.6, (ale(i, 5) - 0.5) * 1.3); o.scale.setScalar(1.4 * (1 - k)); o.updateMatrix(); chi.setMatrixAt(i, o.matrix); } chi.instanceMatrix.needsUpdate = true;
-  }};
+/** Nível da locução (0..1) no segundo t, suavizado. */
+const nivel = (t: number) => { const k = (t - N0) * FPS, a = floor(k), n = (i: number) => (i < 0 || i >= VOZ_NIVEL.length ? 0 : Number(VOZ_NIVEL[i]) / 9); return n(a - 1) * 0.25 + n(a) * 0.45 + n(a + 1) * 0.3; };
+/** Pilha de duas caixas de som; o alto-falante empurra no compasso da trilha (116 bpm). */
+export const criarCaixaSom = () => {
+  const g = new THREE.Group(), cx = mat('#1B1D22', 0.6, 0, 'couro', 1.4), cone = mat('#2B2E36', 0.55, 0, 'tecido', 2), borr = mat('#0E0F12', 0.7), aro = mat('#C9CED8', 0.25, 1, 'metal'), anel = emite('#FFB23A', 1), cones: THREE.Object3D[] = [];
+  [[0, 2.1, 1.75], [2.14, 1.5, 1.6]].forEach(([y, h, w], n) => {
+    g.add(caixa(w, h, 1.15, 0.07, cx, 0, y + h / 2, 0)); for (const s of [-1, 1]) for (const v of [0.12, h - 0.12]) g.add(caixa(0.2, 0.2, 1.2, 0.03, aro, s * (w / 2 - 0.09), y + v, 0));
+    (n ? [[0, 0.62, 0.48], [0, 1.27, 0.13]] : [[0, 0.86, 0.68], [0, 1.82, 0.16]]).forEach(([x, dy, r]) => {
+      const f = new THREE.Group(); f.position.set(x, y + dy, 0.58); f.add(malha(new THREE.TorusGeometry(r, 0.05, 12, 48), aro), malha(new THREE.TorusGeometry(r + 0.075, 0.018, 8, 48), anel)); g.add(f);
+      const m = new THREE.Group(), c = malha(new THREE.CylinderGeometry(r * 0.94, r * 0.34, 0.24, 40, 1, true), new THREE.MeshStandardMaterial({color: '#23252C', roughness: 0.6, side: THREE.DoubleSide}), 0, 0, -0.06); c.rotation.x = PI / 2; const b = malha(new THREE.TorusGeometry(r * 0.86, r * 0.09, 10, 40), borr), d = malha(new THREE.SphereGeometry(r * 0.36, 24, 14), cone, 0, 0, -0.15); d.scale.z = 0.55; m.add(c, b, d); f.add(m); cones.push(m);
+    });
+  }); sombra(g);
+  return {grupo: g, atualizar(t: number, noite: number) { const f = (((t + 0.12) * 116) / 60) % 1, k = Math.exp(-f * 5); cones.forEach((c) => { c.position.z = 0.09 * k; c.scale.setScalar(1 + 0.035 * k); }); anel.color.set('#FFB23A').multiplyScalar(0.7 + (1.2 + 1.8 * noite) * k); }};
+};
+/** Telão atrás do microfone: barras de LED que seguem o volume da própria locução. */
+export const criarTelao = () => {
+  const g = new THREE.Group(), C = 11, R = 13, W = 2.75, H = 3.9; g.add(caixa(W + 0.3, H + 0.3, 0.3, 0.08, mat('#12151D', 0.35, 0.5, 'metal'), 0, H / 2 + 0.5, 0), caixa(W, H, 0.04, 0.02, mat('#050B22', 0.25), 0, H / 2 + 0.5, 0.15)); for (const s of [-1, 1]) g.add(caixa(0.16, 0.6, 0.5, 0.03, mat('#2A2E38', 0.4, 0.6, 'metal'), s * 1.1, 0.3, 0));
+  const px = new THREE.InstancedMesh(new RoundedBoxGeometry(W / C - 0.05, (H - 0.2) / R - 0.05, 0.03, 2, 0.012), new THREE.MeshBasicMaterial({color: '#fff'}), C * R), o = new THREE.Object3D(), c = new THREE.Color(), baixo = new THREE.Color('#0AA0FF'), alto = new THREE.Color('#FF2418'), meio = new THREE.Color('#FFC21A');
+  for (let i = 0; i < C * R; i++) { o.position.set(((i % C) - (C - 1) / 2) * (W - 0.1) / C, 0.6 + (floor(i / C) + 0.5) * (H - 0.2) / R, 0.19); o.updateMatrix(); px.setMatrixAt(i, o.matrix); px.setColorAt(i, c); } sombra(g); g.add(px);
+  return {grupo: g, atualizar(t: number) { const n = nivel(t); for (let x = 0; x < C; x++) { const e = 1 - abs(x - (C - 1) / 2) / (C * 0.72), h = 1 + (R - 1) * min(1, n * e * (0.75 + 0.5 * sin(t * (13 + ale(x) * 9) + x * 2.1) ** 2) + 0.05); for (let y = 0; y < R; y++) { const k = y / (R - 1); c.copy(baixo).lerp(meio, min(1, k * 2)); if (k > 0.5) c.lerp(alto, (k - 0.5) * 2); px.setColorAt(y * C + x, y < h ? c.multiplyScalar(1.35) : c.set('#0B1B4A').multiplyScalar(0.5)); } } px.instanceColor!.needsUpdate = true; }};
 };
 
 /** Carrinho de pipoca; as pipocas pulam para fora. */

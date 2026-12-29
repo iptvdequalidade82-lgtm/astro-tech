@@ -3,7 +3,7 @@ import {HEIGHT, T, WIDTH} from '../config';
 import {mistura, seg} from '../lib/tempo';
 import {COR, CROMO, ale, caixa, emite, laca, malha, mat, sombra, trilho} from './base';
 import {criarFalas} from './falas';
-import {criarGrama, criarMicrofone, plantar, cil, criarChurrasco, criarConfete, criarCoracao, criarFogo, criarGlobo, criarLoja, criarMoto, criarPipoca, criarPresente, placaTex, tubo} from './pecas';
+import {criarGrama, criarMicrofone, plantar, cil, criarCaixaSom, criarTelao, criarConfete, criarCoracao, criarFogo, criarGlobo, criarLoja, criarMoto, criarPipoca, criarPresente, placaTex, tubo} from './pecas';
 import {criarMotoFoto} from './motofoto';
 import {criarPos} from './pos';
 import {REF, texSup, vestir} from './superficies';
@@ -11,7 +11,7 @@ import type {Texturas} from './texturas';
 
 const {PI, sin, cos, abs, max, min, exp, atan2} = Math;
 /** Batidas que mandam no movimento (s). Usadas também no mapa de som (scripts/som.py). */
-export const B = {cai: 0.4, abre: T('moto') - 0.14, sacola: T('ainda') + 0.1, cupom: T('cupom') - 0.05, tarde: T('dia30'), celular: T('ao') - 0.02, churras: T('churrasco') - 0.02, pipoca: T('pipoca') - 0.02, chega: T('chame') + 0.1, abraco: T('ideal2') + 0.3, moto: T('e3') + 0.1, freia: T('rodas') + 0.12, fim: T('fim') + 0.3};
+export const B = {cai: 0.4, abre: T('moto') - 0.14, sacola: T('ainda') + 0.1, cupom: T('cupom') - 0.05, tarde: T('dia30'), celular: T('ao') - 0.02, som: T('fabiano') + 0.02, pipoca: T('pipoca') - 0.02, chega: T('chame') + 0.1, abraco: T('ideal2') + 0.3, moto: T('e3') + 0.1, freia: T('rodas') + 0.12, fim: T('fim') + 0.3};
 
 /** Céu por horário: [t, topo, base, chão, luz do sol, força do sol, luz ambiente]. */
 const CEU: [number, string, string, string, string, number, number][] = [
@@ -27,7 +27,7 @@ const CAM: number[][] = [
   [4.0, -4.6, 2.6, 13.6, 0, 5.4, 0, 60], [5.0, -3.4, 3.6, 16.2, 0, 7.4, 0, 55], [6.2, -1.6, 4.4, 17.0, 0, 7.4, 0, 53], [6.9, 2.4, 3.6, 17.4, 0, 5.0, 3, 52], [8.5, 1.2, 3.0, 16.6, 0, 4.7, 3, 50],
   [9.2, -1.4, 2.4, 16.0, 0, 4.7, 4, 52], [10.0, -4.4, 2.5, 15.2, 0, 4.7, 3.6, 52], [11.0, 2.0, 3.0, 15.6, 0.4, 4.7, 3.6, 52], [11.7, 9.4, 3.2, 18.0, 8.9, 5.4, 3, 51],
   [14.2, 7.6, 3.4, 17.6, 8.9, 5.3, 3, 50], [15.2, 7.4, 3.6, 17.4, 9.1, 5.3, 3, 50], [17.65, 10.8, 3.6, 17.6, 9.1, 5.3, 3, 50], [18.3, 2.2, 3.8, 19.6, 0, 7.4, 0, 52], [19.7, -0.8, 4.4, 20.0, 0, 7.2, 0, 50],
-  [20.25, -7.0, 2.6, 18.6, -8.3, 4.9, 3, 52], [22.3, -9.6, 3.0, 18.4, -8.3, 4.7, 3, 50], [23.15, -5.2, 2.4, 17.6, -3.8, 4.0, 6, 52], [23.75, -3.0, 2.6, 17.4, -3.5, 4.0, 6, 51], [24.2, 2.8, 2.6, 18.0, 3.6, 4.4, 6, 52],
+  [20.25, -7.0, 2.6, 18.6, -8.1, 4.9, 3, 52], [21.4, -6.4, 2.8, 18.6, -8.1, 5.0, 3, 52], [21.95, -7.6, 2.6, 19.2, -8.1, 6.0, 3, 52], [23.1, -9.4, 2.9, 18.9, -8.1, 6.0, 3, 52], [23.55, -2.4, 2.4, 18.4, -1.6, 4.8, 5, 53], [24.05, 2.8, 2.6, 18.0, 3.6, 4.5, 6, 52],
   [24.6, 3.9, 3.0, 18.6, 3.0, 4.8, 5, 52], [25.3, 1.5, 4.6, 22.6, 0, 5.4, 1, 52], [26.6, -3.8, 7.0, 23.6, 0, 5.2, 1, 52], [28.4, 3.2, 5.6, 22.4, 0, 5.5, 1, 52],
   [29.2, 1.8, 5.0, 17.6, 0, 7.4, 0, 53], [31.9, -1.4, 5.6, 18.2, 0, 7.7, 0, 52], [32.6, 3.4, 2.2, 20.4, 2.0, 5.2, 3, 55], [33.6, -1.6, 2.0, 21.0, -0.6, 5.2, 3, 54], [34.6, 0.4, 3.2, 21.6, 0, 5.5, 2, 53], [35.6, 0, 4.6, 24.6, 0, 5.6, 1, 50], [38, 0, 4.8, 23.9, 0, 5.6, 1, 50],
 ];
@@ -92,12 +92,12 @@ export const criarMundo = (canvas: HTMLCanvasElement, tex: Texturas) => {
 
   // celular ao vivo + locutor
   const X2 = -8.3, alvoRT = new THREE.WebGLRenderTarget(540, 990, {type: THREE.HalfFloatType, samples: 4}), camL = new THREE.PerspectiveCamera(36, 540 / 990, 0.3, 90); const cel = new THREE.Group(); const cw = 3.75, ch = cw * 990 / 540;
-  cel.add(caixa(cw + 0.4, ch + 0.5, 0.36, 0.17, mat('#14161D', 0.2, 0.4)), caixa(cw + 0.5, ch + 0.6, 0.22, 0.1, CROMO(), 0, 0, -0.05)); const tela = malha(new THREE.PlaneGeometry(cw, ch), new THREE.MeshBasicMaterial({map: alvoRT.texture}), 0, 0, 0.19); const selo = placaTex(tex.selo, 1.9, 0.516), leg = placaTex(tex.legenda, 3.3, 0.953); selo.position.set(-0.75, ch / 2 - 0.55, 0.24); leg.position.set(0, -ch / 2 + 0.85, 0.24); sombra(cel); cel.add(tela, selo, leg); cena.add(cel);
+  cel.add(caixa(cw + 0.4, ch + 0.5, 0.36, 0.17, mat('#14161D', 0.2, 0.4)), caixa(cw + 0.5, ch + 0.6, 0.22, 0.1, CROMO(), 0, 0, -0.05)); const tela = malha(new THREE.PlaneGeometry(cw, ch), new THREE.MeshBasicMaterial({map: alvoRT.texture}), 0, 0, 0.19); const selo = placaTex(tex.selo, 1.9, 0.516), leg = placaTex(tex.legenda, 3.3, 1.467); selo.position.set(-0.75, ch / 2 - 0.55, 0.24); leg.position.set(0, -ch / 2 + 1.05, 0.24); sombra(cel); cel.add(tela, selo, leg); cena.add(cel);
   const cor = Array.from({length: 14}, (_, i) => { const c = criarCoracao(0.2 + ale(i) * 0.12, mat([COR.red, '#FF5A7A', COR.yellow][i % 3], 0.25)); c.castShadow = false; cel.add(c); return c; });
   const loc = criarMicrofone(), tab = new THREE.Group(); tab.add(cil(1.3, 1.36, 0.4, laca('#0B2E78', 0.4, 0.2), 0, 0.2, 0, 60), cil(1.37, 1.37, 0.05, emite('#FFC46A', 2.2), 0, 0.33, 0, 60)); sombra(tab); const PL = [X2 + 2.05, 5.2]; tab.position.set(PL[0], 0, PL[1]); cena.add(tab, loc.grupo);
 
-  // churrasco e pipoca
-  const chu = criarChurrasco(tex); chu.grupo.scale.setScalar(1.1); const pip = criarPipoca(tex); cena.add(chu.grupo, pip.grupo);
+  // palco da live e pipoca
+  const cs = [criarCaixaSom(), criarCaixaSom()], telao = criarTelao(), pip = criarPipoca(tex); cs.forEach((q) => cena.add(q.grupo)); cena.add(telao.grupo, pip.grupo);
   // público: silhuetas de uma foto real, em planos perto da câmera, pulando no compasso
   const mg0 = new THREE.PlaneGeometry(4.7, 5.4 * 1620 / 2052).translate(0, 5.4 * 1620 / 2052 / 2, 0), pub = Array.from({length: 9}, (_, i) => { const m = malha(mg0, new THREE.MeshBasicMaterial({map: tex.multidao, color: new THREE.Color(0.55, 0.5, 0.8), transparent: true, alphaTest: 0.25, side: THREE.DoubleSide, fog: false})); m.scale.x = i % 2 ? -1 : 1; m.renderOrder = 4; cena.add(m); return m; });
   const amor = criarCoracao(1, laca('#E0101A', 0.3, 0.1)); cena.add(amor);
@@ -115,7 +115,7 @@ export const criarMundo = (canvas: HTMLCanvasElement, tex: Texturas) => {
 
   const L0 = (t: number) => seg(t, T('vivo') - 0.2, T('vivo') + 0.4);
   const camE = new THREE.PerspectiveCamera(); let ultimo = {giro: -57, ch: 0.3};
-  const pvAnt = new THREE.Matrix4(), PANC: [number, number][] = [[B.cai, 0.42], [T('quarta'), 0.14], [T('chegou'), 0.14], [T('dez'), 0.2], [B.abre, 0.3], [T('cinquenta'), 0.14], [T('trinta'), 0.14], [T('dezoito'), 0.16], [B.churras, 0.22], [B.pipoca, 0.22], [T('festa'), 0.18], [B.fim + 0.15, 0.22]];
+  const pvAnt = new THREE.Matrix4(), PANC: [number, number][] = [[B.cai, 0.42], [T('quarta'), 0.14], [T('chegou'), 0.14], [T('dez'), 0.2], [B.abre, 0.3], [T('cinquenta'), 0.14], [T('trinta'), 0.14], [T('dezoito'), 0.16], [B.som, 0.16], [T('sobrenome') + 0.06, 0.2], [B.pipoca, 0.22], [T('festa'), 0.18], [B.fim + 0.15, 0.22]];
   /** Câmera no tempo t: trilho, mão leve, tranco nas pancadas, soco de lente e inclinação nas curvas. */
   const mira = (t: number) => {
     const c = cam7.map((f) => f(t)); let sh = 0, soco = 0; PANC.forEach(([a, k]) => { sh += tranco(t, a, k); if (t > a) soco += k * exp(-(t - a) * 6.5); });
@@ -148,16 +148,16 @@ export const criarMundo = (canvas: HTMLCanvasElement, tex: Texturas) => {
 
     // compras e cupons
     queda(sac, t, B.sacola + 0.15, X1 - 2.1, 5.2); if (t > B.cupom - 0.4 && t < T('dia30')) { const h = sin(max(0, min(1, (t - B.cupom + 0.25) / 0.3)) * PI); sac.scale.set(1 + 0.12 * h, 1 - 0.2 * h, 1 + 0.12 * h); sac.rotation.z = 0.03 * sin(t * 12) * (t > T('quanto') ? 1 : 0); }
-    cx.forEach((q, j) => { q.position.y = 2.7 + 0.12 * j + 0.1 * abs(sin(t * 5 + j)); }); queda(globo.grupo, t, T('tempo') + 0.12, X1 + 1.7, 4.4); globo.atualizar(t, max(0, t - T('mais')) * 2.4); const lado = t > B.sacola - 0.3 && t < B.churras + 9; sac.visible &&= lado; globo.grupo.visible &&= lado;
+    cx.forEach((q, j) => { q.position.y = 2.7 + 0.12 * j + 0.1 * abs(sin(t * 5 + j)); }); queda(globo.grupo, t, T('tempo') + 0.12, X1 + 1.7, 4.4); globo.atualizar(t, max(0, t - T('mais')) * 2.4); const lado = t > B.sacola - 0.3 && t < 32.3; sac.visible &&= lado; globo.grupo.visible &&= lado;
     { const u = t - B.cupom, s = seg(t, B.cupom, B.cupom + 0.4, 0, 1, 'popOver') * seg(t, T('quanto') + 0.05, T('quanto') + 0.3, 1, 0, 'accelExit'); cup.visible = u > 0 && s > 0.01; const q = seg(t, B.cupom, B.cupom + 0.45); cup.position.set(X1 - 2 + 1.6 * q, 2.6 + 1.0 * q, mistura(5.6, 8.6, q)); cup.rotation.set(0, (1 - q) * 5 + 0.14 * sin(t * 3), -0.07); cup.scale.setScalar(max(0.01, 0.72 * s)); }
 
     // live
-    queda(cel, t, B.celular + 0.1, X2 - 1.35, 3.6); cel.position.y += ch / 2 + 0.35; cel.rotation.y = 0.16 + 0.05 * sin(t * 1.4); const lv = t < T('chame') + 1 && t > B.celular - 0.4; cel.visible &&= t > B.celular - 0.3 && t < B.moto; selo.scale.setScalar(1 + 0.05 * sin(t * 10)); const kl = seg(t, T('locutor') - 0.05, T('locutor') + 0.35, 0, 1, 'popOver'); leg.visible = kl > 0.01; leg.scale.setScalar(max(0.01, kl));
+    queda(cel, t, B.celular + 0.1, X2 - 1.35, 3.6); cel.position.y += ch / 2 + 0.35; cel.rotation.y = 0.16 + 0.05 * sin(t * 1.4); const lv = t < T('chame') + 1 && t > B.celular - 0.4; cel.visible &&= t > B.celular - 0.3 && t < B.moto; selo.scale.setScalar(1 + 0.05 * sin(t * 10)); const kl = seg(t, T('sobrenome') + 0.3, T('sobrenome') + 0.65, 0, 1, 'popOver'); leg.visible = kl > 0.01; leg.scale.setScalar(max(0.01, kl));
     cor.forEach((q, j) => { const per = 1.5, u = (((t - B.celular) * 0.9 + ale(j, 3) * per) % per) / per; q.position.set(cw / 2 - 0.5 - ale(j, 4) * 0.9 + 0.2 * sin(t * 4 + j), -ch / 2 + 1.5 + u * 6.0, 0.35 + u * 0.7); q.scale.setScalar((0.2 + ale(j) * 0.12) * min(1, u * 6) * (1 - u ** 4)); q.rotation.z = 0.3 * sin(t * 5 + j); q.visible = t > B.celular + 0.3; });
-    queda(tab, t, B.celular + 0.02, PL[0], PL[1]); queda(loc.grupo, t, B.celular + 0.16, PL[0], PL[1], 1.12); loc.grupo.position.y += 0.4; loc.cab.rotation.set(0.12 + 0.03 * sin(t * 2.3), 0.35 * sin(t * 1.1), 0.05 * sin(t * 1.7)); loc.anel.color.set('#FF2A1E').multiplyScalar(3 + 2.5 * abs(sin(t * 12) * sin(t * 5.3))); const tv = t > B.celular - 0.3 && t < B.moto; tab.visible &&= tv; loc.grupo.visible &&= tv;
+    queda(telao.grupo, t, B.celular + 0.2, PL[0] + 0.1, PL[1] - 1.9); telao.atualizar(t); queda(tab, t, B.celular + 0.02, PL[0], PL[1]); queda(loc.grupo, t, B.celular + 0.16, PL[0], PL[1], 1.12); loc.grupo.position.y += 0.4; loc.cab.rotation.set(0.12 + 0.03 * sin(t * 2.3), 0.35 * sin(t * 1.1), 0.05 * sin(t * 1.7)); loc.anel.color.set('#FF2A1E').multiplyScalar(3 + 2.5 * abs(sin(t * 12) * sin(t * 5.3))); const tv = t > B.celular - 0.3 && t < B.moto; tab.visible &&= tv; telao.grupo.visible &&= tv; loc.grupo.visible &&= tv;
 
     // comida e gente
-    queda(chu.grupo, t, B.churras, -3.9, 6.6, 1.1); chu.atualizar(t); queda(pip.grupo, t, B.pipoca, 3.9, 6.6); pip.atualizar(t, B.pipoca); 
+    queda(cs[0].grupo, t, B.celular + 0.3, -3.55, 4.6); queda(cs[1].grupo, t, B.pipoca + 0.24, 6.3, 3.4); cs.forEach((q) => q.atualizar(t, L0(t))); cs[0].grupo.rotation.y = 0.12; cs[1].grupo.rotation.y = -0.2; queda(pip.grupo, t, B.pipoca, 3.9, 6.6); pip.atualizar(t, B.pipoca); 
     { const ch = seg(t, B.chega, B.chega + 1.0, 0, 1, 'softLand'), baixa = 1.75 * seg(t, B.moto - 0.9, B.moto - 0.1, 0, 1, 'softInOut') - 1.0 * seg(t, B.freia - 0.3, B.freia + 0.4, 0, 1, 'softInOut'), jub = seg(t, T('festa'), T('festa') + 0.5) + seg(t, B.fim, B.fim + 0.5); pub.forEach((m, j) => { const f = j % 3; m.visible = ch > 0.001; m.position.set((j - 4) * 3.3 + 0.8 * ale(j, 2), -1.45 - 3 * (1 - ch) - baixa + 0.1 * f + abs(sin(t * 6.07 + f * 1.1)) * (0.1 + 0.07 * jub), 14.4 + f * 0.5); m.rotation.z = 0.02 * sin(t * 3.03 + j); }); }
     // coração do logo pulsando no telhado
     const ab = t > B.abraco - 0.3 && t < B.moto;
@@ -172,7 +172,7 @@ export const criarMundo = (canvas: HTMLCanvasElement, tex: Texturas) => {
     pos.uV.uT.value = t; pos.uV.tRu.value = texSup('reboco'); pos.uV.uSol.value.copy(sol.color).multiplyScalar(mistura(0.0032, 0.0045, seg(t, B.tarde, T('vivo'))) * (1 - 0.6 * N));
     pos.uF.uT.value = t; pos.uF.uN.value = N; pos.uF.uExp.value = mistura(0.98, 1.14, N); pos.uF.uBr.value = mistura(0.05, 0.11, N);
     // reflexo planar: a cena vista por baixo do piso; no close da moto o plano sobe para o palco
-    const alto = (t > B.abre && t < T('ainda') + 0.25) || (t > T('dia30') && t < T('vivo')) ? 1 : 0, py = alto ? 0.3 : 0.02; REF.uAlto.value = alto; REF.uMolhado.value = 0.12 + 0.88 * seg(t, T('vivo'), T('churrasco') + 0.6, 0, 1, 'softInOut');
+    const alto = (t > B.abre && t < T('ainda') + 0.25) || (t > T('dia30') && t < T('vivo')) ? 1 : 0, py = alto ? 0.3 : 0.02; REF.uAlto.value = alto; REF.uMolhado.value = 0.12 + 0.88 * seg(t, T('vivo'), T('pipoca'), 0, 1, 'softInOut');
     camE.copy(cam); camE.position.set(cam.position.x, 2 * py - cam.position.y, cam.position.z); cam.getWorldDirection(w); v.copy(camE.position).add(w.set(w.x, -w.y, w.z)); camE.up.set(-cam.up.x, 1, 0); camE.lookAt(v); camE.updateMatrixWorld(); camE.updateProjectionMatrix();
     un.uInv.value.multiplyMatrices(camE.projectionMatrix, camE.matrixWorldInverse).invert(); REF.uRefM.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(camE.projectionMatrix).multiply(camE.matrixWorldInverse);
     const pv0 = palco.visible, av0 = aro.visible; mq.visible = false; lam.grupo.visible = false; if (alto) palco.visible = aro.visible = false; const pub0 = pub.map((m) => m.visible); pub.forEach((m) => { m.visible = false; }); mf.grupo.visible = false; REF.uRef.value = vazio; r.setRenderTarget(pos.cru); r.render(cena, camE); pos.limpaEspelho(); pub.forEach((m, j) => { m.visible = pub0[j]; }); mq.visible = lam.grupo.visible = true; palco.visible = pv0; aro.visible = av0;

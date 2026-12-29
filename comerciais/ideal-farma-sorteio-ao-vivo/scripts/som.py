@@ -28,9 +28,9 @@ for i in range(9): e(W['quanto'] + .75 + i * .24, 'pop_hi' if i % 2 else 'pop_lo
 bate(W['mais'] + .06, 'MAIS'); bate(W['chances'], 'CHANCES', True); e(W['ganhar'], 'pop_hi', -10, 'DE GANHAR!')
 # data, hora, live
 e(W['dia30'] + .15, 'woosh', -11, 'câmera volta para a loja, sol se põe'); bate(W['trinta'] + .05, '30', True); e(W['dezembro'], 'swish', -13, 'DE DEZEMBRO'); e(W['as'] + .14, 'pop_lo', -11, 'ÀS'); bate(W['dezoito'] + .05, '18H', True)
-e(W['ao'], 'iu_woosh1', -12, 'câmera corre para o celular'); e(W['ao'] + .08, 'impacto_grave', -4, 'celular cai em pé'); bate(W['vivo'] + .05, 'AO VIVO!'); e(W['live'], 'iu_notification', -15, 'live começa'); e(W['locutor'], 'pop_hi', -9, 'LOCUTOR FABIANO')
+e(W['ao'], 'iu_woosh1', -12, 'câmera corre para o celular'); e(W['ao'] + .08, 'impacto_grave', -4, 'celular cai em pé'); bate(W['vivo'] + .05, 'AO VIVO!'); e(W['live'], 'iu_notification', -15, 'live começa'); e(W['ao'] + .3, 'impacto_grave', -7, 'caixa de som cai'); e(W['fabiano'] - .04, 'pop_hi', -11, 'LOCUTOR'); bate(W['fabiano'] + .04, 'FABIANO', True); bate(W['sobrenome'] + .04, 'CHURRASCO', True); e(W['sobrenome'] + .3, 'flash', -15, 'luzes no nome')
 # festa
-e(W['tem'] + .1, 'woosh', -12, 'câmera corre para a comida'); e(W['churrasco'], 'impacto_grave', -1, 'churrasqueira cai'); e(W['churrasco'] + .05, 'camera', -12, 'CHURRASCO'); e(W['pipoca'], 'impacto_grave', -2, 'carrinho de pipoca cai'); e(W['pipoca'] + .06, 'camera', -12, 'E PIPOCA!')
+e(W['tem'] + .15, 'woosh', -12, 'câmera corre para a pipoca'); e(W['maisq'] + .08, 'pop_lo', -11, 'E TEM MAIS'); e(W['pipoca'], 'impacto_grave', -2, 'carrinho de pipoca cai'); e(W['pipoca'] + .06, 'camera', -12, 'PIPOCA!'); e(W['pipoca'] + .24, 'impacto_grave', -8, 'segunda caixa de som cai')
 for i, d in enumerate([.12, .2, .27, .38, .46, .55, .68, .8]): e(W['pipoca'] + d, 'pop_hi' if i % 3 else 'pop_lo', -14, 'pipoca estoura')
 e(W['frente'] + .15, 'iu_woosh2', -13, 'câmera abre'); bate(W['loja'], 'DA LOJA!', True); e(W['chame'] + .12, 'swish', -12, 'CHAME A'); bate(W['familia'], 'FAMÍLIA')
 e(W['chame'] + .35, 'iu_woosh1', -16, 'público levanta as mãos')
