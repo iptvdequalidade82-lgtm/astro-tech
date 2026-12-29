@@ -69,16 +69,22 @@ tempo;efeito;volume;momento
 19.05;impacto_grave;-2;18H
 19.82;iu_woosh1;-12;câmera corre para o celular
 19.9;impacto_grave;-4;celular cai em pé
+20.12;impacto_grave;-7;caixa de som cai
 20.17;camera;-13;AO VIVO!
 20.7;iu_notification;-15;live começa
-21.18;pop_hi;-9;LOCUTOR FABIANO
-22.67;woosh;-12;câmera corre para a comida
-23.38;impacto_grave;-1;churrasqueira cai
-23.43;camera;-12;CHURRASCO
+21.64;pop_hi;-11;LOCUTOR
+21.78;camera;-13;FABIANO
+21.78;impacto_grave;-2;FABIANO
+22.28;camera;-13;CHURRASCO
+22.28;impacto_grave;-2;CHURRASCO
+22.48;flash;-15;luzes no nome
+23.29;woosh;-12;câmera corre para a pipoca
+23.51;pop_lo;-11;E TEM MAIS
 24.02;impacto_grave;-2;carrinho de pipoca cai
-24.08;camera;-12;E PIPOCA!
+24.08;camera;-12;PIPOCA!
 24.14;pop_lo;-14;pipoca estoura
 24.22;pop_hi;-14;pipoca estoura
+24.26;impacto_grave;-8;segunda caixa de som cai
 24.29;pop_hi;-14;pipoca estoura
 24.4;pop_lo;-14;pipoca estoura
 24.48;pop_hi;-14;pipoca estoura
