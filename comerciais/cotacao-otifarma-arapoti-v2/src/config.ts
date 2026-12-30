@@ -1,6 +1,6 @@
 export const FPS = 60, WIDTH = 1080, HEIGHT = 1920, DUR = 22.3;
-/** TROCAR pelo número oficial da loja antes de publicar. Não publicar com zeros. */
-export const WHATSAPP = '(00) 00000-0000';
+/** Telefone da Otifarma no guia Arapoti Mais (30/12/2026). FALTA CONFIRMAR que atende no WhatsApp antes de publicar. */
+export const WHATSAPP = '(43) 3557-1115';
 export const COR = {azul: '#2F7FDD', marinho: '#123A7A', verde: '#2FA36F', branco: '#FFFFFF', tinta: '#15233B', vermelho: '#D5281F'};
 /** Tempo em que cada palavra começa na narração + respiro inicial. */
 export const N0 = 0.2;

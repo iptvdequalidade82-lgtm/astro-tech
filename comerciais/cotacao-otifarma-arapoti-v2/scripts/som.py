@@ -37,7 +37,8 @@ e(V['porta'] + VIRA, 'woosh', -9, 'virada: porta de casa'); e(V['porta'] + .32, 
 # assinatura
 e(V['fim'] + VIRA, 'iu_woosh1', -9, 'virada: assinatura'); e(W['oti2'], 'impacto_grave', -2, 'papel com a logo'); e(W['oti2'], 'camera', -13, 'papel com a logo')
 a, z = W['numero'] - .12, W['tela']
-for i in range(15): e(a + (z - a) * (i + .5) / 15, 'click', -8 - (i % 3) * 2, f'algarismo {i+1}')
+NN = len(re.search(r"WHATSAPP = '(.*?)'", cfg)[1])
+for i in range(NN): e(a + (z - a) * (i + .5) / NN, 'click', -8 - (i % 3) * 2, f'algarismo {i+1}')
 e(z + .04, 'impacto_grave', -4, 'número completo'); e(z + .04, 'camera', -12, 'número completo')
 M.sort(); E_ = AQUI + '/entrega'; os.makedirs(E_, exist_ok=True); mapa = E_ + '/mapa-efeitos.csv'
 with open(mapa, 'w', encoding='utf-8', newline='') as h: c = csv.writer(h, delimiter=';', lineterminator='\n'); c.writerow(['tempo', 'efeito', 'volume', 'momento']); c.writerows(M)
