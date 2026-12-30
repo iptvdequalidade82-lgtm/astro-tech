@@ -1,64 +1,74 @@
 tempo;efeito;volume;momento;corte
-0.06;iu_boom;-13;sofá rompe a parede e sai de casa;0.5
-0.10;iu_woosh1;-13;sofá sai de casa;
-0.42;pop_lo;-13;letras brotam na rua;
-0.60;pop_hi;-17;letras brotam na rua;
-0.78;pop_lo;-13;letras brotam na rua;
-1.36;impacto_grave;-6;sofá atravessa CARLÓPOLIS!;
-1.36;iu_boom;-10;sofá atravessa CARLÓPOLIS!;0.7
-1.40;camera;-14;letras voando;
-1.72;pop_lo;-12;letra quica no asfalto;
-1.95;pop_hi;-15;letra quica no asfalto;
-2.46;swish;-10;sofá decola na lombada;
-3.18;pop_lo;-5;sofá pousa;
-3.18;iu_boom;-16;sofá pousa;0.35
-3.80;iu_woosh2;-10;freada do Calma!;
-3.90;th_ratchet;-16;freada do Calma!;
-4.04;iu_toggle;-12;Calma!;
-4.92;iu_filmburn;-14;o caminho volta de ré;
-5.55;iu_deepwoosh;-13;o caminho volta de ré;
-6.20;iu_woosh2;-14;o caminho volta de ré;
-6.52;pop_lo;-3;sofá de volta na sala;
-6.52;iu_boom;-14;sofá de volta na sala;0.4
-7.50;swish;-9;celular na mão;
-8.08;iu_mouse_a;-9;abre a conversa;
-8.40;th_key3;-15;digitando o pedido;
-8.49;th_key5;-18;digitando o pedido;
-8.60;th_key4;-16;digitando o pedido;
-8.68;th_key3;-19;digitando o pedido;
-8.79;th_key5;-15;digitando o pedido;
-8.90;th_key4;-18;digitando o pedido;
-8.98;th_key3;-16;digitando o pedido;
-9.10;th_key5;-19;digitando o pedido;
-9.19;th_key4;-15;digitando o pedido;
-9.30;th_key3;-18;digitando o pedido;
-9.38;th_key5;-16;digitando o pedido;
-9.50;th_key4;-19;digitando o pedido;
-9.60;th_key3;-15;digitando o pedido;
-9.70;th_key5;-18;digitando o pedido;
-10.18;iu_mouse_b;-9;toque em enviar;
-10.22;pop_hi;-8;mensagem sai;
-10.50;iu_notification;-12;WhatsApp;
-10.93;woosh;-13;corte para a farmácia;
-11.22;swish;-12;sacola salta;
-11.55;pop_lo;-3;sacola cai no baú;
-11.80;th_key1;-9;tampa do baú;
-11.98;iu_woosh1;-11;moto arranca;
-12.34;iu_deepwoosh;-14;moto na estrada;
-13.22;swish;-10;moto decola na mesma lombada;
-13.75;pop_lo;-6;moto pousa;
-13.75;iu_boom;-18;moto pousa;0.3
-14.12;iu_woosh2;-11;moto para em casa;
-14.56;swish;-9;sacola voa para o sofá;
-14.98;pop_lo;-3;sacola no colo;
-15.12;pop_hi;-12;gato pula;
-16.62;swish;-11;celular na mão: precisou?;
-17.36;iu_deepwoosh;-13;corte para o final;
-17.88;iu_boom;-13;logo na parede;0.6
-17.88;camera;-14;logo na parede;
-18.64;pop_lo;-5;polegar: Jeremias!;
-18.68;th_glass;-16;brilho do logo;
-19.49;swish;-12;Nosso delivery;
-20.25;camera;-17;facilita a sua vida;
-20.98;pop_lo;-4;barra do WhatsApp;
+0.02;iu_deepwoosh;-13;câmera abre do rosto para a sala;
+0.10;pop_lo;-13;Atenção;
+0.71;impacto_grave;-8;CARLÓPOLIS!;
+0.71;camera;-15;CARLÓPOLIS!;
+1.68;iu_woosh1;-8;a sala some, o sofá dispara;
+2.02;iu_boom;-11;sofá na rua;0.7
+2.30;iu_deepwoosh;-14;rua passando;
+2.82;pop_lo;-9;farmácia?;
+3.05;woosh;-16;rua passando;
+3.50;iu_woosh2;-15;rua passando;
+3.84;iu_filmburn;-13;freada, volta para a sala;
+3.94;impacto_grave;-7;Calma!;
+3.94;iu_boom;-15;Calma!;0.5
+4.80;swish;-14;Você não precisa nem;
+5.64;pop_hi;-17;nem;
+6.00;iu_woosh2;-10;corte: celular na mão;
+6.50;pop_lo;-5;SOFÁ!;
+6.50;iu_boom;-16;SOFÁ!;0.4
+7.05;iu_mouse_a;-9;tela acende;
+7.05;iu_deepwoosh;-17;câmera entra no celular;
+7.66;th_key3;-15;digitando;
+7.77;th_key5;-18;digitando;
+7.86;th_key4;-16;digitando;
+7.98;th_key3;-19;digitando;
+8.10;th_key5;-15;digitando;
+8.19;th_key4;-18;digitando;
+8.32;th_key3;-16;digitando;
+8.42;th_key5;-19;digitando;
+8.53;th_key4;-15;digitando;
+8.63;th_key3;-18;digitando;
+8.74;th_key5;-16;digitando;
+8.90;iu_mouse_b;-9;toque em enviar;
+8.94;pop_hi;-8;mensagem sai;
+9.30;pop_lo;-15;Jeremias;
+10.08;iu_notification;-11;a farmácia responde;
+10.40;th_key4;-19;digitando;
+10.51;th_key3;-15;digitando;
+10.60;th_key5;-18;digitando;
+10.72;th_key4;-16;digitando;
+10.81;th_key3;-19;digitando;
+10.93;th_key5;-15;digitando;
+11.02;swish;-14;Faça seu;
+11.04;th_key4;-18;digitando;
+11.13;th_key3;-16;digitando;
+11.25;th_key5;-19;digitando;
+11.36;th_key4;-15;digitando;
+11.45;th_key3;-18;digitando;
+11.56;iu_mouse_b;-9;toque em enviar;
+11.60;pop_hi;-8;pedido sai;
+11.96;iu_woosh1;-8;a rua sai da tela do celular;
+12.26;impacto_grave;-9;RECEBA: moto;
+12.42;iu_deepwoosh;-12;moto na rua;
+12.82;pop_lo;-12;no conforto;
+13.24;iu_woosh2;-9;moto sai, corta para a sala;
+13.66;pop_lo;-8;caixa chega;
+13.94;iu_boom;-14;casa;0.5
+13.94;camera;-17;casa;
+14.86;swish;-10;entregador sai, foco no casal;
+15.93;pop_hi;-10;sabe!;
+15.95;th_glass;-18;sabe!;
+16.62;woosh;-12;câmera avança: Precisou?;
+16.66;pop_lo;-8;Precisou?;
+17.40;iu_woosh2;-10;corte para o amarelo;
+17.46;impacto_grave;-7;CHAMA!;
+17.50;iu_boom;-13;CHAMA!;0.6
+18.64;camera;-15;Jeremias!;
+19.10;iu_deepwoosh;-9;moto corta o quadro;
+19.52;swish;-11;logo;
+19.84;th_ratchet;-20;moto para;
+19.90;pop_lo;-9;delivery;
+20.27;pop_hi;-15;facilita;
+21.04;pop_lo;-5;botão do WhatsApp;
 21.95;iu_boom;-13;batida final;1.0

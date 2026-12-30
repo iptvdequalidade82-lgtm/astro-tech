@@ -1,10 +1,11 @@
-POPULAR MAIS, A FARMÁCIA DO JEREMIAS (Carlópolis) - vídeo do delivery
-delivery-farmacia-do-jeremias.mp4  vídeo final, 1080x1920, 23,4 s, com voz, trilha e efeitos
-capa.png                           capa
-efeitos-e-mapa.zip                 efeitos já sincronizados (WAV), trilha e voz separadas, efeitos usados e o mapa com os tempos
+POPULAR MAIS, A FARMÁCIA DO JEREMIAS (Carlópolis) - vídeo do delivery, versão 2
+delivery-farmacia-do-jeremias-v2.mp4  vídeo final, 1080x1920, 23,4 s, com voz, trilha e efeitos
+capa.png                              capa
+efeitos-e-mapa.zip                    efeitos sincronizados (WAV), trilha e voz separadas, efeitos usados e o mapa com os tempos
 
 ANTES DE PUBLICAR
-- WhatsApp: a barra diz "Chama no WhatsApp!" sem número. Com o número confirmado, ele entra na barra.
+- WhatsApp: o final diz "Chama no WhatsApp!" sem número. Com o número confirmado, ele entra ali.
 - Marca: refeita a partir do print. Se o Felipe tiver o arquivo original, é só trocar.
-- Fachada: é ilustrativa, não é a loja real.
+- As pessoas são de banco de imagem com licença comercial (Unsplash), não são clientes nem equipe da loja.
+- A conversa do WhatsApp é um exemplo ilustrativo.
 - Trilha: electropop-violao-112bpm, já usada no Drogamais Uraí (o pacote não tem mais trilha inédita).

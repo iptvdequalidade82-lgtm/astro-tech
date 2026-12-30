@@ -1,20 +1,19 @@
-# Delivery Popular Mais, a Farmácia do Jeremias (Carlópolis-PR)
-Reel 9:16, 23,4 s. Texto do Felipe, palavra por palavra. Final em `entrega/`.
+# Delivery Popular Mais, a Farmácia do Jeremias (Carlópolis-PR), v2
+Reel 9:16, 23,4 s. Texto do Felipe, palavra por palavra. Final em `entrega/`. A v1 (3D de brinquedo) foi reprovada e está em `versoes/v1`.
 
-**Conceito: o sofá quase vai à farmácia.** Ela pergunta se você precisa ir até a farmácia, e o próprio sofá sai correndo pela
-cidade. "Calma!": freia, e o caminho todo volta de ré até a sala. O pedido sai pelo WhatsApp, e quem faz aquela mesma rua (e a mesma
-lombada) é a motinha, até a sacola cair no colo. Goiaba na almofada: Carlópolis é a capital da goiaba. Entregador de óculos, como o rosto da marca.
+**Conceito: o sofá quase vai à farmácia.** Ela está no sofá; a sala some e o sofá sai pela rua. "Calma!": freia e volta para a sala.
+O pedido sai pelo WhatsApp, e a tela do celular se abre na rua por onde vem a moto. Tudo com fotos reais em camadas (2,5D).
 
-## O que é provisório ou inventado
-- `WHATSAPP = null` em `src/config.ts`: a barra diz só "Chama no WhatsApp!". Preencher com um número **confirmado** mostra o número.
-- A marca foi redesenhada a partir do print enviado (`scripts/logo.py`). Com o arquivo original, trocar `public/img/logo.png` e `selo.png`.
-- A fachada é ilustrativa; a loja real não foi vista.
+## Provisório
+- `WHATSAPP = null` em `src/config.ts`: o vídeo não mostra número. Só preencher com um número **confirmado**.
+- A marca foi redesenhada a partir do print (`public/img/selo.svg`). Trocar pelo arquivo original quando houver.
+- A conversa do WhatsApp é um exemplo ilustrativo. Fotos e licenças: `CREDITOS-FOTOS.md`.
 
 ## Refazer
     (cd ../mult-farma && npm ci); ln -s ../mult-farma/node_modules node_modules
-    C=4 node scripts/quadros.mjs out/q 0-701      # aceita só um trecho, ex.: 330-370
-    ffmpeg -framerate 30 -i out/q/%04d.jpg -c:v libx264 -crf 15 -pix_fmt yuv420p out/bruto.mp4   # ver scripts/fechar.sh
-    python3 som/preparar.py && bash scripts/fechar.sh
-Voz em `assets/locucao/` (diálogo Roberta e Will, vidIQ); `scripts/voz.py` corta as pausas e gera os tempos de cada palavra.
-Os tempos das palavras saíram por alinhamento automático e medição, sem conferência de ouvido.
+    python3 scripts/arte.py                                  # assets -> public/foto
+    AMOSTRAS=6 C=4 node scripts/quadros.mjs out/q 0-701      # final, com borrão de movimento; sem AMOSTRAS é o rascunho
+    python3 som/preparar.py && bash scripts/fechar.sh        # CAPA=quadro da capa
+Máscaras: `scripts/recorte/` (BiRefNet, LaMa e SAM em ONNX, modelos baixados do Hugging Face).
+Voz em `assets/locucao/` (Roberta e Will, vidIQ). Os tempos das palavras saíram de alinhamento automático, sem conferência de ouvido.
 Trilha: electropop-violao-112bpm, já usada no Drogamais Uraí. Efeitos: só os do pacote do cliente.

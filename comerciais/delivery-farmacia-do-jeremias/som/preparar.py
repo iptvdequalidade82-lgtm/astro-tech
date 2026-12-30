@@ -7,32 +7,29 @@ import os, subprocess, sys, wave
 import numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__)); SR = 48000
 PACOTE = os.environ.get('PACOTE_SOM', '/mnt/project-files/biblioteca-de-som/pacote-sonorizacao-brandify')
-TECLAS = [8.40, 8.49, 8.60, 8.68, 8.79, 8.90, 8.98, 9.10, 9.19, 9.30, 9.38, 9.50, 9.60, 9.70]
+TECLAS = [7.66, 7.77, 7.86, 7.98, 8.10, 8.19, 8.32, 8.42, 8.53, 8.63, 8.74] + [10.40, 10.51, 10.60, 10.72, 10.81, 10.93, 11.04, 11.13, 11.25, 11.36, 11.45]
 
 MAPA = [ # (tempo, efeito, volume dB, momento, corte em s ou None)
- (0.06, 'iu_boom', -13, 'sofá rompe a parede e sai de casa', .5), (0.10, 'iu_woosh1', -13, 'sofá sai de casa', None),
- (0.42, 'pop_lo', -13, 'letras brotam na rua', None), (0.60, 'pop_hi', -17, 'letras brotam na rua', None), (0.78, 'pop_lo', -13, 'letras brotam na rua', None),
- (1.36, 'impacto_grave', -6, 'sofá atravessa CARLÓPOLIS!', None), (1.36, 'iu_boom', -10, 'sofá atravessa CARLÓPOLIS!', .7), (1.40, 'camera', -14, 'letras voando', None),
- (1.72, 'pop_lo', -12, 'letra quica no asfalto', None), (1.95, 'pop_hi', -15, 'letra quica no asfalto', None),
- (2.46, 'swish', -10, 'sofá decola na lombada', None),
- (3.18, 'pop_lo', -5, 'sofá pousa', None), (3.18, 'iu_boom', -16, 'sofá pousa', .35),
- (3.80, 'iu_woosh2', -10, 'freada do Calma!', None), (3.90, 'th_ratchet', -16, 'freada do Calma!', None), (4.04, 'iu_toggle', -12, 'Calma!', None),
- (4.92, 'iu_filmburn', -14, 'o caminho volta de ré', None), (5.55, 'iu_deepwoosh', -13, 'o caminho volta de ré', None), (6.20, 'iu_woosh2', -14, 'o caminho volta de ré', None),
- (6.52, 'pop_lo', -3, 'sofá de volta na sala', None), (6.52, 'iu_boom', -14, 'sofá de volta na sala', .4),
- (7.50, 'swish', -9, 'celular na mão', None), (8.08, 'iu_mouse_a', -9, 'abre a conversa', None),
- *[(t, ('th_key3', 'th_key5', 'th_key4')[i % 3], (-15, -18, -16, -19)[i % 4], 'digitando o pedido', None) for i, t in enumerate(TECLAS)],
- (10.18, 'iu_mouse_b', -9, 'toque em enviar', None), (10.22, 'pop_hi', -8, 'mensagem sai', None), (10.50, 'iu_notification', -12, 'WhatsApp', None),
- (10.93, 'woosh', -13, 'corte para a farmácia', None), (11.22, 'swish', -12, 'sacola salta', None),
- (11.55, 'pop_lo', -3, 'sacola cai no baú', None), (11.80, 'th_key1', -9, 'tampa do baú', None),
- (11.98, 'iu_woosh1', -11, 'moto arranca', None), (12.34, 'iu_deepwoosh', -14, 'moto na estrada', None),
- (13.22, 'swish', -10, 'moto decola na mesma lombada', None), (13.75, 'pop_lo', -6, 'moto pousa', None), (13.75, 'iu_boom', -18, 'moto pousa', .3),
- (14.12, 'iu_woosh2', -11, 'moto para em casa', None), (14.56, 'swish', -9, 'sacola voa para o sofá', None),
- (14.98, 'pop_lo', -3, 'sacola no colo', None), (15.12, 'pop_hi', -12, 'gato pula', None),
- (16.62, 'swish', -11, 'celular na mão: precisou?', None),
- (17.36, 'iu_deepwoosh', -13, 'corte para o final', None), (17.88, 'iu_boom', -13, 'logo na parede', .6), (17.88, 'camera', -14, 'logo na parede', None),
- (18.64, 'pop_lo', -5, 'polegar: Jeremias!', None), (18.68, 'th_glass', -16, 'brilho do logo', None),
- (19.49, 'swish', -12, 'Nosso delivery', None), (20.25, 'camera', -17, 'facilita a sua vida', None),
- (20.98, 'pop_lo', -4, 'barra do WhatsApp', None), (21.95, 'iu_boom', -13, 'batida final', 1.0),
+ (0.02, 'iu_deepwoosh', -13, 'câmera abre do rosto para a sala', None), (0.10, 'pop_lo', -13, 'Atenção', None),
+ (0.71, 'impacto_grave', -8, 'CARLÓPOLIS!', None), (0.71, 'camera', -15, 'CARLÓPOLIS!', None),
+ (1.68, 'iu_woosh1', -8, 'a sala some, o sofá dispara', None), (2.02, 'iu_boom', -11, 'sofá na rua', .7), (2.30, 'iu_deepwoosh', -14, 'rua passando', None),
+ (2.82, 'pop_lo', -9, 'farmácia?', None), (3.05, 'woosh', -16, 'rua passando', None), (3.50, 'iu_woosh2', -15, 'rua passando', None),
+ (3.84, 'iu_filmburn', -13, 'freada, volta para a sala', None), (3.94, 'impacto_grave', -7, 'Calma!', None), (3.94, 'iu_boom', -15, 'Calma!', .5),
+ (4.80, 'swish', -14, 'Você não precisa nem', None), (5.64, 'pop_hi', -17, 'nem', None),
+ (6.00, 'iu_woosh2', -10, 'corte: celular na mão', None), (6.50, 'pop_lo', -5, 'SOFÁ!', None), (6.50, 'iu_boom', -16, 'SOFÁ!', .4),
+ (7.05, 'iu_mouse_a', -9, 'tela acende', None), (7.05, 'iu_deepwoosh', -17, 'câmera entra no celular', None),
+ *[(t, ('th_key3', 'th_key5', 'th_key4')[i % 3], (-15, -18, -16, -19)[i % 4], 'digitando', None) for i, t in enumerate(TECLAS)],
+ (8.90, 'iu_mouse_b', -9, 'toque em enviar', None), (8.94, 'pop_hi', -8, 'mensagem sai', None), (9.30, 'pop_lo', -15, 'Jeremias', None),
+ (10.08, 'iu_notification', -11, 'a farmácia responde', None), (11.02, 'swish', -14, 'Faça seu', None),
+ (11.56, 'iu_mouse_b', -9, 'toque em enviar', None), (11.60, 'pop_hi', -8, 'pedido sai', None),
+ (11.96, 'iu_woosh1', -8, 'a rua sai da tela do celular', None), (12.26, 'impacto_grave', -9, 'RECEBA: moto', None), (12.42, 'iu_deepwoosh', -12, 'moto na rua', None),
+ (12.82, 'pop_lo', -12, 'no conforto', None),
+ (13.24, 'iu_woosh2', -9, 'moto sai, corta para a sala', None), (13.66, 'pop_lo', -8, 'caixa chega', None), (13.94, 'iu_boom', -14, 'casa', .5), (13.94, 'camera', -17, 'casa', None),
+ (14.86, 'swish', -10, 'entregador sai, foco no casal', None), (15.93, 'pop_hi', -10, 'sabe!', None), (15.95, 'th_glass', -18, 'sabe!', None),
+ (16.62, 'woosh', -12, 'câmera avança: Precisou?', None), (16.66, 'pop_lo', -8, 'Precisou?', None),
+ (17.40, 'iu_woosh2', -10, 'corte para o amarelo', None), (17.46, 'impacto_grave', -7, 'CHAMA!', None), (17.50, 'iu_boom', -13, 'CHAMA!', .6), (18.64, 'camera', -15, 'Jeremias!', None),
+ (19.10, 'iu_deepwoosh', -9, 'moto corta o quadro', None), (19.52, 'swish', -11, 'logo', None), (19.84, 'th_ratchet', -20, 'moto para', None),
+ (19.90, 'pop_lo', -9, 'delivery', None), (20.27, 'pop_hi', -15, 'facilita', None), (21.04, 'pop_lo', -5, 'botão do WhatsApp', None), (21.95, 'iu_boom', -13, 'batida final', 1.0),
 ]
 def mapa():
     with open(AQUI + '/mapa-efeitos.csv', 'w', encoding='utf-8') as f:
@@ -42,7 +39,7 @@ def mapa():
 
 # ---- TRILHA ---- electropop-violao-112bpm, sem repetir nenhum trecho:
 #  abertura (levada cheia, que na música termina num respiro) -> silêncio no "Calma!" -> violão calmo do
-#  caminho de ré até o pedido -> levada cheia quando a moto arranca -> batida final logo depois da voz.
+#  sofá até o pedido -> levada cheia quando a moto arranca -> batida final logo depois da voz.
 T, SALTO = .53536, 16                 # tempo da música; o salto tira 16 tempos (um ciclo da harmonia)
 FIM, HIT_VIDEO, CALMA, RE, MOTO = 23.4, 21.95, 3.82, 4.90, 11.98
 def trilha():
