@@ -47,12 +47,13 @@ tempo;efeito;volume;momento
 14.780;impacto_curto;-9;receba
 15.200;impacto_curto;-8;em casa
 15.860;iu_deepwoosh;-6;corte para a porta de casa
+16.020;impacto_curto;-10;celular na porta de casa
 16.140;pop_hi;-4;pedido confirmado
 17.190;pop_hi;-4;endereço enviado
-17.900;iu_woosh2;-9;sacola chega
+17.860;iu_woosh2;-8;celular sai, sacola chega
 18.050;th_inertia;-14;papel da sacola
 18.060;impacto_curto;-7;sacola chega
-18.460;swish;-8;rolo vermelho abre o final
+18.560;swish;-8;rolo vermelho abre o final
 18.600;th_gear2;-9;chaves no gancho
 18.720;woosh;-13;sacola entra
 18.980;boom_curto;-8;logo pintada
