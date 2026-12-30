@@ -1,0 +1,6 @@
+{
+  "name": "delivery-ultrapopular-salinas-v2",
+  "private": true,
+  "description": "Reel 9:16 da Ultra Popular de Salinas, feito com fotos reais: o texto é pintado no muro e tudo passa na frente. node_modules compartilhado com ../mult-farma (symlink).",
+  "scripts": {"studio": "remotion studio src/index.ts", "render": "python3 scripts/render.py"}
+}

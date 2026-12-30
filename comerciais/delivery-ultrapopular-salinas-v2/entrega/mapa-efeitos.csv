@@ -1,0 +1,61 @@
+tempo;efeito;volume;momento
+0.160;iu_woosh2;-14;mão desce com a chave
+0.300;th_gear2;-8;chaves balançam
+0.620;th_gear1;-15;chaves balançam
+1.040;swish;-10;rolo repinta o texto
+1.670;th_gear3;-12;chaves balançam
+2.440;th_gear1;-9;chave escapa da mão
+2.500;iu_deepwoosh;-9;rolo vermelho vira a parede
+2.840;hit_seco;-11;celular bate na tela
+2.840;impacto_curto;-2;celular bate na tela
+3.360;camera;-11;primeiro!
+3.380;impacto_curto;-9;primeiro!
+4.180;woosh;-9;câmera corre para o muro da loja
+4.290;riser_curto;-20;subida
+4.440;boom_curto;-6;logo pintada no muro
+5.860;iu_deepwoosh;-11;celular vem para perto
+6.060;pop_hi;-5;pergunta enviada
+6.890;pop_lo;-4;resposta da loja
+7.660;pop_hi;-5;pergunta da entrega
+8.120;woosh;-12;celular recua
+8.330;pop_lo;-4;resposta da loja
+8.700;swish;-14;texto pintado
+9.580;iu_woosh1;-7;câmera corre para o muro amarelo
+9.930;swish;-10;produto entra
+10.230;swish;-10;produto entra
+10.330;pop_lo;-6;produto cai na conversa
+10.630;pop_hi;-6;produto cai na conversa
+10.630;swish;-10;produto entra
+10.890;swish;-10;produto entra
+11.030;pop_lo;-6;produto cai na conversa
+11.040;iu_notification;-13;lista enviada
+11.140;iu_woosh2;-13;celular sobe
+11.290;pop_hi;-6;produto cai na conversa
+11.720;iu_deepwoosh;-7;a conversa abre o balcão
+11.980;th_key1;-5;produto pousa no balcão
+12.070;th_key2;-5;produto pousa no balcão
+12.160;th_key4;-5;produto pousa no balcão
+12.250;th_key5;-5;produto pousa no balcão
+12.280;click;-7;item conferido
+12.480;click;-7;item conferido
+12.780;click;-7;item conferido
+13.030;click;-7;item conferido
+13.420;woosh;-13;mensagem sobe
+13.560;pop_lo;-4;mensagem com o valor
+13.780;caixa;-15;valor
+14.380;iu_woosh1;-5;a moto passa
+14.780;impacto_curto;-9;receba
+15.200;impacto_curto;-8;em casa
+15.860;iu_deepwoosh;-6;corte para a porta de casa
+16.140;pop_hi;-4;pedido confirmado
+17.190;pop_hi;-4;endereço enviado
+17.900;iu_woosh2;-9;sacola chega
+18.050;th_inertia;-14;papel da sacola
+18.060;impacto_curto;-7;sacola chega
+18.460;swish;-8;rolo vermelho abre o final
+18.600;th_gear2;-9;chaves no gancho
+18.720;woosh;-13;sacola entra
+18.980;boom_curto;-8;logo pintada
+20.470;camera;-12;número da loja
+20.470;impacto_curto;-4;número da loja
+21.470;vidro;-19;brilho final
