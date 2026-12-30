@@ -50,7 +50,7 @@ export const Conversa: React.FC<{t: number; msgs: Msg[]; digitando?: [number, nu
         </div>
       ))}
       <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: 172, background: C.barra, borderBottom: '1px solid rgba(0,0,0,.14)', fontFamily: UI, color: C.tinta}}>
-        <div style={{position: 'absolute', left: 58, top: 20, fontWeight: 600, fontSize: 25}}>14:32</div>
+        <div style={{position: 'absolute', left: 58, top: 20, fontWeight: 600, fontSize: 25}}>{vis.length > 1 ? vis[vis.length - 1].hora : '14:30'}</div>
         <svg width="96" height="26" viewBox="0 0 96 26" style={{position: 'absolute', right: 40, top: 23}}>
           {[7, 11, 15, 19].map((h, i) => <rect key={h} x={i * 7.5} y={22 - h} width="5" height={h} rx="1.4" />)}
           <path d="M37 11a12 12 0 0 1 17 0M40.500 15a7 7 0 0 1 10 0" fill="none" stroke="#000" strokeWidth="2.6" strokeLinecap="round" /><circle cx="45.500" cy="19.500" r="2.200" />

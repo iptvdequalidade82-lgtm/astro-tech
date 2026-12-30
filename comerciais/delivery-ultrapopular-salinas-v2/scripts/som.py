@@ -46,9 +46,9 @@ MAPA = [
  *[(T(p, 1) + d + .06, "click", -7, "item conferido") for p, d in (("confere", 0), ("confere", .2), ("itens", -.05), ("itens", .2))],
  (T("passa") + .02, "woosh", -13, "mensagem sobe"), (T("passa") + .16, "pop_lo", -4, "mensagem com o valor"), (V, "caixa", -15, "valor"),
  (14.38, "iu_woosh1", -5, "a moto passa"), (T("receber"), "impacto_curto", -9, "receba"), (T("em") + .04, "impacto_curto", -8, "em casa"),
- (15.86, "iu_deepwoosh", -6, "corte para a porta de casa"), (T("confirmar") + .02, "pop_hi", -4, "pedido confirmado"), (T("informar") + .04, "pop_hi", -4, "endereço enviado"),
- (T("endereço") + .12, "iu_woosh2", -9, "sacola chega"), (T("endereço") + .27, "th_inertia", -14, "papel da sacola"), (T("endereço") + .28, "impacto_curto", -7, "sacola chega"),
- (18.46, "swish", -8, "rolo vermelho abre o final"), (18.6, "th_gear2", -9, "chaves no gancho"), (18.72, "woosh", -13, "sacola entra"), (T("Ultra", 2) + .04, "boom_curto", -8, "logo pintada"),
+ (15.86, "iu_deepwoosh", -6, "corte para a porta de casa"), (16.02, "impacto_curto", -10, "celular na porta de casa"), (T("confirmar") + .02, "pop_hi", -4, "pedido confirmado"), (T("informar") + .04, "pop_hi", -4, "endereço enviado"),
+ (T("endereço") + .08, "iu_woosh2", -8, "celular sai, sacola chega"), (T("endereço") + .27, "th_inertia", -14, "papel da sacola"), (T("endereço") + .28, "impacto_curto", -7, "sacola chega"),
+ (18.56, "swish", -8, "rolo vermelho abre o final"), (18.6, "th_gear2", -9, "chaves no gancho"), (18.72, "woosh", -13, "sacola entra"), (T("Ultra", 2) + .04, "boom_curto", -8, "logo pintada"),
  (T("aparece") + .02, "impacto_curto", -4, "número da loja"), (T("aparece") + .02, "camera", -12, "número da loja"), (T("tela") + .4, "vidro", -19, "brilho final"),
 ]
 for n in {m[1] for m in MAPA}:

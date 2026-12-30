@@ -11,7 +11,7 @@ export const M = {
   tinta: 2.4, celular: T('celular'), pan1: 4.02, zoom: 5.72, volta: 7.98, pan2: 9.42,
   itens: [T('sua') - 0.42, T('sua') - 0.12, T('lista') + 0.08, T('lista') + 0.34], envia: T('WhatsApp') + 0.12,
   equipe: 11.62, confere: [T('confere'), T('confere') + 0.2, T('itens') - 0.05, T('itens') + 0.2], valor: T('passa'),
-  moto: 14.22, casa: 15.72, confirma: T('confirmar'), endereco: T('informar'), sacola: T('endereço') - 0.05, fim: 18.3, numero: T('aparece') - 0.12,
+  moto: 14.22, casa: 15.72, confirma: T('confirmar'), endereco: T('informar'), sacola: T('endereço') - 0.08, fim: 18.4, numero: T('aparece') - 0.12,
 };
 const F = ({c, s}: {c: React.ReactNode; s?: React.CSSProperties}) => <div style={{position: 'absolute', left: 0, top: 0, width: 1080, height: 1920, ...s}}>{c}</div>;
 const am = {sombra: COR.sombraAm, mistura: 'multiply' as const}, vm = {sombra: COR.sombraVm};
@@ -28,6 +28,9 @@ const MSGS: Msg[] = [
   {eu: true, at: T('entrega') - 0.12, hora: '14:31', n: 1, corpo: 'Entregam aqui em casa?'},
   {at: T('mesma'), hora: '14:31', n: 2, corpo: 'Entregamos, sim! A gente\ncombina por aqui mesmo.'},
   {eu: true, at: M.envia, hora: '14:32', n: 5, corpo: LISTA},
+  {at: T('passa'), hora: '14:33', n: 3, corpo: 'Itens conferidos!\nSegue o valor do seu pedido.\nPosso confirmar?'},
+  {eu: true, at: M.confirma, hora: '14:34', n: 1, corpo: 'Pode confirmar o pedido!'},
+  {eu: true, at: M.endereco, hora: '14:34', n: 2, corpo: 'Entrega na Rua das Flores,\n45, a porta de madeira.'},
 ];
 
 /** Muros da primeira metade, um ao lado do outro: a câmera corre de um para o outro. */
@@ -123,7 +126,7 @@ const Rua: React.FC<{t: number}> = ({t}) => {
       <div style={{position: 'absolute', left: 0, top: 0, width: 1080, height: 900, background: 'linear-gradient(180deg, rgba(120,0,6,.72), rgba(120,0,6,0))'}} />
       <Letreiro t={t} y={226} {...vm} gap={20} linhas={[L('RECEBA', T('receber') - 0.12, {cor: COR.branco, max: 330}), L('EM CASA', T('em') - 0.06, {cor: COR.ouro})]} />
       <div style={{position: 'absolute', left: -110 + 60 * Math.sin(q * 1.8) - 1500 * sai, top: 505 + 5 * Math.sin(t * 31) + 3 * Math.sin(t * 47), transformOrigin: '60px 1100px', transform: `scale(.9) rotate(${0.5 * Math.sin(t * 9)}deg)`}}>
-        <div style={{position: 'absolute', left: 90, top: 1072, width: 1130, height: 74, borderRadius: '50%', background: 'rgba(0,0,0,.75)', filter: 'blur(22px)'}} />
+        <div style={{position: 'absolute', left: 70, top: 908, width: 1150, height: 74, borderRadius: '50%', background: 'rgba(0,0,0,.75)', filter: 'blur(22px)'}} />
         <Img src={img('moto.png')} style={{position: 'absolute', maxWidth: 'none', filter: 'contrast(1.1) saturate(1.25)'}} />
         <Img src={img('logo-letras.png')} style={{position: 'absolute', left: 806, top: 300, width: 232, transform: 'rotate(-4deg)'}} />
       </div>
@@ -135,14 +138,15 @@ const Rua: React.FC<{t: number}> = ({t}) => {
 const Casa: React.FC<{t: number}> = ({t}) => {
   if (t < M.casa || t > M.fim + 0.5) return null;
   const x = seg(t, M.casa, M.casa + 0.32, 1080, 0, 'whip'), z = seg(t, M.casa, M.fim + 0.4, 1, 1.1, 'cruise');
-  const b1 = pop(t, M.confirma - 0.04, 0.36), b2 = pop(t, M.endereco - 0.02, 0.36), s = seg(t, M.sacola, M.sacola + 0.36, 0, 1, 'whip');
+  const sai = seg(t, M.sacola - 0.06, M.sacola + 0.3, 0, 1, 'gentleIn'), ent = seg(t, M.casa + 0.04, M.casa + 0.46, 0, 1, 'crashIn'), s = seg(t, M.sacola, M.sacola + 0.36, 0, 1, 'whip');
   return (
     <F s={{overflow: 'hidden', transform: `translateX(${x}px)`}} c={<>
       <Img src={img('casa.jpg')} style={{position: 'absolute', left: -165, top: -60, maxWidth: 'none', transformOrigin: '700px 1500px', transform: `scale(${z})`, filter: 'saturate(1.25) contrast(1.08)'}} />
       <Img src={img('folhas.jpg')} style={{position: 'absolute', left: -240, top: -100, width: 1500, height: 2200, mixBlendMode: 'multiply', opacity: 0.55, transform: `translate(${-190 + 14 * Math.sin(t * 1.9)}px,0) rotate(${1.1 * Math.sin(t * 1.55)}deg)`}} />
-      <div style={{position: 'absolute', right: 74, top: 228, whiteSpace: 'pre', transformOrigin: '100% 100%', transform: `scale(${b1})`, filter: 'drop-shadow(0 20px 26px rgba(60,20,0,.45))'}}><Bolha eu hora="14:34" lido tam={60}>Pode confirmar o pedido!</Bolha></div>
-      <div style={{position: 'absolute', right: 74, top: 430, whiteSpace: 'pre', transformOrigin: '100% 100%', transform: `scale(${b2})`, filter: 'drop-shadow(0 20px 26px rgba(60,20,0,.45))'}}><Bolha eu hora="14:34" lido={t > M.sacola} tam={60}>{'Entrega na Rua das Flores,\n45, a porta de madeira.'}</Bolha></div>
-      {s > 0 && <Sacola x={-420 + 1010 * s} y={960 + 60 * (1 - s)} s={0.86} r={-3} bal={9 * (1 - s) + bal(t, M.sacola + 0.2, -8, 8, 2.4)} sombra={1.6} />}
+      {sai < 1 && <MaoCelular x={545 + 1300 * sai} y={kf(t, [[M.casa, 2500], [M.casa + 0.46, 1095, 'crashIn'], [M.fim, 1070, 'cruise']])} s={kf(t, [[M.casa, 1.02], [M.fim, 1.09, 'cruise']])} r={9 * (1 - ent) + 1 - 2 * seg(t, M.casa + 0.5, M.fim, 0, 1, 'cruise') + 16 * sai} brilho={seg(t, M.casa + 0.4, M.casa + 1.1, 0, 1, 'softInOut')}>
+        <Conversa t={t} msgs={MSGS} />
+      </MaoCelular>}
+      {s > 0 && <Sacola x={-420 + 1010 * s} y={820 + 60 * (1 - s)} s={0.95} r={-3} bal={9 * (1 - s) + bal(t, M.sacola + 0.2, -8, 8, 2.4)} sombra={1.6} />}
     </>} />
   );
 };

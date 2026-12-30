@@ -41,16 +41,16 @@ g = rd('motoG.jpg'); z = g.shape[1] / 2800; mo = rd('motoc_rgba.png'); al = cv2.
 x0, y0 = round(950 * z), round(1080 * z); H, W = al.shape; re = g[y0:y0 + H, x0:x0 + W]; al = al[:re.shape[0], :re.shape[1]]
 al = np.clip((al.astype(np.float32) - 30) / 200, 0, 1); al[:, -8:] = 0; rr = np.clip(re.astype(np.float32) * 1.22 + 6, 0, 255)
 hsv = cv2.cvtColor(rr.astype(np.uint8), cv2.COLOR_BGR2HSV); mg = (hsv[..., 0] > 145) & (hsv[..., 1] > 90); hsv[..., 0][mg] = 178; rr = cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR)  # baú no vermelho da marca
+al0 = al.copy()
 MP = lambda pts: (np.array(pts, np.float32) / 2 + (250, 0)) / .8
 fora = np.zeros(al.shape, np.uint8); cv2.fillPoly(fora, [MP([(350,530),(690,530),(775,640),(776,722),(735,738),(684,772),(600,775),(520,768),(440,735),(370,725)]).astype(np.int32)], 255); al *= 1 - cv2.GaussianBlur(fora, (0, 0), 2).astype(np.float32) / 255  # nada de celular na mão pilotando
 pele = np.zeros(al.shape, np.uint8); cv2.fillPoly(pele, [MP([(672,335),(752,345),(752,440),(800,452),(790,520),(740,480),(685,460),(665,410)]).astype(np.int32)], 255); pele = cv2.GaussianBlur(pele, (0, 0), 5).astype(np.float32)[..., None] / 255
 lp = cv2.cvtColor(rr, cv2.COLOR_BGR2GRAY).astype(np.float32)[..., None]; rr = rr * (1 - pele) + np.clip(lp * (.38, .5, .78), 0, 255) * pele
 png('moto.png', np.dstack([rr, al * 255]).astype(np.uint8), .8)
-w = np.zeros(g.shape[:2], np.uint8); w[y0:y0 + al.shape[0], x0:x0 + al.shape[1]] = al * 255; w = cv2.dilate(w, np.ones((45, 45))) > 10; b = g.astype(np.float32)
-for y in np.where(w.any(1))[0]:
-    xs = np.where(w[y])[0]; i, j = max(xs[0] - 1, 0), min(xs[-1] + 1, g.shape[1] - 1); t = np.linspace(0, 1, j - i + 1)[:, None]
-    A, B = b[y, max(i - 60, 0):i + 1].mean(0), b[y, j:j + 60].mean(0); b[y, i:j + 1] = A * (1 - t) + B * t
-bl = cv2.resize(cv2.GaussianBlur(cv2.resize(b, None, fx=.125, fy=.125, interpolation=cv2.INTER_AREA), (0, 0), sigmaX=60, sigmaY=9), (b.shape[1], b.shape[0]), interpolation=cv2.INTER_CUBIC); wf = cv2.GaussianBlur(w.astype(np.float32), (0, 0), 26)[..., None]; b = b * (1 - wf) + bl * wf
+w = np.zeros(g.shape[:2], np.uint8); w[y0:y0 + al.shape[0], x0:x0 + al.shape[1]] = al0 * 255; w = cv2.dilate(w, np.ones((61, 61))); b = g.astype(np.float32)
+xs = np.where(w.max(0) > 10)[0]; i, j = xs[0], xs[-1]; X = np.arange(i, j + 1)  # o buraco da moto vira a própria rua espelhada dos dois lados
+E_ = b[:, np.clip(2 * i - X, 0, i)]; D_ = b[:, np.clip(2 * j - X, j, b.shape[1] - 1)]; k = np.clip((X - i) / (j - i), 0, 1); k = (k * k * (3 - 2 * k))[None, :, None]
+c = b.copy(); c[:, i:j + 1] = E_ * (1 - k) + D_ * k; c = cv2.blur(c, (91, 1)); wf = cv2.GaussianBlur((w > 10).astype(np.float32), (0, 0), 16)[..., None]; b = b * (1 - wf) + c * wf
 jpg('rua.jpg', np.clip(b[500:3938, 100:3900] * 1.08, 0, 255).astype(np.uint8), 3000)
 # prateleira ao fundo, fora de foco
 p = rd('prat.jpg')[:, 200:1500]; jpg('prateleira.jpg', cv2.GaussianBlur(p, (0, 0), 17), 1200)
