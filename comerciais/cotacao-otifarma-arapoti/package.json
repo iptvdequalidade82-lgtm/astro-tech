@@ -1,0 +1,6 @@
+{
+  "name": "cotacao-otifarma-arapoti",
+  "private": true,
+  "description": "Reel de cotação da Otifarma (Arapoti-PR). Remotion + three.js; node_modules compartilhado com ../mult-farma (symlink).",
+  "scripts": {"studio": "remotion studio src/index.ts", "render": "remotion render src/index.ts CotacaoOtifarma out/mudo.mp4"}
+}

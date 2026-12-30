@@ -1,0 +1,95 @@
+tempo;efeito;volume;momento
+0.56;camera;-13;etiqueta R$
+0.56;impacto_grave;-3;etiqueta R$ bate na receita
+0.64;cash;-17;etiqueta R$
+2.1;iu_woosh2;-13;receita amassa
+2.5;pop_lo;-9;bolinha cai na mesa
+2.62;th_key1;-5;palheta
+2.66;woosh;-12;bolinha dispara
+2.98;bell;-21;batida 1 na farmácia
+2.98;pop_lo;-5;batida 1 na farmácia
+3.34;bell;-21;batida 2 na farmácia
+3.34;pop_hi;-5;batida 2 na farmácia
+3.6;bell;-21;batida 3 na farmácia
+3.6;pop_lo;-5;batida 3 na farmácia
+3.66;cash;-20;etiqueta R$?
+3.86;bell;-21;batida 4 na farmácia
+3.86;pop_hi;-5;batida 4 na farmácia
+4.26;bell;-21;batida 5 na farmácia
+4.26;pop_lo;-5;batida 5 na farmácia
+4.32;cash;-20;etiqueta R$?
+4.52;bell;-21;batida 6 na farmácia
+4.52;pop_hi;-5;batida 6 na farmácia
+5.05;th_key1;-5;palheta
+5.13;iu_woosh1;-12;bolinha voa
+5.48;swish;-13;COTAÇÃO
+6.04;riser;-25;subida até a logo
+6.06;camera;-12;cai na Otifarma
+6.06;impacto_grave;-1;cai na Otifarma
+6.11;flash;-13;luzes acendem
+6.48;pop_lo;-11;quique
+6.78;swish;-13;DE ARAPOTI
+6.82;pop_hi;-14;quique
+7.68;woosh;-12;vai para o celular
+7.93;swish;-10;receita desamassa
+8.36;pop_hi;-7;lista enviada
+9.18;flash;-13;foto da receita
+9.18;iu_shutter;-7;foto da receita
+9.73;swish;-11;foto entra na conversa
+9.9;pop_lo;-7;foto enviada
+10.22;camera;-13;símbolo do WhatsApp
+10.25;iu_notification;-13;símbolo do WhatsApp
+10.46;iu_woosh1;-12;mensagem sai do celular
+11.02;pop_lo;-10;quique
+11.56;pop_lo;-7;item 1
+11.62;click;-6;item 1 conferido
+11.83;pop_hi;-7;item 2
+11.89;click;-6;item 2 conferido
+12.18;pop_lo;-7;item 3
+12.24;click;-6;item 3 conferido
+12.45;pop_hi;-7;item 4
+12.51;click;-6;item 4 conferido
+12.6;woosh;-13;vai para o placar
+12.72;impacto_grave;-5;bate no placar
+13.27;iu_counter;-13;algarismos girando
+13.68;click;-5;casa 1 do placar
+13.8;click;-5;casa 2 do placar
+13.92;click;-5;casa 3 do placar
+14.04;click;-5;casa 4 do placar
+14.08;cash;-14;placar fecha
+14.38;woosh;-12;bola salta o placar
+14.94;pop_lo;-8;quique
+15.04;swish;-14;DO VALOR?
+15.64;pop_hi;-10;quique
+15.88;impacto_grave;-1;botão confirmar
+15.88;th_key3;-8;botão confirmar
+15.92;flash;-12;botão acende
+16.42;pop_hi;-6;vira sacola
+16.45;camera;-14;vira sacola
+17.06;iu_woosh2;-12;sacola salta
+17.36;pop_lo;-8;sacola quica
+17.56;pop_hi;-8;sacola quica
+17.94;camera;-14;sacola na porta
+17.94;impacto_grave;-4;sacola na porta
+18.04;bell;-17;campainha
+18.66;woosh;-10;câmera sobe ao painel
+18.92;camera;-12;logo
+18.92;impacto_grave;-1;logo
+19.58;pop_lo;-9;WhatsApp
+19.726;click;-8;algarismo 1
+19.799;click;-10;algarismo 2
+19.872;click;-12;algarismo 3
+19.944;click;-8;algarismo 4
+20.017;click;-10;algarismo 5
+20.09;click;-12;algarismo 6
+20.162;click;-8;algarismo 7
+20.235;click;-10;algarismo 8
+20.308;click;-12;algarismo 9
+20.38;click;-8;algarismo 10
+20.453;click;-10;algarismo 11
+20.526;click;-12;algarismo 12
+20.598;click;-8;algarismo 13
+20.671;click;-10;algarismo 14
+20.744;click;-12;algarismo 15
+20.8;camera;-13;número completo
+20.8;flash;-11;número completo
