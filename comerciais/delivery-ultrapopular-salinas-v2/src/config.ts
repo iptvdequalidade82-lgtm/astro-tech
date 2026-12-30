@@ -1,6 +1,6 @@
 import tempos from './tempos.json';
 /** Número que aparece na placa final, ex.: '(38) 99999-9999'. null = placa provisória. */
-export const WHATSAPP: string | null = null;
+export const WHATSAPP: string | null = '(38) 98828-5128';
 export const FPS = 30, OBTURADOR = 0.55, WIDTH = 1080, HEIGHT = 1920, DUR = 22.9;
 /** Início (s) da n-ésima ocorrência de uma palavra na narração. */
 export const T = (p: string, n = 1) => {

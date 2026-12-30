@@ -165,7 +165,7 @@ const Fim: React.FC<{t: number}> = ({t}) => {
       <Sacola x={kf(t, [[M.fim + 0.25, -500], [M.fim + 0.62, 372, 'whip'], [23, 380, 'cruise']])} y={1230} s={0.74} r={-2} bal={bal(t, M.fim + 0.5, -6, 6, 1.4)} />
       <div style={{position: 'absolute', left: 60, right: 60, top: 944, height: 176, borderRadius: 88, background: '#fff', boxShadow: '0 26px 44px rgba(50,0,0,.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 22, transform: `scale(${n * pulso})`}}>
         <svg width="108" height="108" viewBox="0 0 24 24"><path d={GLIFO} fill={COR.zap} /></svg>
-        <div style={{font: `900 ${WHATSAPP ? 150 : 104}px/1 Muro`, color: '#B4000A', whiteSpace: 'nowrap'}}>{WHATSAPP ?? 'NÚMERO DA LOJA AQUI'}</div>
+        <div style={{font: `900 ${WHATSAPP ? 132 : 104}px/1 Muro`, color: '#B4000A', whiteSpace: 'nowrap'}}>{WHATSAPP ?? 'NÚMERO DA LOJA AQUI'}</div>
       </div>
     </Rolo>
   );
