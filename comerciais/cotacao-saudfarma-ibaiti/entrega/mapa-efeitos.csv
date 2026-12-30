@@ -1,0 +1,61 @@
+tempo;efeito;volume;momento
+0.3;camera;-15;caixa 1 cai
+0.3;impacto_grave;-7;caixa 1 cai na carteira
+1.19;camera;-15;caixa 2 cai
+1.19;impacto_grave;-6;caixa 2 cai na carteira
+1.33;pop_lo;-11;sinal de mais aparece
+1.51;camera;-15;caixa 3 cai
+1.51;impacto_grave;-5;caixa 3 cai na carteira
+1.65;pop_hi;-11;sinal de mais aparece
+1.97;camera;-15;caixa 4 cai
+1.97;impacto_grave;-3;caixa 4 cai na carteira
+2.11;pop_lo;-11;sinal de mais aparece
+3.31;swish;-12;TOTAL despenca
+3.53;camera;-11;TOTAL cai na pilha
+3.53;impacto_grave;0;TOTAL cai na pilha
+5.35;impacto_grave;-4;carteira esmagada
+5.41;cash;-15;cédulas espirram
+6.22;woosh;-12;o sinal de mais sobe girando
+6.42;riser;-24;subida até o logo
+6.54;impacto_grave;-3;o mais vira a cruz do logo
+7.25;flash;-13;fita dourada passa
+8.45;camera;-14;FARMÁCIA DO RODRIGO
+8.91;pop_lo;-9;em Ibaiti
+9.69;iu_woosh1;-12;mergulho na cruz branca, entra a casa
+10.69;pop_hi;-8;cartão do total salta da tela
+11.73;swish;-12;telhado desce
+11.93;impacto_grave;-4;telhado encaixa no celular
+12.28;iu_woosh2;-13;telhado sai
+12.93;pop_lo;-7;lista aparece
+13.67;click;-6;toque em enviar
+13.9;swish;-10;lista entra na conversa
+14.39;woosh;-13;remédios saem da conversa
+15.31;pop_lo;-8;visto no medicamento 1
+15.47;pop_hi;-8;visto no medicamento 2
+15.63;pop_lo;-8;visto no medicamento 3
+15.79;pop_hi;-8;visto no medicamento 4
+16.46;click;-7;etiqueta de preço 1
+16.56;click;-7;etiqueta de preço 2
+16.66;click;-7;etiqueta de preço 3
+16.76;click;-7;etiqueta de preço 4
+16.87;cash;-17;preços
+17.37;iu_woosh1;-15;sacola sobe
+17.85;pop_lo;-9;caixa cai na sacola
+17.91;swish;-13;porta e capacho chegam
+17.92;pop_lo;-10;caixa cai na sacola
+17.99;pop_lo;-11;caixa cai na sacola
+18.06;pop_lo;-12;caixa cai na sacola
+18.47;impacto_grave;-4;sacola pousa no capacho
+19.29;woosh;-11;receita cobre a tela
+20.35;camera;-15;EM MÃOS?
+20.91;swish;-10;celular entra como câmera
+21.45;click;-5;botão da câmera
+21.55;iu_shutter;-5;foto
+21.61;flash;-11;clarão da foto
+21.89;pop_hi;-8;botão Peça sua cotação
+22.19;swish;-14;fita dourada no logo final
+22.24;pop_hi;-13;caixas na assinatura
+22.33;pop_lo;-13;caixas na assinatura
+22.42;pop_hi;-13;caixas na assinatura
+22.43;impacto_grave;-5;assinatura completa
+22.51;pop_lo;-13;caixas na assinatura
