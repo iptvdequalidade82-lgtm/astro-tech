@@ -1,7 +1,7 @@
 export const FPS = 30, WIDTH = 1080, HEIGHT = 1920;
 export const s = (t: number) => Math.round(t * FPS);
-/** Contato na assinatura. O WhatsApp da loja não veio no pedido: preencher aqui quando confirmarem, ex. '(43) 90000-0000'. */
-export const WHATSAPP: string | null = null;
+/** WhatsApp da loja: bio do @farmaciadorodrigo (captura de 12/2026) e site antigo da mesma loja, drogamaisibaiti.com.br (Rua Paraná, 191, Ibaiti). null mostra só o Instagram. */
+export const WHATSAPP: string | null = '(43) 99126-4703';
 export const INSTAGRAM = '@farmaciadorodrigo';
 export const N0 = 0.35;
 /** Início de cada palavra na narração (s), medido no áudio final. */
