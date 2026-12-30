@@ -1,0 +1,68 @@
+tempo;efeito;volume;momento
+0.210;th_gear2;-13;chave balança
+0.580;camera;-14;chave!
+0.600;th_gear1;-9;chave tilinta
+1.000;th_gear3;-8;argola solta do gancho
+1.060;iu_woosh1;-12;chave sai do gancho
+1.850;woosh;-17;voa até a porta
+2.820;iu_woosh2;-9;celular entra
+2.840;hit_seco;-12;celular rebate a chave
+2.840;impacto_curto;-3;celular rebate a chave
+3.280;swish;-12;primeiro!
+3.440;th_gear2;-5;chave volta ao gancho
+3.460;th_key1;-8;chave volta ao gancho
+4.290;iu_deepwoosh;-14;logo tapa a tela
+4.290;riser_curto;-20;subida
+4.310;boom_curto;-5;logo tapa a tela
+4.810;vidro;-19;logo assenta
+5.890;woosh;-13;logo sobe, celular entra
+6.160;pop_lo;-7;xampu
+6.230;iu_notification;-20;mensagem
+6.490;pop_hi;-7;curativo
+6.820;pop_lo;-6;hidratante
+6.880;camera;-15;preços
+7.640;iu_woosh2;-8;moto chega
+7.810;pop_hi;-8;2ª mensagem
+7.840;impacto_curto;-7;moto freia
+8.390;iu_deepwoosh;-17;câmera mergulha na conversa
+8.430;woosh;-14;moto sai
+8.510;pop_lo;-6;resposta da loja
+9.800;iu_woosh1;-11;lista cai
+10.390;camera;-13;lista
+10.840;swish;-8;lista entra no celular
+11.020;iu_notification;-15;lista enviada
+11.040;pop_hi;-5;ícone do WhatsApp
+11.650;swish;-14;ícone sai
+11.780;th_key1;-7;produto pousa
+11.910;th_key2;-7;produto pousa
+12.040;th_key4;-7;produto pousa
+12.170;th_key5;-7;produto pousa
+12.270;pop_lo;-7;item conferido
+12.470;pop_hi;-7;item conferido
+12.670;pop_lo;-7;item conferido
+12.870;pop_hi;-7;item conferido
+13.720;iu_woosh1;-13;etiqueta cai
+13.790;impacto_curto;-4;valor
+13.840;caixa;-17;valor
+14.430;iu_deepwoosh;-13;o amarelo se abre
+15.270;th_key1;-5;batida na porta
+15.430;th_key4;-7;batida na porta
+15.740;iu_woosh1;-13;botão sobe
+16.570;click;-5;botão apertado
+16.580;th_key1;-6;botão apertado
+16.680;pop_hi;-5;confirmado
+17.200;swish;-13;botão sai
+17.780;impacto_curto;-4;pino do endereço
+17.780;pop_lo;-6;pino do endereço
+18.030;woosh;-13;porta abre
+18.100;pop_hi;-8;sacola
+18.610;iu_woosh2;-11;câmera vai ao gancho
+18.940;camera;-12;logo no gancho
+18.940;impacto_curto;-2;logo no gancho
+18.970;th_gear2;-5;logo no gancho
+19.680;iu_woosh1;-13;placa do número sobe
+19.800;impacto_curto;-5;placa do número
+19.840;th_gear1;-7;placa do número
+20.450;pop_lo;-9;número pulsa
+21.070;camera;-14;número pulsa
+21.520;vidro;-18;brilho final
