@@ -193,7 +193,7 @@ def s5c(f0, f1): conversa(f0, f1, ''); camera(deriva(P['passa'], P['e2'], ((.45,
 def s5d(f0, f1): conversa(f0, f1, 'd'); camera(deriva(P['e2'], P['esta2'], ((-.3, -3.3, 1.2), (.22, 0, .95)), ((.5, -4.5, 1.3), (.46, 0, .92)), 50), f0, f1, 50)
 def s6(f0, f1):
     sala(f0, f1); T0 = P['esta2'] - .12; pap = folha('receita', 1.5, 2.1, A + '/tex/receita.png', lambda u, v: ((u - .5) * 1.5, (v - .5) * 2.1, .012 + .05 * (2*u - 1) ** 2 * (.3 + v) + .02 * math.sin(3 * v)), None, None, 24, 40); pap.location = (0, .05, 0); pap.rotation_euler.z = .05
-    oc = modelo('round_spectacles'); oc.location = (1.0, 1.0, 0); oc.rotation_euler.z = .5; ms = mats_caps(); b = blister(ms['verm'], ms['bran']); b.location = (-1.02, -.55, .01); b.rotation_euler.z = .35; c = frasco('capsulas', plastico_claro('ambar', '#C9580E', .10, .03, 1.1), mat('pead', '#F7F5F0', rough=.32, sss=.3, coat=.2), .3, .95, None, True); c.location = (-1.05, .95, 0)
+    ms = mats_caps(); b = blister(ms['verm'], ms['bran']); b.location = (-1.02, -.55, .01); b.rotation_euler.z = .35; c = frasco('capsulas', plastico_claro('ambar', '#C9580E', .10, .03, 1.1), mat('pead', '#F7F5F0', rough=.32, sss=.3, coat=.2), .3, .95, None, True); c.location = (-1.05, .95, 0)
     for i, (x, y, a) in enumerate([(.95, -.5, .4), (1.12, -.75, 1.9), (.86, -.95, 2.8)]): k = capsula(ms['verm'], ms['bran']); k.location = (x, y, .038); k.rotation_euler = (math.pi/2, 0, a)
     g = fone(f0, f1); TF = P['foto'] + .06
     anima(g, lambda t: dict(loc=(chaves(t, [(P['mande2'] - .12, 1.5), (P['uma'] - .02, .0, lambda x: sai(x, 4))]), chaves(t, [(P['mande2'] - .12, -3.4), (P['uma'] - .02, -.12, lambda x: sai(x, 4))]) + .01 * math.sin(3 * t), 1.55 - .02 * math.sin(2 * t)), rot=(chaves(t, [(P['mande2'] - .12, .5), (P['uma'], .13, lambda x: sai(x, 4))]), 0, chaves(t, [(P['mande2'] - .12, -.7), (P['uma'], .02, lambda x: sai(x, 4))]))), f0, f1)
@@ -206,7 +206,7 @@ def s7(f0, f1):
     fx = luz((0, -2.4, 2.6), (0, .9, 2.6), .12, 90, '#fff0cc', 2.6, spread=110); anima(fx, lambda t: dict(loc=(chaves(t, [(P['sua2'], -2.6), (P['fim'] + .5, 2.8, lambda x: x)]), -1.6, 2.7)), f0, f1)
     a, b, c, d = produtos(); a.location = (-.62, .05, 0); a.rotation_euler.z = .12; b.location = (.68, .0, 0); b.rotation_euler.z = -.2; c.location = (.05, .30, 0); d.location = (.06, -.42, .42); d.rotation_euler = (math.radians(62), 0, -.1)
     chuva(34, f0, f1, lambda r: (r.uniform(-1.3, 1.3), r.uniform(-1.5, .7)), T0 - .3, 2.2, 21)
-    camera(lambda t: dict(p=spline(t, [(T0, (-.7, -6.2, 2.5)), (T0 + .8, (-.1, -7.7, 2.0)), (24.9, (.05, -7.35, 1.95))]), a=spline(t, [(T0, (0, .4, 2.3)), (T0 + .8, (0, .4, 1.76)), (24.9, (0, .4, 1.77))]), foco=(0, .5, 1.8), f=1.2), f0, f1, 58)
+    camera(lambda t: dict(p=spline(t, [(T0, (-.55, -7.0, 2.2)), (T0 + .5, (-.1, -7.7, 2.0)), (24.9, (.05, -7.35, 1.95))]), a=spline(t, [(T0, (0, .4, 1.86)), (T0 + .5, (0, .4, 1.76)), (24.9, (0, .4, 1.77))]), foco=(0, .5, 1.8), f=1.2), f0, f1, 58)
 CENAS = {k: v for k, v in globals().items() if k[0] == 's' and k[1:2].isdigit()}
 if __name__ == '__main__':
     a = argparse.ArgumentParser(); a.add_argument('plano'); a.add_argument('--q'); a.add_argument('--de', type=int); a.add_argument('--ate', type=int); a.add_argument('--passo', type=int, default=1); a.add_argument('--pct', type=int, default=100); a.add_argument('--spp', type=int, default=48); a.add_argument('--saida', default=A + '/out/r'); a.add_argument('--salva'); z = a.parse_args()

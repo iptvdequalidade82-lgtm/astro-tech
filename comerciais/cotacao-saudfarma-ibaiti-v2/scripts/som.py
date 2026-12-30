@@ -1,31 +1,25 @@
 """Mixagem final: voz (já no vídeo mudo) + trilha + efeitos do pacote do usuário.
 uso: python3 scripts/som.py out/mudo.mp4 PASTA_DO_PACOTE [versao]   (pacote-sonorizacao-brandify)
-Os tempos saem de src/config.ts; os eventos seguem src/mundo.ts."""
+Os tempos saem de src/config.ts; os eventos seguem blender/cenas.py."""
 import csv, os, re, subprocess, sys, tempfile, zipfile
 A = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); video, pac = sys.argv[1], sys.argv[2]; NOME = 'saudfarma-prime-cotacao' + ('-' + sys.argv[3] if len(sys.argv) > 3 else '')
 TRILHA, INICIO = 'cinematica-motivacional-120bpm.mp3', 21.6  # a virada cai no logo; o acorde final cai depois da última palavra
 c = open(A + '/src/config.ts', encoding='utf-8').read(); N0 = float(re.search(r'N0 = ([\d.]+)', c)[1]); P = {k: N0 + float(v) for k, v in re.findall(r'(\w+): ([\d.]+)', c[c.index('const V'):c.index('};')])}
-LOGO, FOTO = P['aqui'] - .15, P['foto'] + .12
-M = []; e = lambda t, s, v, m: M.append((round(t, 3), s, v, m))
-bate = [.3, P['receita'] + .52, P['tres'] + .12, P['quatro'] + .1]
-for i, b in enumerate(bate): e(b, 'impacto_grave', [-7, -6, -5, -3][i], f'caixa {i+1} cai na carteira'); e(b, 'camera', -15, f'caixa {i+1} cai')
-for i, b in enumerate(bate[1:]): e(b + .14, 'pop_hi' if i % 2 else 'pop_lo', -11, 'sinal de mais aparece')
-T = P['total'] + .14; e(T - .22, 'swish', -12, 'TOTAL despenca'); e(T, 'impacto_grave', 0, 'TOTAL cai na pilha'); e(T, 'camera', -11, 'TOTAL cai na pilha')
-e(P['bolso'], 'impacto_grave', -4, 'carteira esmagada'); e(P['bolso'] + .06, 'cash', -15, 'cédulas espirram')
-e(LOGO + .5, 'riser', -24, 'subida até o logo'); e(LOGO + .3, 'woosh', -12, 'o sinal de mais sobe girando'); e(LOGO + .62, 'impacto_grave', -3, 'o mais vira a cruz do logo'); e(P['prime'] - .1, 'flash', -13, 'fita dourada passa'); e(P['rodrigo'] + .1, 'camera', -14, 'FARMÁCIA DO RODRIGO'); e(P['ibaiti'], 'pop_lo', -9, 'em Ibaiti')
-e(P['voce'] - .02, 'iu_woosh1', -12, 'mergulho na cruz branca, entra a casa'); e(P['esse'] + .1, 'pop_hi', -8, 'cartão do total salta da tela')
-e(P['casa'] - .22, 'swish', -12, 'telhado desce'); e(P['casa'] - .02, 'impacto_grave', -4, 'telhado encaixa no celular'); e(P['mande'] - .15, 'iu_woosh2', -13, 'telhado sai')
-e(P['sua'] + .1, 'pop_lo', -7, 'lista aparece'); e(P['whats'] + .12, 'click', -6, 'toque em enviar'); e(P['whats'] + .35, 'swish', -10, 'lista entra na conversa')
-e(P['a2'] + .2, 'woosh', -13, 'remédios saem da conversa')
-for i in range(4): e(P['que2'] + i * .16 + .08, 'pop_hi' if i % 2 else 'pop_lo', -8, f'visto no medicamento {i+1}')
-for i in range(4): e(P['passa'] + .19 + i * .1, 'click', -7, f'etiqueta de preço {i+1}')
-e(P['precos'] + .12, 'cash', -17, 'preços'); e(P['e2'] + .3, 'iu_woosh1', -15, 'sacola sobe')
-for i in range(4): e(P['combina'] + .54 + i * .07, 'pop_lo', -9 - i, 'caixa cai na sacola')
-e(P['a3'] + .2, 'swish', -13, 'porta e capacho chegam'); e(P['voce2'] - .04, 'impacto_grave', -4, 'sacola pousa no capacho')
-e(P['esta2'] + .06, 'woosh', -11, 'receita cobre a tela'); e(P['maos'], 'camera', -15, 'EM MÃOS?'); e(P['mande2'] + .08, 'swish', -10, 'celular entra como câmera'); e(FOTO - .06, 'click', -5, 'botão da câmera'); e(FOTO + .04, 'iu_shutter', -5, 'foto'); e(FOTO + .1, 'flash', -11, 'clarão da foto')
-e(P['peca'] + .1, 'pop_hi', -8, 'botão Peça sua cotação'); e(P['peca'] + .4, 'swish', -14, 'fita dourada no logo final')
-for i in range(4): e(P['sua2'] + i * .09 + .05, 'pop_lo' if i % 2 else 'pop_hi', -13, 'caixas na assinatura')
-e(P['cotacao'], 'impacto_grave', -5, 'assinatura completa')
+M = []; e = lambda t, s, v, m: M.append((round(t, 3), s, v, m)); FOTO = P['foto'] + .06
+e(.10, 'swish', -14, 'câmera desliza na receita'); e(P['tem'] - .02, 'woosh', -13, 'câmera recua')
+for t, v, m in ((P['receita'] + .62, -7, 'frasco de cápsulas pousa'), (P['tres'] + .02, -7, 'xarope pousa'), (P['ou'] + .02, -6, 'frasco de comprimidos pousa'), (P['quatro'] + .08, -4, 'cartela pousa')): e(t, 'impacto_grave', v, m); e(t + .01, 'click', -9, m)
+e(P['quatro'] + .18, 'pop_lo', -12, 'segunda cartela'); e(P['medic'], 'camera', -14, 'MEDICAMENTOS'); [e(P['medic'] + .25 + i * .13, 'click', -15 - i % 2 * 2, 'cápsulas quicam') for i in range(4)]
+e(P['e1'] - .02, 'woosh', -11, 'corte: carteira'); e(P['total'] - .02, 'swish', -11, 'cupom desliza'); e(P['total'] + .1, 'impacto_grave', -2, 'TOTAL'); e(P['total'] + .1, 'camera', -12, 'TOTAL'); e(P['dif'], 'camera', -14, 'DIFERENÇA')
+e(P['bolso'] - .06, 'swish', -10, 'cupom volta para a carteira'); e(P['bolso'] + .08, 'impacto_grave', -2, 'carteira fecha'); e(P['bolso'] + .16, 'cash', -15, 'moedas saltam')
+e(P['aqui'] - .14, 'riser', -24, 'subida até o logo'); e(P['aqui'] - .12, 'iu_woosh1', -12, 'corte: cruz do logo'); e(P['saud'] + .12, 'impacto_grave', -1, 'SAUDFARMA'); e(P['saud'] + .12, 'camera', -13, 'SAUDFARMA'); e(P['prime'] + .1, 'flash', -12, 'PRIME em ouro'); e(P['farmacia'] + .05, 'swish', -14, 'FARMÁCIA DO'); e(P['rodrigo'] + .12, 'impacto_grave', -5, 'RODRIGO'); e(P['ibaiti'], 'pop_lo', -8, 'em Ibaiti')
+e(P['voce'] - .04, 'iu_woosh2', -13, 'corte: sala'); e(P['pode'] + .3, 'swish', -12, 'celular levanta'); e(P['valor'] + .1, 'pop_lo', -11, 'celular apoia na mesa')
+n = 9; a_, b_ = P['pode'] + .5, P['casa'] + .2; [e(a_ + (b_ - a_) * i / n + (.03 if i % 3 == 1 else 0), 'click', -13 - (i * 7 % 4), 'digitação') for i in range(n)]
+e(P['mande'] - .06, 'woosh', -13, 'corte: conversa'); e(P['mande'] + .04, 'pop_hi', -7, 'mensagem enviada'); e(P['lista'], 'pop_lo', -6, 'foto da receita enviada'); e(P['whats'], 'camera', -14, 'WHATSAPP')
+e(P['a2'] - .06, 'woosh', -13, 'corte: a equipe'); e(P['verifica'] - .02, 'pop_hi', -7, 'resposta da farmácia'); e(P['disp'], 'pop_lo', -6, 'disponível')
+e(P['passa'] - .06, 'swish', -10, 'corte: cotação'); e(P['passa'] + .14, 'pop_hi', -7, 'chega o PDF'); e(P['precos'] + .04, 'cash', -15, 'PREÇOS')
+e(P['e2'] + .02, 'woosh', -13, 'corte: entrega'); e(P['combina'] + .12, 'pop_lo', -9, 'mensagem da entrega'); e(P['a3'] - .02, 'swish', -11, 'sacola desce'); e(P['a3'] + .24, 'impacto_grave', -2, 'sacola pousa'); e(P['entrega'] + .06, 'pop_hi', -9, 'horário combinado'); e(P['voce2'] + .14, 'pop_lo', -9, 'combinado')
+e(P['esta2'] - .12, 'iu_woosh1', -13, 'corte: receita na mesa'); e(P['maos'], 'camera', -14, 'EM MÃOS?'); e(P['mande2'] + .12, 'swish', -10, 'celular entra como câmera'); e(FOTO - .08, 'click', -5, 'botão da câmera'); e(FOTO + .02, 'iu_shutter', -5, 'foto'); e(FOTO + .08, 'flash', -11, 'clarão')
+e(P['foto'] + .32, 'woosh', -13, 'corte: assinatura'); e(P['peca'] + .08, 'pop_hi', -7, 'botão PEÇA SUA COTAÇÃO'); e(P['sua2'] + .1, 'swish', -14, 'contato entra'); [e(P['sua2'] + .2 + i * .15, 'click', -16, 'cápsulas quicam') for i in range(3)]; e(P['cotacao'], 'impacto_grave', -5, 'assinatura completa'); e(P['cotacao'] + .5, 'flash', -16, 'brilho no botão')
 M.sort(); E_ = A + '/entrega'; os.makedirs(E_, exist_ok=True); mapa = E_ + '/mapa-efeitos.csv'
 with open(mapa, 'w', encoding='utf-8', newline='') as h: w = csv.writer(h, delimiter=';', lineterminator='\n'); w.writerow(['tempo', 'efeito', 'volume', 'momento']); w.writerows(M)
 with tempfile.TemporaryDirectory() as d:

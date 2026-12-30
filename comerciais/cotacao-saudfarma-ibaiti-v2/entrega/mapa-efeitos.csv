@@ -1,0 +1,75 @@
+tempo;efeito;volume;momento
+0.1;swish;-14;câmera desliza na receita
+1.13;woosh;-13;câmera recua
+1.29;impacto_grave;-7;frasco de cápsulas pousa
+1.3;click;-9;frasco de cápsulas pousa
+1.41;impacto_grave;-7;xarope pousa
+1.42;click;-9;xarope pousa
+1.73;impacto_grave;-6;frasco de comprimidos pousa
+1.74;click;-9;frasco de comprimidos pousa
+1.95;impacto_grave;-4;cartela pousa
+1.96;click;-9;cartela pousa
+2.05;pop_lo;-12;segunda cartela
+2.27;camera;-14;MEDICAMENTOS
+2.52;click;-15;cápsulas quicam
+2.65;click;-17;cápsulas quicam
+2.78;click;-15;cápsulas quicam
+2.91;click;-17;cápsulas quicam
+3.05;woosh;-11;corte: carteira
+3.37;swish;-11;cupom desliza
+3.49;camera;-12;TOTAL
+3.49;impacto_grave;-2;TOTAL
+4.75;camera;-14;DIFERENÇA
+5.29;swish;-10;cupom volta para a carteira
+5.43;impacto_grave;-2;carteira fecha
+5.51;cash;-15;moedas saltam
+5.93;riser;-24;subida até o logo
+5.95;iu_woosh1;-12;corte: cruz do logo
+6.67;camera;-13;SAUDFARMA
+6.67;impacto_grave;-1;SAUDFARMA
+7.45;flash;-12;PRIME em ouro
+8.0;swish;-14;FARMÁCIA DO
+8.47;impacto_grave;-5;RODRIGO
+8.91;pop_lo;-8;em Ibaiti
+9.67;iu_woosh2;-13;corte: sala
+10.25;swish;-12;celular levanta
+10.45;click;-13;digitação
+10.669;click;-16;digitação
+10.828;click;-15;digitação
+10.85;pop_lo;-11;celular apoia na mesa
+11.017;click;-14;digitação
+11.236;click;-13;digitação
+11.394;click;-16;digitação
+11.583;click;-15;digitação
+11.802;click;-14;digitação
+11.961;click;-13;digitação
+12.37;woosh;-13;corte: conversa
+12.47;pop_hi;-7;mensagem enviada
+13.07;pop_lo;-6;foto da receita enviada
+13.55;camera;-14;WHATSAPP
+14.13;woosh;-13;corte: a equipe
+14.65;pop_hi;-7;resposta da farmácia
+15.55;pop_lo;-6;disponível
+16.21;swish;-10;corte: cotação
+16.41;pop_hi;-7;chega o PDF
+16.79;cash;-15;PREÇOS
+17.09;woosh;-13;corte: entrega
+17.43;pop_lo;-9;mensagem da entrega
+17.69;swish;-11;sacola desce
+17.93;pop_hi;-9;horário combinado
+17.95;impacto_grave;-2;sacola pousa
+18.65;pop_lo;-9;combinado
+19.11;iu_woosh1;-13;corte: receita na mesa
+20.35;camera;-14;EM MÃOS?
+20.95;swish;-10;celular entra como câmera
+21.37;click;-5;botão da câmera
+21.47;iu_shutter;-5;foto
+21.53;flash;-11;clarão
+21.71;woosh;-13;corte: assinatura
+21.87;pop_hi;-7;botão PEÇA SUA COTAÇÃO
+22.29;swish;-14;contato entra
+22.39;click;-16;cápsulas quicam
+22.43;impacto_grave;-5;assinatura completa
+22.54;click;-16;cápsulas quicam
+22.69;click;-16;cápsulas quicam
+22.93;flash;-16;brilho no botão

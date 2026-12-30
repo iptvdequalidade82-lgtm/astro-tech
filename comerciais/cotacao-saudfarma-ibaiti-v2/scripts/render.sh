@@ -1,3 +1,3 @@
 #!/bin/sh
-# render.sh DE ATE PASTA [pct] [spp]  -> renderiza os quadros globais DE..ATE (pula os prontos)
-cd "$(dirname "$0")/.."; for p in s1 s2 s3 s4 s5a s5b s5c s5d s6 s7; do ${V:-/home/user/blend}/bin/python blender/cenas.py $p --de $1 --ate $2 --saida $3 --pct ${4:-75} --spp ${5:-24} 2>&1 | grep "^s[0-9]\|Error"; done
+# Renderiza todos os planos em out/r (pula os prontos). Resolução por plano: mais alta onde há texto para ler.
+cd "$(dirname "$0")/.."; for x in ${1:-s7:72 s1:70 s2:75 s3:80 s5b:90 s5c:90 s5a:90 s5d:90 s4:75 s6:75}; do ${V:-/home/user/blend}/bin/python blender/cenas.py ${x%:*} --saida out/r --pct ${x#*:} --spp 12 2>&1 | grep "^s[0-9]\|Error"; done; echo FIM
