@@ -1,0 +1,78 @@
+tempo;efeito;volume;momento
+0.24;swish;-14;ACHOU
+0.58;camera;-13;CARO?
+0.58;impacto_grave;-3;etiqueta bate na receita
+0.64;cash;-17;etiqueta R$ ???
+1.14;th_key1;-9;interrogação 1 pula
+1.24;th_key1;-9;interrogação 2 pula
+1.34;th_key1;-9;interrogação 3 pula
+2.65;woosh;-10;virada: farmácia 1
+3.57;iu_woosh1;-10;virada: farmácia 2
+4.21;iu_woosh2;-10;virada: farmácia 3
+5.01;woosh;-9;virada: parede clara
+5.46;camera;-13;COTAÇÃO
+5.68;swish;-10;etiqueta cai
+6.06;riser;-25;subida até a logo
+6.09;camera;-13;logo Otifarma
+6.09;impacto_grave;-1;logo Otifarma
+6.46;flash;-16;brilho na logo
+6.78;swish;-14;DE ARAPOTI
+7.57;iu_deepwoosh;-10;câmera desce até a mesa
+7.88;swish;-11;celular entra
+8.27;click;-5;toque no botão
+8.48;iu_shutter;-5;foto da lista
+8.9;swish;-13;celular vai até a receita
+9.26;iu_shutter;-5;foto da receita
+9.78;iu_woosh2;-14;abre o WhatsApp
+10.08;pop_lo;-5;foto enviada
+10.24;camera;-14;NO WHATSAPP
+10.6;pop_hi;-6;mensagem enviada
+11.01;woosh;-10;virada: farmácia
+11.59;camera;-13;CONFERE
+12.08;click;-4;item 1 conferido
+12.08;pop_hi;-11;item 1 conferido
+12.25;click;-4;item 2 conferido
+12.25;pop_lo;-11;item 2 conferido
+12.42;click;-4;item 3 conferido
+12.42;pop_hi;-11;item 3 conferido
+12.75;iu_woosh1;-11;celular sobe
+13.16;iu_notification;-14;cotação chega
+13.16;pop_lo;-4;cotação chega
+13.5;click;-13;valor girando
+13.59;click;-12;valor girando
+13.68;click;-11;valor girando
+13.77;click;-10;valor girando
+13.86;click;-9;valor girando
+13.95;click;-8;valor girando
+14.06;cash;-13;valor fecha
+14.52;woosh;-10;etiqueta desce
+14.62;impacto_grave;-3;etiqueta para
+15.04;camera;-14;VALOR?
+15.6;iu_woosh2;-11;etiqueta sobe, celular volta
+15.9;pop_hi;-4;pedido confirmado
+16.42;camera;-13;O PEDIDO
+17.06;pop_lo;-5;farmácia responde
+17.57;woosh;-9;virada: porta de casa
+17.74;impacto_grave;-6;sacola chega
+17.96;camera;-13;EM CASA
+18.04;bell;-18;campainha
+18.57;iu_woosh1;-9;virada: assinatura
+18.92;camera;-13;papel com a logo
+18.92;impacto_grave;-2;papel com a logo
+19.657;click;-8;algarismo 1
+19.73;click;-10;algarismo 2
+19.803;click;-12;algarismo 3
+19.877;click;-8;algarismo 4
+19.95;click;-10;algarismo 5
+20.023;click;-12;algarismo 6
+20.097;click;-8;algarismo 7
+20.17;click;-10;algarismo 8
+20.243;click;-12;algarismo 9
+20.317;click;-8;algarismo 10
+20.39;click;-10;algarismo 11
+20.463;click;-12;algarismo 12
+20.537;click;-8;algarismo 13
+20.61;click;-10;algarismo 14
+20.683;click;-12;algarismo 15
+20.76;camera;-12;número completo
+20.76;impacto_grave;-4;número completo
