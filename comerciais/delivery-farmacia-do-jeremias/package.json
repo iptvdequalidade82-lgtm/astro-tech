@@ -1,0 +1,6 @@
+{
+  "name": "delivery-farmacia-do-jeremias",
+  "private": true,
+  "description": "Reel de delivery da Popular Mais, a Farmácia do Jeremias (Carlópolis-PR). Remotion + three.js; node_modules compartilhado com ../mult-farma (symlink).",
+  "scripts": {"studio": "remotion studio src/index.ts", "render": "remotion render src/index.ts Jeremias out/render-bruto.mp4"}
+}
