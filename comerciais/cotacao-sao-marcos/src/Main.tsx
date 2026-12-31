@@ -6,16 +6,16 @@ import {seg} from './tempo';
 const css = FONTES.map(([w, d]) => `@font-face{font-family:Figtree;font-weight:${w};font-display:block;src:url(data:font/woff2;base64,${d}) format('woff2')}`).join('');
 /** Letreiro: cada palavra sobe de trás de uma linha, no instante em que é falada. */
 type W = [Palavra, string, boolean?];
-type Bloco = {l: W[][]; de?: Palavra; ate: number; y: number; claro?: boolean; tam?: number; forte?: number};
+type Bloco = {l: W[][]; de?: Palavra; ate: number; y: number; claro?: boolean; tam?: number; forte?: number; faixa?: boolean};
 const B: Bloco[] = [
   {l: [[['quando', 'Quando'], ['receita', 'a receita'], ['tem', 'tem']]], ate: P.tres - 0.05, y: 250, tam: 84},
   {l: [[['tres', 'três'], ['ou', 'ou'], ['quatro', 'quatro']], [['medic', 'medicamentos,', true]]], ate: P.o1 - 0.06, y: 205, tam: 96, forte: 122},
-  {l: [[['o1', 'o que'], ['importa', 'importa'], ['valor', 'é o valor']], [['total', 'total', true], ['compra', 'da compra.']]], ate: P.e1 - 0.11, y: 1390, tam: 88, forte: 132},
+  {l: [[['o1', 'o que'], ['importa', 'importa'], ['valor', 'é o valor']], [['total', 'total', true], ['compra', 'da compra.']]], ate: P.e1 - 0.11, y: 1380, tam: 82, forte: 126, faixa: true},
   {l: [[['voce', 'você pode']], [['econ', 'economizar', true]], [['de1', 'de'], ['verdade', 'verdade!', true]]], ate: P.envie - 0.12, y: 1180, tam: 88, forte: 136},
   {l: [[['envie', 'Envie'], ['sua', 'sua'], ['lista', 'lista', true]], [['pelo', 'pelo'], ['whats', 'WhatsApp,', true]]], ate: P.nossa - 0.07, y: 205, claro: true, tam: 84, forte: 112},
   {l: [[['nossa', 'nossa equipe'], ['consulta', 'consulta']], [['disp', 'a'], ['disp', 'disponibilidade', true]]], ate: P.e2 - 0.05, y: 190, claro: true, tam: 82, forte: 100},
   {l: [[['e2', 'e'], ['prepara', 'prepara'], ['sua2', 'sua']], [['cotacao', 'cotação.', true]]], ate: P.tudo - 0.07, y: 132, claro: true, tam: 88, forte: 140},
-  {l: [[['tudo', 'Tudo isso'], ['sem', 'sem precisar']], [['sair', 'sair de'], ['casa', 'casa!', true]]], ate: P.encontrou - 0.09, y: 215, claro: true, tam: 88, forte: 142},
+  {l: [[['tudo', 'Tudo isso'], ['sem', 'sem precisar']], [['sair', 'sair de'], ['casa', 'casa!', true]]], ate: P.encontrou - 0.09, y: 215, claro: true, tam: 80, forte: 142},
   {l: [[['encontrou', 'Encontrou']], [['mais', 'mais barato?', true]]], ate: P.avise - 0.07, y: 165, tam: 112, forte: 150},
   {l: [[['avise', 'Avise'], ['gente', 'a gente!', true]]], ate: P.aqui - 0.11, y: 205, claro: true, tam: 116, forte: 152},
   {l: [[['aqui', 'Aqui na'], ['super2', LOJA2, true]]], ate: P.fazemos - 0.05, y: 230, tam: 84, forte: 108},
@@ -33,7 +33,7 @@ const Letreiro: React.FC<{t: number}> = ({t}) => <>{B.map((b, n) => {
   const escuro = b.l[0][0][0] === 'envie', tinta = escuro ? '#fff' : C.tinta;
   const a = P[b.l[0][0][0]] - 0.08; if (t < a || t >= b.ate) return null; const sai = seg(t, b.ate - 0.12, b.ate, 0, 1, 'accelExit'), vida = 1 + 0.02 * seg(t, a, b.ate, 0, 1, 'cruise');
   return <div key={n} style={{position: 'absolute', left: 50, right: 50, top: b.y, textAlign: 'center', letterSpacing: '-.035em', lineHeight: 1.04, opacity: 1 - sai, filter: escuro ? 'drop-shadow(0 2px 5px rgba(0,12,50,.5)) drop-shadow(0 6px 22px rgba(0,12,50,.55))' : undefined, transform: `translateY(${-22 * sai}px) scale(${vida})`}}>
-    {b.l.map((li, i) => <div key={i} style={{display: 'flex', justifyContent: 'center', alignItems: 'baseline', gap: '0 24px'}}>{li.map(([p, txt, d], j) => {
+    {b.l.map((li, i) => <div key={i} style={{display: 'flex', justifyContent: 'center', alignItems: 'baseline', gap: '0 24px', ...(b.faixa ? {width: 'fit-content', margin: '0 auto 12px', padding: '6px 34px 12px', borderRadius: 26, background: C.tinta, boxShadow: '0 14px 34px rgba(0,8,34,.4)', opacity: seg(t, P[li[0][0]] - 0.1, P[li[0][0]] + 0.04, 0, 1, 'softLand'), transform: `scale(${0.9 + 0.1 * seg(t, P[li[0][0]] - 0.1, P[li[0][0]] + 0.22, 0, 1, 'popOver')})`} : {})}}>{li.map(([p, txt, d], j) => {
       const k = seg(t, P[p] - 0.08, P[p] + 0.26, 0, 1, d ? 'popOver' : 'softLand'), tam = d ? b.forte ?? 130 : b.tam ?? 88;
       if (d && b.claro) return <span key={j} style={{display: 'inline-block', fontSize: tam * 0.92, color: '#fff', background: 'linear-gradient(#0B55CF, #01348C)', borderRadius: tam * 0.2, padding: '0.02em 0.2em 0.1em', margin: '0.03em 0', boxShadow: '0 12px 26px rgba(1,30,90,.34)', opacity: t < P[p] - 0.08 ? 0 : 1, transform: `scale(${0.55 + 0.45 * k}) rotate(${-7 * (1 - k)}deg)`}}>{txt}</span>;
       return <span key={j} style={{display: 'inline-block', overflow: 'hidden', padding: '0.06em 0.05em 0.17em', margin: '-0.06em -0.05em -0.17em', fontSize: tam}}><span style={{display: 'inline-block', color: d ? (b.claro ? C.vermelho : C.ouro) : b.claro ? tinta : '#fff', opacity: t < P[p] - 0.08 ? 0 : 1, transform: `translateY(${115 * (1 - k)}%) rotate(${5 * (1 - k)}deg)`, transformOrigin: '0 100%', filter: b.claro ? undefined : 'drop-shadow(0 4px 14px rgba(0,14,60,.55))'}}>{txt}</span></span>;

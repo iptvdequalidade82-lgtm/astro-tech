@@ -1,1 +1,1 @@
-{"name":"cotacao-sao-marcos","private":true,"description":"Reel de cotação da Maxi Farma São Marcos: Blender (quadros) + Remotion (letreiros). Ver README.md.","scripts":{"studio":"remotion studio src/index.tsx","render":"remotion render src/index.tsx Final out/mudo.mp4"}}
+{"name":"cotacao-sao-marcos","private":true,"description":"Reel de cotação da Maxi Farma São Marcos: Blender (quadros) + Remotion (letreiros). Ver README.md.","scripts":{"studio":"remotion studio src/index.tsx","render":"remotion render src/index.tsx Final out/mudo.mp4 --crf=18"}}

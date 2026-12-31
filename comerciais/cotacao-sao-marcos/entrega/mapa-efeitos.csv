@@ -1,0 +1,87 @@
+tempo;efeito;volume;momento
+0.1;swish;-14;câmera desliza na receita
+1.09;woosh;-13;câmera recua
+1.39;impacto_grave;-7;frasco de cápsulas pousa
+1.4;click;-9;frasco de cápsulas pousa
+1.42;impacto_grave;-7;xarope pousa
+1.43;click;-9;xarope pousa
+1.84;impacto_grave;-6;frasco de comprimidos pousa
+1.85;click;-9;frasco de comprimidos pousa
+1.98;impacto_grave;-4;cartela pousa
+1.99;click;-9;cartela pousa
+2.31;camera;-14;MEDICAMENTOS
+2.56;click;-15;cápsulas quicam
+2.69;click;-17;cápsulas quicam
+2.82;click;-15;cápsulas quicam
+3.07;woosh;-11;corte: carteira
+3.52;swish;-13;cupom desliza
+4.63;camera;-12;TOTAL
+4.63;impacto_grave;-2;TOTAL
+5.04;swish;-14;cupom para
+5.48;riser;-24;subida até o logo
+5.5;iu_woosh1;-12;corte: logo
+6.05;camera;-13;logo
+6.05;impacto_grave;-1;logo
+6.63;swish;-13;SÃO MARCOS
+6.83;flash;-13;brilho no logo
+7.72;camera;-14;ECONOMIZAR
+8.72;pop_lo;-8;DE VERDADE
+9.74;iu_woosh2;-13;corte: sala
+9.86;click;-13;digitação
+9.97;click;-16;digitação
+10.08;click;-15;digitação
+10.19;click;-14;digitação
+10.3;click;-13;digitação
+10.41;click;-16;digitação
+10.67;pop_hi;-7;mensagem enviada
+10.83;camera;-15;WHATSAPP
+10.95;pop_lo;-6;foto da receita enviada
+11.51;woosh;-13;corte: a equipe
+12.0;pop_hi;-7;resposta da farmácia
+12.88;pop_lo;-6;disponível
+13.62;swish;-10;corte: cotação
+13.81;pop_hi;-7;chega o PDF
+14.36;cash;-15;COTAÇÃO
+14.93;woosh;-13;corte: em casa
+15.72;pop_lo;-8;mensagem do cliente
+16.86;camera;-13;CASA
+17.47;iu_woosh1;-11;corte: etiquetas
+17.69;impacto_grave;-4;etiqueta desce
+18.05;swish;-14;etiqueta balança
+18.33;camera;-12;MAIS BARATO?
+18.37;cash;-17;MAIS BARATO?
+18.84;woosh;-12;corte: conversa
+18.98;pop_hi;-6;mensagem do cliente
+19.65;pop_lo;-6;resposta da farmácia
+20.27;iu_woosh2;-12;corte: remédios
+20.86;swish;-10;etiqueta da casa desce
+20.98;impacto_grave;-3;etiqueta da casa
+22.41;camera;-15;DE TUDO
+23.91;cash;-15;PREÇO
+23.91;impacto_grave;-5;PREÇO
+24.5;woosh;-12;corte: cotações
+24.68;swish;-10;primeira cotação
+25.31;swish;-9;segunda cotação
+25.55;impacto_grave;-7;segunda cotação pousa
+26.09;camera;-12;COMPARE
+26.84;iu_woosh1;-13;corte: receita na mesa
+27.89;camera;-14;EM MÃOS?
+28.46;swish;-10;celular entra como câmera
+28.84;click;-5;botão da câmera
+28.94;iu_shutter;-5;foto
+29.0;flash;-11;clarão
+29.37;pop_hi;-6;foto enviada
+30.34;pop_lo;-6;resposta da farmácia
+30.77;woosh;-12;corte: assinatura
+30.92;pop_hi;-7;botão PEÇA SUA COTAÇÃO
+31.2;click;-16;cápsulas quicam
+31.37;click;-16;cápsulas quicam
+31.54;click;-16;cápsulas quicam
+32.2;swish;-14;contato entra
+32.68;flash;-16;brilho no botão
+33.33;camera;-13;assinatura
+33.33;impacto_grave;-3;assinatura
+35.24;pop_lo;-7;PESQUISE
+35.91;pop_hi;-7;COMPARE
+36.92;camera;-12;ECONOMIZE
+36.92;impacto_grave;-3;ECONOMIZE
