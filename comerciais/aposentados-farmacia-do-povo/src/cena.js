@@ -72,14 +72,14 @@ function move(t){const ent=ESC[0]-.42,sa=CIR[1]+.04;if(t<ent||t>sa+.5){mao.visib
  else{const k=seg(t,sa,.5,sai),c=circ(1);x=mix(c[0],2500,k);y=mix(c[1],2300,k);z=mix(.09,3,k)}
  const[a,b]=sp(x,y);mao.position.set(a,b,z);mao.rotation.z=r}
 // ---------- adesivos ----------
-const AD=[];const ad=async(n,fo,t0,x,y,esc,rot,op={})=>{const tex=await tx(`/public/tex/${n}.png`),w=tex.image.width*U*esc,h=tex.image.height*U*esc,o=new Folha(tex,(x-700)*U,-y*U,w,h,op.z||.03+AD.length*.004,14,10,{alfa:true,mat:op.mat||{}});o.f.customDepthMaterial=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:tex,alphaTest:.5});o.f.renderOrder=o.v.renderOrder=3+AD.length;AD.push({o,fo,t0,rot,...op})};
+const AD=[];const ad=async(n,fo,t0,x,y,esc,rot,op={})=>{const tex=await tx(`/public/tex/${n}.png`),w=tex.image.width*U*esc,h=tex.image.height*U*esc,o=new Folha(tex,(x-700)*U,-y*U,w,h,op.z||.03+AD.length*.004,14,10,{alfa:true,mat:op.mat||{}});o.f.customDepthMaterial=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:tex,alphaTest:.5});o.f.renderOrder=o.v.renderOrder=3+AD.length;AD.push({o,fo,t0,rot,larg:w,...op})};
 await ad('vemai','semana',T.vem+.42,250,215,.98,-.14,{peso:1});await ad('organizador','ofertas',T.ofertas+.12,700,1050,1.04,-.05,{z:.16,peso:1.3,mat:{roughness:.35,bumpScale:0}});
 await ad('continuo','ofertas',T.continuo-.1,560,1480,1.12,.05,{peso:1});await ad('genericos','ofertas',T.genericos-.1,830,1760,1.12,-.05,{peso:1});
 const tg=T.descontos;await ad('etiqueta','descontos',tg+.42,330,980,1,.16,{peso:.5});await ad('etiqueta','descontos',tg+.6,1060,1120,1.12,-.2,{peso:.5});await ad('etiqueta','descontos',tg+.78,560,1400,.94,-.1,{peso:.5});await ad('etiqueta','descontos',tg+.96,1020,1520,.86,.14,{peso:.5});
 await ad('lista','agenda',T.traga-.06,700,1470,1.0,-.06,{peso:1.2,z:.06,cai:T.final-.3});
 export const EVENTOS=()=>[...fl.filter(f=>f.t0<1e8).map(f=>[+(f.t0+f.d*.45).toFixed(3),'folha:'+f.n]),...AD.map(a=>[+a.t0.toFixed(3),'adesivo:'+a.fo]),[ESC[0],'escreve'],[ESC[1],'fimescreve'],[CIR[0],'circulo'],[CIR[1],'fimcirculo']];
-function colam(t){for(const a of AD){const f=fl.find(q=>q.n===a.fo),P=pose(f,t);const d=.24,k=clamp((t-(a.t0-d))/d);if(k<=0||t>f.t0+f.d||(a.cai&&t>a.cai+.75)){a.o.m.visible=false;continue}
-  const q=arranca(k),dep=t-a.t0,am=dep>0?Math.exp(-dep*16)*Math.cos(dep*46):0;let L={r:a.rot+(1-q)*(a.rot>0?.5:-.5),e:1+(1-q)*.75+(dep>0?-.05*am:0),z:(1-q)*4.2,y:(1-q)*1.5,flex:.03*(1-q)};let PP=P;
+function colam(t){for(const a of AD){const f=fl.find(q=>q.n===a.fo),P=pose(f,t);const d=.3,k=clamp((t-(a.t0-d))/d);if(k<=0||t>f.t0+f.d||(a.cai&&t>a.cai+.75)){a.o.m.visible=false;continue}
+  const q=arranca(k),dep=t-a.t0,am=dep>0?Math.exp(-dep*16)*Math.cos(dep*46):0;let L={r:a.rot+(1-q)*(a.rot>0?.5:-.5),e:1+(1-q)*.75+(dep>0?-.05*am:0),z:(1-q)*4.2,x:(1-q)*(a.rot>0?-1:1)*(a.larg*.8+4),y:(1-q)*-2.5,flex:.03*(1-q)};let PP=P;
   if(a.cai&&t>a.cai){const c=t-a.cai;PP={p:0,dx:0,dy:1};L.y-=20*c*c+1*c;L.z+=1.2*c+.5*Math.min(1,c*8);L.r+=c*1.1;L.x=.8*c}
   a.o.poe(PP,L)}}
 const pose=(f,t)=>({p:t>f.t0?arranca((t-f.t0)/f.d)*.55+((t-f.t0)/f.d)*.45:0,dx:f.dx,dy:f.dy,vento:f.t0>t?.10+.09*Math.sin(t*2.1):.1});
