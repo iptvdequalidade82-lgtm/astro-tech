@@ -216,34 +216,20 @@ def folha(n, w, h, tex, forma, m=None, pai=None, nx=24, ny=60, rough=.55):
     me.materials.append(m); me.polygons.foreach_set('use_smooth', [True] * len(me.polygons)); o = D.objects.new(n, me); o.data['grade'] = (nx, ny); return poe(o, pai)
 # ---------- logo (E: 100 px do print = 1 unidade)
 LG = json.load(open(A + '/tex/logo.json'))
-def _cruz():
-    r = 25; p = [(378,76,r),(480,76,r),(480,152,3),(552,152,r),(552,250,r),(480,250,3),(480,334,r),(378,334,r),(378,250,3),(299,250,r),(299,152,r),(378,152,3)]; out = []
-    for i, (x, y, q) in enumerate(p):
-        a, b = p[i - 1], p[(i + 1) % len(p)]; da, db = math.hypot(a[0]-x, a[1]-y), math.hypot(b[0]-x, b[1]-y); s = (x + (a[0]-x)/da*q, y + (a[1]-y)/da*q); e = (x + (b[0]-x)/db*q, y + (b[1]-y)/db*q)
-        for j in range(9): t = j / 8; out.append(tuple((1-t)**2 * s[k] + 2*t*(1-t) * (x, y)[k] + t*t * e[k] for k in (0, 1)))
-    return out
-SUP = [(311.5,286.4),(309.4,265.6),(329,237),(375.6,208.6),(435,193),(502.6,171),(534,150),(546.7,132),(550.6,108.8)]; INF = [(550.6,108.8),(553.7,131),(545.4,159),(513,190.5),(456,219),(404,241),(352,250),(323.7,265.6),(311.5,286.4)][::-1]
-def _reamostra(p, n):
-    ks = [(0, p[0])]
-    for a, b in zip(p, p[1:]): ks.append((ks[-1][0] + math.dist(a, b), b))
-    L = ks[-1][0]; return [spline(L * i / n, ks) for i in range(n + 1)]
-def logo(pai=None, partes='todas'):
-    E, ox, oy = .01, 430, 408; g = vazio('logo', pai); br, au = porcelana(), ouro(); r = {'g': g}
-    cz = vazio('cz', g, ((427 - ox) * E, -(205 - oy) * E, 0)); r['cz'] = cz
-    c = curva('cruz', polis=[_cruz()], prof=.34, bis=.09, m=br, pai=cz, E=E, ox=427, oy=205, seg=8); c.location.z = .2
-    n = 90; s, i_ = _reamostra(SUP, n), _reamostra(INF, n); K = 12; vs, fs = [], []
-    for u in range(n + 1):
-        (x0, y0), (x1, y1) = s[u], i_[u]; w = math.dist(s[u], i_[u])
-        for v in range(K + 1):
-            q = v / K; z = .5 + .06 + .0022 * w * math.sin(math.pi * q) + .10 * math.sin(math.pi * u / n) + .02 * math.sin(4 * math.pi * u / n + 2 * q); vs.append(((mix(x0, x1, q) - 427) * E, -(mix(y0, y1, q) - 205) * E, z))
-    fs = [(u*(K+1) + v, (u+1)*(K+1) + v, (u+1)*(K+1) + v + 1, u*(K+1) + v + 1) for u in range(n) for v in range(K)]
-    f = malha('fita', vs, fs, mat('ouro_fita', '#F7B21E', metal=1, rough=.17), cz); md = f.modifiers.new('s', 'SOLIDIFY'); md.thickness = .03; md.offset = -1; r['fita'] = f
-    aba = _reamostra([(305,278),(297,248),(310,212),(360,190),(430,178),(492,160),(530,142),(548,109)], 60) + _reamostra([(548,109),(559,140),(552,180),(512,200),(450,225),(390,246),(340,256),(305,278)], 60)[1:-1]
-    q = curva('aba', polis=[aba], prof=.3, bis=.03, m=br, pai=cz, E=E, ox=427, oy=205); q.location.z = .34
-    def pal(k, m, prof, bis, z):
-        o = curva(k, d=LG[k], prof=prof, bis=bis, m=m, pai=g, E=E, ox=ox, oy=oy); o.location.z = z; r[k] = o
-    pal('saudfarma', br, .3, .028, .17); pal('prime', mat('ouro_letra', '#FFBE33', metal=.85, rough=.3, emis=.28, ecor='#F0A010'), .16, .02, .1); pal('farmacia', br, .12, .006, .08); pal('rodrigo', br, .2, .022, .12)
-    for i, (x, y, w, h) in enumerate([(112,519.5,107,4),(642,519.5,107,4),(292,584,277,3.4)]): o = caixa(f'fio{i}', (w * E, h * E, .05), .015, au, g, 3); o.location = ((x + w/2 - ox) * E, -(y + h/2 - oy) * E, .03); r[f'fio{i}'] = o
+SELO = 'SÃO MARCOS'
+def logo(pai=None):
+    """Letreiro Maxi Farma: chapa branca, moldura amarela, letras altas e a tarja da loja. Vetores de scripts/logo.py."""
+    E, ox, oy = .0054, 787, 450; g = vazio('logo', pai); r = {'g': g}
+    am = mat('amarelo', '#FFC400', rough=.42, spec=.35); br = mat('chapa', '#F4F4F4', rough=.55, spec=.3); vm = mat('verm_logo', '#D30504', rough=.5, spec=.18); az = mat('azul_logo', '#00186E', rough=.5, spec=.15)
+    def chapa(n, x, y, w, h, rc, perf, m, z, pai_=g): o = placa(n, rr(w * E, h * E, rc * E, 14, 2.1), perf, m, pai_); o.location = ((x + w/2 - ox) * E, -(y + h/2 - oy) * E, z); return o
+    r['moldura'] = chapa('moldura', 17, 20, 1540, 668, 120, [(.05, 0), (.012, .012), (0, .05), (0, .24), (.012, .275), (.045, .29), (.2, .29)], am, 0)
+    r['chapa'] = chapa('chapa', 78, 84, 1418, 546, 66, [(0, 0), (0, .025), (.01, .036), (.03, .04)], br, .285)
+    def pal(k, d, m, prof, bis, z, ox_=ox, oy_=oy, pai_=g): o = curva(k, d=d, prof=prof, bis=bis, m=m, pai=pai_, E=E, ox=ox_, oy=oy_, seg=6); o.location.z = z; r[k] = o; return o
+    for i, d in enumerate(LG['petalas']): pal(f'pet{i}', d, vm, .16, .03, .40)
+    pal('maxi', LG['maxi'], az, .16, .026, .40); pal('farma', LG['farma'], vm, .09, .012, .37)
+    t = vazio('tarja', g, ((790 - ox) * E, -(800 - oy) * E, .02)); r['tarja'] = t
+    placa('tj', rr(900 * E, 156 * E, 77 * E, 16, 2), [(.03, 0), (.006, .01), (0, .03), (0, .15), (.01, .18), (.035, .19)], vm, t)
+    x = texto(SELO, A + '/tex/figtree-900.ttf', 112 * E * 1.02, .05, .006, br, t); x.location = (0, -39 * E, .20); x.data.space_character = 1.03
     return r
 # ---------- iPhone: face para +Z, centro da tela na origem
 TW, TH = .66, .66 * 2.1667

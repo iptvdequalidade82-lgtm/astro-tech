@@ -55,21 +55,20 @@ def ambiente_logo(f0, f1, z=0):
     ceu('studio_small_03', .16, .6); m = mat('parede', TEMA['parede'], rough=.42, spec=.25); ruido(m, 1.4, .05, 3, .05)
     malha('parede', [(-30, z, -30), (30, z, -30), (30, z, 30), (-30, z, 30)], [(0, 1, 2, 3)], m)
 def s3(f0, f1):
-    ambiente_logo(f0, f1); pai = vazio('pl'); pai.rotation_euler = (math.pi / 2, 0, 0); pai.location = (0, -.12, 0); L = logo(pai)
+    """E na Super Popular São Marcos: as quatro pétalas do X batem na chapa e o letreiro se completa."""
+    ambiente_logo(f0, f1); pai = vazio('pl'); pai.rotation_euler = (math.pi / 2, 0, 0); pai.location = (0, -.02, .7); pai.scale = (.85,) * 3; L = logo(pai); T0 = P['e1'] - .1
     luz((-5, -7, 6), (0, 0, 1), 4, 330, '#fff4e6', 5); luz((6, -3, 1), (0, 0, 0), 1.5, 260, '#ffc061', 6); luz((0, -2.2, 7.5), (0, 0, 1.5), 5, 120, TEMA['luz'], 1.2)
-    luz((0, -5, 0), (0, 0, .8), 2, 0, TEMA['luz'], 2, spread=110)
-    var = vazio('var'); fita = luz((0, -3.2, 1.4), (0, 0, 1.4), .3, 130, '#fff0cc', 6, spread=140); anima(fita, lambda t: dict(loc=(chaves(t, [(P['aqui'], -6.5), (P['prime'] + .5, 6.5, lambda x: x), (P['rodrigo'], -6.5, lambda x: 0 if x < 1 else 1), (P['voce'], 6.5, lambda x: x)]), -3.4, 0)), f0, f1)
+    fita = luz((0, -3.2, 1.4), (0, 0, 1.4), .3, 130, '#fff0cc', 6, spread=140); anima(fita, lambda t: dict(loc=(chaves(t, [(T0, -6.5), (P['popular'] + .3, 6.5, lambda x: x), (P['voce'] + .1, -6.5, lambda x: 0 if x < 1 else 1), (P['verdade'], 6.5, lambda x: x)]), -3.4, .75)), f0, f1)
     r = random.Random(4); ms = mats_caps()
     for i in range(16):
-        c = capsula(ms[('verm', 'bran', 'ouro')[i % 3]], ms[('bran', 'ouro', 'bran')[i % 3]], None, .62, .11); al = i % 2; y = r.uniform(-7, -1.5); k = 1 + y / 24.5; x = r.uniform(-3.7, 3.7) * k; z0 = r.uniform(4.1, 6.2) * k if al else r.uniform(-8.0, -5.4) * k; v = r.uniform(.12, .3); e = [r.uniform(0, 6) for _ in 'abc']
+        c = capsula(ms[('verm', 'bran', 'ouro')[i % 3]], ms[('bran', 'ouro', 'bran')[i % 3]], None, .62, .11); al = i % 2; y = r.uniform(-7, -1.5); k = 1 + y / 24.5; x = r.uniform(-3.7, 3.7) * k; z0 = r.uniform(4.6, 6.4) * k if al else r.uniform(-8.0, -5.6) * k; v = r.uniform(.12, .3); e = [r.uniform(0, 6) for _ in 'abc']
         anima(c, lambda t, x=x, y=y, z0=z0, v=v, e=e: dict(loc=(x + .15 * math.sin(t + e[0]), y, z0 + v * (t - 6)), rot=(e[0] + .5 * t, e[1] + .35 * t, e[2])), f0, f1)
-    def letras(k, t0, dy=.5, dur=.45):
-        o = L[k]; b = o.location.copy(); anima(o, lambda t: dict(loc=(b.x, b.y, b.z + 2.2 * (1 - sai((t - t0) / dur, 5))), ver=t > t0), f0, f1)
-    letras('saudfarma', P['saud'] - .12); letras('prime', P['prime'] - .1); letras('farmacia', P['farmacia'] - .1); letras('rodrigo', P['rodrigo'] - .1)
-    for i, t0 in enumerate((P['prime'] + .1, P['prime'] + .1, P['farmacia'] - .1)): anima(L[f'fio{i}'], lambda t, t0=t0: dict(esc=(max(.001, mais((t - t0) / .4)), 1, 1)), f0, f1)
-    anima(L['cz'], lambda t: dict(rot=(0, mix(-1.9, 0, sai((t - P['aqui'] + .12) / .95, 4)), 0)), f0, f1)
-    T0 = P['aqui'] - .12
-    def cam(t): return dict(p=spline(t, [(T0, (-1.1, -4.2, 2.3)), (T0 + .62, (-.5, -7.0, 1.9)), (T0 + 1.3, (.2, -24.5, -.3)), (P['voce'], (.5, -22.6, -.4))]), a=spline(t, [(T0, (.0, 0, 2.05)), (T0 + .62, (0, 0, 1.75)), (T0 + 1.3, (0, 0, -.35)), (P['voce'], (0, 0, -.4))]), foco=(0, -.7, 0), f=chaves(t, [(T0, .22), (T0 + 1.2, .3)]), rol=chaves(t, [(T0, -.12), (T0 + 1.2, 0, mais)]))
+    def letras(k, t0, dur=.45, alt=2.2):
+        o = L[k]; b = o.location.copy(); anima(o, lambda t: dict(loc=(b.x, b.y, b.z + alt * (1 - sai((t - t0) / dur, 5))), ver=t > t0), f0, f1)
+    for i in range(4): letras(f'pet{i}', T0 - .04 + .09 * i, .34, 2.6)
+    letras('maxi', P['super'] - .12); letras('farma', P['popular'] - .1); letras('tarja', P['sao'] - .1)
+    X = (-2.2, 0, 1.3)
+    def cam(t): return dict(p=spline(t, [(T0, (-3.1, -7.6, 1.9)), (T0 + .5, (-1.9, -9.4, 1.5)), (T0 + 1.15, (.25, -24.5, -.2)), (P['envie'], (.5, -22.8, -.3))]), a=spline(t, [(T0, X), (T0 + .5, (-1.7, 0, 1.2)), (T0 + 1.15, (0, 0, -.35)), (P['envie'], (0, 0, -.4))]), foco=(0, -.5, 0), f=chaves(t, [(T0, .22), (T0 + 1.1, .3)]), rol=chaves(t, [(T0, -.12), (T0 + 1.1, 0, mais)]))
     camera(cam, f0, f1, 62)
 HOOKS = []
 def carteira(pai=None):
@@ -132,27 +131,6 @@ def s2(f0, f1):
     luz((-1.5, -2.6, 2.2), (0, .3, 0), .8, 60, '#ffe2b0'); chuva(10, f0, f1, lambda r: (r.choice([-1, 1]) * r.uniform(.75, 1.2), r.uniform(-1.8, 1.4)), 0, .1, 9)
     def cam(t): return dict(p=spline(t, [(T0, (.5, -1.5, 1.5)), (P['total'] + .2, (.12, -2.6, 3.0)), (P['e1'], (-.05, -2.35, 2.9))]), a=spline(t, [(T0, (.05, .1, .1)), (P['total'] + .2, (0, -.98, 0)), (P['e1'], (0, -1.0, 0))]), f=chaves(t, [(T0, .5), (P['total'], 1.1), (P['e1'], 1.1)]), rol=chaves(t, [(T0, .14), (P['total'] + .2, .0, mais)]))
     camera(cam, f0, f1, 46)
-def sacola(pai=None):
-    """Sacola de papel vermelha com o logo."""
-    g = vazio('sacola', pai); m = mat('kraft', '#C00408', rough=.6, spec=.3); W, Dp, H = 1.0, .5, 1.25; n = 14
-    ruido(m, 5, .1, 4, .03) if not m.get('ok') else None; m['ok'] = 1
-    def lado(eixo, s):
-        vs = []; fs = []
-        for j in range(n + 1):
-            for i in range(n + 1):
-                u, v = i / n - .5, j / n; amassa = .02 * math.sin(7 * u + 5 * v * s) * math.sin(3 * v + u) * v
-                if eixo == 'y': vs.append((u * W, s * (Dp / 2) + amassa, v * H))
-                else: vs.append((s * W / 2 - s * .13 * v * v * (1 - abs(2 * u)), u * Dp, v * H))
-        fs = [(j*(n+1) + i, j*(n+1) + i + 1, (j+1)*(n+1) + i + 1, (j+1)*(n+1) + i) for j in range(n) for i in range(n)]; malha('lado', vs, fs, m, g)
-    for e in 'xy':
-        for s in (-1, 1): lado(e, s)
-    lm = mat('logo_sac', rough=.55); t = textura(lm, A + '/tex/logo-plano.png'); liga(lm, t.outputs[1], bsdf(lm).inputs['Alpha']); w = .8; h = w * 1380 / 1480; malha('lg', [(-w/2, -Dp/2 - .012, .16), (w/2, -Dp/2 - .012, .16), (w/2, -Dp/2 - .012, .16 + h), (-w/2, -Dp/2 - .012, .16 + h)], [(0, 1, 2, 3)], lm, g, uv=lambda c, p: (c.x / w + .5, (c.z - .16) / h))
-    cd = mat('cordao', '#F3E3C2', rough=.8)
-    for s in (-1, 1):
-        cu = D.curves.new('alca', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = .014; sp = cu.splines.new('BEZIER'); sp.bezier_points.add(2)
-        for b, c in zip(sp.bezier_points, ((-.2, 0, 0), (0, .05 * s, .34), (.2, 0, 0))): b.co = c; b.handle_left_type = b.handle_right_type = 'AUTO'
-        cu.materials.append(cd); o = D.objects.new('alca', cu); poe(o, g); o.location = (0, s * (Dp/2 - .02), H - .06)
-    return g
 def sala(f0, f1, noite=False):
     """Mesa de madeira e sofá de verdade (Poly Haven, CC0), luz de janela."""
     ceu('lythwood_room', 1.0, 2.4, .38); md = ph_mat('mesa', 'oak_veneer_01', .33, True, (.95, .92), dict(coat=.25, coatr=.2)); caixa('mesa', (9, 5.2, .3), .05, md).location = (0, .9, -.15)
@@ -228,7 +206,7 @@ def s9(f0, f1):
     g = etiqueta(A + '/tex/etiqueta-logo.png', 1.7, 1.55); TT = P['super2'] - .28
     anima(g, lambda t: dict(loc=(0, .55, 3.02 + 2.8 * (1 - sai((t - TT) / .42, 4))), rot=(.03 * math.sin(2.7 * t), pendulo(t, TT + .1, .30, 4.6, 1.0), .22 * math.exp(-1.1 * max(0, t - TT)) * math.sin(3.6 * (t - TT)) + .03 * math.sin(1.3 * t))), f0, f1)
     chuva(26, f0, f1, lambda r: (r.uniform(-1.4, 1.4), r.uniform(-1.5, .6)), T0 + .1, 3.0, 17)
-    camera(lambda t: dict(p=spline(t, [(T0, (-1.0, -3.3, .9)), (P['super2'] + .2, (-.35, -6.3, 1.75)), (P['consulte'], (.35, -5.9, 1.7))]), a=spline(t, [(T0, (0, .1, .75)), (P['super2'] + .2, (0, .3, 1.55)), (P['consulte'], (0, .3, 1.55))]), foco=(0, .25, 1.2), f=1.3, rol=chaves(t, [(T0, .06), (P['super2'], 0)])), f0, f1, 50)
+    camera(lambda t: dict(p=spline(t, [(T0, (-1.0, -3.3, .9)), (P['super2'] + .2, (-.35, -6.8, 1.9)), (P['consulte'], (.35, -6.5, 1.85))]), a=spline(t, [(T0, (0, .1, .75)), (P['super2'] + .2, (0, .3, 1.8)), (P['consulte'], (0, .3, 1.8))]), foco=(0, .25, 1.2), f=1.3, rol=chaves(t, [(T0, .06), (P['super2'], 0)])), f0, f1, 50)
 def s10(f0, f1):
     """Compare: duas cotações lado a lado, as duas em aberto."""
     palco(TEMA['palco'], .16); ceu('studio_small_09', .22, 2.2); T0 = f0 / FPS

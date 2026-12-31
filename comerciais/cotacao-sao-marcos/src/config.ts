@@ -4,8 +4,8 @@ export const s = (t: number) => Math.round(t * FPS);
 export const LOJA = 'Super Popular São Marcos';
 /** Nome curto, na fala do meio. */
 export const LOJA2 = 'Super Popular,';
-/** WhatsApp da loja: falta receber. null mostra só o Instagram. */
-export const WHATSAPP: string | null = null;
+/** WhatsApp da loja (link da bio do Instagram). null mostra só o Instagram. */
+export const WHATSAPP: string | null = '(41) 3098-3004';
 export const INSTAGRAM = '@maxifarmasaomarcos';
 export const N0 = 0.35;
 /** Início de cada palavra na narração (s): scripts/alinha.py + respiros de scripts/voz.sh. */
@@ -24,4 +24,4 @@ export const FIM = 39.0;
 /** Planos: quadro em que cada um começa. Os mesmos cortes de INI em blender/cenas.py. */
 export const PLANOS = {s1: 0, s2: s(P.o1 - 0.05), s3: s(P.e1 - 0.1), s4: s(P.envie - 0.1), s5b: s(P.nossa - 0.06), s5c: s(P.e2 - 0.04), s5d: s(P.tudo - 0.06), s8: s(P.encontrou - 0.08), s5e: s(P.avise - 0.06), s9: s(P.aqui - 0.1), s10: s(P.consulte - 0.06), s6: s(P.esta - 0.12), s5f: s(P.e4 - 0.02), s7: s(P.peca - 0.05), fim: s(FIM)};
 export const DURATION = PLANOS.fim;
-export const C = {vermelho: '#C4060A', ouro: '#FFC83D', tinta: '#2A0204', verde: '#1FAF54'};
+export const C = {vermelho: '#D30504', ouro: '#FEDB03', tinta: '#02133F', verde: '#1FAF54'};
