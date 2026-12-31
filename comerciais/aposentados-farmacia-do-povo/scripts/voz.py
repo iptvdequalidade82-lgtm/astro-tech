@@ -16,6 +16,6 @@ def acha(*alt):
         if any(P[j][0].startswith(a) for a in alt): i=j+1;return P[j][1]
     raise SystemExit(f'não achei {alt} depois de {P[i-1]}')
 T={}
-for k,a in [('atencao',['aten']),('chapada',['chapad','xapad']),('vem',['vem']),('aposentados',['aposent']),('sabe',['sabe']),('medicamento',['medicam']),('entra',['entra']),('lista',['lista']),('todo',['todo']),('prepare',['prepar']),('economizar',['econom']),('ofertas',['ofert']),('imbativeis',['imbat','embat','bativ']),('continuo',['uso','contin']),('genericos',['gener']),('descontos',['descont']),('toda',['toda']),('agenda',['ja','anot','agenda']),('avise',['avis']),('so',['so']),('primeira',['primeir']),('traga',['trag']),('venha',['venh','aproveit']),('final',['farmac'])]: T[k]=acha(*a)
+for k,a in [('atencao',['aten']),('chapada',['chapad','xapad']),('vem',['vem','venha']),('aposentados',['aposent']),('sabe',['sabe']),('medicamento',['medicam']),('entra',['entra']),('lista',['lista']),('todo',['todo']),('prepare',['prepar']),('economizar',['econom']),('ofertas',['ofert']),('imbativeis',['imbat','embat','bativ']),('continuo',['uso','contin']),('genericos',['gener']),('descontos',['descont']),('toda',['toda']),('agenda',['ja','anot','agenda']),('avise',['avis']),('so',['so']),('primeira',['primeir']),('traga',['trag']),('venha',['venh','aproveit']),('final',['farmac'])]: T[k]=acha(*a)
 T['fim']=round(P[-1][2]+1.35,2)
 open('src/tempo.js','w').write('// Gerado por scripts/voz.py: marcas da narração, em segundos.\nexport const T='+json.dumps(T)+';\n');print(T)

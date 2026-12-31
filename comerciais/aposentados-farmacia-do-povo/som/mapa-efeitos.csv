@@ -1,35 +1,35 @@
 tempo;efeito;volume;momento
 0.060;iu_hit;-9;folhinha bate na parede
-0.700;camera;-15;Chapada Gaúcha
-1.889;iu_woosh2;-9;folha arrancada: atencao
-2.280;pop_hi;-6;colou no papel
-2.280;impacto_grave;-11;peso da batida
-4.980;woosh;-9;folha arrancada: semana
-5.524;iu_woosh1;-8;mês arrancado
-6.475;swish;-8;mês arrancado
-7.066;iu_woosh1;-8;mês arrancado
-7.376;swish;-8;mês arrancado
-8.231;iu_deepwoosh;-9;folha arrancada: mes4
-9.000;cash;-17;economizar
-10.091;iu_woosh2;-9;folha arrancada: economizar
-10.240;pop_lo;-6;colou no papel
-10.240;impacto_grave;-11;peso da batida
-12.420;pop_hi;-6;colou no papel
-12.420;impacto_grave;-11;peso da batida
-13.260;pop_lo;-6;colou no papel
-13.260;impacto_grave;-11;peso da batida
-14.620;woosh;-9;folha arrancada: ofertas
-15.060;pop_hi;-8;etiqueta de desconto
-15.240;pop_lo;-8;etiqueta de desconto
-15.420;pop_hi;-8;etiqueta de desconto
-15.600;pop_lo;-8;etiqueta de desconto
-17.000;iu_deepwoosh;-9;folha arrancada: descontos
-18.040;swish;-15;pincel escreve
-18.490;swish;-17;pincel escreve
-19.990;iu_woosh2;-12;pincel circula
-20.870;pop_lo;-9;círculo fechado
-21.220;iu_woosh1;-10;lista entra
-21.320;th_key1;-6;lista cola
-23.407;woosh;-9;última folha arrancada
-23.607;impacto_grave;-3;logo
-23.647;th_glass;-15;brilho na logo
+0.880;camera;-15;Chapada Gaúcha
+2.129;iu_woosh2;-9;folha arrancada: atencao
+2.520;pop_hi;-6;colou no papel
+2.520;impacto_grave;-11;peso da batida
+5.760;woosh;-9;folha arrancada: semana
+6.284;iu_woosh1;-8;mês arrancado
+7.235;swish;-8;mês arrancado
+7.806;iu_woosh1;-8;mês arrancado
+8.136;swish;-8;mês arrancado
+9.331;iu_deepwoosh;-9;folha arrancada: mes4
+10.220;cash;-17;economizar
+11.571;iu_woosh2;-9;folha arrancada: economizar
+11.720;pop_lo;-6;colou no papel
+11.720;impacto_grave;-11;peso da batida
+14.040;pop_hi;-6;colou no papel
+14.040;impacto_grave;-11;peso da batida
+15.060;pop_lo;-6;colou no papel
+15.060;impacto_grave;-11;peso da batida
+16.440;woosh;-9;folha arrancada: ofertas
+16.880;pop_hi;-8;etiqueta de desconto
+17.060;pop_lo;-8;etiqueta de desconto
+17.240;pop_hi;-8;etiqueta de desconto
+17.420;pop_lo;-8;etiqueta de desconto
+19.220;iu_deepwoosh;-9;folha arrancada: descontos
+20.300;swish;-15;pincel escreve
+20.750;swish;-17;pincel escreve
+22.490;iu_woosh2;-12;pincel circula
+23.370;pop_lo;-9;círculo fechado
+23.960;iu_woosh1;-10;lista entra
+24.060;th_key1;-6;lista cola
+26.347;woosh;-9;última folha arrancada
+26.547;impacto_grave;-3;logo
+26.587;th_glass;-15;brilho na logo

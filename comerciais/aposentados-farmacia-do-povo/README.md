@@ -17,6 +17,7 @@ Reel 9:16, 30 fps. Texto do Felipe de 31/12/2026, palavra por palavra na narraç
 - Cores, WhatsApp e Instagram: `src/config.js` (prints do Instagram da loja).
 - O mês da campanha não foi confirmado: o vídeo só diz "1ª semana do mês". As folhas dos meses são de agosto a dezembro de 2026, já passados.
 - Logo redesenhada a partir dos prints em `assets/marca`; trocar se vier o arquivo original.
+- Voz: vidIQ, modo diálogo, Keren e Will (5 créditos), `assets/voz/narracao-vidiq.mp3`.
 - Efeitos: só do pacote do cliente. Trilha: afrohouse-kalimba-120bpm.
 
 ## Fotos (licença Unsplash, uso comercial permitido). São modelos, não clientes da farmácia.
