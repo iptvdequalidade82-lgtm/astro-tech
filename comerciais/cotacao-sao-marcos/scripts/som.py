@@ -3,7 +3,7 @@ uso: python3 scripts/som.py out/mudo.mp4 PASTA_DO_PACOTE [versao]   (pacote-sono
 Os tempos saem de src/config.ts; os eventos seguem blender/cenas.py."""
 import csv, os, re, subprocess, sys, tempfile, zipfile
 A = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); video, pac = sys.argv[1], sys.argv[2]; NOME = 'sao-marcos-cotacao' + ('-' + sys.argv[3] if len(sys.argv) > 3 else '')
-TRILHA, INICIO = 'afrohouse-kalimba-120bpm.mp3', 14.4  # a virada cai em "fazemos de tudo"; a nota final, no fim da fala
+TRILHA, INICIO = 'nudisco-116bpm-b.mp3', 7.3  # a virada cai em "de verdade!"; a nota final, logo depois da última palavra
 c = open(A + '/src/config.ts', encoding='utf-8').read(); N0 = float(re.search(r'N0 = ([\d.]+)', c)[1]); P = {k: N0 + float(v) for k, v in re.findall(r'(\w+): ([\d.]+)', c[c.index('const V'):c.index('};')])}
 M = []; e = lambda t, s, v, m: M.append((round(t, 3), s, v, m)); FOTO = P['foto'] + .06
 e(.10, 'swish', -14, 'câmera desliza na receita'); e(P['tem'] - .02, 'woosh', -13, 'câmera recua')
