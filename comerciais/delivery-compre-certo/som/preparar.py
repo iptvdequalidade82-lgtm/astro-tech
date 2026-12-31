@@ -38,17 +38,17 @@ def mapa():
         for t, e, v, m, c in sorted(MAPA, key=lambda x: x[0]): f.write(f'{t:.2f};{e};{v};{m};{c or ""}\n')
     print(len(MAPA), 'efeitos no mapa')
 
-# ---- TRILHA ---- comica-96bpm-b (compasso de 2,5 s). Pizzicato na rua, levada cheia no letreiro e no site;
-# o pizzicato volta uma vez ("condições especiais") e a levada cheia cresce até a batida final no "vem aí!".
-FIM, EMENDA, D1, D2 = 30.8, 13.95, 0.20, 12.70     # tempo no vídeo = tempo na música + D
+# ---- TRILHA ---- electropop-violao-112bpm inteira, sem emenda nem repetição: violão na rua e no letreiro,
+# e a batida entra no instante em que o pano voa e mostra o celular.
+FIM, D = 30.8, 0.30     # tempo no vídeo = tempo na música + D
 def trilha():
-    raw = subprocess.run(['ffmpeg','-v','error','-i',PACOTE+'/trilhas-originais/comica-96bpm-b.mp3','-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout
+    raw = subprocess.run(['ffmpeg','-v','error','-i',PACOTE+'/trilhas-originais/electropop-violao-112bpm.mp3','-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout
     x = np.frombuffer(raw, np.float32).reshape(-1, 2).copy(); y = np.zeros((int(FIM*SR), 2), np.float32)
     def cola(v0, v1, d, ent, sai):
         s = x[int((v0-d)*SR):int((v1-d+sai)*SR)].copy(); e, q = int(ent*SR), int(sai*SR)
         s[:e] *= np.linspace(0,1,e)[:,None]; s[-q:] *= np.linspace(1,0,q)[:,None]
         i = int(v0*SR); L = min(len(s), len(y)-i); y[i:i+L] += s[:L]
-    cola(D1, EMENDA, D1, .002, .05); cola(EMENDA-.02, 29.70, D2, .02, .06)
+    cola(D, FIM-.25, D, .002, .24)
     with wave.open(AQUI+'/trilha.wav','wb') as f:
         f.setnchannels(2); f.setsampwidth(2); f.setframerate(SR); f.writeframes((np.clip(y,-1,1)*32767).astype('<i2').tobytes())
 mapa()

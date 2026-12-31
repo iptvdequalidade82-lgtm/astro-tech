@@ -83,16 +83,22 @@ const Tela: React.FC<{t: number}> = ({t}) => {
 };
 const Site: React.FC<{t: number}> = ({t}) => {
   const ti = inteiro(t), sim = ti < 10.62 ? 56 + (ti - S.site) * 12 : 56 + (10.62 - S.site) * 12 + (ti - 10.62) * 30, f = Math.max(56, Math.min(106, Math.floor(sim))), a = vai(t, 11.02, 0.85, 0, 1, E.cruza), blur = 7 * a;
-  const z = vai(t, S.site, 0.5, 1.12, 1) + 0.36 * a + vai(t, 11.9, 5.7, 0, 0.07, E.deriva), DX = -112 * a, espia = mola(t, 9.95, 10, 0.6), susto = tranco(t, 11.05, 16, 0.5), pula = [11.4, 12.7, 14.98].reduce((v, b) => v + (t > b && t < b + 0.34 ? Math.sin(((t - b) / 0.34) * Math.PI) : 0), 0);
+  const z = vai(t, S.site, 0.5, 1.12, 1) + 0.36 * a + vai(t, 11.9, 5.7, 0, 0.07, E.deriva), DX = -112 * a, espia = mola(t, 9.95, 10, 0.6), pula = [11.4, 12.7, 14.98].reduce((v, b) => v + (t > b && t < b + 0.34 ? Math.sin(((t - b) / 0.34) * Math.PI) : 0), 0);
+  // ele se debruça por trás do celular: segura a borda (âncora na mão), e as pernas ficam apoiadas no asfalto
+  const lado = vai(espia, 0, 1, -330, 0, (v) => v) + vai(t, 10.86, 0.22, 74, 0, E.cruza), inclina = 21.6 + 0.9 * Math.sin(t * 2) + 2.4 * pula;
+  const corpo = (recorte?: string, filtro?: string) => <Mascote t={t} pose="aten" recorte={recorte} filtro={filtro} x={766 + lado} y={600} k={0.7} ax={230} ay={690} rot={inclina} pisca={[10.4, 11.5, 13.2, 14.6, 16.4]} />;
   return <Cam z={z} ox={400} oy={690} dx={-84 * a} dy={132 * a}>
     <Rua blur={blur} />
-    <Mascote t={t} pose="aten" x={vai(espia, 0, 1, 560, 742, (v) => v) + 70 - 56 * a} y={760 + susto - 26 * pula} k={0.9} ax={190} ay={640} rot={13 + 2.2 * Math.sin(t * 2) - 4 * a + 5 * pula} pisca={[10.4, 11.5, 13.2, 14.6, 16.4]} />
-    <RuaFrente blur={blur} />
     <Pintura t={t} txt="NOSSO NOVO SITE" em={9.82} ate={11.15} y0={1308} y1={1172} larg={800} />
     <Pintura t={t} txt="VEM AÍ!" em={10.62} ate={11.2} y0={1500} y1={1326} larg={700} cor={VERDE} />
     <Camada s={{transform: `translateX(${DX}px)`}}>
+      <div style={{position: 'absolute', left: 640 + lado, top: 1018, width: 330, height: 56, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(0,0,0,.75), rgba(0,0,0,0))'}} />
+      <Mascote t={t} pose="pe" x={740 + lado} y={1050} k={0.81} ax={305} ay={1275} filtro="saturate(.9) brightness(1.07)" recorte="path('M120 740H434V790L484 838L600 852V1305H0V800H120Z')" />
+      <div style={{position: 'absolute', left: 740 + lado, top: 630, width: 150, height: 68, background: 'linear-gradient(180deg,#D9D3D2,#F4F1F1 60%,#E9E4E4)', clipPath: 'path("M0 0H116Q138 26 147 56Q80 70 0 64Z")'}} />
+      {corpo("path('M-9 -9H470V740L-9 930Z')", 'drop-shadow(0 7px 7px rgba(60,35,10,.35))')}
       <Img src={img('celular.png')} style={{position: 'absolute', width: 1080, height: 1920}} />
       <Tela t={t} />
+      {corpo("path('M212 710L232 690L255 692L275 715L290 750L292 775L278 800L267 794L240 794L235 780L222 737Z')", 'drop-shadow(-6px 10px 9px rgba(0,0,0,.45))')}
       {sim < 106 && [f, Math.min(106, f + 1)].map((n, i) => <Img key={n} src={img(`pano/${p4(n)}.png`)} style={{position: 'absolute', width: 1080, height: 1920, visibility: i ? 'hidden' : 'visible'}} />)}
     </Camada>
   </Cam>;
