@@ -33,7 +33,7 @@ const Conversa: React.FC<{t: number; nova?: boolean}> = ({t, nova}) => {
       <Balao t={t} a={M.rec} hora={43}>Oi! Recebemos sua lista 😊<br />Já estamos consultando.</Balao>
       <Balao t={t} a={M.disp} hora={44}>Prontinho! Vi aqui o que está <b>disponível</b> ✅</Balao>
       <Balao t={t} a={M.pdf} hora={45} w={452} foto={false}><div style={{display: 'flex', alignItems: 'center', gap: 16, background: '#F3F4F5', borderRadius: 13, padding: '15px 15px', margin: '-4px -9px 8px'}}><svg width="52" height="64" viewBox="0 0 52 64"><path d="M6 0h28l18 18v40a6 6 0 0 1-6 6H6a6 6 0 0 1-6-6V6a6 6 0 0 1 6-6z" fill="#E5252A" /><path d="M34 0l18 18H40a6 6 0 0 1-6-6z" fill="#fff" fillOpacity=".5" /><text x="26" y="46" textAnchor="middle" fontSize="17" fontWeight="800" fill="#fff" fontFamily="Inter">PDF</text></svg><div><div style={{fontWeight: 600, fontSize: 29}}>Sua cotação</div><div style={{fontSize: 21, color: MUDO, letterSpacing: 0}}>1 página · PDF</div></div></div><span style={{opacity: seg(t, M.precos - 0.05, M.precos + 0.1)}}>Preço de cada item e o <b>total da compra</b> 👆</span></Balao>
-      <Balao t={t} a={M.ok} meu hora={46} lido={1}>Que prático, obrigada! ❤️</Balao>
+      <Balao t={t} a={M.ok} meu hora={46} lido={1}>Que prático! ❤️</Balao>
       <Balao t={t} a={M.achei} meu hora={51} lido={1}>Encontrei mais barato 👀</Balao>
       <Balao t={t} a={M.ver} hora={51}>Obrigado por avisar! Manda pra gente ver 😉</Balao>
     </div></div>

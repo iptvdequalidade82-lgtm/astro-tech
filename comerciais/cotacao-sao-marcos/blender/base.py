@@ -35,7 +35,7 @@ def spline(t, ks):
 # ---------- cena
 def limpa():
     bpy.ops.wm.read_factory_settings(use_empty=True); s = C.scene; s.render.engine = 'CYCLES'; s.render.fps = FPS
-    c = s.cycles; c.device = 'CPU'; c.use_adaptive_sampling = False; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; c.denoising_prefilter = 'ACCURATE'
+    c = s.cycles; c.device = 'CPU'; c.use_adaptive_sampling = False; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; c.denoising_prefilter = 'FAST'
     c.max_bounces = 7; c.diffuse_bounces = 2; c.glossy_bounces = 4; c.transmission_bounces = 4; c.transparent_max_bounces = 14; c.caustics_reflective = False; c.caustics_refractive = False; c.sample_clamp_indirect = 4; c.sample_clamp_direct = 0; c.blur_glossy = .6
     s.render.use_persistent_data = True; s.render.use_motion_blur = True; s.render.motion_blur_shutter = .45
     s.view_settings.view_transform = os.environ.get('TOM', 'Khronos PBR Neutral'); s.render.image_settings.file_format = 'PNG'
