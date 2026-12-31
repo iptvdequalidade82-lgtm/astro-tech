@@ -1,0 +1,64 @@
+<!doctype html><meta charset=utf8><style>
+@font-face{font-family:Cap;src:url(/public/fonts/caprasimo-latin-400-normal.woff2)}
+@font-face{font-family:Mao;src:url(/public/fonts/caveat-latin-700-normal.woff2)}
+@font-face{font-family:Fig;font-weight:600;src:url(/public/fonts/figtree-latin-600-normal.woff2)}
+@font-face{font-family:Fig;font-weight:800;src:url(/public/fonts/figtree-latin-800-normal.woff2)}
+@font-face{font-family:Fig;font-weight:900;src:url(/public/fonts/figtree-latin-900-normal.woff2)}
+*{box-sizing:border-box;margin:0}body{background:transparent;font-family:Fig}
+.f{position:relative;width:1400px;height:2000px;overflow:hidden;background:var(--papel);color:var(--tinta)}
+.t{font-family:Cap;line-height:.94;letter-spacing:-.02em;text-align:center}
+.pe{position:absolute;left:0;right:0;bottom:0;height:250px;background:var(--verm);display:flex;align-items:center;justify-content:center;gap:50px}
+.pe img{height:176px}
+.ab{position:absolute}.ft{background-size:cover}
+.mes{position:absolute;left:0;right:0;top:0;height:820px;background:var(--c1);color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.gr{position:absolute;left:70px;right:70px;top:1030px;display:grid;grid-template-columns:repeat(7,1fr);row-gap:0}
+.gr div{height:106px;display:flex;align-items:center;justify-content:center;font:800 66px Fig;border-top:3px solid #0002}
+.gr .d{height:70px;font:800 38px Fig;border:0;color:#0008}.gr .dom{color:var(--verm)}
+</style><body><script type=module>
+import {MARCA as M,FRASES as F,MES0,ANO} from '/src/config.js';
+const q=new URLSearchParams(location.search),n=q.get('f'),R=document.documentElement.style;for(const k in M.cores)R.setProperty('--'+k,M.cores[k]);
+const pe=`<div class=pe>${M.logo?`<img src="${M.curta}">`:`<span class=t style="font-size:96px;color:var(--c1)">Farmácia do Povo</span>`}</div>`;
+const risco=(s,c='var(--c2)')=>`<span style="color:${c}">${s}</span>`;
+const foto=(f,pos,st='')=>`<div class="ab ft" style="background-image:url(/public/img/${f}.jpg);background-position:${pos};${st}"></div>`;
+const MES='JANEIRO FEVEREIRO MARÇO ABRIL MAIO JUNHO JULHO AGOSTO SETEMBRO OUTUBRO NOVEMBRO DEZEMBRO'.split(' ');
+function mes(i,txt,tam){const ini=new Date(ANO,MES0+i,1).getDay(),N=new Date(ANO,MES0+i+1,0).getDate();let g='';'DSTQQSS'.split('').forEach((d,j)=>g+=`<div class="d ${j?'':'dom'}">${d}</div>`);
+ for(let k=0;k<ini;k++)g+='<div></div>';for(let d=1;d<=N;d++)g+=`<div class="${(ini+d-1)%7?'':'dom'}">${d}</div>`;
+ const dia=5,c=(ini+dia-1)%7,l=Math.floor((ini+dia-1)/7),x=70+(c+.5)*180,y=1030+70+(l+.5)*106,esq=c>3;const r=[-3,2,-2,3,-1,2][i];
+ return `<div class=f><div class=mes style="background:${i%2?'var(--c1)':'var(--c1b)'}"><div class=t style="font-size:${tam}px">${txt}</div></div>
+ <div class="ab t" style="top:850px;left:80px;font-size:140px;color:var(--c1)">${MES[MES0+i]}</div><div class="ab" style="top:886px;right:84px;font:800 78px Fig;color:#0007">${ANO}</div><div class=gr>${g}</div>
+ <svg class=ab style="inset:0;mix-blend-mode:multiply" width=1400 height=2000><path d="M${x+52} ${y-44} C${x-40} ${y-76} ${x-98} ${y-20} ${x-74} ${y+30} C${x-40} ${y+72} ${x+84} ${y+58} ${x+80} ${y-6} C${x+76} ${y-52} ${x+10} ${y-66} ${x-46} ${y-40}" fill=none stroke="#d2141f" stroke-width=9 stroke-linecap=round /></svg>
+ <svg class=ab style="inset:0;mix-blend-mode:multiply" width=1400 height=2000><path d="M${esq?x-10:x+10} ${y+82} Q${esq?x+30:x-30} ${(y+1760)/2} ${esq?900:560} 1800 M${esq?935:528} 1748 L${esq?898:562} 1802 L${esq?958:512} 1822" fill=none stroke="#1d3fa8" stroke-width=9 stroke-linecap=round stroke-linejoin=round opacity=.0 /></svg>
+ <div class=ab style="font:700 190px/1 Mao;color:#1d3fa8;top:1772px;left:0;right:0;text-align:center;transform:rotate(${r}deg);white-space:nowrap">dia de remédio</div></div>`}
+const S={
+atencao:()=>`<div class=f style="background:var(--verm);color:#fff"><div class="ab" style="inset:46px;border:8px solid #fff;border-radius:30px;opacity:.9"></div>
+ <div class="ab t" style="top:330px;left:0;right:0;font-size:262px">${risco('Atenção,')}</div><div class="ab t" style="top:700px;left:0;right:0;font-size:284px">Chapada<br>Gaúcha!</div>
+ <svg class=ab style="left:250px;top:1400px" width=900 height=90><path d="M10 60 Q225 0 450 45 T890 30" fill=none stroke="var(--c2)" stroke-width=22 stroke-linecap=round /></svg></div>`,
+semana:()=>`<div class=f>${foto('casal','50% 12%','left:0;right:0;top:0;height:1190px;background-size:112%')}
+ <div class=ab style="left:0;right:0;top:1040px;height:150px;background:linear-gradient(transparent,#0006)"></div>
+ <div class=ab style="left:0;right:0;top:1130px;bottom:0;background:var(--c1)"></div>
+ <div class="ab t" style="top:1180px;left:0;right:0;font-size:150px;color:#fff">Semana dos</div><div class="ab t" style="top:1330px;left:0;right:0;font-size:206px">${risco('Aposentados')}</div>${pe}</div>`,
+economizar:()=>`<div class=f style="background:var(--c2)"><div class="ab t" style="top:170px;left:0;right:0;font-size:226px;color:var(--c1)">Prepare-se<br>para</div>
+ <div class=ab style="left:60px;right:60px;top:690px;height:360px;z-index:2;background:var(--verm);transform:rotate(-4deg);border-radius:18px;display:flex;align-items:center;justify-content:center"><span class=t style="font-size:212px;color:#fff">economizar</span></div>${foto('casal2','62% 12%','left:0;right:0;bottom:0;height:700px;background-size:auto 150%')}</div>`,
+ofertas:()=>`<div class=f style="background:radial-gradient(circle at 35% 45%,#ffd45c,#f2b01e 60%,#d9930f)"><div class="ab t" style="top:150px;left:0;right:0;font-size:300px;color:var(--c1)">Ofertas</div><div class="ab t" style="top:450px;left:0;right:0;font-size:232px;color:var(--verm)">imbatíveis</div></div>`,
+descontos:()=>`<div class=f style="background:#dfe6e8">${foto('prateleira','72% 60%','left:0;right:0;top:0;bottom:0;background-size:auto 104%;filter:brightness(1.55) contrast(.92) saturate(1.15) blur(2.2px)')}
+ <div class=ab style="left:0;right:0;top:0;height:760px;background:var(--verm)"></div><div class="ab t" style="top:130px;left:0;right:0;font-size:262px;color:#fff">Descontos<br>${risco('especiais')}</div>
+ <div class=ab style="left:0;right:0;bottom:0;height:330px;background:var(--c1)"></div><div class="ab t" style="bottom:90px;left:0;right:0;font-size:138px;color:#fff">em toda a farmácia</div></div>`,
+agenda:()=>{let g='';for(let d=1;d<=31;d++)g+=`<div class="${d<8?'p':''}">${d}</div>`;return `<style>.g2{position:absolute;left:60px;right:60px;top:700px;display:grid;grid-template-columns:repeat(7,1fr)}.g2 div{height:150px;font:900 84px Fig;display:flex;align-items:center;justify-content:center;color:#0005;border-top:3px solid #0002}.g2 .p{font:400 158px Cap;height:270px;color:var(--c1);border:0}</style>
+ <div class=f><div class=ab style="left:0;right:0;top:0;height:640px;background:var(--verm)"></div><div class="ab t" style="top:110px;left:0;right:0;font-size:236px;color:#fff">${risco('1ª semana')}<br>do mês</div><div class=g2>${g}</div></div>`},
+final:()=>`<div class=f style="background:var(--verm)"><div class=ab style="left:0;right:0;top:40px;height:820px;display:flex;align-items:center;justify-content:center">${M.logo?`<img src="${M.logo}" style="width:1130px">`:`<span class=t style="font-size:250px;color:var(--c1)">Farmácia<br>do Povo</span>`}</div>
+ <div class=ab style="left:0;right:0;top:900px;bottom:0;background:var(--c1)"></div><div class="ab t" style="top:980px;left:0;right:0;font-size:120px;color:#fff">Semana dos</div><div class="ab t" style="top:1100px;left:0;right:0;font-size:204px">${risco('Aposentados')}</div>
+ <div class=ab style="left:110px;right:110px;top:1385px;height:200px;border-radius:26px;background:var(--c2);transform:rotate(-1.5deg);display:flex;align-items:center;justify-content:center"><span class=t style="font-size:112px;color:var(--c1)">1ª semana do mês</span></div>
+ <div class=ab style="top:1660px;left:0;right:0;text-align:center;font:900 88px/1.2 Fig;color:#fff"><svg viewBox="0 0 24 24" width=82 height=82 style="vertical-align:-12px;margin-right:22px"><path fill="#25d366" d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2z"/><path fill="#fff" d="M8.6 6.9c-.2-.5-.4-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.4-1.1 1.1-1.1 2.6s1.1 3 1.3 3.2c.2.2 2.2 3.5 5.4 4.8 2.7 1.1 3.2.8 3.8.8s1.9-.8 2.1-1.5c.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.4l-2.1-1c-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.5-1.6-.9-.8-1.5-1.8-1.7-2.1-.2-.4 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.5v-.5z" transform="translate(1.3 1.3) scale(.9)"/></svg>${M.whats}<br><span style="font:600 58px Fig">${M.linha2}</span></div></div>`};
+const adesivo=(w,h,b)=>`<div style="position:relative;width:${w}px;height:${h}px">${b}</div>`;
+const A={
+organizador:()=>`<img src=/public/img/organizador.png style="width:1242px">`,
+vemai:()=>adesivo(430,430,`<div class=ab style="inset:0;background:#fff;border-radius:50%"></div><div class="ab t" style="inset:16px;border-radius:50%;background:var(--c2);color:var(--c1);display:flex;align-items:center;justify-content:center;font-size:150px;line-height:.86">Vem<br>aí!</div>`),
+continuo:()=>adesivo(900,300,`<div class=ab style="inset:0;background:#fff;border-radius:40px"></div><div class="ab" style="inset:16px;border-radius:28px;background:var(--c1);display:flex;align-items:center;justify-content:center"><span class=t style="font-size:122px;white-space:nowrap;color:#fff">uso contínuo</span></div>`),
+genericos:()=>adesivo(900,300,`<div class=ab style="inset:0;background:#fff;border-radius:40px"></div><div class="ab" style="inset:16px;border-radius:28px;background:#ffd900;display:flex;align-items:center;justify-content:center"><span class=t style="font-size:170px;color:#1c3f94">genéricos</span></div>`),
+etiqueta:()=>adesivo(360,440,`<svg width=360 height=440 class=ab><path fill-rule=evenodd d="M110 6 H250 L354 110 V404 Q354 434 324 434 H36 Q6 434 6 404 V110 Z M180 92 m-24 0 a24 24 0 1 0 48 0 a24 24 0 1 0 -48 0" fill="var(--c2)"/><circle cx=180 cy=92 r=31 fill=none stroke="#fff" stroke-width=10 /></svg><div class="ab t" style="left:0;right:0;top:158px;font-size:236px;color:var(--verm)">%</div>`),
+lista:()=>adesivo(860,1080,`<div class=ab style="inset:0;background:#fffdf3;background-image:repeating-linear-gradient(transparent 0 104px,#8fb4dd 104px 107px);background-position:0 150px"></div><div class=ab style="left:112px;top:0;bottom:0;width:4px;background:#e58a8a"></div>
+ <div class=ab style="left:146px;top:70px;font:700 158px/1 Mao;color:#1d3fa8;white-space:nowrap;transform:rotate(-2deg)">Minha lista</div><div class=ab style="left:140px;top:268px;font:700 104px/107px Mao;color:#22242c;white-space:nowrap">✓ remédio do mês<br>✓ genéricos<br>✓ protetor solar<br>✓ fralda do neto<br>✓ creme dental</div>`)
+};
+document.body.innerHTML=(S[n]||A[n]||(()=>mes(+n.slice(3),...F[+n.slice(3)])))();
+await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode()));document.title='ok';
+</script>

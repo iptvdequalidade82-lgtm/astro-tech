@@ -1,0 +1,7 @@
+// node scripts/quadros.mjs <saida> <a-b | lista,de,quadros> : renderiza quadros a 30 fps. S=n força amostras, C=processos
+import {createRequire} from 'node:module';import fs from 'node:fs';import {servir} from './servir.mjs';const {chromium}=createRequire('/opt/')('playwright');
+const [out,q]=process.argv.slice(2);fs.mkdirSync(out,{recursive:true});let L=q.includes('-')?(([a,b])=>Array.from({length:b-a+1},(_,i)=>a+i))(q.split('-').map(Number)):q.split(',').map(Number);
+if(process.env.RETOMA)L=L.filter(f=>!fs.existsSync(`${out}/${String(f).padStart(4,'0')}.jpg`));const s=await servir(),C=Math.min(L.length,+(process.env.C||4)),t0=Date.now();let n=0;
+await Promise.all([...Array(C)].map(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),p=await b.newPage({viewport:{width:1080,height:1920}});p.on('pageerror',e=>console.log('ERRO',String(e)));p.on('console',m=>m.type()==='error'&&console.log(m.text().slice(0,400)));
+ await p.goto(s.url+'/src/cena.html');await p.waitForFunction(()=>document.title==='ok',null,{timeout:60000});
+ while(L.length){const f=L.shift(),d=await p.evaluate(([f,S])=>quadro(f,30,S),[f,+process.env.S||0]);fs.writeFileSync(`${out}/${String(f).padStart(4,'0')}.jpg`,Buffer.from(d.split(',')[1],'base64'));if(++n%60===0)console.log(n,((Date.now()-t0)/n/1000).toFixed(2)+' s/quadro')}await b.close()}));console.log('fim',n,((Date.now()-t0)/1000).toFixed(0)+'s');s.fim();

@@ -1,0 +1,2 @@
+// Gerado por scripts/voz.py: marcas da narração, em segundos.
+export const T={"atencao": 0.0, "chapada": 0.7, "vem": 1.86, "aposentados": 2.9, "sabe": 5.0, "medicamento": 5.54, "entra": 6.5, "lista": 7.1, "todo": 7.38, "prepare": 8.24, "economizar": 9.0, "ofertas": 10.12, "imbativeis": 10.46, "continuo": 12.52, "genericos": 13.36, "descontos": 14.64, "toda": 15.96, "agenda": 17.02, "avise": 18.34, "so": 19.58, "primeira": 19.92, "traga": 21.38, "venha": 22.34, "final": 23.42, "fim": 25.67};
