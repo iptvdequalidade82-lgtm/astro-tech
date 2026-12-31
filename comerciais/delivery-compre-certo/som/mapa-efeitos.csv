@@ -1,7 +1,7 @@
 tempo;efeito;volume;momento;corte
-0.08;iu_deepwoosh;-18;ele cai do céu;
-0.20;impacto_grave;-10;ele senta na rua: ATENÇÃO;
-0.20;iu_boom;-14;ele senta na rua;0.8
+0.04;iu_deepwoosh;-24;ele cai do céu;
+0.20;impacto_grave;-16;ele senta na rua: ATENÇÃO;
+0.20;iu_boom;-17;ele senta na rua;0.8
 0.70;swish;-11;tinta no asfalto: SANTA MÔNICA!;
 1.66;iu_woosh1;-14;a tinta some;
 1.84;swish;-13;tinta no asfalto: O JEITO DE PEDIR;

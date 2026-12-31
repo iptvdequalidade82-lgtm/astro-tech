@@ -10,7 +10,7 @@ PACOTE = os.environ.get('PACOTE_SOM', '/mnt/project-files/biblioteca-de-som/paco
 
 def tinta(t, m, v=-13): return (t, 'swish', v, 'tinta no asfalto: ' + m, None)
 MAPA = [ # (tempo, efeito, volume dB, momento, corte em s ou None)
- (0.08, 'iu_deepwoosh', -18, 'ele cai do céu', None), (0.20, 'impacto_grave', -10, 'ele senta na rua: ATENÇÃO', None), (0.20, 'iu_boom', -14, 'ele senta na rua', .8),
+ (0.04, 'iu_deepwoosh', -24, 'ele cai do céu', None), (0.20, 'impacto_grave', -16, 'ele senta na rua: ATENÇÃO', None), (0.20, 'iu_boom', -17, 'ele senta na rua', .8),
  tinta(0.70, 'SANTA MÔNICA!', -11), (1.66, 'iu_woosh1', -14, 'a tinta some', None), tinta(1.84, 'O JEITO DE PEDIR'), tinta(2.68, 'NA FARMÁCIA', -14),
  (3.20, 'iu_woosh1', -8, 'ele pula', None), (3.56, 'impacto_grave', -8, 'ele cai de novo', None), (3.56, 'iu_boom', -13, 'ele cai de novo', .6), tinta(4.12, 'VAI SER O MESMO!'),
  (4.97, 'iu_woosh2', -9, 'corte: rua do letreiro', None), (5.36, 'impacto_grave', -4, 'o letreiro 12 DE JANEIRO cai', None), (5.36, 'iu_boom', -8, 'o letreiro cai', 1.0), (5.92, 'camera', -17, 'janeiro', None),
@@ -48,7 +48,7 @@ def trilha():
         s = x[int((v0-d)*SR):int((v1-d+sai)*SR)].copy(); e, q = int(ent*SR), int(sai*SR)
         s[:e] *= np.linspace(0,1,e)[:,None]; s[-q:] *= np.linspace(1,0,q)[:,None]
         i = int(v0*SR); L = min(len(s), len(y)-i); y[i:i+L] += s[:L]
-    cola(D, FIM-.25, D, .002, .24)
+    cola(D, FIM-.25, D, 1.0, .24)
     with wave.open(AQUI+'/trilha.wav','wb') as f:
         f.setnchannels(2); f.setsampwidth(2); f.setframerate(SR); f.writeframes((np.clip(y,-1,1)*32767).astype('<i2').tobytes())
 mapa()
