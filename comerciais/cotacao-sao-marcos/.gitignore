@@ -1,0 +1,5 @@
+out/
+__pycache__/
+node_modules
+public/r
+tex/etiqueta-logo.png

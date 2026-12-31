@@ -1,0 +1,1 @@
+{"name":"cotacao-saudfarma-ibaiti","private":true,"description":"Reel da SaudFarma Prime (Farmácia do Rodrigo, Ibaiti): o total da receita. three.js no Remotion. node_modules é symlink para ../mult-farma.","scripts":{"studio":"remotion studio src/index.ts","render":"remotion render src/index.ts CotacaoSaudfarma out/mudo.mp4"}}
